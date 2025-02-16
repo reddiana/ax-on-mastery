@@ -275,10 +275,8 @@ terragrunt run-all plan
 terragrunt run-all apply
 ```
 
-2. 개별 모듈에서 실행
+2. 개별 모듈 (환경)에 대해 실행 - 여기서는 `dev` 환경을 예로 들었습니다.'
 
 ```bash
-cd environments/dev
-terragrunt plan
-terragrunt apply
+terragrunt run-all apply --terragrunt-include-dir environments/dev --auto-approve
 ```
