@@ -2,6 +2,8 @@
 
 # 공사 중 (Under Construction)...
 
+![공사 중](./docs/documentation/assets/under-construction.webp)
+
 ---
 
 이 솔루션은 AWS 계정의 고급 설계를 위한 **다양한 대규모 언어 모델과 멀티모달 언어 모델, 설정 및 프롬프트를 실험**할 수 있도록 바로 사용 가능한 코드를 제공합니다.
