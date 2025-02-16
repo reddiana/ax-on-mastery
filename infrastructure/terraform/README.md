@@ -178,7 +178,7 @@ export DEPLOYEE_AWS_ACCOUNT_ID=${DEPLOYER_AWS_ACCOUNT_ID} && echo "Deployee AWS 
 export AWS_REGION="ap-northeast-2" && echo "AWS Regions: $AWS_REGION"
 export AWS_BEDROCK_REGION="us-west-2" && echo "AWS Bedrock Region: $AWS_BEDROCK_REGION"
 export AXOG_ENVIRONMENT="dev" && echo "Environment: $AXOG_ENVIRONMENT"
-export AXOG_TF_LOCK_TABLE=ax-on-general-terraform-state-lock && echo "Terraform lock table: $AXOG_TF_LOCK_TABLE"
+export AXOG_TF_LOCK_TABLE=ax-on-general-terraform-lock && echo "Terraform lock table: $AXOG_TF_LOCK_TABLE"
 ```
 
 ```bash
@@ -268,9 +268,17 @@ terragrunt run-all init
 
 아래 명령어를 사용하여 환경별로 배포합니다.
 
+1. 루트 (`./infrastructure/terraform`) 디렉토리에서 실행
+
 ```bash
-cd environments/dev
 terragrunt run-all plan
 terragrunt run-all apply
 ```
 
+2. 개별 모듈에서 실행
+
+```bash
+cd environments/dev
+terragrunt plan
+terragrunt apply
+```

@@ -39,3 +39,10 @@ resource "aws_vpc_endpoint" "secrets_manager" {
   service_name = "com.amazonaws.${var.region}.secretsmanager"
   vpc_endpoint_type = "Interface"
 }
+
+# Endpoint for KMS.
+resource "aws_vpc_endpoint" "kms" {
+  vpc_id       = aws_vpc.main.id
+  service_name = "com.amazonaws.${var.region}.kms"
+  vpc_endpoint_type = "Interface"
+}
