@@ -1,0 +1,91 @@
+name: deploy
+on:
+  workflow_dispatch:
+    inputs:
+      aws_account:
+        description: '배포할 AWS Account ID'
+        required: true
+        default: 'all'
+  push:
+    tags:
+      - 'v*' # Push events to matching v*, i.e. v1.0, v20.15.10
+jobs:
+  build-cdk:
+    runs-on: ubuntu-latest
+    # https://github.com/aws-actions/configure-aws-credentials
+    permissions:
+      id-token: write   # GitHub에서 OIDC 토큰을 발급할 수 있도록 허용
+      contents: read    # 코드 접근을 위한 권한
+    strategy:
+      fail-fast: false  # 하나의 작업이 실패하더라도 다른 작업을 계속 실행
+      matrix:
+        # 아래에 자신의 AWS 계정 번호를 추가
+        # "498486469311", "570836888025": Sanghyoun
+        # "535002880402": Jooim
+        # "730335455821": SeongShin
+        # "966627132498": Hyeonsang
+        # "667734116162": Inki
+        # "319908909227": Jinsung
+        # "445567077192": Hyunwoo
+        # AWS_ROLE_ARN_123456789012=arn:aws:iam::123456789012:role/GitHubOIDCRole
+#        aws_account: ["498486469311", "535002880402", "730335455821", "966627132498", "319908909227", "445567077192"]
+        include:
+          - aws_account: "498486469311"
+          - aws_account: "535002880402"
+          - aws_account: "730335455821"
+          - aws_account: "966627132498"
+          - aws_account: "319908909227"
+          - aws_account: "445567077192"
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - uses: actions/setup-node@v3
+        with:
+          node-version: "20"
+      - name: Set default AWS account if empty
+        run: echo "TARGET_AWS_ACCOUNT=${{ github.event.inputs.aws_account || 'all' }}" >> $GITHUB_ENV
+      - name: Configure AWS credentials
+        if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          # GitHub Secrets에 설정된 "AWS_ROLE_ARN_<AWS_ACCOUNT_ID>" 값을 사용
+          # (예) AWS_ROLE_ARN_123456789012=arn:aws:iam::123456789012:role/GitHubOIDCRole
+          role-to-assume: ${{ secrets[format('AWS_ROLE_ARN_{0}', matrix.aws_account)] }}
+          role-session-name: ${{ secrets.AWS_ROLE_SESSION_NAME }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Run AWS CLI command
+        if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
+        run: aws s3 ls
+      - name: Frontend CI and Linting
+        if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
+        run: |
+          npm ci
+          cd ./lib/user-interface/react-app
+          npm ci
+          cd -
+          npm run lint
+        continue-on-error: true
+      - name: PyTests
+        if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
+        run: |
+          pip install -r pytest_requirements.txt
+          flake8 .
+          bandit -c bandit.yaml -r .
+          pip-audit -r pytest_requirements.txt
+          pip-audit -r lib/shared/web-crawler-batch-job/requirements.txt
+          pip-audit -r lib/shared/file-import-batch-job/requirements.txt
+          pytest tests/ -k "not crawler_test"
+      - name: Backend
+        if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
+        run: |
+          npm ci
+          npm audit
+          npm run build
+          jest --updateSnapshot && npm run test
+          npx cdk deploy --require-approval never
+        continue-on-error: true
+      - name: Deploy skipped with unselected AWS account
+        if: matrix.aws_account != env.TARGET_AWS_ACCOUNT && env.TARGET_AWS_ACCOUNT != 'all'
+        run: |
+          echo "Target AWS account ${{ env.TARGET_AWS_ACCOUNT }}."
+          echo "Skipping all the steps because AWS account ${{ matrix.aws_account }} is not selected for deployment."

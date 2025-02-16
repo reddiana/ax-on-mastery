@@ -1,0 +1,51 @@
+# module "sns" {
+#   source = "./modules/sns"
+# }
+#
+# module "sqs" {
+#   source = "./modules/sqs"
+# }
+#
+# module "lambda" {
+#   source = "./modules/lambda"
+#   sns_topic_arn = module.sns.sns_topic_arn
+# }
+#
+# module "cognito" {
+#   source = "./modules/cognito"
+# }
+#
+# module "cloudwatch" {
+#   source = "./modules/cloudwatch"
+#   lambda_function_name = module.lambda.lambda_function_name
+# }
+#
+# module "s3" {
+#   source = "./modules/s3"
+# }
+#
+# module "apigateway" {
+#   source = "./modules/apigateway"
+# }
+
+# output "sns_topic_arn" {
+#   value = module.sns.sns_topic_arn
+# }
+#
+# output "lambda_function_name" {
+#   value = module.lambda.lambda_function_name
+# }
+#
+# output "cognito_user_pool_id" {
+#   value = module.cognito.cognito_user_pool_id
+# }
+#
+# output "s3_bucket_name" {
+#   value = module.s3.s3_bucket_name
+# }
+
+module "shared" {
+  source = "./modules/shared"
+  environment = var.environment
+  region = var.region
+}
