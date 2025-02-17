@@ -3,7 +3,8 @@ provider "aws" {
   default_tags {
     tags = {
       "Managed_By" = "Terraform"
-      "Purpose" = "AX-on-General-with-AWS"
+      "Purpose" = "AXOG-AWS"
+      "Provider" = "AWS-ProServe"
     }
   }
 }
