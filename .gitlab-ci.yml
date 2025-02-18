@@ -1,4 +1,5 @@
 variables:
+  GITLAB_CI_MAX_TRACE_SIZE: 209715200  # 200 MB
   TARGET_AWS_ACCOUNT_ID: ${TARGET_AWS_ACCOUNT_ID:-"all"}
 
 workflow:
