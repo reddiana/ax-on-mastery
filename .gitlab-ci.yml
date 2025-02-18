@@ -18,10 +18,13 @@ workflow:
 #default:
 #  image: node:20
 
+#default:
+#  image: docker:latest
+#  services:
+#    - docker:dind
+
 default:
-  image: docker:latest
-  services:
-    - docker:dind
+  image: amazon/aws-cli:latest
 
 deploy:
   extends:
@@ -52,4 +55,3 @@ deploy:
     - npm ci
     - npm run build
     - npx cdk deploy --require-approval never || true
-  allow_failure: true
