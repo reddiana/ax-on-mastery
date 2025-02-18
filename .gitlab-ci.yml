@@ -24,7 +24,7 @@ workflow:
 #    - docker:dind
 
 default:
-  image: amazon/aws-cli:latest
+  image: amazonlinux:2023
 
 deploy:
   extends:
