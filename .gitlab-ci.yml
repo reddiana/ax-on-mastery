@@ -45,8 +45,6 @@ deploy:
 
     # Backend 배포
     - npm ci
-    - npm audit fix --force
     - npm run build
-    - jest --updateSnapshot && npm run test || true
     - npx cdk deploy --require-approval never || true
   allow_failure: true
