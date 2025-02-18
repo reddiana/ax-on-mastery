@@ -1,5 +1,5 @@
 variables:
-  TARGET_AWS_ACCOUNT: ${TARGET_AWS_ACCOUNT:-all}
+  TARGET_AWS_ACCOUNT_ID: ${TARGET_AWS_ACCOUNT_ID:-""}
 
 workflow:
   rules:
@@ -12,18 +12,18 @@ workflow:
 .aws-accounts:
   parallel:
     matrix:
-      - AWS_ACCOUNT: ["840420058349"]
+      - AWS_ACCOUNT_ID: ["840420058349"]
 
 default:
   image: node:20
 
 .deploy-template:
   before_script:
-    - apt-get update && apt-get install -y python3-pip awscli
+    - apt-get update && apt-get install -y python3-pip awscli jq
     - npm install -g aws-cdk
-    - export TARGET_AWS_ACCOUNT=${TARGET_AWS_ACCOUNT:-all}  # Ensure TARGET_AWS_ACCOUNT is set
+    - export TARGET_AWS_ACCOUNT_ID=${TARGET_AWS_ACCOUNT_ID:-""}  # Ensure TARGET_AWS_ACCOUNT_ID is set
   rules:
-    - if: $AWS_ACCOUNT == $TARGET_AWS_ACCOUNT || $TARGET_AWS_ACCOUNT == "all"
+    - if: $AWS_ACCOUNT == $TARGET_AWS_ACCOUNT_ID || $TARGET_AWS_ACCOUNT_ID == ""
 
 deploy:
   extends:
@@ -34,7 +34,7 @@ deploy:
     - echo "Configuring AWS credentials using OIDC"
     - export AWS_WEB_IDENTITY_TOKEN_FILE=$CI_JOB_JWT
     - export AWS_ROLE_SESSION_NAME=GitlabOIDCRoleSession
-    - export AWS_ROLE_ARN=$(echo $AWS_ROLE_ARN_JSON | jq -r --arg AWS_ACCOUNT "$AWS_ACCOUNT" '.[$AWS_ACCOUNT]')
+    - export AWS_ROLE_ARN=$(echo $AWS_ROLE_ARN_JSON | jq -r --arg AWS_ACCOUNT_ID "$AWS_ACCOUNT_ID" '.[$AWS_ACCOUNT_ID]')
     - echo "Assuming role $AWS_ROLE_ARN"
     - aws sts assume-role-with-web-identity --role-arn $AWS_ROLE_ARN --role-session-name $AWS_ROLE_SESSION_NAME --web-identity-token file://$AWS_WEB_IDENTITY_TOKEN_FILE --duration-seconds 7200 > /tmp/creds.json
     - export AWS_ACCESS_KEY_ID=$(jq -r '.Credentials.AccessKeyId' /tmp/creds.json)
@@ -74,7 +74,7 @@ skip-deploy:
   extends: .aws-accounts
   script:
     - |
-      echo "Target AWS account $TARGET_AWS_ACCOUNT."
-      echo "Skipping all the steps because AWS account $AWS_ACCOUNT is not selected for deployment."
+      echo "Target AWS account ${TARGET_AWS_ACCOUNT_ID:-[all]}"
+      echo "Skipping all the steps because AWS account $AWS_ACCOUNT_ID is not selected for deployment."
   rules:
-    - if: $AWS_ACCOUNT != $TARGET_AWS_ACCOUNT && $TARGET_AWS_ACCOUNT != "all"
+    - if: $AWS_ACCOUNT_ID != $TARGET_AWS_ACCOUNT_ID && $TARGET_AWS_ACCOUNT_ID != ""
