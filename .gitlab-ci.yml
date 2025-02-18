@@ -23,7 +23,7 @@ default:
     - npm install -g aws-cdk
     - export TARGET_AWS_ACCOUNT_ID=${TARGET_AWS_ACCOUNT_ID:-""}  # Ensure TARGET_AWS_ACCOUNT_ID is set
   rules:
-    - if: $AWS_ACCOUNT == $TARGET_AWS_ACCOUNT_ID || $TARGET_AWS_ACCOUNT_ID == ""
+    - if: $AWS_ACCOUNT_ID == $TARGET_AWS_ACCOUNT_ID || $TARGET_AWS_ACCOUNT_ID == ""
 
 deploy:
   extends:
