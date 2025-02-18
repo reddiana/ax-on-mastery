@@ -86,8 +86,6 @@ export default function Models() {
     getModels();
   }, [appContext, getModels]);
 
-  // @ts-ignore
-  // @ts-ignore
   return (
     <BaseAppLayout
       contentType="table"

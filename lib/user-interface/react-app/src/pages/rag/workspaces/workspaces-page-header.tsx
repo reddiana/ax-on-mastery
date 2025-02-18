@@ -22,6 +22,7 @@ interface WorkspacesPageHeaderProps extends HeaderProps {
 }
 
 export function WorkspacesPageHeader({
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   title = "Workspaces",
   ...props
 }: WorkspacesPageHeaderProps) {
