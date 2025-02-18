@@ -36,6 +36,14 @@ deploy:
     - python3 -m venv venv
     - source venv/bin/activate
     - pip install --upgrade pip
+    - echo "Installing AWS CLI Version 2..."
+    - rm -rf ./aws | true
+    - curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+    - unzip -q awscliv2.zip
+    - ./aws/install
+    - hash -d aws
+    - aws --version
+    - rm -rf aws awscliv2.zip
     - npm install -g aws-cdk
     - echo "Using TARGET_AWS_ACCOUNT_ID=${TARGET_AWS_ACCOUNT_ID}"
     - echo "Configuring AWS credentials"
