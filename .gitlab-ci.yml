@@ -33,8 +33,10 @@ deploy:
     # OIDC를 사용하여 AWS 자격 증명 설정
     - echo "Configuring AWS credentials using OIDC"
     - export AWS_WEB_IDENTITY_TOKEN_FILE=$CI_JOB_JWT
-    - export AWS_ROLE_SESSION_NAME=$CI_PROJECT_NAME-$CI_JOB_ID
-    - aws sts assume-role-with-web-identity --role-arn $AWS_ROLE_ARN --role-session-name $AWS_ROLE_SESSION_NAME --web-identity-token file://$AWS_WEB_IDENTITY_TOKEN_FILE --duration-seconds 3600 > /tmp/creds.json
+    - export AWS_ROLE_SESSION_NAME=GitlabOIDCRoleSession
+    - export AWS_ROLE_ARN=$(echo $AWS_ROLE_ARN_JSON | jq -r --arg AWS_ACCOUNT "$AWS_ACCOUNT" '.[$AWS_ACCOUNT]')
+    - echo "Assuming role $AWS_ROLE_ARN"
+    - aws sts assume-role-with-web-identity --role-arn $AWS_ROLE_ARN --role-session-name $AWS_ROLE_SESSION_NAME --web-identity-token file://$AWS_WEB_IDENTITY_TOKEN_FILE --duration-seconds 7200 > /tmp/creds.json
     - export AWS_ACCESS_KEY_ID=$(jq -r '.Credentials.AccessKeyId' /tmp/creds.json)
     - export AWS_SECRET_ACCESS_KEY=$(jq -r '.Credentials.SecretAccessKey' /tmp/creds.json)
     - export AWS_SESSION_TOKEN=$(jq -r '.Credentials.SessionToken' /tmp/creds.json)
