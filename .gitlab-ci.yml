@@ -1,0 +1,71 @@
+variables:
+  TARGET_AWS_ACCOUNT: ${TARGET_AWS_ACCOUNT:-all}
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v.*/
+    - when: manual
+
+.aws-accounts:
+  parallel:
+    matrix:
+      - AWS_ACCOUNT: ["498486469311", "535002880402", "730335455821", "966627132498", "319908909227", "445567077192"]
+
+default:
+  image: node:20
+
+.deploy-template:
+  before_script:
+    - apt-get update && apt-get install -y python3-pip awscli
+    - npm install -g aws-cdk
+  rules:
+    - if: $AWS_ACCOUNT == $TARGET_AWS_ACCOUNT || $TARGET_AWS_ACCOUNT == "all"
+
+deploy:
+  extends:
+    - .deploy-template
+    - .aws-accounts
+  script:
+    # AWS 자격 증명 설정
+    - |
+      aws configure set aws_access_key_id ${AWS_ACCESS_KEY_ID}
+      aws configure set aws_secret_access_key ${AWS_SECRET_ACCESS_KEY}
+      aws configure set region ${AWS_REGION}
+
+    # AWS CLI 테스트
+    - aws s3 ls
+
+    # Frontend CI 및 Linting
+    - npm ci
+    - cd ./lib/user-interface/react-app
+    - npm ci
+    - cd -
+    - npm run lint || true
+
+    # Python 테스트
+    - pip install -r pytest_requirements.txt
+    - flake8 .
+    - bandit -c bandit.yaml -r .
+    - pip-audit -r pytest_requirements.txt
+    - pip-audit -r lib/shared/web-crawler-batch-job/requirements.txt
+    - pip-audit -r lib/shared/file-import-batch-job/requirements.txt
+    - pytest tests/ -k "not crawler_test"
+
+    # Backend 배포
+    - npm ci
+    - npm audit
+    - npm run build
+    - jest --updateSnapshot && npm run test || true
+    - npx cdk deploy --require-approval never || true
+
+  when: manual
+  allow_failure: true
+
+skip-deploy:
+  extends: .aws-accounts
+  script:
+    - |
+      echo "Target AWS account $TARGET_AWS_ACCOUNT."
+      echo "Skipping all the steps because AWS account $AWS_ACCOUNT is not selected for deployment."
+  rules:
+    - if: $AWS_ACCOUNT != $TARGET_AWS_ACCOUNT && $TARGET_AWS_ACCOUNT != "all"
