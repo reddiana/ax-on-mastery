@@ -73,13 +73,50 @@ module "vpc" {
   }
 }
 
-resource "aws_vpc_endpoint" "s3" {
+resource "aws_vpc_endpoint" "s3_gateway" {
   vpc_id          = module.vpc.vpc_id
   service_name    = "com.amazonaws.${var.region}.s3"
   route_table_ids = module.vpc.database_route_table_ids
 
   tags = {
-    Name = "S3 VPC Endpoint"
+    Name = "S3 Gateway VPC Endpoint"
+  }
+}
+
+resource "aws_security_group" "interface_security_group" {
+  name        = "allow_all_traffic_from_vpc"
+  description = "Allow all inbound and outbound traffic"
+  vpc_id      = module.vpc.vpc_id
+
+  ingress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = [local.vpc_cidr]
+  }
+
+  egress {
+    from_port = 0
+    to_port   = 0
+    protocol  = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "AllowAllTraffic"
+  }
+}
+
+resource "aws_vpc_endpoint" "s3_interface" {
+  vpc_id            = module.vpc.vpc_id
+  service_name      = "com.amazonaws.${var.region}.s3"
+  vpc_endpoint_type = "Interface"
+  private_dns_enabled = true
+
+  security_group_ids = [aws_security_group.interface_security_group.id]
+
+  tags = {
+    Name = "S3 Interface VPC Endpoint"
   }
 }
 
@@ -89,6 +126,6 @@ resource "aws_vpc_endpoint" "dynamodb" {
   route_table_ids = module.vpc.database_route_table_ids
 
   tags = {
-    Name = "DynamoDB VPC Endpoint"
+    Name = "DynamoDB Gateway VPC Endpoint"
   }
 }

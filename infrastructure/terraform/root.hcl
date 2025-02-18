@@ -32,4 +32,5 @@ inputs = {
   region = get_env("AWS_REGION", "ap-northeast-2")
   bedrock_region = get_env("AWS_BEROCK_REGION", "us-west-2")
   environment = get_env("AXOG_ENVIRONMENT", "dev")
+  prefix = get_env("AXOG_PREFIX", "")
 }

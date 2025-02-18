@@ -9,3 +9,7 @@ variable "bedrock_region" {
 variable "environment" {
   description = "Deployment environment (dev, prod)"
 }
+
+variable "prefix" {
+  description = "Prefix for resources"
+}
