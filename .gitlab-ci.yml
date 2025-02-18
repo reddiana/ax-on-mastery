@@ -15,8 +15,13 @@ workflow:
     matrix:
       - AWS_ACCOUNT_ID: ["570836888025"]
 
+#default:
+#  image: node:20
+
 default:
-  image: node:20
+  image: docker:latest
+  services:
+    - docker:dind
 
 deploy:
   extends:
