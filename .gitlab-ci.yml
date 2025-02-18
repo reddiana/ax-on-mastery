@@ -46,6 +46,9 @@ deploy:
     - python3 -m venv venv
     - source venv/bin/activate
     - pip install -r pytest_requirements.txt
+    - echo "[flake8]
+      exclude = venv/*
+      " > .flake8
     - flake8 .
     - bandit -c bandit.yaml -r .
     - pip-audit -r pytest_requirements.txt
