@@ -30,7 +30,10 @@ deploy:
   extends:
     - .aws-accounts
   before_script:
-    - yum update && yum install -y python3-pip python3-venv jq
+    - yum update && yum install -y python3-pip jq
+    - python3 -m venv venv
+    - source venv/bin/activate
+    - pip install --upgrade pip
     - npm install -g aws-cdk
     - echo "Using TARGET_AWS_ACCOUNT_ID=${TARGET_AWS_ACCOUNT_ID}"
     - echo "Configuring AWS credentials"
