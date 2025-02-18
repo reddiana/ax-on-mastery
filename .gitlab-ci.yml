@@ -13,7 +13,7 @@ workflow:
 .aws-accounts:
   parallel:
     matrix:
-      - AWS_ACCOUNT_ID: ["840420058349"]
+      - AWS_ACCOUNT_ID: ["570836888025"]
 
 default:
   image: node:20
