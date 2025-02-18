@@ -30,7 +30,7 @@ deploy:
   extends:
     - .aws-accounts
   before_script:
-    - yum update && yum install -y python3-pip jq
+    - yum update && yum install -y python3-pip jq unzip
     - curl -sL https://rpm.nodesource.com/setup_20.x | bash -
     - yum install -y nodejs
     - python3 -m venv venv
