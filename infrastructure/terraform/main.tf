@@ -47,5 +47,4 @@
 module "shared" {
   source = "./modules/shared"
   environment = var.environment
-  region = var.region
 }

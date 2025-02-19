@@ -1,6 +1,29 @@
+data "aws_region" "current" {}
+data "aws_partition" "current" {}
+
 locals {
-  vpc_cidr = var.vpc_cidr_block
+  config_file_path = coalesce(
+    var.config_file,
+    "${path.root}/configs/${var.environment}.json"
+  )
+  config = jsondecode(file(local.config_file_path))
+
+  vpc_cidr        = var.vpc_cidr_block
   azs = ["ap-northeast-2a", "ap-northeast-2c"]
+  bedrock_enabled = var.bedrock_enabled == "true"
+  supported_bedrock_regions = [
+    "ap-northeast-1",
+    "ap-northeast-2",
+    "ap-southeast-1",
+    "ap-southeast-2",
+    "eu-central-1",
+    "eu-west-3",
+    "us-east-1",
+    "us-west-2"
+  ]
+  bedrock_region           = var.bedrock_region
+  create_bedrock_endpoints = var.private_website && var.bedrock_enabled && contains(local.supported_bedrock_regions, data.aws_region.current.name)
+  create_rag_endpoints     = var.private_website && (var.aurora_enabled || var.opensearch_enabled)
 }
 
 module "vpc" {
@@ -73,9 +96,10 @@ module "vpc" {
   }
 }
 
+// S3 게이트웨이 엔드포인트
 resource "aws_vpc_endpoint" "s3_gateway" {
   vpc_id          = module.vpc.vpc_id
-  service_name    = "com.amazonaws.${var.region}.s3"
+  service_name    = "com.amazonaws.${data.aws_region.current.name}.s3"
   route_table_ids = module.vpc.database_route_table_ids
 
   tags = {
@@ -89,9 +113,9 @@ resource "aws_security_group" "interface_security_group" {
   vpc_id      = module.vpc.vpc_id
 
   ingress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    from_port = 0
+    to_port   = 0
+    protocol  = "-1"
     cidr_blocks = [local.vpc_cidr]
   }
 
@@ -107,10 +131,11 @@ resource "aws_security_group" "interface_security_group" {
   }
 }
 
+// S3 인터페이스 엔드포인트
 resource "aws_vpc_endpoint" "s3_interface" {
-  vpc_id            = module.vpc.vpc_id
-  service_name      = "com.amazonaws.${var.region}.s3"
-  vpc_endpoint_type = "Interface"
+  vpc_id              = module.vpc.vpc_id
+  service_name        = "com.amazonaws.${data.aws_region.current.name}.s3"
+  vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
   security_group_ids = [aws_security_group.interface_security_group.id]
@@ -120,12 +145,196 @@ resource "aws_vpc_endpoint" "s3_interface" {
   }
 }
 
+// DynamoDB 게이트웨이 엔드포인트
 resource "aws_vpc_endpoint" "dynamodb" {
   vpc_id          = module.vpc.vpc_id
-  service_name    = "com.amazonaws.${var.region}.dynamodb"
+  service_name    = "com.amazonaws.${data.aws_region.current.name}.dynamodb"
   route_table_ids = module.vpc.database_route_table_ids
 
   tags = {
     Name = "DynamoDB Gateway VPC Endpoint"
   }
 }
+
+// Secrets Manager 인터페이스 엔드포인트
+resource "aws_vpc_endpoint" "secrets_manager" {
+  vpc_id              = module.vpc.vpc_id
+  service_name        = "com.amazonaws.${data.aws_region.current.name}.secretsmanager"
+  vpc_endpoint_type   = "Interface"
+  private_dns_enabled = true
+
+  security_group_ids = [aws_security_group.interface_security_group.id]
+
+  tags = {
+    Name = "Secrets Manager Interface VPC Endpoint"
+  }
+}
+
+// SageMaker 런타임 인터페이스 엔드포인트
+resource "aws_vpc_endpoint" "sagemaker_runtime" {
+  vpc_id              = module.vpc.vpc_id
+  service_name        = "com.amazonaws.${data.aws_region.current.name}.sagemaker.runtime"
+  vpc_endpoint_type   = "Interface"
+  private_dns_enabled = true
+
+  security_group_ids = [aws_security_group.interface_security_group.id]
+
+  tags = {
+    Name = "SageMaker Runtime Interface VPC Endpoint"
+  }
+}
+
+// 만약 private_website = true 이면, Private Website를 위한 VPC 엔드포인트들을 생성
+locals {
+  private_website_endpoints = {
+    appsync       = "com.amazonaws.${data.aws_region.current.name}.appsync"
+    lambda        = "com.amazonaws.${data.aws_region.current.name}.lambda"
+    sns           = "com.amazonaws.${data.aws_region.current.name}.sns"
+    stepfunctions = "com.amazonaws.${data.aws_region.current.name}.states"
+    ssm           = "com.amazonaws.${data.aws_region.current.name}.ssm"
+    kms           = "com.amazonaws.${data.aws_region.current.name}.kms"
+  }
+}
+
+resource "aws_vpc_endpoint" "private_website_endpoints" {
+  for_each = var.private_website ? local.private_website_endpoints : {}
+
+  vpc_id            = module.vpc.vpc_id
+  service_name      = each.value
+  vpc_endpoint_type = "Interface"
+
+  security_group_ids = [aws_security_group.interface_security_group.id]
+
+  tags = {
+    Name = "${title(replace(each.key, "_", " "))} Interface VPC Endpoint"
+  }
+}
+
+# Bedrock 리전과 리전이 다른 경우 에러 발생
+resource "null_resource" "region_check" {
+  count = local.create_bedrock_endpoints ? 1 : 0
+
+  lifecycle {
+    precondition {
+      condition     = var.bedrock_region == data.aws_region.current.name
+      error_message = "Bedrock is only supported in the same region as the resource region when using private website (Bedrock region: ${var.bedrock_region}, resource region: ${data.aws_region.current.name})."
+    }
+  }
+}
+
+# Bedrock VPC Endpoint
+resource "aws_vpc_endpoint" "bedrock" {
+  count               = local.create_bedrock_endpoints ? 1 : 0
+  vpc_id              = module.vpc.vpc_id
+  service_name        = "com.amazonaws.${data.aws_region.current.name}.bedrock"
+  vpc_endpoint_type   = "Interface"
+  private_dns_enabled = true
+  security_group_ids = [aws_security_group.interface_security_group.id]
+}
+
+# Bedrock Runtime VPC Endpoint
+resource "aws_vpc_endpoint" "bedrock_runtime" {
+  count               = local.create_bedrock_endpoints ? 1 : 0
+  vpc_id              = module.vpc.vpc_id
+  service_name        = "com.amazonaws.${data.aws_region.current.name}.bedrock-runtime"
+  vpc_endpoint_type   = "Interface"
+  private_dns_enabled = true
+  security_group_ids = [aws_security_group.interface_security_group.id]
+}
+
+# ECS VPC Endpoint
+resource "aws_vpc_endpoint" "ecs" {
+  count               = local.create_rag_endpoints ? 1 : 0
+  vpc_id              = module.vpc.vpc_id
+  service_name        = "com.amazonaws.${data.aws_region.current.name}.ecs"
+  vpc_endpoint_type   = "Interface"
+  private_dns_enabled = true
+  security_group_ids = [aws_security_group.interface_security_group.id]
+}
+
+# Batch VPC Endpoint
+resource "aws_vpc_endpoint" "batch" {
+  count               = local.create_rag_endpoints ? 1 : 0
+  vpc_id              = module.vpc.vpc_id
+  service_name        = "com.amazonaws.${data.aws_region.current.name}.batch"
+  vpc_endpoint_type   = "Interface"
+  private_dns_enabled = true
+  security_group_ids = [aws_security_group.interface_security_group.id]
+}
+
+# EC2 VPC Endpoint
+resource "aws_vpc_endpoint" "ec2" {
+  count = local.create_rag_endpoints ? 1 : 0
+
+  vpc_id              = module.vpc.vpc_id
+  service_name        = "com.amazonaws.${data.aws_region.current.name}.ec2"
+  vpc_endpoint_type   = "Interface"
+  private_dns_enabled = true
+  security_group_ids = [aws_security_group.interface_security_group.id]
+}
+
+/**
+ * WAF for rate limit
+ * rate limit은 10분 동안 단일 IP 주소에서 허용되는 최대 요청 수입니다.
+ * IP 주소는 제한 아래로 떨어지면 자동으로 차단이 해제됩니다.
+ */
+resource "aws_wafv2_web_acl" "main" {
+  name        = "WafAppsync"
+  description = "WAFv2 ACL for APPSync"
+  scope       = "REGIONAL"
+
+  default_action {
+    allow {}
+  }
+
+  # Rate limiting rule
+  rule {
+    name     = "LimitRequestsPerIP"
+    priority = 10
+
+    action {
+      block {}
+    }
+
+    statement {
+      rate_based_statement {
+        limit              = var.rate_limit_per_ip
+        aggregate_key_type = "IP"
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "LimitRequestsPerIP"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = true
+    metric_name                = "WebACLMetric"
+    sampled_requests_enabled   = true
+  }
+}
+
+# SSM Parameter 생성
+resource "aws_ssm_parameter" "config" {
+  name  = "AXOG-Shared-Config"
+  type  = "String"
+  value = jsonencode(local.config)
+}
+
+# PowerTools Layer ARN 구성을 위한 locals
+# Can be fixed as much as possible
+locals {
+  python_version = replace(var.python_runtime, ".", "")
+  architecture  = var.lambda_architecture == "x86_64" ? "x86_64" : "arm64"
+
+  powertools_arn = "arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.name}:017000801446:layer:AWSLambdaPowertoolsPythonV3-${local.python_version}-${local.architecture}:${var.powertools_layer_version}"
+}
+
+# Lambda Layer 참조
+# data "aws_lambda_layer_version" "powertools" {
+#   layer_name = "AWSLambdaPowertoolsPythonV3-${var.python_runtime}-${var.lambda_architecture}"
+#   version    = var.powertools_layer_version
+# }
