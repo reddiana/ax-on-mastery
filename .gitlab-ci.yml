@@ -54,7 +54,6 @@ deploy:
     - aws s3 ls
 
     # Frontend CI 및 Linting
-    - npm ci
     - cd ./lib/user-interface/react-app
     - npm ci
     - cd -
