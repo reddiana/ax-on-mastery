@@ -13,27 +13,31 @@ import { useForm } from "../../common/hooks/use-form";
 import { Dispatch, useContext, useState } from "react";
 import { v4 as uuidv4 } from "uuid";
 import {
-  ChatBotConfiguration,
-  FileStorageProvider,
-  ImageFile,
   ChabotInputModality,
+  ChatBotConfiguration,
+  ChatBotFilesBlob,
+  FileStorageProvider,
+  SessionFile,
 } from "./types";
 import { AppContext } from "../../common/app-context";
 import { ApiClient } from "../../common/api-client/api-client";
 import { FileUploader } from "../../common/file-uploader";
 import { Utils } from "../../common/utils";
 
-export interface ImageDialogProps {
+export interface FileDialogProps {
   sessionId: string;
-  visible: boolean;
-  setVisible: (visible: boolean) => void;
+  header: string;
+  maxSize: number;
+  modality: ChabotInputModality;
+  hint: string;
+  allowedTypes: string[];
+  hideDialogs: () => void;
+  cancel: () => void;
   configuration: ChatBotConfiguration;
   setConfiguration: Dispatch<React.SetStateAction<ChatBotConfiguration>>;
 }
 
-const ALLOWED_MIME_TYPES = ["image/png", "image/jpg", "image/jpeg"];
-
-export default function ImageDialog(props: ImageDialogProps) {
+export default function FileDialog(props: FileDialogProps) {
   const appContext = useContext(AppContext);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -50,7 +54,6 @@ export default function ImageDialog(props: ImageDialogProps) {
     },
     validate: (form) => {
       const errors: Record<string, string | string[]> | null = {};
-      console.log(form);
       if (!form.files || form.files.length === 0) {
         errors.files = "Please choose a file";
       }
@@ -68,30 +71,51 @@ export default function ImageDialog(props: ImageDialogProps) {
     setLoading(true);
     const apiClient = new ApiClient(appContext);
 
-    const files: ImageFile[] = (await uploadFiles(
+    const files: SessionFile[] = (await uploadFiles(
       data.files,
       apiClient
-    )) as ImageFile[];
+    )) as SessionFile[];
+
+    const filesBlob: ChatBotFilesBlob = {
+      images: props.configuration?.filesBlob?.images,
+      documents: props.configuration?.filesBlob?.documents,
+      videos: props.configuration?.filesBlob?.videos,
+    };
+    if (props.modality === ChabotInputModality.Image) {
+      filesBlob["images"] = data.files;
+    } else if (props.modality === ChabotInputModality.Document) {
+      filesBlob["documents"] = data.files;
+    } else if (props.modality === ChabotInputModality.Video) {
+      filesBlob["videos"] = data.files;
+    }
 
     props.setConfiguration({
       ...props.configuration,
-      files,
+      [props.modality === ChabotInputModality.Image
+        ? "images"
+        : props.modality === ChabotInputModality.Video
+          ? "videos"
+          : "documents"]: files,
+      filesBlob,
     });
     setFiles([]);
     setLoading(false);
-    props.setVisible(false);
+    if (files.length > 0) {
+      // Empty when there is an error
+      props.hideDialogs();
+    }
   };
 
   const cancelChanges = () => {
     setFiles([]);
+    props.cancel();
     setLoading(false);
-    props.setVisible(false);
+    props.hideDialogs();
   };
 
   const validateFiles = (files: File[]) => {
-    const maxFilesSizeMb = 10;
+    const maxFilesSizeMb = props.maxSize;
     setError(null);
-    // ensure the first file type MIME is images png, jpg, jpeg, gif or svg and less than 5MB only
     if (files.length === 0) return false;
 
     const errors: string[] = [];
@@ -100,10 +124,8 @@ export default function ImageDialog(props: ImageDialogProps) {
         errors.push(`Files size must be less than ${maxFilesSizeMb}MB`);
       }
 
-      if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-        errors.push(
-          `File type must be one of ${ALLOWED_MIME_TYPES.join(", ")}`
-        );
+      if (!props.allowedTypes.includes(file.type)) {
+        errors.push(`File format is not supported.`);
       }
     });
 
@@ -124,7 +146,7 @@ export default function ImageDialog(props: ImageDialogProps) {
         s3Files.push({
           key: `${response}`,
           provider: FileStorageProvider.S3,
-          type: ChabotInputModality.Image,
+          type: props.modality, // File type or input modality
         });
       } catch (error) {
         const errorMessage =
@@ -161,8 +183,8 @@ export default function ImageDialog(props: ImageDialogProps) {
 
   return (
     <Modal
-      onDismiss={() => props.setVisible(false)}
-      visible={props.visible}
+      onDismiss={() => props.hideDialogs()}
+      visible={true}
       footer={
         <Box float="right">
           <SpaceBetween direction="horizontal" size="xs" alignItems="center">
@@ -179,14 +201,14 @@ export default function ImageDialog(props: ImageDialogProps) {
           </SpaceBetween>
         </Box>
       }
-      header="Add images to your message"
+      header={props.header}
     >
       <Form>
         <SpaceBetween size="m">
           <FormField
             label="Upload from device"
             errorText={errors.files}
-            description="You can upload an image to be used for this conversation."
+            description="You can upload a file to be used for this conversation."
           >
             <FileUpload
               onChange={({ detail }) => {
@@ -207,7 +229,7 @@ export default function ImageDialog(props: ImageDialogProps) {
               errorText={error}
               showFileThumbnail
               tokenLimit={3}
-              constraintText=".png, .jpg, .jpeg. Max 10MB."
+              constraintText={props.hint}
             />
           </FormField>
           {loading && (

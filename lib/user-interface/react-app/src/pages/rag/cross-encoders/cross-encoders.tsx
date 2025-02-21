@@ -233,6 +233,7 @@ export default function CrossEncoders() {
                   )}
                   <Button
                     data-testid="create"
+                    data-locator="submit"
                     disabled={submitting}
                     variant="primary"
                     onClick={submitForm}
@@ -251,6 +252,7 @@ export default function CrossEncoders() {
                       errorText={errors.crossEncoderModel}
                     >
                       <Select
+                        data-locator="select-model"
                         disabled={submitting}
                         selectedAriaLabel="Selected"
                         placeholder={t("rag.page.cross-encoders.container.model.cross-encoder-model-placeholder")}
@@ -279,6 +281,7 @@ export default function CrossEncoders() {
                     >
                       <Textarea
                         disabled={submitting}
+                        data-locator="query"
                         value={data.input}
                         onChange={({ detail }) => {
                           onChange({ input: detail.value });
@@ -306,6 +309,7 @@ export default function CrossEncoders() {
                         <Textarea
                           disabled={submitting}
                           value={passage}
+                          data-locator={`passage-${index}`}
                           onChange={({ detail }) => {
                             const newPassages = [...data.passages];
                             newPassages[index] = detail.value;
@@ -316,6 +320,7 @@ export default function CrossEncoders() {
                     ))}
                     <Button
                       disabled={submitting || data.passages.length >= 5}
+                      data-locator="add-passage"
                       onClick={addPassage}
                     >
                       {t("rag.page.cross-encoders.container.passages.add-new-passage")}
@@ -343,14 +348,20 @@ export default function CrossEncoders() {
                 }
               >
                 <SpaceBetween size="l">
-                  {ranking.map((item) => (
+                  {ranking.map((item, index) => (
                     <FormField
+                      data-locator={`passage-result-${index}`}
                       key={item.index}
                       label={`Passage ${
                         item.index + 1
                       } (score: ${item.score.toFixed(4)})`}
                     >
-                      <Textarea rows={5} value={item.passage} readOnly={true} />
+                      <Textarea
+                        data-locator={`passage-result-${index}`}
+                        rows={5}
+                        value={item.passage}
+                        readOnly={true}
+                      />
                     </FormField>
                   ))}
                 </SpaceBetween>

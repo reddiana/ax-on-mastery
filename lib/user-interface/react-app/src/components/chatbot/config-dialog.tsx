@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   Form,
@@ -9,8 +10,8 @@ import {
   Toggle,
 } from "@cloudscape-design/components";
 import { useForm } from "../../common/hooks/use-form";
-import { ChatBotConfiguration } from "./types";
-import { Dispatch } from "react";
+import { ChabotOutputModality, ChatBotConfiguration } from "./types";
+import { Dispatch, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export interface ConfigDialogProps {
@@ -19,6 +20,7 @@ export interface ConfigDialogProps {
   setVisible: (visible: boolean) => void;
   configuration: ChatBotConfiguration;
   setConfiguration: Dispatch<React.SetStateAction<ChatBotConfiguration>>;
+  outputModality: ChabotOutputModality;
 }
 
 interface ChatConfigDialogData {
@@ -32,6 +34,9 @@ interface ChatConfigDialogData {
 
 export default function ConfigDialog(props: ConfigDialogProps) {
   const { t } = useTranslation();
+  const [outputModality, setOutputModality] = useState<ChabotOutputModality>(
+    props.outputModality
+  );
   const { data, onChange, errors, validate } = useForm<ChatConfigDialogData>({
     initialValue: () => {
       const retValue = {
@@ -49,12 +54,16 @@ export default function ConfigDialog(props: ConfigDialogProps) {
       const errors: Record<string, string | string[]> = {};
 
       if (form.temperature < 0 || form.temperature > 1.0) {
-        errors.temperature = t('chatbot.chat.error.temperature-range');
+        errors.temperature = "Temperature must be between 0 and 1.0";
       }
 
       return errors;
     },
   });
+
+  useEffect(() => {
+    setOutputModality(props.outputModality);
+  }, [props.outputModality]);
 
   const saveConfig = () => {
     if (!validate()) return;
@@ -122,68 +131,79 @@ export default function ConfigDialog(props: ConfigDialogProps) {
               {t('chatbot.chat.config.show-metadata')}
             </Toggle>
           </FormField>
-          <FormField
-            label={t('chatbot.chat.config.max-tokens-label')}
-            errorText={errors.maxTokens}
-            description={t('chatbot.chat.config.max-tokens-description')}
-          >
-            <Input
-              type="number"
-              step={1}
-              value={data.maxTokens.toString()}
-              onChange={({ detail: { value } }) => {
-                onChange({ maxTokens: parseInt(value) });
-              }}
-            />
-          </FormField>
-          <FormField
-            label={t('chatbot.chat.config.temperature-label')}
-            errorText={errors.temperature}
-            description={t('chatbot.chat.config.temperature-description')}
-          >
-            <Input
-              type="number"
-              step={0.05}
-              value={data.temperature.toFixed(2)}
-              onChange={({ detail: { value } }) => {
-                let floatVal = parseFloat(value);
-                floatVal = Math.min(1.0, Math.max(0.0, floatVal));
+          {!outputModality && (
+            <Alert>Select a model to view extra configurations</Alert>
+          )}
+          {outputModality === ChabotOutputModality.Text && (
+            <>
+              <FormField
+                label={t('chatbot.chat.config.max-tokens-label')}
+                errorText={errors.maxTokens}
+                description={t('chatbot.chat.config.max-tokens-description')}
+              >
+                <Input
+                  type="number"
+                  step={1}
+                  value={data.maxTokens.toString()}
+                  onChange={({ detail: { value } }) => {
+                    onChange({ maxTokens: parseInt(value) });
+                  }}
+                />
+              </FormField>
+              <FormField
+                label={t('chatbot.chat.config.temperature-label')}
+                errorText={errors.temperature}
+                description={t('chatbot.chat.config.temperature-description')}
+              >
+                <Input
+                  type="number"
+                  step={0.05}
+                  value={data.temperature.toFixed(2)}
+                  onChange={({ detail: { value } }) => {
+                    let floatVal = parseFloat(value);
+                    floatVal = Math.min(1.0, Math.max(0.0, floatVal));
 
-                onChange({ temperature: floatVal });
-              }}
-            />
-          </FormField>
-          <FormField
-            label={t('chatbot.chat.config.top-p-label')}
-            errorText={errors.topP}
-            description={t('chatbot.chat.config.top-p-description')}
-          >
-            <Input
-              type="number"
-              step={0.1}
-              value={data.topP.toFixed(2)}
-              onChange={({ detail: { value } }) => {
-                let floatVal = parseFloat(value);
-                floatVal = Math.min(1.0, Math.max(0.0, floatVal));
+                    onChange({ temperature: floatVal });
+                  }}
+                />
+              </FormField>
+              <FormField
+                label={t('chatbot.chat.config.top-p-label')}
+                errorText={errors.topP}
+                description={t('chatbot.chat.config.top-p-description')}
+              >
+                <Input
+                  type="number"
+                  step={0.1}
+                  value={data.topP.toFixed(2)}
+                  onChange={({ detail: { value } }) => {
+                    let floatVal = parseFloat(value);
+                    floatVal = Math.min(1.0, Math.max(0.0, floatVal));
 
-                onChange({ topP: floatVal });
-              }}
-            />
-          </FormField>
-          <FormField
-            label={t('chatbot.chat.config.seed-label')}
-            errorText={errors.seed}
-            description={t('chatbot.chat.config.seed-description')}
-          >
-            <Input
-              type="number"
-              step={1}
-              value={data.seed.toString()}
-              onChange={({ detail: { value } }) => {
-                onChange({ seed: parseInt(value) });
-              }}
-            />
-          </FormField>
+                    onChange({ topP: floatVal });
+                  }}
+                />
+              </FormField>
+            </>
+          )}
+          {[ChabotOutputModality.Image, ChabotOutputModality.Video].includes(
+            outputModality
+          ) && (
+            <FormField
+              label={t('chatbot.chat.config.seed-label')}
+              errorText={errors.seed}
+              description={t('chatbot.chat.config.seed-description')}
+            >
+              <Input
+                type="number"
+                step={1}
+                value={data.seed.toString()}
+                onChange={({ detail: { value } }) => {
+                  onChange({ seed: parseInt(value) });
+                }}
+              />
+            </FormField>
+          )}
         </SpaceBetween>
       </Form>
     </Modal>

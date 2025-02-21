@@ -48,11 +48,11 @@ logger = Logger()
 
 
 def list_documents(
-    workspace_id: str,
-    document_type: str,
-    last_document_id: str = None,
-    page_size: int = 100,
-    parent_document_id: str = None,
+        workspace_id: str,
+        document_type: str,
+        last_document_id: str = None,
+        page_size: int = 100,
+        parent_document_id: str = None,
 ):
     workspace = genai_core.workspaces.get_workspace(workspace_id)
     if not workspace:
@@ -75,7 +75,7 @@ def list_documents(
         response = documents_table.query(
             IndexName=DOCUMENTS_BY_COMPOUND_KEY_INDEX_NAME,
             KeyConditionExpression="workspace_id = :workspace_id AND "
-            + "begins_with(compound_sort_key, :sort_key_prefix)",
+                                   + "begins_with(compound_sort_key, :sort_key_prefix)",
             ExclusiveStartKey={
                 "workspace_id": workspace_id,
                 "document_id": last_document_id,
@@ -92,7 +92,7 @@ def list_documents(
         response = documents_table.query(
             IndexName=DOCUMENTS_BY_COMPOUND_KEY_INDEX_NAME,
             KeyConditionExpression="workspace_id = :workspace_id AND "
-            + "begins_with(compound_sort_key, :sort_key_prefix)",
+                                   + "begins_with(compound_sort_key, :sort_key_prefix)",
             ExpressionAttributeValues={
                 ":workspace_id": workspace_id,
                 ":sort_key_prefix": sort_key_prefix,
@@ -112,7 +112,7 @@ def list_documents(
 
 
 def set_document_vectors(
-    workspace_id: str, document_id: str, vectors: int, replace: bool
+        workspace_id: str, document_id: str, vectors: int, replace: bool
 ):
     timestamp = _get_timestamp()
 
@@ -129,7 +129,7 @@ def set_document_vectors(
         response = documents_table.update_item(
             Key={"workspace_id": workspace_id, "document_id": document_id},
             UpdateExpression="SET vectors=:vectorsValue, "
-            + "updated_at=:timestampValue",
+                             + "updated_at=:timestampValue",
             ExpressionAttributeValues={
                 ":vectorsValue": vectors,
                 ":timestampValue": timestamp,
@@ -139,7 +139,7 @@ def set_document_vectors(
         response = documents_table.update_item(
             Key={"workspace_id": workspace_id, "document_id": document_id},
             UpdateExpression="ADD vectors :incrementValue SET "
-            + "updated_at=:timestampValue",
+                             + "updated_at=:timestampValue",
             ExpressionAttributeValues={
                 ":incrementValue": vectors,
                 ":timestampValue": timestamp,
@@ -157,7 +157,7 @@ def set_sub_documents(workspace_id: str, document_id: str, sub_documents: int):
     response = documents_table.update_item(
         Key={"workspace_id": workspace_id, "document_id": document_id},
         UpdateExpression="SET sub_documents=:subDocumentsValue, "
-        + "updated_at=:timestampValue",
+                         + "updated_at=:timestampValue",
         ExpressionAttributeValues={
             ":subDocumentsValue": sub_documents,
             ":timestampValue": timestamp,
@@ -189,9 +189,9 @@ def delete_document(workspace_id: str, document_id: str):
         raise genai_core.types.CommonError("Document not found")
 
     if (
-        document["status"] != "processed"
-        and document["status"] != "error"
-        and document["status"] != "enabled"  # rss feed final status
+            document["status"] != "processed"
+            and document["status"] != "error"
+            and document["status"] != "enabled"  # rss feed final status
     ):
         raise genai_core.types.CommonError("Document not ready for deletion")
 
@@ -220,7 +220,7 @@ def get_document_content(workspace_id: str, document_id: str):
 
     content_complement = None
     if genai_core.utils.files.file_exists(
-        PROCESSING_BUCKET_NAME, content_complement_key
+            PROCESSING_BUCKET_NAME, content_complement_key
     ):
         response = s3.Object(PROCESSING_BUCKET_NAME, content_complement_key).get()
         content_complement = response["Body"].read().decode("utf-8")
@@ -257,21 +257,21 @@ def update_subscription_timestamp(workspace_id: str, document_id: str):
 
 
 def create_document(
-    workspace_id: str,
-    document_type: str,
-    document_sub_type: Optional[str] = None,
-    title: Optional[str] = None,
-    path: Optional[str] = None,
-    size_in_bytes: int = 0,
-    sub_documents: int = 0,
-    content: Optional[str] = None,
-    content_complement: Optional[str] = None,
-    **kwargs,
+        workspace_id: str,
+        document_type: str,
+        document_sub_type: Optional[str] = None,
+        title: Optional[str] = None,
+        path: Optional[str] = None,
+        size_in_bytes: int = 0,
+        sub_documents: int = 0,
+        content: Optional[str] = None,
+        content_complement: Optional[str] = None,
+        **kwargs,
 ):
     timestamp = _get_timestamp()
     workspace = genai_core.workspaces.get_workspace(workspace_id)
     if not workspace:
-        return None
+        raise genai_core.types.CommonError("Workspace not found")
 
     document = None
     unique_path_document = document_type in ["file", "website", "rssfeed"]
@@ -279,7 +279,7 @@ def create_document(
         response = documents_table.query(
             IndexName=DOCUMENTS_BY_COMPOUND_KEY_INDEX_NAME,
             KeyConditionExpression="workspace_id=:workspaceValue AND "
-            + "compound_sort_key=:compoundKeyValue",
+                                   + "compound_sort_key=:compoundKeyValue",
             ExpressionAttributeValues={
                 ":workspaceValue": workspace_id,
                 ":compoundKeyValue": f"{document_type}/{path}",
@@ -304,8 +304,8 @@ def create_document(
                 "document_id": document_id,
             },
             UpdateExpression="SET compound_sort_key=:compoundKeyValue, "
-            + "#status=:statusValue, size_in_bytes=:sizeValue, "
-            + "vectors=:vectorsValue, updated_at=:timestampValue",
+                             + "#status=:statusValue, size_in_bytes=:sizeValue, "
+                             + "vectors=:vectorsValue, updated_at=:timestampValue",
             ExpressionAttributeNames={"#status": "status"},
             ExpressionAttributeValues={
                 ":compoundKeyValue": f"{document_type}/{path}",
@@ -352,8 +352,8 @@ def create_document(
     response = workspaces_table.update_item(
         Key={"workspace_id": workspace_id, "object_type": WORKSPACE_OBJECT_TYPE},
         UpdateExpression="ADD size_in_bytes :incrementValue, "
-        + "documents :documentsIncrementValue, "
-        + "vectors :vectorsIncrementValue SET updated_at=:timestampValue",
+                         + "documents :documentsIncrementValue, "
+                         + "vectors :vectorsIncrementValue SET updated_at=:timestampValue",
         ExpressionAttributeValues={
             ":incrementValue": size_diff,
             ":documentsIncrementValue": documents_diff,
@@ -395,6 +395,14 @@ def create_document(
 
 def update_document(workspace_id: str, document_id: str, document_type: str, **kwargs):
     timestamp = _get_timestamp()
+    workspace = genai_core.workspaces.get_workspace(workspace_id)
+    if not workspace:
+        raise genai_core.types.CommonError("Workspace not found")
+
+    rss_document = get_document(workspace_id, document_id)
+    if not rss_document:
+        raise genai_core.types.CommonError("Document not found")
+
     if document_type == "rssfeed":
         if "limit" in kwargs and "follow_links" in kwargs:
             follow_links = kwargs["follow_links"]
@@ -403,7 +411,7 @@ def update_document(workspace_id: str, document_id: str, document_type: str, **k
             response = documents_table.update_item(
                 Key={"workspace_id": workspace_id, "document_id": document_id},
                 UpdateExpression="SET #crawler_properties=:crawler_properties, "
-                + "updated_at=:timestampValue",
+                                 + "updated_at=:timestampValue",
                 ExpressionAttributeNames={"#crawler_properties": "crawler_properties"},
                 ExpressionAttributeValues={
                     ":crawler_properties": {
@@ -427,10 +435,10 @@ def _get_timestamp():
 
 
 def _process_document_kendra(
-    workspace: dict,
-    document: dict,
-    content: Optional[str] = None,
-    content_complement: Optional[str] = None,
+        workspace: dict,
+        document: dict,
+        content: Optional[str] = None,
+        content_complement: Optional[str] = None,
 ):
     workspace_id = workspace["workspace_id"]
     document_id = document["document_id"]
@@ -472,11 +480,11 @@ def _process_document_kendra(
 
 
 def _process_document(
-    workspace: dict,
-    document: dict,
-    content: Optional[str] = None,
-    content_complement: Optional[str] = None,
-    **kwargs,
+        workspace: dict,
+        document: dict,
+        content: Optional[str] = None,
+        content_complement: Optional[str] = None,
+        **kwargs,
 ):
     workspace_id = workspace["workspace_id"]
     document_id = document["document_id"]
@@ -588,11 +596,11 @@ def _process_document(
 
 
 def _upload_document_content(
-    workspace_id: str,
-    document_id: str,
-    document_type: str,
-    content: Optional[str] = None,
-    content_complement: Optional[str] = None,
+        workspace_id: str,
+        document_id: str,
+        document_type: str,
+        content: Optional[str] = None,
+        content_complement: Optional[str] = None,
 ):
     if document_type == "text":
         s3.Object(
@@ -634,8 +642,8 @@ def ingest_rss_feeds():
 
 
 def _trigger_rss_feed_ingestor(
-    workspace_id: str,
-    document_id: str,
+        workspace_id: str,
+        document_id: str,
 ):
     try:
         response = lambda_client.invoke(
@@ -654,24 +662,24 @@ def _trigger_rss_feed_ingestor(
 
 
 def _toggle_document_subscription(
-    workspace_id: str,
-    document_id: str,
-    enable: bool,
+        workspace_id: str,
+        document_id: str,
+        enable: bool,
 ):
     subscription_status = "enabled" if enable else "disabled"
     set_status(workspace_id, document_id, subscription_status)
 
 
 def enable_document_subscription(
-    workspace_id: str,
-    document_id: str,
+        workspace_id: str,
+        document_id: str,
 ):
     _toggle_document_subscription(workspace_id, document_id, True)
 
 
 def disable_document_subscription(
-    workspace_id: str,
-    document_id: str,
+        workspace_id: str,
+        document_id: str,
 ):
     _toggle_document_subscription(workspace_id, document_id, False)
 
@@ -749,28 +757,28 @@ def batch_crawl_websites():
 
             follow_links = True
             if (
-                properties
-                and properties["M"]
-                and properties["M"]["follow_links"]
-                and properties["M"]["follow_links"]["BOOL"] == False
+                    properties
+                    and properties["M"]
+                    and properties["M"]["follow_links"]
+                    and properties["M"]["follow_links"]["BOOL"] == False
             ):
                 follow_links = False
 
             limit = 250
             if (
-                properties
-                and properties["M"]
-                and properties["M"]["limit"]
-                and properties["M"]["limit"]["N"]
+                    properties
+                    and properties["M"]
+                    and properties["M"]["limit"]
+                    and properties["M"]["limit"]["N"]
             ):
                 limit = int(post["crawler_properties"]["M"]["limit"]["N"])
 
             content_types = []
             if (
-                properties
-                and properties["M"]
-                and properties["M"]["content_types"]
-                and properties["M"]["content_types"]["L"]
+                    properties
+                    and properties["M"]
+                    and properties["M"]["content_types"]
+                    and properties["M"]["content_types"]["L"]
             ):
                 for type in post["crawler_properties"]["M"]["content_types"]["L"]:
                     content_types.append(type["S"])

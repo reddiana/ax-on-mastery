@@ -376,7 +376,9 @@ async function processCreateOptions(options: any): Promise<void> {
     {
       type: "confirm",
       name: "guardrailsEnable",
-      message: "Do you want to enable Bedrock Guardrails",
+      message:
+        "Do you want to enable Bedrock Guardrails? This is a recommended feature to build responsible AI applications." +
+        " (Supported by all models except Idefics via SageMaker. If enabled, streaming will only work with Bedrock)",
       initial: options.guardrailsEnable ?? false,
     },
     {

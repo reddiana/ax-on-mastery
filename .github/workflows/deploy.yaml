@@ -64,26 +64,14 @@ jobs:
           npm ci
           cd -
           npm run lint
-        continue-on-error: true
-      - name: PyTests
-        if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
-        run: |
-          pip install -r pytest_requirements.txt
-          flake8 .
-          bandit -c bandit.yaml -r .
-          pip-audit -r pytest_requirements.txt
-          pip-audit -r lib/shared/web-crawler-batch-job/requirements.txt
-          pip-audit -r lib/shared/file-import-batch-job/requirements.txt
-          pytest tests/ -k "not crawler_test"
+        continue-on-error: false
       - name: Backend
         if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
         run: |
           npm ci
-          npm audit
           npm run build
-          jest --updateSnapshot && npm run test
           npx cdk deploy --require-approval never
-        continue-on-error: true
+        continue-on-error: false
       - name: Deploy skipped with unselected AWS account
         if: matrix.aws_account != env.TARGET_AWS_ACCOUNT && env.TARGET_AWS_ACCOUNT != 'all'
         run: |

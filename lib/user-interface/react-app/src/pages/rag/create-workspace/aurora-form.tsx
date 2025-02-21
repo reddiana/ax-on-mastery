@@ -49,6 +49,7 @@ export default function AuroraForm(props: AuroraFormProps) {
         <FormField label={t("rag.page.create-workspace.form.common.workspace-name.label")} errorText={props.errors.name}>
           <Input
             placeholder={t("rag.page.create-workspace.form.common.workspace-name.placeholder")}
+            data-locator="name"
             disabled={props.submitting}
             value={props.data.name}
             onChange={({ detail: { value } }) =>

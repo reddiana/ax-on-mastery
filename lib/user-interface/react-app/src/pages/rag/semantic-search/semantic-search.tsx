@@ -228,7 +228,11 @@ export default function SemanticSearch() {
                   {submitting && (
                     <StatusIndicator type="loading">Loading</StatusIndicator>
                   )}
-                  <Button variant="primary" onClick={onSearch}>
+                  <Button
+                    variant="primary"
+                    data-locator="submit"
+                    onClick={onSearch}
+                  >
                     {t("rag.page.semantic-search.button.search")}
                   </Button>
                 </SpaceBetween>
@@ -250,6 +254,7 @@ export default function SemanticSearch() {
                   <SpaceBetween size="l">
                     <FormField label={t("rag.page.semantic-search.workspace-select.title")} errorText={errors.workspace}>
                       <Select
+                        data-locator="select-workspace"
                         loadingText={t("rag.page.semantic-search.workspace-select.loading-workspaces")}
                         statusType={workspacesLoadingStatus}
                         placeholder={t("rag.page.semantic-search.workspace-select.placeholder")}
@@ -268,6 +273,7 @@ export default function SemanticSearch() {
                     </FormField>
                     <FormField label={t("rag.page.semantic-search.query-text.title")} errorText={errors.query}>
                       <Textarea
+                        data-locator="query"
                         value={data.query}
                         onChange={({ detail: { value } }) =>
                           onChange({ query: value })
@@ -282,7 +288,9 @@ export default function SemanticSearch() {
               <>
                 {searchResult.items.length === 0 && (
                   <Container>
-                    <Header variant="h3">{t("rag.page.semantic-search.query-result.no-result-found")}</Header>
+                    <Header variant="h3" data-locator="no-result">
+                      {t("rag.page.semantic-search.query-result.no-result-found")}
+                    </Header>
                   </Container>
                 )}
                 {searchResult.items.length > 0 && <Tabs tabs={tabs} />}

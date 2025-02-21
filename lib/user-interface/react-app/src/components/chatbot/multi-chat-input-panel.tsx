@@ -1,16 +1,14 @@
 import {
-  Button,
   SpaceBetween,
-  Container,
-  Spinner,
-  Icon,
+  PromptInput,
+  ButtonGroup,
+  Box,
+  ButtonGroupProps,
 } from "@cloudscape-design/components";
 import { useEffect, useState } from "react";
 import SpeechRecognition, {
   useSpeechRecognition,
 } from "react-speech-recognition";
-import TextareaAutosize from "react-textarea-autosize";
-import styles from "../../styles/chat.module.scss";
 import { useTranslation } from "react-i18next";
 
 export interface MultiChatInputPanelProps {
@@ -47,8 +45,8 @@ export default function MultiChatInputPanel(props: MultiChatInputPanelProps) {
       const isScrollToTheEnd =
         Math.abs(
           window.innerHeight +
-            window.scrollY -
-            document.documentElement.scrollHeight
+          window.scrollY -
+          document.documentElement.scrollHeight
         ) <= 10;
 
       if (!isScrollToTheEnd) {
@@ -65,72 +63,63 @@ export default function MultiChatInputPanel(props: MultiChatInputPanelProps) {
     };
   }, []);
 
+  const secondaryActions: ButtonGroupProps.ItemOrGroup[] = [
+    {
+      type: "icon-button",
+      id: "record",
+      iconName: listening ? "microphone-off" : "microphone",
+      text: "Record",
+      disabled: props.running || !browserSupportsSpeechRecognition,
+    },
+  ];
+
   return (
     <SpaceBetween direction="vertical" size="xs">
       <div
         style={{ display: "flex", justifyContent: "end", paddingRight: "4px" }}
       ></div>
-      <Container>
-        <div className={styles.input_textarea_container}>
-          <span>
-            {browserSupportsSpeechRecognition ? (
-              <Button
-                iconName={listening ? "microphone-off" : "microphone"}
+      <div>
+        <PromptInput
+          data-locator="prompt-input"
+          value={value}
+          placeholder={
+            listening
+              ? `${t('chatbot.multichat.textarea-listening')}`
+              : props.running
+                ? "Generating a response"
+                : `${t('chatbot.multichat.textarea-placeholder')}`
+          }
+          maxRows={6}
+          minRows={1}
+          autoFocus={true}
+          disabled={props.running || !props.enabled}
+          onChange={({ detail }) => setValue(detail.value)}
+          onAction={() => {
+            props.onSendMessage(value);
+            setValue("");
+          }}
+          actionButtonIconName="send"
+          actionButtonAriaLabel="Send"
+          disableSecondaryActionsPaddings
+          secondaryActions={
+            <Box padding={{ left: "xxs", top: "xs" }}>
+              <ButtonGroup
+                ariaLabel="Chat actions"
+                items={secondaryActions}
                 variant="icon"
-                onClick={() =>
-                  listening
-                    ? SpeechRecognition.stopListening()
-                    : SpeechRecognition.startListening()
-                }
+                onItemClick={(item) => {
+                  if (item.detail.id === "record") {
+                    listening
+                      ? SpeechRecognition.stopListening()
+                      : SpeechRecognition.startListening();
+                  }
+                }}
               />
-            ) : (
-              <Icon name="microphone-off" variant="disabled" />
-            )}
-          </span>
-
-          <TextareaAutosize
-            className={styles.input_textarea}
-            style={{ width: "100%" }}
-            maxRows={6}
-            minRows={1}
-            maxLength={10000}
-            spellCheck={true}
-            autoFocus
-            onChange={(e) => setValue(e.target.value)}
-            onKeyDown={(e) => {
-              if (!props.enabled) return;
-              if (e.key == "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                props.onSendMessage(value);
-                setValue("");
-              }
-            }}
-            value={value}
-            placeholder={listening ? `${t('chatbot.multichat.textarea-listening')}` : `${t('chatbot.multichat.textarea-placeholder')}`}
-          />
-          <div style={{ marginLeft: "8px" }}>
-            <Button
-              disabled={!props.enabled || value.trim().length === 0}
-              onClick={() => {
-                props.onSendMessage(value);
-                setValue("");
-              }}
-              iconAlign="right"
-              iconName={!props.running ? "angle-right-double" : undefined}
-              variant="primary"
-            >
-              {props.running ? (
-                <>
-                  Loading&nbsp;&nbsp;
-                  <Spinner />
-                </>
-              ) : (
-                "Send"
-              )}
-            </Button>
-          </div>
-        </div>
-      </Container>
+            </Box>
+          }
+          disableActionButton={!props.enabled || value.trim().length === 0}
+        />
+      </div>
     </SpaceBetween>
   );
 }

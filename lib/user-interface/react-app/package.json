@@ -15,9 +15,11 @@
   },
   "dependencies": {
     "@aws-amplify/ui-react": "^5.3.3",
+    "@cloudscape-design/chat-components": "1.0.17",
+    "@cloudscape-design/component-toolkit": "1.0.0-beta.80",
     "@cloudscape-design/components": "^3.0.892",
-    "@cloudscape-design/design-tokens": "^3.0.36",
-    "@cloudscape-design/global-styles": "^1.0.27",
+    "@cloudscape-design/design-tokens": "3.0.51",
+    "@cloudscape-design/global-styles": "1.0.33",
     "@fortawesome/fontawesome-svg-core": "^6.4.2",
     "@fortawesome/free-solid-svg-icons": "^6.4.2",
     "@fortawesome/react-fontawesome": "^0.2.0",
@@ -36,7 +38,7 @@
     "react-use-websocket": "^4.5.0",
     "regenerator-runtime": "^0.14.0",
     "remark-gfm": "^4.0.0",
-    "uuid": "^11.0.5"
+    "uuid": "^11.1.0"
   },
   "devDependencies": {
     "@babel/core": "^7.26.9",
@@ -51,7 +53,7 @@
     "@types/react": "^18.2.15",
     "@types/react-dom": "^18.2.7",
     "@types/react-speech-recognition": "^3.9.2",
-    "@types/uuid": "^9.0.8",
+    "@types/uuid": "^10.0.0",
     "@types/zen-observable": "^0.8.5",
     "@typescript-eslint/eslint-plugin": "^6.0.0",
     "@typescript-eslint/parser": "^6.0.0",
@@ -68,7 +70,7 @@
     "sass": "^1.65.1",
     "typescript": "^5.0.2",
     "vinyl-fs": "^4.0.0",
-    "vite": "^6.1.0",
+    "vite": "^6.1.1",
     "zen-observable": "^0.10.0"
   },
   "overrides": {

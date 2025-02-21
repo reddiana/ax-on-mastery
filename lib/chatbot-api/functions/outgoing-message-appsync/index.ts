@@ -27,26 +27,42 @@ const recordHandler = async (record: SQSRecord): Promise<void> => {
 
     const req = JSON.parse(item.Message);
     logger.debug("Processed message", req);
+    const userPoolId = process.env.COGNITO_USER_POOL_ID;
+    if (!userPoolId) {
+      throw new Error("COGNITO_USER_POOL_ID environment variable is not set");
+    }
+
+    if (req.action === "final_response") {
+      const userGroups = req.userGroups;
+      if (
+        !(
+          userGroups.includes("admin") || userGroups.includes("workspace_admin")
+        )
+      ) {
+        delete item.Message.metadata;
+      }
+    }
+
     /***
      * Payload format
-     * 
-      payload: str = record.body
-      message: dict = json.loads(payload)
-      detail: dict = json.loads(message["Message"])
-      logger.info(detail)
-      user_id = detail["userId"]
-    */
+     *
+     payload: str = record.body
+     message: dict = json.loads(payload)
+     detail: dict = json.loads(message["Message"])
+     logger.info(detail)
+     user_id = detail["userId"]
+     */
 
     const query = /* GraphQL */ `
         mutation Mutation {
-          publishResponse (data: ${JSON.stringify(item.Message)}, sessionId: "${
-            req.data.sessionId
-          }", userId: "${req.userId}") {
+            publishResponse (data: ${JSON.stringify(item.Message)}, sessionId: "${
+              req.data.sessionId
+            }", userId: "${req.userId}") {
             data
             sessionId
-            userId
-          }
-        }
+                userId
+                }
+                }
     `;
     //logger.info(query);
     const subsegment = segment?.addNewSubsegment("AppSync - Publish Response");

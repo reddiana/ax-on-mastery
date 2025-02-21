@@ -1,6 +1,6 @@
 import BaseAppLayout from "../../../components/base-app-layout";
 import MultiChat from "../../../components/chatbot/multi-chat";
-import { Header, HelpPanel } from "@cloudscape-design/components";
+import { Container, Header, HelpPanel } from "@cloudscape-design/components";
 import { Link } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 
@@ -31,7 +31,11 @@ export default function MultiChatPlayground() {
           </p>
         </HelpPanel>
       }
-      content={<MultiChat />}
+      content={
+        <Container>
+          <MultiChat />
+        </Container>
+      }
     />
   );
 }
