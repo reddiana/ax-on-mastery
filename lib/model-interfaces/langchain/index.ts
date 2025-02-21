@@ -93,7 +93,7 @@ export class LangChainInterface extends Construct {
     const requestHandlerAlias = new lambda.Alias(this, "RequestHandlerAlias", {
       aliasName: "Prod",
       version: requestHandler.currentVersion,
-      provisionedConcurrentExecutions: 10,
+      provisionedConcurrentExecutions: 5,
     });
     if (props.config.bedrock?.enabled) {
       requestHandler.addToRolePolicy(

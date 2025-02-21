@@ -6,6 +6,7 @@ MAX_STR_INPUT_LENGTH = 1000000
 # SAFE_STR_REGEX = r"^[A-Za-z0-9-_. ]*$"
 # (2025-02-12) KSH: Support Unicode characters in the input text.
 # SAFE_STR_REGEX = r"^[\w\-. ]*$"
+# SAFE_STR_REGEX = r"^[가-힣A-Za-z0-9-_.:/]*$"
 SAFE_STR_REGEX = r"^[\w\u0020-\u9fff-_.:/]*$"
 SAFE_PROMPT_STR_REGEX = r"^[A-Za-z0-9-_., !?]*$"  # Allow for punctuation
 SAFE_HTTP_STR_REGEX = r"^[A-Za-z0-9-_.:/]*$"

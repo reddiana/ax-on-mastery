@@ -141,7 +141,7 @@ export class ApiResolvers extends Construct {
       {
         aliasName: "Prod",
         version: appSyncLambdaResolver.currentVersion,
-        provisionedConcurrentExecutions: 10,
+        provisionedConcurrentExecutions: 5,
       }
     );
 

@@ -1,9 +1,9 @@
 {
   "id": "/",
   "start_url": "/",
-  "name": "AWS GenAI Chatbot for Enhanced Cloud",
-  "short_name": "GenAI Chatbot",
-  "description": "AWS Multi LLM ChatBot Sample",
+  "name": "AX on General",
+  "short_name": "AX on Genral with AWS",
+  "description": "AX on Genral with AWS for Samsung sDS",
   "theme_color": "#000000",
   "background_color": "#ffffff",
   "display": "standalone",

@@ -3,6 +3,7 @@ import * as appsync from "aws-cdk-lib/aws-appsync";
 import {
   Code,
   Function as LambdaFunction,
+  Alias,
   LayerVersion,
   LoggingFormat,
   Tracing,
@@ -68,7 +69,7 @@ export class RealtimeResolvers extends Construct {
     const resolverFunctionAlias = new Alias(this, "ResolverFunctionAlias", {
       aliasName: "Prod",
       version: resolverFunction.currentVersion,
-      provisionedConcurrentExecutions: 10,
+      provisionedConcurrentExecutions: 5,
     });
 
     const outgoingMessageHandler = new NodejsFunction(
@@ -103,7 +104,7 @@ export class RealtimeResolvers extends Construct {
       {
         aliasName: "Prod",
         version: outgoingMessageHandler.currentVersion,
-        provisionedConcurrentExecutions: 10,
+        provisionedConcurrentExecutions: 5,
       }
     );
     outgoingMessageHandlerAlias.addEventSource(new SqsEventSource(props.queue));
