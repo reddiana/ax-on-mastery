@@ -12,6 +12,9 @@ export default defineConfig({
     // Prevents replacing global in the import strings.
     global: isDev ? {} : "global",
   },
+  build: {
+    minify: false
+  },
   plugins: [
     isDev && {
       name: "aws-exports",
