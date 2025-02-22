@@ -43,11 +43,6 @@ export default function NavigationPanel() {
             },
             {
               type: "link",
-              text: `${t('navigation-panel.ir-playground')}`,
-              href: "/chatbot/ir",
-            },
-            {
-              type: "link",
               text: `${t('navigation-panel.sessions')}`,
               href: "/chatbot/sessions",
             },

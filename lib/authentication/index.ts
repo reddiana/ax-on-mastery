@@ -20,17 +20,25 @@ export class Authentication extends Construct {
     super(scope, id);
 
     const userPool = new cognito.UserPool(this, "UserPool", {
+      selfSignUpEnabled: true,
+      signInAliases: {
+        email: true,
+      },
+      autoVerify: { email: true, phone: true },
+      standardAttributes: {
+        email: {
+          required: true,
+          mutable: true,
+        },
+        // 필요한 경우 다른 표준 속성 추가
+      },
+      mfa: cognito.Mfa.OPTIONAL,
+      accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
+      advancedSecurityMode: cognito.AdvancedSecurityMode.ENFORCED,
       removalPolicy:
         config.retainOnDelete === true
           ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
           : cdk.RemovalPolicy.DESTROY,
-      selfSignUpEnabled: true,
-      mfa: cognito.Mfa.OPTIONAL,
-      advancedSecurityMode: cognito.AdvancedSecurityMode.ENFORCED,
-      autoVerify: { email: true, phone: true },
-      signInAliases: {
-        email: true,
-      },
     });
 
     new cognito.CfnUserPoolGroup(this, "AdminGroup", {

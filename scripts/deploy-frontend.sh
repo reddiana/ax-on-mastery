@@ -13,12 +13,17 @@ if [ "$BUILD_UI" == "true" ]; then
   npm run build
 else
   echo "BUILD_UI is not set. Skipping UI rebuild but checking the existence of dist directory..."
-  # If dist directory does not exist, then exit.
-  if [ ! -d "dist" ]; then
-    echo "Set with BUILD_UI false but dist directory does not exist. Exiting..."
-    exit 1
-  else
-    echo "dist directory exists. Skipping UI rebuild..."
+#  # If dist directory does not exist, then exit.
+#  if [ ! -d "dist" ]; then
+#    echo "Set with BUILD_UI false but dist directory does not exist. Exiting..."
+#    exit 1
+#  else
+#    echo "dist directory exists. Skipping UI rebuild..."
+#  fi
+  # If dist directory exists, then delete it.
+  if [ -d "dist" ]; then
+    echo "dist directory exists. Deleting dist directory..."
+    rm -rf dist
   fi
 fi
 

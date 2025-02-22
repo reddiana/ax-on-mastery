@@ -4,8 +4,9 @@ set -e
 
 # Get the user interface website domain name with CloudFormation name"AxOnGeneralStack".
 WEBSITE_URL=$(aws cloudformation describe-stacks --stack-name AxOnGeneralStack --query "Stacks[0].Outputs[?starts_with(OutputKey, 'UserInterfacePublicWebsiteUserInterfaceDomainName')].OutputValue" --output text) || exit
-echo "Website URL: $WEBSITE_URL"
+echo "Website URL for aws-exports.json: $WEBSITE_URL/aws-exports.json"
 
 # Download the file and save it to the specified directory, overwriting if it exists.
-curl -o lib/user-interface/react-app/public/aws-exports.json "${WEBSITE_URL}"/aws-exports.json
+#curl -fsSL -H "Cache-Control: no-cache" "${WEBSITE_URL}"/aws-exports.json --output lib/user-interface/react-app/public/aws-exports.json || echo "Failed to download aws-exports.json. {$?}"
+curl -fsSL -H "Cache-Control: no-cache" -H "Pragma: no-cache" "${WEBSITE_URL}"/aws-exports.json -w "%{http_code}\n" --output lib/user-interface/react-app/public/aws-exports.json || echo "Failed to download aws-exports.json. {$?}"
 
