@@ -383,7 +383,7 @@ exports[`snapshot test with CMK 1`] = `
         ],
         "MfaConfiguration": "OPTIONAL",
         "SmsConfiguration": {
-          "ExternalId": "prefixGenAIChatBotStackAuthenticationUserPoolAD499457",
+          "ExternalId": "prefixAxOnGeneralStackAuthenticationUserPoolAD499457",
           "SnsCallerArn": {
             "Fn::GetAtt": [
               "AuthenticationUserPoolsmsRole5227CBC5",
@@ -463,7 +463,7 @@ exports[`snapshot test with CMK 1`] = `
               "Action": "sts:AssumeRole",
               "Condition": {
                 "StringEquals": {
-                  "sts:ExternalId": "prefixGenAIChatBotStackAuthenticationUserPoolAD499457",
+                  "sts:ExternalId": "prefixAxOnGeneralStackAuthenticationUserPoolAD499457",
                 },
               },
               "Effect": "Allow",
@@ -2896,7 +2896,7 @@ schema {
       },
       "Type": "AWS::SQS::QueuePolicy",
     },
-    "ChatBotApiRealtimeOutgoingMessagesQueueprefixGenAIChatBotStackChatBotApiRealtimeMessagesTopic54DE4F2916CB8B27": {
+    "ChatBotApiRealtimeOutgoingMessagesQueueprefixAxOnGeneralStackChatBotApiRealtimeMessagesTopic54DE4F2916CB8B27": {
       "DependsOn": [
         "ChatBotApiRealtimeOutgoingMessagesQueuePolicy1CF29958",
       ],
@@ -3016,7 +3016,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackChatBotApiRealtimeResolverslambdaresolver6C8033F2",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackChatBotApiRealtimeResolverslambdaresolver6C8033F2",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -3274,7 +3274,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackChatBotApiRealtimeResolversoutgoingmessagehandlerC2455B4B",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackChatBotApiRealtimeResolversoutgoingmessagehandlerC2455B4B",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -3440,7 +3440,7 @@ schema {
       },
       "Type": "AWS::IAM::Policy",
     },
-    "ChatBotApiRealtimeResolversoutgoingmessagehandlerSqsEventSourceprefixGenAIChatBotStackChatBotApiRealtimeOutgoingMessagesQueue8BF14368786C9FC8": {
+    "ChatBotApiRealtimeResolversoutgoingmessagehandlerSqsEventSourceprefixAxOnGeneralStackChatBotApiRealtimeOutgoingMessagesQueue8BF14368786C9FC8": {
       "DependsOn": [
         "SharedVPCprivateSubnet1DefaultRoute608F3753",
         "SharedVPCprivateSubnet1RouteTableAssociation83D920FA",
@@ -3464,7 +3464,7 @@ schema {
     },
     "ChatBotApiRestApiApiSecurityGroupC0E40B67": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/ChatBotApi/RestApi/ApiSecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/ChatBotApi/RestApi/ApiSecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -4383,7 +4383,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "Description": "Part of the policies for prefixGenAIChatBotStack/ChatBotApi/RestApi/GraphQLApiHandler/ServiceRole",
+        "Description": "Part of the policies for prefixAxOnGeneralStack/ChatBotApi/RestApi/GraphQLApiHandler/ServiceRole",
         "Path": "/",
         "PolicyDocument": {
           "Statement": [
@@ -5380,7 +5380,7 @@ schema {
       },
       "Type": "AWS::SQS::QueuePolicy",
     },
-    "IdeficsInterfaceIdeficsIngestionQueueprefixGenAIChatBotStackChatBotApiRealtimeMessagesTopic54DE4F2921FDE5DC": {
+    "IdeficsInterfaceIdeficsIngestionQueueprefixAxOnGeneralStackChatBotApiRealtimeMessagesTopic54DE4F2921FDE5DC": {
       "DependsOn": [
         "IdeficsInterfaceIdeficsIngestionQueuePolicy87BD70F2",
       ],
@@ -5575,7 +5575,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackIdeficsInterfaceMultiModalInterfaceRequestHandlerA4DEA07C",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackIdeficsInterfaceMultiModalInterfaceRequestHandlerA4DEA07C",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -5870,7 +5870,7 @@ schema {
       },
       "Type": "AWS::IAM::Policy",
     },
-    "IdeficsInterfaceMultiModalInterfaceRequestHandlerSqsEventSourceprefixGenAIChatBotStackIdeficsInterfaceIdeficsIngestionQueue1E1C820B63A51D8E": {
+    "IdeficsInterfaceMultiModalInterfaceRequestHandlerSqsEventSourceprefixAxOnGeneralStackIdeficsInterfaceIdeficsIngestionQueue1E1C820B63A51D8E": {
       "DependsOn": [
         "SharedVPCprivateSubnet1DefaultRoute608F3753",
         "SharedVPCprivateSubnet1RouteTableAssociation83D920FA",
@@ -6168,7 +6168,7 @@ schema {
       },
       "Type": "AWS::SQS::QueuePolicy",
     },
-    "LangchainInterfaceLangChainIngestionQueueprefixGenAIChatBotStackChatBotApiRealtimeMessagesTopic54DE4F29BBD4A77A": {
+    "LangchainInterfaceLangChainIngestionQueueprefixAxOnGeneralStackChatBotApiRealtimeMessagesTopic54DE4F29BBD4A77A": {
       "DependsOn": [
         "LangchainInterfaceLangChainIngestionQueuePolicy53CA25BD",
       ],
@@ -6394,7 +6394,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackLangchainInterfaceRequestHandler1104E0FC",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackLangchainInterfaceRequestHandler1104E0FC",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -6918,7 +6918,7 @@ schema {
       },
       "Type": "AWS::IAM::Policy",
     },
-    "LangchainInterfaceRequestHandlerSqsEventSourceprefixGenAIChatBotStackLangchainInterfaceLangChainIngestionQueueD009169FE168C1C5": {
+    "LangchainInterfaceRequestHandlerSqsEventSourceprefixAxOnGeneralStackLangchainInterfaceLangChainIngestionQueueD009169FE168C1C5": {
       "DependsOn": [
         "SharedVPCprivateSubnet1DefaultRoute608F3753",
         "SharedVPCprivateSubnet1RouteTableAssociation83D920FA",
@@ -7479,133 +7479,133 @@ schema {
       "DeletionPolicy": "Delete",
       "Properties": {
         "Parameters": {
-          "referencetoprefixGenAIChatBotStackAuthenticationUserPool28D00D89Ref": {
+          "referencetoprefixAxOnGeneralStackAuthenticationUserPool28D00D89Ref": {
             "Ref": "AuthenticationUserPool28698864",
           },
-          "referencetoprefixGenAIChatBotStackAuthenticationUserPoolUserPoolClientE65D4656Ref": {
+          "referencetoprefixAxOnGeneralStackAuthenticationUserPoolUserPoolClientE65D4656Ref": {
             "Ref": "AuthenticationUserPoolUserPoolClient8AE1704E",
           },
-          "referencetoprefixGenAIChatBotStackChatBotApiAppDynamoDBTablesApplicationsTable7875DBBCRef": {
+          "referencetoprefixAxOnGeneralStackChatBotApiAppDynamoDBTablesApplicationsTable7875DBBCRef": {
             "Ref": "ChatBotApiAppDynamoDBTablesApplicationsTableDE001556",
           },
-          "referencetoprefixGenAIChatBotStackChatBotApiChatBucketsFilesBucket7B7E6DAARef": {
+          "referencetoprefixAxOnGeneralStackChatBotApiChatBucketsFilesBucket7B7E6DAARef": {
             "Ref": "ChatBotApiChatBucketsFilesBucket1D4E273A",
           },
-          "referencetoprefixGenAIChatBotStackChatBotApiChatDynamoDBTablesSessionsTable599B2069Ref": {
+          "referencetoprefixAxOnGeneralStackChatBotApiChatDynamoDBTablesSessionsTable599B2069Ref": {
             "Ref": "ChatBotApiChatDynamoDBTablesSessionsTable92B891E3",
           },
-          "referencetoprefixGenAIChatBotStackChatBotApiChatbotApi4C7BE22AApiId": {
+          "referencetoprefixAxOnGeneralStackChatBotApiChatbotApi4C7BE22AApiId": {
             "Fn::GetAtt": [
               "ChatBotApiChatbotApiBABF9B87",
               "ApiId",
             ],
           },
-          "referencetoprefixGenAIChatBotStackChatBotApiRealtimeOutgoingMessagesDLQ2E7C9117QueueName": {
+          "referencetoprefixAxOnGeneralStackChatBotApiRealtimeOutgoingMessagesDLQ2E7C9117QueueName": {
             "Fn::GetAtt": [
               "ChatBotApiRealtimeOutgoingMessagesDLQ07751960",
               "QueueName",
             ],
           },
-          "referencetoprefixGenAIChatBotStackChatBotApiRealtimeOutgoingMessagesDLQ2E7C9117Ref": {
+          "referencetoprefixAxOnGeneralStackChatBotApiRealtimeOutgoingMessagesDLQ2E7C9117Ref": {
             "Ref": "ChatBotApiRealtimeOutgoingMessagesDLQ07751960",
           },
-          "referencetoprefixGenAIChatBotStackChatBotApiRealtimeOutgoingMessagesQueueDB417674QueueName": {
+          "referencetoprefixAxOnGeneralStackChatBotApiRealtimeOutgoingMessagesQueueDB417674QueueName": {
             "Fn::GetAtt": [
               "ChatBotApiRealtimeOutgoingMessagesQueue92DD6F2A",
               "QueueName",
             ],
           },
-          "referencetoprefixGenAIChatBotStackChatBotApiRealtimeOutgoingMessagesQueueDB417674Ref": {
+          "referencetoprefixAxOnGeneralStackChatBotApiRealtimeOutgoingMessagesQueueDB417674Ref": {
             "Ref": "ChatBotApiRealtimeOutgoingMessagesQueue92DD6F2A",
           },
-          "referencetoprefixGenAIChatBotStackChatBotApiRealtimeResolverslambdaresolver8BF201BERef": {
+          "referencetoprefixAxOnGeneralStackChatBotApiRealtimeResolverslambdaresolver8BF201BERef": {
             "Ref": "ChatBotApiRealtimeResolverslambdaresolver5D979DE8",
           },
-          "referencetoprefixGenAIChatBotStackChatBotApiRealtimeResolversoutgoingmessagehandler46D9234FRef": {
+          "referencetoprefixAxOnGeneralStackChatBotApiRealtimeResolversoutgoingmessagehandler46D9234FRef": {
             "Ref": "ChatBotApiRealtimeResolversoutgoingmessagehandler5003C783",
           },
-          "referencetoprefixGenAIChatBotStackChatBotApiRestApiGraphQLApiHandler16D33600Ref": {
+          "referencetoprefixAxOnGeneralStackChatBotApiRestApiGraphQLApiHandler16D33600Ref": {
             "Ref": "ChatBotApiRestApiGraphQLApiHandler140797C1",
           },
-          "referencetoprefixGenAIChatBotStackIdeficsInterfaceDLQA61B0857QueueName": {
+          "referencetoprefixAxOnGeneralStackIdeficsInterfaceDLQA61B0857QueueName": {
             "Fn::GetAtt": [
               "IdeficsInterfaceDLQ42807B03",
               "QueueName",
             ],
           },
-          "referencetoprefixGenAIChatBotStackIdeficsInterfaceDLQA61B0857Ref": {
+          "referencetoprefixAxOnGeneralStackIdeficsInterfaceDLQA61B0857Ref": {
             "Ref": "IdeficsInterfaceDLQ42807B03",
           },
-          "referencetoprefixGenAIChatBotStackIdeficsInterfaceIdeficsIngestionQueueE8FBF43BQueueName": {
+          "referencetoprefixAxOnGeneralStackIdeficsInterfaceIdeficsIngestionQueueE8FBF43BQueueName": {
             "Fn::GetAtt": [
               "IdeficsInterfaceIdeficsIngestionQueue53735B5C",
               "QueueName",
             ],
           },
-          "referencetoprefixGenAIChatBotStackIdeficsInterfaceIdeficsIngestionQueueE8FBF43BRef": {
+          "referencetoprefixAxOnGeneralStackIdeficsInterfaceIdeficsIngestionQueueE8FBF43BRef": {
             "Ref": "IdeficsInterfaceIdeficsIngestionQueue53735B5C",
           },
-          "referencetoprefixGenAIChatBotStackIdeficsInterfaceMultiModalInterfaceRequestHandler0405788FRef": {
+          "referencetoprefixAxOnGeneralStackIdeficsInterfaceMultiModalInterfaceRequestHandler0405788FRef": {
             "Ref": "IdeficsInterfaceMultiModalInterfaceRequestHandler73848B25",
           },
-          "referencetoprefixGenAIChatBotStackLangchainInterfaceDLQ65EC71FFQueueName": {
+          "referencetoprefixAxOnGeneralStackLangchainInterfaceDLQ65EC71FFQueueName": {
             "Fn::GetAtt": [
               "LangchainInterfaceDLQFABC9CF7",
               "QueueName",
             ],
           },
-          "referencetoprefixGenAIChatBotStackLangchainInterfaceDLQ65EC71FFRef": {
+          "referencetoprefixAxOnGeneralStackLangchainInterfaceDLQ65EC71FFRef": {
             "Ref": "LangchainInterfaceDLQFABC9CF7",
           },
-          "referencetoprefixGenAIChatBotStackLangchainInterfaceLangChainIngestionQueue88B3658BQueueName": {
+          "referencetoprefixAxOnGeneralStackLangchainInterfaceLangChainIngestionQueue88B3658BQueueName": {
             "Fn::GetAtt": [
               "LangchainInterfaceLangChainIngestionQueueE5D48FA1",
               "QueueName",
             ],
           },
-          "referencetoprefixGenAIChatBotStackLangchainInterfaceLangChainIngestionQueue88B3658BRef": {
+          "referencetoprefixAxOnGeneralStackLangchainInterfaceLangChainIngestionQueue88B3658BRef": {
             "Ref": "LangchainInterfaceLangChainIngestionQueueE5D48FA1",
           },
-          "referencetoprefixGenAIChatBotStackLangchainInterfaceRequestHandler1642CB57Ref": {
+          "referencetoprefixAxOnGeneralStackLangchainInterfaceRequestHandler1642CB57Ref": {
             "Ref": "LangchainInterfaceRequestHandler472B9584",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesAuroraPgVectorAuroraDatabase56E235C4Ref": {
+          "referencetoprefixAxOnGeneralStackRagEnginesAuroraPgVectorAuroraDatabase56E235C4Ref": {
             "Ref": "RagEnginesAuroraPgVectorAuroraDatabase2A003265",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesAuroraPgVectorCreateAuroraWorkspaceA6C8AA55Ref": {
+          "referencetoprefixAxOnGeneralStackRagEnginesAuroraPgVectorCreateAuroraWorkspaceA6C8AA55Ref": {
             "Ref": "RagEnginesAuroraPgVectorCreateAuroraWorkspace50EFF4E7",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesDataImportFileImportWorkflowFileImportStateMachine321C1A41Ref": {
+          "referencetoprefixAxOnGeneralStackRagEnginesDataImportFileImportWorkflowFileImportStateMachine321C1A41Ref": {
             "Ref": "RagEnginesDataImportFileImportWorkflowFileImportStateMachine398F0217",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesDataImportRssSubscriptionRssIngestor61F3BC37Ref": {
+          "referencetoprefixAxOnGeneralStackRagEnginesDataImportRssSubscriptionRssIngestor61F3BC37Ref": {
             "Ref": "RagEnginesDataImportRssSubscriptionRssIngestorC19E7D9E",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesDataImportWebsiteCrawlingWorkflowWebsiteCrawlingE4F3E075Ref": {
+          "referencetoprefixAxOnGeneralStackRagEnginesDataImportWebsiteCrawlingWorkflowWebsiteCrawlingE4F3E075Ref": {
             "Ref": "RagEnginesDataImportWebsiteCrawlingWorkflowWebsiteCrawling9B1CEC96",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesKendraRetrievalCreateKendraWorkspaceF2D8D838Ref": {
+          "referencetoprefixAxOnGeneralStackRagEnginesKendraRetrievalCreateKendraWorkspaceF2D8D838Ref": {
             "Ref": "RagEnginesKendraRetrievalCreateKendraWorkspace5D8DE7EF",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesKendraRetrievalIndex6EE4B09CRef": {
+          "referencetoprefixAxOnGeneralStackRagEnginesKendraRetrievalIndex6EE4B09CRef": {
             "Ref": "RagEnginesKendraRetrievalIndex922B65FC",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesOpenSearchVectorCreateOpenSearchWorkspaceEF4B48CCRef": {
+          "referencetoprefixAxOnGeneralStackRagEnginesOpenSearchVectorCreateOpenSearchWorkspaceEF4B48CCRef": {
             "Ref": "RagEnginesOpenSearchVectorCreateOpenSearchWorkspace2B2FCA5B",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesOpenSearchVectorOpenSearchCollectionCMKD12B055BRef": {
+          "referencetoprefixAxOnGeneralStackRagEnginesOpenSearchVectorOpenSearchCollectionCMKD12B055BRef": {
             "Ref": "RagEnginesOpenSearchVectorOpenSearchCollectionCMK872E47D8",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesRagDynamoDBTablesDocumentsA193574BRef": {
+          "referencetoprefixAxOnGeneralStackRagEnginesRagDynamoDBTablesDocumentsA193574BRef": {
             "Ref": "RagEnginesRagDynamoDBTablesDocumentsF6F2B272",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesRagDynamoDBTablesWorkspaces314BB92CRef": {
+          "referencetoprefixAxOnGeneralStackRagEnginesRagDynamoDBTablesWorkspaces314BB92CRef": {
             "Ref": "RagEnginesRagDynamoDBTablesWorkspacesD2D3C0C4",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesWorkspacesDeleteDocumentA52D8641Ref": {
+          "referencetoprefixAxOnGeneralStackRagEnginesWorkspacesDeleteDocumentA52D8641Ref": {
             "Ref": "RagEnginesWorkspacesDeleteDocumentA1FD6471",
           },
-          "referencetoprefixGenAIChatBotStackRagEnginesWorkspacesDeleteWorkspace0EDB5232Ref": {
+          "referencetoprefixAxOnGeneralStackRagEnginesWorkspacesDeleteWorkspace0EDB5232Ref": {
             "Ref": "RagEnginesWorkspacesDeleteWorkspace6908C6DA",
           },
         },
@@ -7761,9 +7761,9 @@ schema {
       },
       "Type": "AWS::EC2::SecurityGroup",
     },
-    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackChatBotApiRestApiApiSecurityGroup777E7B0FIndirectPortFB3425A8": {
+    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackChatBotApiRestApiApiSecurityGroup777E7B0FIndirectPortFB3425A8": {
       "Properties": {
-        "Description": "from prefixGenAIChatBotStackChatBotApiRestApiApiSecurityGroup777E7B0F:{IndirectPort}",
+        "Description": "from prefixAxOnGeneralStackChatBotApiRestApiApiSecurityGroup777E7B0F:{IndirectPort}",
         "FromPort": {
           "Fn::GetAtt": [
             "RagEnginesAuroraPgVectorAuroraDatabase2A003265",
@@ -7792,9 +7792,9 @@ schema {
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
-    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackLangchainInterfaceRequestHandlerSecurityGroupB2D839AFIndirectPort986F7CFB": {
+    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackLangchainInterfaceRequestHandlerSecurityGroupB2D839AFIndirectPort986F7CFB": {
       "Properties": {
-        "Description": "from prefixGenAIChatBotStackLangchainInterfaceRequestHandlerSecurityGroupB2D839AF:{IndirectPort}",
+        "Description": "from prefixAxOnGeneralStackLangchainInterfaceRequestHandlerSecurityGroupB2D839AF:{IndirectPort}",
         "FromPort": {
           "Fn::GetAtt": [
             "RagEnginesAuroraPgVectorAuroraDatabase2A003265",
@@ -7823,9 +7823,9 @@ schema {
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
-    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesAuroraPgVectorCreateAuroraWorkspaceCreateAuroraWorkspaceFunctionSecurityGroupCA3FBD41IndirectPort2E9A07FB": {
+    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesAuroraPgVectorCreateAuroraWorkspaceCreateAuroraWorkspaceFunctionSecurityGroupCA3FBD41IndirectPort2E9A07FB": {
       "Properties": {
-        "Description": "from prefixGenAIChatBotStackRagEnginesAuroraPgVectorCreateAuroraWorkspaceCreateAuroraWorkspaceFunctionSecurityGroupCA3FBD41:{IndirectPort}",
+        "Description": "from prefixAxOnGeneralStackRagEnginesAuroraPgVectorCreateAuroraWorkspaceCreateAuroraWorkspaceFunctionSecurityGroupCA3FBD41:{IndirectPort}",
         "FromPort": {
           "Fn::GetAtt": [
             "RagEnginesAuroraPgVectorAuroraDatabase2A003265",
@@ -7854,9 +7854,9 @@ schema {
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
-    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesAuroraPgVectorDatabaseSetupFunctionSecurityGroup5F090D4DIndirectPort4DDBF43D": {
+    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesAuroraPgVectorDatabaseSetupFunctionSecurityGroup5F090D4DIndirectPort4DDBF43D": {
       "Properties": {
-        "Description": "from prefixGenAIChatBotStackRagEnginesAuroraPgVectorDatabaseSetupFunctionSecurityGroup5F090D4D:{IndirectPort}",
+        "Description": "from prefixAxOnGeneralStackRagEnginesAuroraPgVectorDatabaseSetupFunctionSecurityGroup5F090D4D:{IndirectPort}",
         "FromPort": {
           "Fn::GetAtt": [
             "RagEnginesAuroraPgVectorAuroraDatabase2A003265",
@@ -7885,9 +7885,9 @@ schema {
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
-    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesDataImportFileImportBatchJobFargateComputeEnvironmentSecurityGroupD501189BIndirectPortA2FD26DA": {
+    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesDataImportFileImportBatchJobFargateComputeEnvironmentSecurityGroupD501189BIndirectPortA2FD26DA": {
       "Properties": {
-        "Description": "from prefixGenAIChatBotStackRagEnginesDataImportFileImportBatchJobFargateComputeEnvironmentSecurityGroupD501189B:{IndirectPort}",
+        "Description": "from prefixAxOnGeneralStackRagEnginesDataImportFileImportBatchJobFargateComputeEnvironmentSecurityGroupD501189B:{IndirectPort}",
         "FromPort": {
           "Fn::GetAtt": [
             "RagEnginesAuroraPgVectorAuroraDatabase2A003265",
@@ -7916,9 +7916,9 @@ schema {
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
-    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesDataImportWebCrawlerBatchJobWebCrawlerFargateComputeEnvironmentSecurityGroup692C5DACIndirectPortDC5EAC53": {
+    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesDataImportWebCrawlerBatchJobWebCrawlerFargateComputeEnvironmentSecurityGroup692C5DACIndirectPortDC5EAC53": {
       "Properties": {
-        "Description": "from prefixGenAIChatBotStackRagEnginesDataImportWebCrawlerBatchJobWebCrawlerFargateComputeEnvironmentSecurityGroup692C5DAC:{IndirectPort}",
+        "Description": "from prefixAxOnGeneralStackRagEnginesDataImportWebCrawlerBatchJobWebCrawlerFargateComputeEnvironmentSecurityGroup692C5DAC:{IndirectPort}",
         "FromPort": {
           "Fn::GetAtt": [
             "RagEnginesAuroraPgVectorAuroraDatabase2A003265",
@@ -7947,9 +7947,9 @@ schema {
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
-    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesWorkspacesDeleteDocumentDeleteDocumentFunctionSecurityGroupBCA1570BIndirectPortC0A48B57": {
+    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesWorkspacesDeleteDocumentDeleteDocumentFunctionSecurityGroupBCA1570BIndirectPortC0A48B57": {
       "Properties": {
-        "Description": "from prefixGenAIChatBotStackRagEnginesWorkspacesDeleteDocumentDeleteDocumentFunctionSecurityGroupBCA1570B:{IndirectPort}",
+        "Description": "from prefixAxOnGeneralStackRagEnginesWorkspacesDeleteDocumentDeleteDocumentFunctionSecurityGroupBCA1570B:{IndirectPort}",
         "FromPort": {
           "Fn::GetAtt": [
             "RagEnginesAuroraPgVectorAuroraDatabase2A003265",
@@ -7978,9 +7978,9 @@ schema {
       },
       "Type": "AWS::EC2::SecurityGroupIngress",
     },
-    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesWorkspacesDeleteWorkspaceDeleteWorkspaceFunctionSecurityGroupCBB81808IndirectPort368BBCEB": {
+    "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesWorkspacesDeleteWorkspaceDeleteWorkspaceFunctionSecurityGroupCBB81808IndirectPort368BBCEB": {
       "Properties": {
-        "Description": "from prefixGenAIChatBotStackRagEnginesWorkspacesDeleteWorkspaceDeleteWorkspaceFunctionSecurityGroupCBB81808:{IndirectPort}",
+        "Description": "from prefixAxOnGeneralStackRagEnginesWorkspacesDeleteWorkspaceDeleteWorkspaceFunctionSecurityGroupCBB81808:{IndirectPort}",
         "FromPort": {
           "Fn::GetAtt": [
             "RagEnginesAuroraPgVectorAuroraDatabase2A003265",
@@ -8268,7 +8268,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackRagEnginesAuroraPgVectorCreateAuroraWorkspaceCreateAuroraWorkspaceFunction2DCA9A2D",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackRagEnginesAuroraPgVectorCreateAuroraWorkspaceCreateAuroraWorkspaceFunction2DCA9A2D",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -8609,14 +8609,14 @@ schema {
         "RagEnginesAuroraPgVectorAuroraDatabase2A003265",
         "RagEnginesAuroraPgVectorAuroraDatabaseSecretAttachmentA167E2A9",
         "RagEnginesAuroraPgVectorAuroraDatabaseSecretBF0EF63E",
-        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackChatBotApiRestApiApiSecurityGroup777E7B0FIndirectPortFB3425A8",
-        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackLangchainInterfaceRequestHandlerSecurityGroupB2D839AFIndirectPort986F7CFB",
-        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesAuroraPgVectorCreateAuroraWorkspaceCreateAuroraWorkspaceFunctionSecurityGroupCA3FBD41IndirectPort2E9A07FB",
-        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesAuroraPgVectorDatabaseSetupFunctionSecurityGroup5F090D4DIndirectPort4DDBF43D",
-        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesDataImportFileImportBatchJobFargateComputeEnvironmentSecurityGroupD501189BIndirectPortA2FD26DA",
-        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesDataImportWebCrawlerBatchJobWebCrawlerFargateComputeEnvironmentSecurityGroup692C5DACIndirectPortDC5EAC53",
-        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesWorkspacesDeleteDocumentDeleteDocumentFunctionSecurityGroupBCA1570BIndirectPortC0A48B57",
-        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixGenAIChatBotStackRagEnginesWorkspacesDeleteWorkspaceDeleteWorkspaceFunctionSecurityGroupCBB81808IndirectPort368BBCEB",
+        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackChatBotApiRestApiApiSecurityGroup777E7B0FIndirectPortFB3425A8",
+        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackLangchainInterfaceRequestHandlerSecurityGroupB2D839AFIndirectPort986F7CFB",
+        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesAuroraPgVectorCreateAuroraWorkspaceCreateAuroraWorkspaceFunctionSecurityGroupCA3FBD41IndirectPort2E9A07FB",
+        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesAuroraPgVectorDatabaseSetupFunctionSecurityGroup5F090D4DIndirectPort4DDBF43D",
+        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesDataImportFileImportBatchJobFargateComputeEnvironmentSecurityGroupD501189BIndirectPortA2FD26DA",
+        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesDataImportWebCrawlerBatchJobWebCrawlerFargateComputeEnvironmentSecurityGroup692C5DACIndirectPortDC5EAC53",
+        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesWorkspacesDeleteDocumentDeleteDocumentFunctionSecurityGroupBCA1570BIndirectPortC0A48B57",
+        "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroupfromprefixAxOnGeneralStackRagEnginesWorkspacesDeleteWorkspaceDeleteWorkspaceFunctionSecurityGroupCBB81808IndirectPort368BBCEB",
         "RagEnginesAuroraPgVectorAuroraDatabaseSecurityGroup333F94D8",
         "RagEnginesAuroraPgVectorAuroraDatabaseServerlessInstance42B5CDC1",
         "RagEnginesAuroraPgVectorAuroraDatabaseSubnets038B8C27",
@@ -8763,7 +8763,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackRagEnginesAuroraPgVectorDatabaseSetupFunction3DD26B1C",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackRagEnginesAuroraPgVectorDatabaseSetupFunction3DD26B1C",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -8892,7 +8892,7 @@ schema {
           "S3Bucket": "cdk-hnb659fds-assets-111111111-us-east-1",
           "S3Key": "Dummy",
         },
-        "Description": "AWS CDK resource provider framework - onEvent (prefixGenAIChatBotStack/RagEngines/AuroraPgVector/DatabaseSetupProvider)",
+        "Description": "AWS CDK resource provider framework - onEvent (prefixAxOnGeneralStack/RagEngines/AuroraPgVector/DatabaseSetupProvider)",
         "Environment": {
           "Variables": {
             "USER_ON_EVENT_FUNCTION_ARN": {
@@ -8946,7 +8946,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackRagEnginesAuroraPgVectorDatabaseSetupProviderframeworkonEventDC6DE399",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackRagEnginesAuroraPgVectorDatabaseSetupProviderframeworkonEventDC6DE399",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -9126,7 +9126,7 @@ schema {
     },
     "RagEnginesDataImportFileImportBatchJobFargateComputeEnvironmentSecurityGroupDBC1F0DD": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/RagEngines/DataImport/FileImportBatchJob/FargateComputeEnvironment/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/RagEngines/DataImport/FileImportBatchJob/FargateComputeEnvironment/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -10245,7 +10245,7 @@ schema {
       },
       "Type": "AWS::S3::BucketPolicy",
     },
-    "RagEnginesDataImportRssSubscriptionCrawlQueuedRssPostsScheduleRuleAllowEventRuleprefixGenAIChatBotStackRagEnginesDataImportRssSubscriptioncrawlQueuedRssPostsFunction7214194D67C4B855": {
+    "RagEnginesDataImportRssSubscriptionCrawlQueuedRssPostsScheduleRuleAllowEventRuleprefixAxOnGeneralStackRagEnginesDataImportRssSubscriptioncrawlQueuedRssPostsFunction7214194D67C4B855": {
       "Properties": {
         "Action": "lambda:InvokeFunction",
         "FunctionName": {
@@ -10727,7 +10727,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackRagEnginesDataImportRssSubscriptioncrawlQueuedRssPostsFunction7214194D",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackRagEnginesDataImportRssSubscriptioncrawlQueuedRssPostsFunction7214194D",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -11108,7 +11108,7 @@ schema {
       },
       "Type": "Custom::LogRetention",
     },
-    "RagEnginesDataImportRssSubscriptiontriggerRssIngestorsFunctionScheduleAllowEventRuleprefixGenAIChatBotStackRagEnginesDataImportRssSubscriptiontriggerRssIngestorsFunction10F55EF85C97B1F3": {
+    "RagEnginesDataImportRssSubscriptiontriggerRssIngestorsFunctionScheduleAllowEventRuleprefixAxOnGeneralStackRagEnginesDataImportRssSubscriptiontriggerRssIngestorsFunction10F55EF85C97B1F3": {
       "Properties": {
         "Action": "lambda:InvokeFunction",
         "FunctionName": {
@@ -11634,7 +11634,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackRagEnginesDataImportUploadHandler94703DBD",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackRagEnginesDataImportUploadHandler94703DBD",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -12023,7 +12023,7 @@ schema {
       },
       "Type": "AWS::IAM::Policy",
     },
-    "RagEnginesDataImportUploadHandlerSqsEventSourceprefixGenAIChatBotStackRagEnginesDataImportIngestionQueue19A34117731FCA53": {
+    "RagEnginesDataImportUploadHandlerSqsEventSourceprefixAxOnGeneralStackRagEnginesDataImportIngestionQueue19A34117731FCA53": {
       "DependsOn": [
         "SharedVPCprivateSubnet1DefaultRoute608F3753",
         "SharedVPCprivateSubnet1RouteTableAssociation83D920FA",
@@ -12263,7 +12263,7 @@ schema {
     },
     "RagEnginesDataImportWebCrawlerBatchJobWebCrawlerFargateComputeEnvironmentSecurityGroup1141A545": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/RagEngines/DataImport/WebCrawlerBatchJob/WebCrawlerFargateComputeEnvironment/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/RagEngines/DataImport/WebCrawlerBatchJob/WebCrawlerFargateComputeEnvironment/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -13879,7 +13879,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackRagEnginesOpenSearchVectorCreateOpenSearchWorkspaceCreateOpenSearchWorkspaceFunctionEB40CF20",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackRagEnginesOpenSearchVectorCreateOpenSearchWorkspaceCreateOpenSearchWorkspaceFunctionEB40CF20",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -14270,7 +14270,7 @@ schema {
     },
     "RagEnginesOpenSearchVectorSecurityGroup0D835056": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/RagEngines/OpenSearchVector/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/RagEngines/OpenSearchVector/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -15404,7 +15404,7 @@ schema {
           "S3Bucket": "cdk-hnb659fds-assets-111111111-us-east-1",
           "S3Key": "Dummy",
         },
-        "Description": "AWS CDK resource provider framework - isComplete (prefixGenAIChatBotStack/RagEngines/SageMaker/Model/MultiAB24A/Provider)",
+        "Description": "AWS CDK resource provider framework - isComplete (prefixAxOnGeneralStack/RagEngines/SageMaker/Model/MultiAB24A/Provider)",
         "Environment": {
           "Variables": {
             "USER_IS_COMPLETE_FUNCTION_ARN": {
@@ -15593,7 +15593,7 @@ schema {
           "S3Bucket": "cdk-hnb659fds-assets-111111111-us-east-1",
           "S3Key": "Dummy",
         },
-        "Description": "AWS CDK resource provider framework - onEvent (prefixGenAIChatBotStack/RagEngines/SageMaker/Model/MultiAB24A/Provider)",
+        "Description": "AWS CDK resource provider framework - onEvent (prefixAxOnGeneralStack/RagEngines/SageMaker/Model/MultiAB24A/Provider)",
         "Environment": {
           "Variables": {
             "USER_IS_COMPLETE_FUNCTION_ARN": {
@@ -15792,7 +15792,7 @@ schema {
           "S3Bucket": "cdk-hnb659fds-assets-111111111-us-east-1",
           "S3Key": "Dummy",
         },
-        "Description": "AWS CDK resource provider framework - onTimeout (prefixGenAIChatBotStack/RagEngines/SageMaker/Model/MultiAB24A/Provider)",
+        "Description": "AWS CDK resource provider framework - onTimeout (prefixAxOnGeneralStack/RagEngines/SageMaker/Model/MultiAB24A/Provider)",
         "Environment": {
           "Variables": {
             "USER_IS_COMPLETE_FUNCTION_ARN": {
@@ -16594,7 +16594,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackRagEnginesWorkspacesDeleteDocumentDeleteDocumentFunctionE4BF692D",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackRagEnginesWorkspacesDeleteDocumentDeleteDocumentFunctionE4BF692D",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -17328,7 +17328,7 @@ schema {
         "SharedVPCprivateSubnet3RouteTableAssociation4181A59C",
       ],
       "Properties": {
-        "GroupDescription": "Automatic security group for Lambda Function prefixGenAIChatBotStackRagEnginesWorkspacesDeleteWorkspaceDeleteWorkspaceFunctionC31C7989",
+        "GroupDescription": "Automatic security group for Lambda Function prefixAxOnGeneralStackRagEnginesWorkspacesDeleteWorkspaceDeleteWorkspaceFunctionC31C7989",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -17902,7 +17902,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/FlowLog",
+            "Value": "prefixAxOnGeneralStack/Shared/FlowLog",
           },
         ],
         "TrafficType": "ALL",
@@ -17926,7 +17926,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/FlowLog",
+            "Value": "prefixAxOnGeneralStack/Shared/FlowLog",
           },
         ],
       },
@@ -18260,7 +18260,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
       },
@@ -18292,7 +18292,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -18304,7 +18304,7 @@ schema {
     },
     "SharedVPCAppSyncEndpointSecurityGroupCECBB909": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/AppSyncEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/AppSyncEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -18343,7 +18343,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -18378,7 +18378,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -18390,7 +18390,7 @@ schema {
     },
     "SharedVPCBatchEndpointSecurityGroupCA581A78": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/BatchEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/BatchEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -18429,7 +18429,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -18464,7 +18464,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -18476,7 +18476,7 @@ schema {
     },
     "SharedVPCBedrockEndpointSecurityGroup8855CC1F": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/BedrockEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/BedrockEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -18515,7 +18515,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -18550,7 +18550,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -18562,7 +18562,7 @@ schema {
     },
     "SharedVPCBedrockRuntimeEndpointSecurityGroupFC36BAF8": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/BedrockRuntimeEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/BedrockRuntimeEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -18601,7 +18601,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -18656,7 +18656,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Gateway",
@@ -18692,7 +18692,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -18704,7 +18704,7 @@ schema {
     },
     "SharedVPCEC2EndpointSecurityGroup904C1E6C": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/EC2Endpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/EC2Endpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -18743,7 +18743,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -18778,7 +18778,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -18790,7 +18790,7 @@ schema {
     },
     "SharedVPCECSEndpointSecurityGroup7B8618C6": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/ECSEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/ECSEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -18829,7 +18829,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -18843,7 +18843,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
       },
@@ -18875,7 +18875,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -18887,7 +18887,7 @@ schema {
     },
     "SharedVPCKMSEndpointSecurityGroup3C428680": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/KMSEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/KMSEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -18926,7 +18926,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -18961,7 +18961,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -18973,7 +18973,7 @@ schema {
     },
     "SharedVPCKendraEndpointSecurityGroup66109AF1": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/KendraEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/KendraEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -19012,7 +19012,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -19047,7 +19047,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -19059,7 +19059,7 @@ schema {
     },
     "SharedVPCLambdaEndpointSecurityGroup78411AE4": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/LambdaEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/LambdaEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -19098,7 +19098,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -19133,7 +19133,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -19169,7 +19169,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -19181,7 +19181,7 @@ schema {
     },
     "SharedVPCRDSDataEndpointSecurityGroup6C9AF6CB": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/RDSDataEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/RDSDataEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -19220,7 +19220,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -19255,7 +19255,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -19267,7 +19267,7 @@ schema {
     },
     "SharedVPCRDSEndpointSecurityGroupA26D3CBA": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/RDSEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/RDSEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -19306,7 +19306,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -19361,7 +19361,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Gateway",
@@ -19400,7 +19400,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -19415,7 +19415,7 @@ schema {
         "SharedVPCS3GatewayEndpoint13AA3DEC",
       ],
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/S3InterfaceEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/S3InterfaceEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -19454,7 +19454,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -19489,7 +19489,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -19501,7 +19501,7 @@ schema {
     },
     "SharedVPCSNSEndpointSecurityGroup8A7F26EB": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/SNSEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/SNSEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -19540,7 +19540,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -19575,7 +19575,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -19587,7 +19587,7 @@ schema {
     },
     "SharedVPCSSMEndpointSecurityGroupE3573FB8": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/SSMEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/SSMEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -19626,7 +19626,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -19661,7 +19661,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -19673,7 +19673,7 @@ schema {
     },
     "SharedVPCSageMakerRuntimeEndpointSecurityGroupFC2965AE": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/SageMakerRuntimeEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/SageMakerRuntimeEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -19712,7 +19712,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -19747,7 +19747,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -19759,7 +19759,7 @@ schema {
     },
     "SharedVPCSecretsManagerEndpointSecurityGroup3699366E": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/SecretsManagerEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/SecretsManagerEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -19798,7 +19798,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -19833,7 +19833,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcEndpointType": "Interface",
@@ -19845,7 +19845,7 @@ schema {
     },
     "SharedVPCStepFunctionsEndpointSecurityGroup4C10DF10": {
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/Shared/VPC/StepFunctionsEndpoint/SecurityGroup",
+        "GroupDescription": "prefixAxOnGeneralStack/Shared/VPC/StepFunctionsEndpoint/SecurityGroup",
         "SecurityGroupEgress": [
           {
             "CidrIp": "0.0.0.0/0",
@@ -19884,7 +19884,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC",
           },
         ],
         "VpcId": {
@@ -19920,7 +19920,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/isolatedSubnet1",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/isolatedSubnet1",
           },
         ],
         "VpcId": {
@@ -19945,7 +19945,7 @@ schema {
           },
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/isolatedSubnet1",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/isolatedSubnet1",
           },
         ],
         "VpcId": {
@@ -19959,7 +19959,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/isolatedSubnet2",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/isolatedSubnet2",
           },
         ],
         "VpcId": {
@@ -19995,7 +19995,7 @@ schema {
           },
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/isolatedSubnet2",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/isolatedSubnet2",
           },
         ],
         "VpcId": {
@@ -20009,7 +20009,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/isolatedSubnet3",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/isolatedSubnet3",
           },
         ],
         "VpcId": {
@@ -20045,7 +20045,7 @@ schema {
           },
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/isolatedSubnet3",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/isolatedSubnet3",
           },
         ],
         "VpcId": {
@@ -20071,7 +20071,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/privateSubnet1",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/privateSubnet1",
           },
         ],
         "VpcId": {
@@ -20107,7 +20107,7 @@ schema {
           },
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/privateSubnet1",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/privateSubnet1",
           },
         ],
         "VpcId": {
@@ -20133,7 +20133,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/privateSubnet2",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/privateSubnet2",
           },
         ],
         "VpcId": {
@@ -20169,7 +20169,7 @@ schema {
           },
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/privateSubnet2",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/privateSubnet2",
           },
         ],
         "VpcId": {
@@ -20195,7 +20195,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/privateSubnet3",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/privateSubnet3",
           },
         ],
         "VpcId": {
@@ -20231,7 +20231,7 @@ schema {
           },
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/privateSubnet3",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/privateSubnet3",
           },
         ],
         "VpcId": {
@@ -20261,7 +20261,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/publicSubnet1",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/publicSubnet1",
           },
         ],
       },
@@ -20285,7 +20285,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/publicSubnet1",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/publicSubnet1",
           },
         ],
       },
@@ -20307,7 +20307,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/publicSubnet1",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/publicSubnet1",
           },
         ],
         "VpcId": {
@@ -20332,7 +20332,7 @@ schema {
           },
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/publicSubnet1",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/publicSubnet1",
           },
         ],
         "VpcId": {
@@ -20372,7 +20372,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/publicSubnet2",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/publicSubnet2",
           },
         ],
         "VpcId": {
@@ -20397,7 +20397,7 @@ schema {
           },
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/publicSubnet2",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/publicSubnet2",
           },
         ],
         "VpcId": {
@@ -20437,7 +20437,7 @@ schema {
         "Tags": [
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/publicSubnet3",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/publicSubnet3",
           },
         ],
         "VpcId": {
@@ -20462,7 +20462,7 @@ schema {
           },
           {
             "Key": "Name",
-            "Value": "prefixGenAIChatBotStack/Shared/VPC/publicSubnet3",
+            "Value": "prefixAxOnGeneralStack/Shared/VPC/publicSubnet3",
           },
         ],
         "VpcId": {
@@ -20947,7 +20947,7 @@ schema {
         },
       },
       "Properties": {
-        "GroupDescription": "prefixGenAIChatBotStack/UserInterface/PrivateWebsite/WebsiteApplicationLoadBalancerSG",
+        "GroupDescription": "prefixAxOnGeneralStack/UserInterface/PrivateWebsite/WebsiteApplicationLoadBalancerSG",
         "SecurityGroupEgress": [
           {
             "CidrIp": {

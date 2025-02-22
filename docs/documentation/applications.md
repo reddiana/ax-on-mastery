@@ -11,7 +11,7 @@ Roles determine which applications a user can access - for example, a "customer 
 
 ## Iframe integration
 1. Deploy the GenAI Chatbot on AWS.
-2. Copy `GenAIChatBotStack.UserInterfaceUserInterfaceDomainName` value from the deployment output. It has `dxxxxxxxxxxxxx.cloudfront.net` format.
+2. Copy `AxOnGeneralStack.UserInterfaceUserInterfaceDomainName` value from the deployment output. It has `dxxxxxxxxxxxxx.cloudfront.net` format.
 3. Open UI dxxxxxxxxxxxxx.cloudfront.net.
 4. Create an application and open it (the URL will be used in the next step).
 5. Create an Iframe with the application URL as a source.

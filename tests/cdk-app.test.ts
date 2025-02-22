@@ -16,7 +16,7 @@ config.createCMKs = true;
 config.retainOnDelete = true;
 const stack = new AxOnGeneralStack(
   app,
-  `${config.prefix}GenAIChatBotStack`,
+  `${config.prefix}AxOnGeneralStack`,
   {
     config,
     env: {
