@@ -92,7 +92,7 @@ export default function GlobalHeader() {
           {
             type: "button",
             text: "GitHub",
-            href: "https://github.com/shkim4u/aws-exa-cloudpro",
+            href: "https://github.com/shkim4u/ax-on-general-with-aws",
             external: true,
             externalIconAriaLabel: " (opens in a new tab)",
           },

@@ -18,15 +18,15 @@ import * as cr from "aws-cdk-lib/custom-resources";
 import { NagSuppressions } from "cdk-nag";
 import { LogGroup } from "aws-cdk-lib/aws-logs";
 
-export interface AwsGenAILLMChatbotStackProps extends cdk.StackProps {
+export interface AxOnGeneralStackProps extends cdk.StackProps {
   readonly config: SystemConfig;
 }
 
-export class AwsExaCloudproStack extends cdk.Stack {
+export class AxOnGeneralStack extends cdk.Stack {
   constructor(
     scope: Construct,
     id: string,
-    props: AwsGenAILLMChatbotStackProps
+    props: AxOnGeneralStackProps
   ) {
     super(scope, id, {
       description: "AWS LLM CHATBOT (uksb-1tupboc16)",

@@ -1,6 +1,6 @@
 import { App } from "aws-cdk-lib";
 import { getTestConfig } from "./utils/config-util";
-import { AwsExaCloudproStack } from "../lib/aws-exa-cloudpro-stack";
+import { AxOnGeneralStack } from "../lib/ax-on-general-stack";
 import { Template } from "aws-cdk-lib/assertions";
 import { removeAssetHashes } from "./utils/template-util";
 
@@ -14,7 +14,7 @@ const app = new App({
 const config = getTestConfig();
 config.createCMKs = true;
 config.retainOnDelete = true;
-const stack = new AwsExaCloudproStack(
+const stack = new AxOnGeneralStack(
   app,
   `${config.prefix}GenAIChatBotStack`,
   {

@@ -1,7 +1,7 @@
 import { Mode, applyMode } from "@cloudscape-design/global-styles";
 import { NavigationPanelState } from "../types";
 
-const PREFIX = "aws-exa-cloudpro";
+const PREFIX = "ax-on-general";
 const THEME_STORAGE_NAME = `${PREFIX}-theme`;
 const SELECTED_MODEL_STORAGE_NAME = `${PREFIX}-selected-model`;
 const SELECTED_WORKSPACE_STORAGE_NAME = `${PREFIX}-selected-workspace`;

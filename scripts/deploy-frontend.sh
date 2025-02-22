@@ -9,7 +9,7 @@ cd lib/user-interface/react-app || exit
 
 # If BUILD_UI is true, then build the UI.
 if [ "$BUILD_UI" == "true" ]; then
-  npm install
+  npm ci
   npm run build
 else
   echo "BUILD_UI is not set. Skipping UI rebuild but checking the existence of dist directory..."

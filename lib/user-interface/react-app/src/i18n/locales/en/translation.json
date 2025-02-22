@@ -7,7 +7,7 @@
     },
     "home": {
       "description": "An modular and comprehensive solution to deploy a multi-model and multi-RAG powered chatbot using AWS CDK on AWS.",
-      "title": "Cloud Expert Assistant Home",
+      "title": "AI Transformation on General",
       "cards": {
         "type": {
           "label": "Type",

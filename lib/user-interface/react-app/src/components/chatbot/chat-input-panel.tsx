@@ -565,11 +565,11 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
   };
 
   const connectionStatus = {
-    [ReadyState.CONNECTING]: "Connecting",
-    [ReadyState.OPEN]: "Open",
-    [ReadyState.CLOSING]: "Closing",
-    [ReadyState.CLOSED]: "Closed",
-    [ReadyState.UNINSTANTIATED]: "Uninstantiated",
+    [ReadyState.CONNECTING]: `${t('chatbot.chat.ready-state-connecting')}`,
+    [ReadyState.OPEN]: `${t('chatbot.chat.ready-state-open')}`,
+    [ReadyState.CLOSING]: `${t('chatbot.chat.ready-state-closing')}`,
+    [ReadyState.CLOSED]: `${t('chatbot.chat.ready-state-closed')}`,
+    [ReadyState.UNINSTANTIATED]: `${t('chatbot.chat.ready-state-uninstantiated')}`,
   }[readyState];
 
   const modelsOptions = OptionsHelper.getSelectOptionGroups(state.models ?? []);
@@ -808,10 +808,10 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
               value={state.value}
               placeholder={
                 listening
-                  ? "Listening..."
+                  ? `${t("chatbot.chat.textarea-listening")}`
                   : props.running
                     ? "Generating a response"
-                    : "Send a message"
+                    : `${t("chatbot.chat.textarea-placeholder")}`
               }
               actionButtonAriaLabel="Send"
               maxRows={6}
@@ -919,8 +919,8 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
                 data-locator="select-model"
                 disabled={props.running}
                 statusType={state.modelsStatus}
-                loadingText="Loading models (might take few seconds)..."
-                placeholder="Select a model"
+                loadingText={t('chatbot.chat.loading-models-text')}
+                placeholder={t('chatbot.chat.select-model-placeholder-text')}
                 empty={
                   <div>
                     No models available. Please make sure you have access to
@@ -1023,7 +1023,7 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
                   }
                 >
                   {readyState === ReadyState.OPEN
-                    ? "Connected"
+                    ? `${t('chatbot.chat.ready-state-connected')}`
                     : connectionStatus}
                 </StatusIndicator>
               </SpaceBetween>

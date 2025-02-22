@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import * as cdk from "aws-cdk-lib";
 import "source-map-support/register";
-import { AwsExaCloudproStack } from "../lib/aws-exa-cloudpro-stack";
+import { AxOnGeneralStack } from "../lib/ax-on-general-stack";
 import { AwsSolutionsChecks } from "cdk-nag";
 import { getConfig } from "./config";
 import { Aspects } from "aws-cdk-lib";
@@ -10,7 +10,7 @@ const app = new cdk.App();
 
 const config = getConfig();
 
-new AwsExaCloudproStack(app, `${config.prefix}GenAIChatBotStack`, {
+new AxOnGeneralStack(app, `${config.prefix}AxOnGeneralStack`, {
   config,
   env: {
     region: process.env.CDK_DEFAULT_REGION,

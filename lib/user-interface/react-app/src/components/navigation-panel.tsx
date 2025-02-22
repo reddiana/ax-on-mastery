@@ -114,7 +114,7 @@ export default function NavigationPanel() {
         {
           type: "link",
           text: `${t('navigation-panel.documentations')}`,
-          href: "https://github.com/shkim4u/aws-exa-cloudpro/",
+          href: "https://github.com/shkim4u/ax-on-general-with-aws/",
           external: true,
         }
       );
