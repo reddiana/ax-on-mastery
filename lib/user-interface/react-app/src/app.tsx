@@ -110,7 +110,7 @@ function App() {
                   <Route
                     path="/rag"
                     element={
-                      <Layout showHeader={true}>
+                      <Layout showHeader={false}>
                         <Outlet />
                       </Layout>
                     }

@@ -1,3 +1,12 @@
+module "shared" {
+  source = "./modules/shared"
+  environment = var.environment
+}
+
+module "authentication" {
+  source = "./modules/authentication"
+}
+
 # module "sns" {
 #   source = "./modules/sns"
 # }
@@ -44,7 +53,3 @@
 #   value = module.s3.s3_bucket_name
 # }
 
-module "shared" {
-  source = "./modules/shared"
-  environment = var.environment
-}
