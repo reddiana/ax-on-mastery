@@ -1,10 +1,6 @@
-data "aws_partition" "current" {}
-data "aws_region" "current" {}
-data "aws_caller_identity" "current" {}
-
 module "cognito_user_pool" {
-  source = "lgallard/cognito-user-pool/aws"
-  user_pool_name = "AuthenticationUserPool"
+  source            = "lgallard/cognito-user-pool/aws"
+  user_pool_name    = "AuthenticationUserPool"
   alias_attributes = ["email"]
   auto_verified_attributes = ["email"]
   mfa_configuration = "OPTIONAL"
@@ -71,15 +67,17 @@ resource "aws_cognito_user_pool_domain" "cognito_domain" {
 resource "aws_iam_role" "lambda_role_update_client" {
   count = var.enable_cognito_federation ? 1 : 0
 
-  name = "lambdaRoleUpdateClient"
+  name = "LambdaRoleUpdateClient"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
-      Action    = "sts:AssumeRole"
-      Effect    = "Allow"
-      Principal = { Service = "lambda.amazonaws.com" }
-    }]
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = { Service = "lambda.amazonaws.com" }
+      }
+    ]
   })
 }
 
@@ -93,8 +91,8 @@ resource "aws_iam_policy" "update_user_pool_client_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect   = "Allow"
-        Action   = "cognito-idp:UpdateUserPoolClient"
+        Effect = "Allow"
+        Action = "cognito-idp:UpdateUserPoolClient"
         Resource = [
           "arn:aws:cognito-idp:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:userpool/${module.cognito_user_pool.id}",
           "arn:aws:cognito-idp:${data.aws_region.current.name}:${data.aws_caller_identity.current.account_id}:userpool/${module.cognito_user_pool.id}/client/*"
@@ -102,7 +100,7 @@ resource "aws_iam_policy" "update_user_pool_client_policy" {
       },
       {
         Effect   = "Allow"
-        Action   = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"]
+        Action = ["logs:CreateLogGroup", "logs:CreateLogStream", "logs:PutLogEvents"]
         Resource = "*"
       }
     ]
@@ -114,4 +112,34 @@ resource "aws_iam_role_policy_attachment" "update_user_pool_client_attachment" {
 
   role       = aws_iam_role.lambda_role_update_client[0].name
   policy_arn = aws_iam_policy.update_user_pool_client_policy[0].arn
+}
+
+# Lambda Function for Updating Cognito User Pool Client
+resource "aws_lambda_function" "update_user_pool_client" {
+  count = var.enable_cognito_federation ? 1 : 0
+
+  function_name = "UpdateUserPoolClientLambda"
+  handler       = "index.handler"
+  runtime       = "nodejs20.x"
+  role          = aws_iam_role.lambda_role_update_client[0].arn
+  filename      = "${path.module}/lambda/updateUserPoolClient/index.js"
+  source_code_hash = filebase64sha256("${path.module}/lambda/updateUserPoolClient/index.js")
+
+  environment {
+    variables = {
+      USER_POOL_ID        = module.cognito_user_pool.id
+      USER_POOL_CLIENT_ID = aws_cognito_user_pool_client.user_pool_client.id
+    }
+  }
+
+  description = "Updates the Cognito User Pool Client settings"
+  timeout     = 60
+}
+
+# CloudWatch Log Group for Lambda
+resource "aws_cloudwatch_log_group" "lambda_update_user_pool_client_log_group" {
+  count = var.enable_cognito_federation ? 1 : 0
+
+  name              = "/aws/lambda/${aws_lambda_function.update_user_pool_client[0].function_name}"
+  retention_in_days = var.log_retention_days
 }
