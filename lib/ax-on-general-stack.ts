@@ -23,11 +23,7 @@ export interface AxOnGeneralStackProps extends cdk.StackProps {
 }
 
 export class AxOnGeneralStack extends cdk.Stack {
-  constructor(
-    scope: Construct,
-    id: string,
-    props: AxOnGeneralStackProps
-  ) {
+  constructor(scope: Construct, id: string, props: AxOnGeneralStackProps) {
     super(scope, id, {
       description: "AWS LLM CHATBOT (uksb-1tupboc16)",
       ...props,
