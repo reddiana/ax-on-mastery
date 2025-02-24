@@ -7,6 +7,14 @@ module "authentication" {
   source = "./modules/authentication"
 }
 
+module "models" {
+  source = "./modules/models"
+}
+
+module "rag_engines" {
+  source = "./modules/rag-engines"
+}
+
 # module "sns" {
 #   source = "./modules/sns"
 # }
