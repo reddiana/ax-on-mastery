@@ -22,6 +22,7 @@ aws_to_pg = {
     "hu": "hungarian",
     "id": "indonesian",
     "it": "italian",
+    "ko": "korean",
     "nl": "dutch",
     "no": "norwegian",
     "pl": "polish",

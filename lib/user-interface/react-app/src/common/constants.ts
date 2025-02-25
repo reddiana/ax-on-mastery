@@ -24,6 +24,7 @@ export const useTranslatedConstants = () => {
     { value: "indonesian", label: t("rag.languages.indonesian") },
     { value: "irish", label: t("rag.languages.irish") },
     { value: "italian", label: t("rag.languages.italian") },
+    { value: "korean", label: t("rag.languages.korean") },
     { value: "lithuanian", label: t("rag.languages.lithuanian") },
     { value: "nepali", label: t("rag.languages.nepali") },
     { value: "norwegian", label: t("rag.languages.norwegian") },
