@@ -20,25 +20,32 @@ jobs:
       fail-fast: false  # 하나의 작업이 실패하더라도 다른 작업을 계속 실행
       matrix:
         # 아래에 자신의 AWS 계정 번호를 추가
-        # "498486469311", "570836888025": Sanghyoun
-        # "535002880402": Jooim
-        # "730335455821": SeongShin
-        # "966627132498": Hyeonsang
-        # "667734116162": Inki
-        # "319908909227": Jinsung
-        # "445567077192": Hyunwoo
+        # "934770451212": Sanghyoun
         # AWS_ROLE_ARN_123456789012=arn:aws:iam::123456789012:role/GitHubOIDCRole
-#        aws_account: ["498486469311", "535002880402", "730335455821", "966627132498", "319908909227", "445567077192"]
         include:
-          - aws_account: "498486469311"
-          - aws_account: "535002880402"
-          - aws_account: "730335455821"
-          - aws_account: "966627132498"
-          - aws_account: "319908909227"
-          - aws_account: "445567077192"
+          - aws_account: "934770451212"
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+      # Docker 레이어 캐싱을 위한 설정
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      # Docker 레이어 캐시
+      - name: Cache Docker layers
+        uses: actions/cache@v3
+        with:
+          path: /tmp/.buildx-cache
+          key: ${{ runner.os }}-buildx-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-buildx-
+      # npm 캐시
+      - name: Cache node modules
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
       - uses: actions/setup-node@v3
         with:
           node-version: "20"
