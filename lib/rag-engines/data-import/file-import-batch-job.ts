@@ -68,8 +68,11 @@ export class FileImportBatchJob extends Construct {
       {
         // Possible values
         // https://docs.aws.amazon.com/AmazonECS/latest/developerguide/task_definition_parameters.html
-        cpu: 2,
-        memory: cdk.Size.mebibytes(4096),
+        // (2025-02-25) Upsized to 8 vCPUs and 30 GiB of memory.
+        // cpu: 2,
+        // memory: cdk.Size.mebibytes(4096),
+        cpu: 8,
+        memory: cdk.Size.gibibytes(32),
         ephemeralStorageSize: cdk.Size.gibibytes(40),
         image: ecs.ContainerImage.fromAsset("lib/shared", {
           platform: aws_ecr_assets.Platform.LINUX_AMD64,
