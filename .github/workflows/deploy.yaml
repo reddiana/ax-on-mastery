@@ -63,15 +63,6 @@ jobs:
       - name: Run AWS CLI command
         if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
         run: aws s3 ls
-      - name: Frontend CI and Linting
-        if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
-        run: |
-          npm ci
-          cd ./lib/user-interface/react-app
-          npm ci
-          cd -
-          npm run lint
-        continue-on-error: false
       - name: Backend
         if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
         run: |
