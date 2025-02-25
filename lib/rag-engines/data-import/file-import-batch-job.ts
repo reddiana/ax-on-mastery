@@ -105,7 +105,9 @@ export class FileImportBatchJob extends Construct {
 
     const fileImportJob = new batch.EcsJobDefinition(this, "FileImportJob", {
       container: fileImportContainer,
-      timeout: cdk.Duration.minutes(30),
+      // (2025-02-25) Enlarged timeout to 600 minutes.
+      // timeout: cdk.Duration.minutes(30),
+      timeout: cdk.Duration.minutes(600),
       retryAttempts: 3,
       retryStrategies: [
         batch.RetryStrategy.of(
