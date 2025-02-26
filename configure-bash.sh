@@ -1,7 +1,27 @@
 #!/bin/bash
 export AWS_REGION=ap-northeast-2
 
-parse_git_branch() {
-    git branch 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/(\1)/'
+parse_git_branch_and_status() {
+    local branch=$(git branch 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/\1/')
+    if [ ! -z "$branch" ]; then
+        local status=""
+        # 변경된 파일 수 계산
+        local modified=$(git status --porcelain 2> /dev/null | grep '^.M' | wc -l)
+        local added=$(git status --porcelain 2> /dev/null | grep '^A' | wc -l)
+        local deleted=$(git status --porcelain 2> /dev/null | grep '^.D' | wc -l)
+        local untracked=$(git status --porcelain 2> /dev/null | grep '^??' | wc -l)
+
+        # 상태가 있는 경우에만 표시
+        [ $modified -gt 0 ] && status="${status}~${modified}"
+        [ $added -gt 0 ] && status="${status}+${added}"
+        [ $deleted -gt 0 ] && status="${status}-${deleted}"
+        [ $untracked -gt 0 ] && status="${status}?${untracked}"
+
+        # 상태가 없으면 깨끗한 상태
+        [ -z "$status" ] && status="✓"
+
+        echo "($branch $status)"
+    fi
 }
-export PS1='\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[33m\]$(parse_git_branch)\[\033[00m\]\$ '
+
+export PS1='\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[33m\]$(parse_git_branch_and_status)\[\033[00m\]\$ '
