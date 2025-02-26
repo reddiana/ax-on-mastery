@@ -27,7 +27,14 @@ embeddings_models = [
     "intfloat/multilingual-e5-large",
     "sentence-transformers/all-MiniLM-L6-v2",
 ]
-cross_encoder_models = ["cross-encoder/ms-marco-MiniLM-L-12-v2"]
+
+# (2025-02-28) Sanghyoun Kim: Add more cross-encoder models
+# TODO: 강의 준비 시 컨텐츠로 활용할 것
+cross_encoder_models = [
+    "cross-encoder/ms-marco-MiniLM-L-12-v2",
+    "Dongjin-kr/ko-reranker",
+    "BAAI/bge-reranker-v2-m3"
+]
 
 
 def process_model_list(model_list):

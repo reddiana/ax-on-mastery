@@ -66,3 +66,12 @@ def _rank_passages_sagemaker(
     ret_value = json.loads(response["Body"].read().decode())
 
     return ret_value
+
+if __name__ == "__main__":
+    models = get_cross_encoder_models()
+    print(models)
+    # model = get_cross_encoder_model("sagemaker", "Dongjin-kr/ko-reranker")
+    model = get_cross_encoder_model("sagemaker", "cross-encoder/ms-marco-MiniLM-L-12-v2")
+    print(model)
+    passages = rank_passages(model, "프랑스의 수도", ["파리", "런던"])
+    print(passages)
