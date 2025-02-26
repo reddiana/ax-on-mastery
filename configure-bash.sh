@@ -1,4 +1,6 @@
 #!/bin/bash
+
+complete -C '/usr/local/bin/aws_completer' aws
 export AWS_REGION=ap-northeast-2
 
 parse_git_branch_and_status() {
