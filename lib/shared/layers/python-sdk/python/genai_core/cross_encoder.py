@@ -50,6 +50,16 @@ def _rank_passages_sagemaker(
 ):
     client = genai_core.clients.get_sagemaker_client()
 
+    # TODO: For ko-reranker.
+    # payload = json.dumps(
+    #     {
+    #         "inputs": [
+    #             {"text": "나는 너를 싫어해", "text_pair": "나는 너를 사랑해"},
+    #             {"text": "나는 너를 좋아해", "text_pair": "너에 대한 나의 감정은 사랑 일 수도 있어"}
+    #         ]
+    #     }
+    # )
+
     response = client.invoke_endpoint(
         EndpointName=SAGEMAKER_RAG_MODELS_ENDPOINT,
         ContentType="application/json",
@@ -70,8 +80,8 @@ def _rank_passages_sagemaker(
 if __name__ == "__main__":
     models = get_cross_encoder_models()
     print(models)
-    # model = get_cross_encoder_model("sagemaker", "Dongjin-kr/ko-reranker")
-    model = get_cross_encoder_model("sagemaker", "cross-encoder/ms-marco-MiniLM-L-12-v2")
+    model = get_cross_encoder_model("sagemaker", "Dongjin-kr/ko-reranker")
+    # model = get_cross_encoder_model("sagemaker", "cross-encoder/ms-marco-MiniLM-L-12-v2")
     print(model)
     passages = rank_passages(model, "프랑스의 수도", ["파리", "런던"])
     print(passages)
