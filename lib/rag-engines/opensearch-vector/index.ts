@@ -68,8 +68,12 @@ export class OpenSearchVector extends Construct {
                 Resource: [`collection/${collectionName}`],
               },
             ],
-            AllowFromPublic: true,
-            SourceVPCEs: [cfnVpcEndpoint.attrId],
+            AllowFromPublic:
+              props.config.rag.engines.opensearch.allowFromPublic ?? false,
+            // SourceVPCEs: [cfnVpcEndpoint.attrId],
+            ...(props.config.rag.engines.opensearch.allowFromPublic
+              ? {}
+              : { SourceVPCEs: [cfnVpcEndpoint.attrId] }),
           },
         ]).replace(/(\r\n|\n|\r)/gm, ""),
       }

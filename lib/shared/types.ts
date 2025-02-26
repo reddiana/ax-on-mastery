@@ -147,6 +147,7 @@ export interface SystemConfig {
       };
       opensearch: {
         enabled: boolean;
+        allowFromPublic?: boolean;
       };
       kendra: {
         enabled: boolean;
