@@ -1,6 +1,7 @@
 import * as cdk from "aws-cdk-lib";
 import { Construct } from "constructs";
 import * as path from "path";
+import { Asset } from "aws-cdk-lib/aws-s3-assets";
 import { DeploymentType, SageMakerModel } from "../../sagemaker-model";
 import { Shared } from "../../shared";
 import { SystemConfig } from "../../shared/types";
@@ -28,6 +29,11 @@ export class SageMakerRagModels extends Construct {
       sageMakerEmbeddingsModelIds?.length > 0 ||
       sageMakerCrossEncoderModelIds?.length > 0
     ) {
+      // Create an asset from the model directory
+      const modelAsset = new Asset(this, "ModelAsset", {
+        path: path.join(__dirname, "./model"),
+      });
+
       const model = new SageMakerModel(this, "Model", {
         vpc: props.shared.vpc,
         region: cdk.Aws.REGION,
@@ -44,7 +50,8 @@ export class SageMakerRagModels extends Construct {
             ...sageMakerEmbeddingsModelIds,
             ...sageMakerCrossEncoderModelIds,
           ],
-          codeFolder: path.join(__dirname, "./model"),
+          // codeFolder: path.join(__dirname, "./model"),
+          codeFolder: modelAsset.s3ObjectUrl,
           instanceType: "ml.g4dn.xlarge",
         },
       });
