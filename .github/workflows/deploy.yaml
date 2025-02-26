@@ -55,11 +55,11 @@ jobs:
         if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          # GitHub Secrets에 설정된 "AWS_ROLE_ARN_<AWS_ACCOUNT_ID>" 값을 사용
+          # GitHub Variables에 설정된 "AWS_ROLE_ARN_<AWS_ACCOUNT_ID>" 값을 사용
           # (예) AWS_ROLE_ARN_123456789012=arn:aws:iam::123456789012:role/GitHubOIDCRole
-          role-to-assume: ${{ secrets[format('AWS_ROLE_ARN_{0}', matrix.aws_account)] }}
-          role-session-name: ${{ secrets.AWS_ROLE_SESSION_NAME }}
-          aws-region: ${{ secrets.AWS_REGION }}
+          role-to-assume: ${{ vars[format('AWS_ROLE_ARN_{0}', matrix.aws_account)] }}
+          role-session-name: ${{ vars.AWS_ROLE_SESSION_NAME }}
+          aws-region: ${{ vars.AWS_REGION }}
       - name: Run AWS CLI command
         if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
         run: aws s3 ls
