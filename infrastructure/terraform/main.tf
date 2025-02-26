@@ -13,6 +13,7 @@ module "models" {
 
 module "rag_engines" {
   source = "./modules/rag-engines"
+  config = module.shared.config
 }
 
 # module "sns" {

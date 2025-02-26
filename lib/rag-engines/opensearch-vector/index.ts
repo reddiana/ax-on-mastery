@@ -68,7 +68,7 @@ export class OpenSearchVector extends Construct {
                 Resource: [`collection/${collectionName}`],
               },
             ],
-            AllowFromPublic: false,
+            AllowFromPublic: true,
             SourceVPCEs: [cfnVpcEndpoint.attrId],
           },
         ]).replace(/(\r\n|\n|\r)/gm, ""),

@@ -21,3 +21,8 @@ output "nat_public_ips" {
 output "private_route_table_ids" {
   value       = module.vpc.private_route_table_ids
 }
+
+# 공유 설정값 모음
+output "config" {
+  value = local.config
+}
