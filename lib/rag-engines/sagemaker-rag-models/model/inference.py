@@ -53,7 +53,7 @@ def mean_pooling(model_output, attention_mask):
     )
 
 
-def model_fn(model_dir):
+def model_fn(model_dir, context=None):
     logger.info("model_fn")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -92,7 +92,7 @@ def model_fn(model_dir):
     return config
 
 
-def predict_fn(input_object, config):
+def predict_fn(input_object, config, context=None):
     logger.info("predict_fn")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
