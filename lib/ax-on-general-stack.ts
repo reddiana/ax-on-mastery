@@ -420,22 +420,8 @@ export class AxOnGeneralStack extends cdk.Stack {
       );
 
       if (ragEngines?.sageMakerRagModels?.model) {
-        NagSuppressions.addResourceSuppressionsByPath(
+        NagSuppressions.addStackSuppressions(
           this,
-          [
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/CodeBuildRole/DefaultPolicy/Resource`,
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/OnEventHandler/ServiceRole/Resource`,
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/IsCompleteHandler/ServiceRole/Resource`,
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/Provider/framework-onEvent/ServiceRole/Resource`,
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/Provider/framework-onEvent/ServiceRole/DefaultPolicy/Resource`,
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/Provider/framework-isComplete/ServiceRole/Resource`,
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/Provider/framework-isComplete/ServiceRole/DefaultPolicy/Resource`,
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/Provider/framework-onTimeout/ServiceRole/Resource`,
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/Provider/framework-onTimeout/ServiceRole/DefaultPolicy/Resource`,
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/Provider/waiter-state-machine/Role/DefaultPolicy/Resource`,
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/Provider/waiter-state-machine/Resource`,
-            `/${this.stackName}/RagEngines/SageMaker/Model/MultiADBBF/SageMakerExecutionRole/DefaultPolicy/Resource`,
-          ],
           [
             {
               id: "AwsSolutions-SF1",
@@ -455,6 +441,41 @@ export class AxOnGeneralStack extends cdk.Stack {
             },
           ]
         );
+        // NagSuppressions.addResourceSuppressionsByPath(
+        //   this,
+        //   [
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/CodeBuildRole/DefaultPolicy/Resource`,
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/OnEventHandler/ServiceRole/Resource`,
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/IsCompleteHandler/ServiceRole/Resource`,
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/Provider/framework-onEvent/ServiceRole/Resource`,
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/Provider/framework-onEvent/ServiceRole/DefaultPolicy/Resource`,
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/Provider/framework-isComplete/ServiceRole/Resource`,
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/Provider/framework-isComplete/ServiceRole/DefaultPolicy/Resource`,
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/Provider/framework-onTimeout/ServiceRole/Resource`,
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/Provider/framework-onTimeout/ServiceRole/DefaultPolicy/Resource`,
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/Provider/waiter-state-machine/Role/DefaultPolicy/Resource`,
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/Provider/waiter-state-machine/Resource`,
+        //     `/${this.stackName}/RagEngines/SageMaker/Model/Multi821B6/SageMakerExecutionRole/DefaultPolicy/Resource`,
+        //   ],
+        //   [
+        //     {
+        //       id: "AwsSolutions-SF1",
+        //       reason: "SFN implicitly created by CDK.",
+        //     },
+        //     {
+        //       id: "AwsSolutions-SF2",
+        //       reason: "SFN implicitly created by CDK.",
+        //     },
+        //     {
+        //       id: "AwsSolutions-IAM4",
+        //       reason: "IAM role implicitly created by CDK.",
+        //     },
+        //     {
+        //       id: "AwsSolutions-IAM5",
+        //       reason: "IAM role implicitly created by CDK.",
+        //     },
+        //   ]
+        // );
       }
       if (props.config.rag.engines.aurora.enabled) {
         NagSuppressions.addResourceSuppressionsByPath(

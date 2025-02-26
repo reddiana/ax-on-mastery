@@ -29,11 +29,6 @@ export class SageMakerRagModels extends Construct {
       sageMakerEmbeddingsModelIds?.length > 0 ||
       sageMakerCrossEncoderModelIds?.length > 0
     ) {
-      // Create an asset from the model directory
-      const modelAsset = new Asset(this, "ModelAsset", {
-        path: path.join(__dirname, "./model"),
-      });
-
       const model = new SageMakerModel(this, "Model", {
         vpc: props.shared.vpc,
         region: cdk.Aws.REGION,
@@ -50,8 +45,7 @@ export class SageMakerRagModels extends Construct {
             ...sageMakerEmbeddingsModelIds,
             ...sageMakerCrossEncoderModelIds,
           ],
-          // codeFolder: path.join(__dirname, "./model"),
-          codeFolder: modelAsset.s3ObjectUrl,
+          codeFolder: path.join(__dirname, "./model"),
           instanceType: "ml.g4dn.xlarge",
         },
       });
