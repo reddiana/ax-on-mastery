@@ -23,41 +23,41 @@ aws s3api put-bucket-versioning --bucket ${TF_STATE_BUCKET_NAME} --versioning-co
 
 # S3 서버 측 암호화 활성화 (AES256 사용)
 aws s3api put-bucket-encryption --bucket ${TF_STATE_BUCKET_NAME} --server-side-encryption-configuration '{
-  "Rules" : [{
-    "ApplyServerSideEncryptionByDefault" : {
-      "SSEAlgorithm" : "AES256"
+  "Rules": [{
+    "ApplyServerSideEncryptionByDefault": {
+      "SSEAlgorithm": "AES256"
     }
   }]
 }'
 
 # 루트 계정 접근 차단
 aws s3api put-public-access-block --bucket ${TF_STATE_BUCKET_NAME} --public-access-block-configuration '{
-  "BlockPublicAcls" : true,
-  "IgnorePublicAcls" : true,
-  "BlockPublicPolicy" : true,
-  "RestrictPublicBuckets" : true
+  "BlockPublicAcls": true,
+  "IgnorePublicAcls": true,
+  "BlockPublicPolicy": true,
+  "RestrictPublicBuckets": true
 }'
 
 # TLS(HTTPS) 강제 적용을 위해 정책 추가
 aws s3api put-bucket-policy --bucket ${TF_STATE_BUCKET_NAME} --policy '{
-  "Version" : "2012-10-17",
-  "Statement" : [{
-    "Sid" : "EnforceTLS",
-    "Effect" : "Deny",
-    "Principal" : "*",
-    "Action" : "s3:*",
-    "Resource" : [
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Sid": "EnforceTLS",
+    "Effect": "Deny",
+    "Principal": "*",
+    "Action": "s3:*",
+    "Resource": [
       "arn:aws:s3:::'${TF_STATE_BUCKET_NAME}'",
       "arn:aws:s3:::'${TF_STATE_BUCKET_NAME}'/*"
     ],
-    "Condition" : {
-      "Bool" : {
-        "aws:SecureTransport" : "false"
+    "Condition": {
+      "Bool": {
+        "aws:SecureTransport": "false"
       }
     }
   }]
 }'
 
 # DynamoDB 테이블 생성 (Terraform 상태 잠금)
-aws dynamodb create-table --table-name ${AXOG_TF_LOCK_TABLE} --region ${AWS_REGION} --attribute-definitions AttributeName=LockID, AttributeType=S --key-schema AttributeName=LockID, KeyType=HASH --billing-mode PAY_PER_REQUEST
+aws dynamodb create-table --table-name ${AXOG_TF_LOCK_TABLE} --region ${AWS_REGION} --attribute-definitions AttributeName=LockID,AttributeType=S --key-schema AttributeName=LockID,KeyType=HASH --billing-mode PAY_PER_REQUEST
 
