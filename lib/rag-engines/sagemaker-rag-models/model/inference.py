@@ -27,7 +27,14 @@ embeddings_models = [
     "intfloat/multilingual-e5-large",
     "sentence-transformers/all-MiniLM-L6-v2",
 ]
-cross_encoder_models = ["cross-encoder/ms-marco-MiniLM-L-12-v2"]
+
+# (2025-02-28) Sanghyoun Kim: Add more cross-encoder models
+# TODO: 강의 준비 시 컨텐츠로 활용할 것
+cross_encoder_models = [
+    "cross-encoder/ms-marco-MiniLM-L-12-v2",
+    "Dongjin-kr/ko-reranker",
+    "BAAI/bge-reranker-v2-m3"
+]
 
 
 def process_model_list(model_list):
@@ -46,7 +53,7 @@ def mean_pooling(model_output, attention_mask):
     )
 
 
-def model_fn(model_dir):
+def model_fn(model_dir, context=None):
     logger.info("model_fn")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -85,7 +92,7 @@ def model_fn(model_dir):
     return config
 
 
-def predict_fn(input_object, config):
+def predict_fn(input_object, config, context=None):
     logger.info("predict_fn")
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 

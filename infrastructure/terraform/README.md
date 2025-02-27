@@ -275,7 +275,7 @@ terragrunt run-all plan
 terragrunt run-all apply
 ```
 
-2. 개별 모듈 (환경)에 대해 실행 - 여기서는 `dev` 환경을 예로 들었습니다.'
+2. 개별 모듈 (환경)에 대해 실행 - 여기서는 `prod` 환경을 예로 들었습니다.'
 
 ```bash
 terragrunt run-all apply --queue-include-dir environments/prod --auto-approve --non-interactive

@@ -1,6 +1,7 @@
 import * as cdk from "aws-cdk-lib";
 import { Construct } from "constructs";
 import * as path from "path";
+import { Asset } from "aws-cdk-lib/aws-s3-assets";
 import { DeploymentType, SageMakerModel } from "../../sagemaker-model";
 import { Shared } from "../../shared";
 import { SystemConfig } from "../../shared/types";
