@@ -14,6 +14,9 @@ module "models" {
 module "rag_engines" {
   source = "./modules/rag-engines"
   config = module.shared.config
+  vpc_id = module.shared.vpc_id
+  vpc_cidr_block = module.shared.vpc_cidr_block
+  isolated_subnets = module.shared.isolated_subnets
 }
 
 # module "sns" {

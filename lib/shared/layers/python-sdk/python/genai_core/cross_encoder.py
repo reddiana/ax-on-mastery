@@ -80,8 +80,12 @@ def _rank_passages_sagemaker(
 if __name__ == "__main__":
     models = get_cross_encoder_models()
     print(models)
-    model = get_cross_encoder_model("sagemaker", "Dongjin-kr/ko-reranker")
-    # model = get_cross_encoder_model("sagemaker", "cross-encoder/ms-marco-MiniLM-L-12-v2")
-    print(model)
-    passages = rank_passages(model, "프랑스의 수도", ["파리", "런던"])
-    print(passages)
+    model_names = list(map(lambda x: x["name"], models))
+    source_passage = "뉴진스는 몇 년도에 데뷔했나요?"
+    target_passages = [
+        "안녕하세요?",
+        "뉴진스의 데뷔 연도는 2022년입니다.",
+        "2022년에는 뉴진스, 르세라핌, 엔믹스가 데뷔했습니다.",
+        "뉴진스는 2022년에 데뷔하여 Hype boy 등 여러 노래를 발표했습니다."
+    ]
+    [print(f"Result: {model_name} -> {rank_passages(get_cross_encoder_model('sagemaker', model_name), source_passage, target_passages)}") for model_name in model_names]

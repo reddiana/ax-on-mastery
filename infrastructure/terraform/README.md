@@ -1,5 +1,7 @@
 # ***`테라폼`을 통한 자원 배포***
 
+---
+
 ## **디렉토리 구조**
 
 ```plaintext
@@ -89,6 +91,8 @@ aws-llm-chatbot-terraform/
     * `terraform.tfvars`: 프로젝트 전체의 공통 변수 값 저장
     * `README.md`: 프로젝트 설명 및 실행 방법
 
+---
+
 ## **Terragrunt** 설치
 
 ### `Windows`에서 `Terragrunt` 설치
@@ -160,6 +164,54 @@ mv terragrunt /usr/local/bin/
 ```bash
 terragrunt --version
 ```
+
+### `Linux`에서 `Terragrunt` 설치
+
+- Terragrunt는 공식 `yum` 저장소에서 제공되지 않아 직접 다운로드 방식을 사용
+- 최신 버전은 GitHub 릴리스 페이지(https://github.com/gruntwork-io/terragrunt/releases)에서 확인
+
+1. 직접 다운로드 설치
+```bash
+# 최신 버전 다운로드
+wget https://github.com/gruntwork-io/terragrunt/releases/download/v0.73.14/terragrunt_linux_amd64
+
+# 실행 권한 부여
+chmod +x terragrunt_linux_amd64
+
+# /usr/local/bin으로 이동 (시스템 경로)
+sudo mv terragrunt_linux_amd64 /usr/local/bin/terragrunt
+
+# 설치 확인
+terragrunt --version
+```
+
+2. Terraform 설치 (필수)
+
+`Amazon CodeCatalyst` 개발 환경에는 기본적으로 설치되어 있으므로 아래 실행 불필요
+
+```bash
+# HashiCorp 저장소 추가
+sudo yum install -y yum-utils
+sudo yum-config-manager --add-repo https://rpm.releases.hashicorp.com/AmazonLinux/hashicorp.repo
+
+# Terraform 설치
+sudo yum -y install terraform
+
+# 버전 확인
+terraform --version
+```
+
+설치 후 확인:
+
+```bash
+# Terraform 버전 확인
+terraform --version
+
+# Terragrunt 버전 확인
+terragrunt --version
+```
+
+---
 
 ## **테라폼 백엔드 설정**
 Terraform은 자체적으로 원격 상태 저장소를 만들지 않으므로, 이를 수동으로 생성해야 합니다.
