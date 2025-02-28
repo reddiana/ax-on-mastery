@@ -1,6 +1,3 @@
-data "aws_partition" "current" {}
-data "aws_region" "current" {}
-
 locals {
   config_file_path = coalesce(
     var.config_file,
@@ -319,22 +316,67 @@ resource "aws_wafv2_web_acl" "main" {
 
 # SSM Parameter 생성
 resource "aws_ssm_parameter" "config" {
-  name  = "AXOG-Shared-Config"
-  type  = "String"
+  name = "AXOG-Shared-Config"
+  type = "String"
   value = jsonencode(local.config)
 }
 
-# PowerTools Layer ARN 구성을 위한 locals
-# Can be fixed as much as possible
-locals {
-  python_version = replace(var.python_runtime, ".", "")
-  architecture  = var.lambda_architecture == "x86_64" ? "x86_64" : "arm64"
-
-  powertools_arn = "arn:${data.aws_partition.current.partition}:lambda:${data.aws_region.current.name}:017000801446:layer:AWSLambdaPowertoolsPythonV3-${local.python_version}-${local.architecture}:${var.powertools_layer_version}"
+# Lambda Layer를 위한 S3 버킷 생성
+resource "aws_s3_bucket" "common_lambda_layer_bucket" {
+  bucket = "ax-on-general-common-lambda-layer-${data.aws_caller_identity.current.account_id}"
 }
 
-# Lambda Layer 참조
-# data "aws_lambda_layer_version" "powertools" {
-#   layer_name = "AWSLambdaPowertoolsPythonV3-${var.python_runtime}-${var.lambda_architecture}"
-#   version    = var.powertools_layer_version
-# }
+data "archive_file" "common_lambda_layer_zip" {
+  type       = "zip"
+  source_dir = "${path.module}/asset-output"
+  output_path = "${path.module}/common-lambda-layer.zip"
+
+  # requirements.txt 설치 및 불필요한 파일 제거를 위한 스크립트
+  depends_on = [null_resource.pip_install]
+}
+
+# Python 패키지 설치 및 정리
+resource "null_resource" "pip_install" {
+  triggers = {
+    requirements = filemd5("${path.module}/layers/common/requirements.txt")
+  }
+
+  provisioner "local-exec" {
+    command = <<EOF
+      # 임시 디렉토리 생성
+      mkdir -p ${path.module}/asset-output/python
+
+      # Python 패키지 설치
+      pip install -r ${path.module}/layers/common/requirements.txt \
+          -t ${path.module}/asset-output/python \
+          --no-cache-dir
+
+      # sqlalchemy 제거
+      rm -rf ${path.module}/asset-output/python/sqlalchemy*
+
+      # .pyc 파일 제거
+      find ${path.module}/asset-output/python -name "*.pyc" -type f -delete
+    EOF
+  }
+}
+
+# S3에 Layer 코드 업로드
+resource "aws_s3_object" "common_lambda_layer_zip" {
+  bucket = aws_s3_bucket.common_lambda_layer_bucket.id
+  key    = "common-lambda-layer.zip"
+  source = data.archive_file.common_lambda_layer_zip.output_path
+  # etag   = filemd5(data.archive_file.common_lambda_layer_zip.output_path)
+  # depends_on = [data.archive_file.common_lambda_layer_zip]
+  depends_on = [data.archive_file.common_lambda_layer_zip]
+}
+
+# Lambda Layer 생성
+resource "aws_lambda_layer_version" "common_lambda_layer" {
+  # filename            = data.archive_file.common_lambda_layer_zip.output_path
+  layer_name  = "SharedCommonLayer"
+  description = "Shared common lambda layer for Lambda functions"
+  s3_bucket   = aws_s3_bucket.common_lambda_layer_bucket.id
+  s3_key      = aws_s3_object.common_lambda_layer_zip.key
+  compatible_runtimes = ["python${var.python_runtime}"]
+  compatible_architectures = [var.lambda_architecture]
+}

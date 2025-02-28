@@ -16,7 +16,11 @@ module "rag_engines" {
   config = module.shared.config
   vpc_id = module.shared.vpc_id
   vpc_cidr_block = module.shared.vpc_cidr_block
+  private_subnets = module.shared.private_subnets
   isolated_subnets = module.shared.isolated_subnets
+  lambda_powertools_layer_arn = module.shared.lambda_powertools_layer_arn
+  common_lambda_layer_arn = module.shared.common_lambda_layer_arn
+  default_environment_variables = module.shared.default_environment_variables
 }
 
 # module "sns" {

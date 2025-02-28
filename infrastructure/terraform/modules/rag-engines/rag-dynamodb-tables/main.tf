@@ -1,3 +1,7 @@
+locals {
+  workspaces_table_gsi_name = "by_object_type_idx"
+}
+
 # DynamoDB 테이블 생성
 resource "aws_dynamodb_table" "workspaces" {
   name         = "Workspaces"
@@ -37,10 +41,10 @@ resource "aws_dynamodb_table" "workspaces" {
 
   # 글로벌 보조 인덱스 (GSI) 추가
   global_secondary_index {
-    name               = "by_object_type_idx"
-    hash_key           = "object_type"
-    range_key          = "created_at"
-    projection_type    = "ALL"
+    name            = local.workspaces_table_gsi_name
+    hash_key        = "object_type"
+    range_key       = "created_at"
+    projection_type = "ALL"
   }
 }
 
@@ -93,17 +97,17 @@ resource "aws_dynamodb_table" "documents" {
 
   # Global Secondary Index - documentsByCompoundKeyIndexName
   global_secondary_index {
-    name               = "by_compound_key_idx"
-    hash_key           = "workspace_id"
-    range_key          = "compound_sort_key"
-    projection_type    = "ALL"
+    name            = "by_compound_key_idx"
+    hash_key        = "workspace_id"
+    range_key       = "compound_sort_key"
+    projection_type = "ALL"
   }
 
   # Global Secondary Index - documentsByStatusIndexName
   global_secondary_index {
-    name               = "by_status_idx"
-    hash_key           = "status"
-    range_key          = "document_type"
-    projection_type    = "ALL"
+    name            = "by_status_idx"
+    hash_key        = "status"
+    range_key       = "document_type"
+    projection_type = "ALL"
   }
 }

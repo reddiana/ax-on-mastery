@@ -24,9 +24,22 @@ output "isolated_subnets" {
 }
 
 output "nat_public_ips" {
-  value       = module.vpc.nat_public_ips
+  value = module.vpc.nat_public_ips
 }
 
 output "private_route_table_ids" {
-  value       = module.vpc.private_route_table_ids
+  value = module.vpc.private_route_table_ids
+}
+
+output "lambda_powertools_layer_arn" {
+  value = "arn:aws:lambda:${data.aws_region.current.name}:017000801446:layer:AWSLambdaPowertoolsPythonV3-python311-x86_64:2"
+}
+
+# Layer ARN을 출력
+output "common_lambda_layer_arn" {
+  value = aws_lambda_layer_version.common_lambda_layer.arn
+}
+
+output "default_environment_variables" {
+  value = local.default_environment_variables
 }

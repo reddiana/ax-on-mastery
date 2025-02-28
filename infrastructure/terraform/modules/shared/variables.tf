@@ -61,5 +61,5 @@ variable "lambda_architecture" {
 variable "powertools_layer_version" {
   type        = number
   description = "Version number for the AWS Lambda Powertools layer"
-  default     = 7
+  default     = 2
 }
