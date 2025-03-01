@@ -146,7 +146,8 @@ export const useTranslatedConstants = () => {
     embeddingsModel: null,
     crossEncoderModel: null,
     languages: [
-      { value: "korean", label: t("rag.languages.korean") },
+      // Aurora pgvector는 한국어를 지원하지 않음
+      // { value: "korean", label: t("rag.languages.korean") },
       { value: "english", label: t("rag.languages.english") }
     ],
     metric: similarityMetrics[0].value,
