@@ -10,7 +10,8 @@ import RouterButton from "../../../components/wrappers/router-button";
 import KendraForm from "./kendra-form";
 import { useTranslation } from "react-i18next";
 
-const nameRegex = /^[\w+_-]+$/;
+const nameRegex = /^[\p{L}\p{N}+_-]+$/u;
+
 const defaults: KendraWorkspaceCreateInput = {
   name: "",
   kendraIndex: null,
@@ -40,8 +41,7 @@ export default function CreateWorkspaceKendra() {
       } else if (name.trim().length > 100) {
         errors.name = "Workspace name must be less than 100 characters";
       } else if (!nameRegex.test(name)) {
-        errors.name =
-          "Workspace name can only contain letters, numbers, underscores, and dashes";
+        errors.name = t("app.global.messages.invalid-characters-in-workspace-name");
       }
 
       if (!form.kendraIndex) {
@@ -71,7 +71,7 @@ export default function CreateWorkspaceKendra() {
       return;
     } catch (e) {
       setSubmitting(false);
-      setGlobalError("Something went wrong");
+      setGlobalError(t("app.global.messages.general-error"));
     }
   };
 

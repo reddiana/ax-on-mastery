@@ -12,7 +12,11 @@ import RouterButton from "../../../components/wrappers/router-button";
 import { OpenSearchForm } from "./opensearch-form";
 import { useTranslation } from "react-i18next";
 
-const nameRegex = /^[\w+_-]+$/;
+// (2025-03-01) KSH: Expand to support Korean characters.
+// const nameRegex = /^[\w+_-]+$/;
+// const nameRegex = /^[가-힣a-zA-Z0-9]+$/;
+// 유니코드 문자 전체 허용
+const nameRegex = /^[\p{L}\p{N}+_-]+$/u;
 
 export default function CreateWorkspaceOpenSearch() {
   const { t } = useTranslation();
@@ -47,8 +51,7 @@ export default function CreateWorkspaceOpenSearch() {
       } else if (name.trim().length > 100) {
         errors.name = "Workspace name must be less than 100 characters";
       } else if (!nameRegex.test(name)) {
-        errors.name =
-          "Workspace name can only contain letters, numbers, underscores, and dashes";
+        errors.name = t("app.global.messages.invalid-characters-in-workspace-name");
       }
 
       if (!form.embeddingsModel) {
@@ -126,7 +129,7 @@ export default function CreateWorkspaceOpenSearch() {
       return;
     } catch (e) {
       setSubmitting(false);
-      setGlobalError("Something went wrong");
+      setGlobalError(t("app.global.messages.general-error"));
     }
   };
 

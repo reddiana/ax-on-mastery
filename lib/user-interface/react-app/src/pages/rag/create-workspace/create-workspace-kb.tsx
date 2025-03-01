@@ -8,8 +8,10 @@ import { AppContext } from "../../../common/app-context";
 import { ApiClient } from "../../../common/api-client/api-client";
 import RouterButton from "../../../components/wrappers/router-button";
 import KBForm from "./kb-form";
+import { useTranslation } from "react-i18next";
 
-const nameRegex = /^[\w+_-]+$/;
+const nameRegex = /^[\p{L}\p{N}+_-]+$/u;
+
 const defaults: BedrockKBWorkspaceCreateInput = {
   name: "",
   knowledgeBaseId: null,
@@ -17,6 +19,7 @@ const defaults: BedrockKBWorkspaceCreateInput = {
 };
 
 export default function CreateWorkspaceBedrockKB() {
+  const { t } = useTranslation();
   const appContext = useContext(AppContext);
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
@@ -38,8 +41,7 @@ export default function CreateWorkspaceBedrockKB() {
       } else if (name.trim().length > 100) {
         errors.name = "Workspace name must be less than 100 characters";
       } else if (!nameRegex.test(name)) {
-        errors.name =
-          "Workspace name can only contain letters, numbers, underscores, and dashes";
+        errors.name = t("app.global.messages.invalid-characters-in-workspace-name");
       }
 
       if (!form.knowledgeBaseId) {
@@ -69,7 +71,7 @@ export default function CreateWorkspaceBedrockKB() {
     } catch (e) {
       console.error(e);
       setSubmitting(false);
-      setGlobalError("Something went wrong");
+      setGlobalError(t("app.global.messages.general-error"));
     }
   };
 

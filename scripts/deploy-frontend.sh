@@ -2,28 +2,28 @@
 set -e
 
 # Set the first argument as flag to build the UI.
-BUILD_UI=$1
+# If not set, then default to true.
+BUILD_UI=${1:-true}
+NPM_CI=${2:-false}
 
 # Execute npm build inside the directory of "lib/user-interface/react-app".
 cd lib/user-interface/react-app || exit
 
+if [ "$NPM_CI" == "true" ]; then
+  npm ci || npm install
+fi
+
 # If BUILD_UI is true, then build the UI.
 if [ "$BUILD_UI" == "true" ]; then
-  npm ci
   npm run build
 else
   echo "BUILD_UI is not set. Skipping UI rebuild but checking the existence of dist directory..."
-#  # If dist directory does not exist, then exit.
-#  if [ ! -d "dist" ]; then
-#    echo "Set with BUILD_UI false but dist directory does not exist. Exiting..."
-#    exit 1
-#  else
-#    echo "dist directory exists. Skipping UI rebuild..."
-#  fi
-  # If dist directory exists, then delete it.
-  if [ -d "dist" ]; then
-    echo "dist directory exists. Deleting dist directory..."
-    rm -rf dist
+  # If dist directory does not exist, then exit.
+  if [ ! -d "dist" ]; then
+    echo "Set with BUILD_UI false but dist directory does not exist. Fallback to rebuilding..."
+    npm run build
+  else
+    echo "dist directory exists. Skipping UI rebuild..."
   fi
 fi
 

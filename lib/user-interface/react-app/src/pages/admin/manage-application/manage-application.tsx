@@ -20,6 +20,7 @@ import { ApplicationManageInput } from "../../../common/types";
 import { OptionsHelper } from "../../../common/helpers/options-helper";
 import { Application } from "../../../API";
 import { useTranslatedConstants } from "../../../common/constants.ts";
+import { useTranslation } from "react-i18next";
 
 const nameRegex = /^[\w\s+_-]+$/;
 const customPromptRegex = /^[A-Za-z0-9-_., !?]*$/;
@@ -45,6 +46,7 @@ const defaults: ApplicationManageInput = {
 };
 
 export default function ManageApplication() {
+  const { t } = useTranslation();
   const { CHATBOT_NAME } = useTranslatedConstants();
   const onFollow = useOnFollow();
   const navigate = useNavigate();
@@ -237,7 +239,7 @@ export default function ManageApplication() {
         /* eslint-disable-next-line  @typescript-eslint/no-explicit-any */
         `Invocation error: ${e.errors.map((x: any) => x.message).join("")}`
       );
-      setGlobalError("Something went wrong");
+      setGlobalError(t("app.global.messages.general-error"));
     }
   };
 
@@ -285,7 +287,7 @@ export default function ManageApplication() {
         /* eslint-disable-next-line  @typescript-eslint/no-explicit-any */
         `Invocation error: ${e.errors.map((x: any) => x.message).join("")}`
       );
-      setGlobalError("Something went wrong");
+      setGlobalError(t("app.global.messages.general-error"));
     }
   };
 

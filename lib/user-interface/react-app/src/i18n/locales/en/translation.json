@@ -76,6 +76,12 @@
       "button": {
         "get-started": "Getting Started"
       }
+    },
+    "global": {
+      "messages": {
+        "general-error": "Something went wrong. Please browser console message.",
+        "invalid-characters-in-workspace-name": "Workspace name can only contain letters (including Korean), numbers, underscores, and dashes."
+      }
     }
   },
   "components": {

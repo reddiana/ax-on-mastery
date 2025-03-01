@@ -12,7 +12,7 @@ import AuroraForm from "./aurora-form";
 import { Utils } from "../../../common/utils";
 import { useTranslation } from "react-i18next";
 
-const nameRegex = /^[\w+_-]+$/;
+const nameRegex = /^[\p{L}\p{N}+_-]+$/u;
 
 export default function CreateWorkspaceAurora() {
   const { t } = useTranslation();
@@ -47,8 +47,7 @@ export default function CreateWorkspaceAurora() {
       } else if (name.trim().length > 100) {
         errors.name = "Workspace name must be less than 100 characters";
       } else if (!nameRegex.test(name)) {
-        errors.name =
-          "Workspace name can only contain letters, numbers, underscores, and dashes";
+        errors.name = t("app.global.messages.invalid-characters-in-workspace-name");
       }
 
       if (!form.embeddingsModel) {
@@ -144,7 +143,7 @@ export default function CreateWorkspaceAurora() {
         /* eslint-disable-next-line  @typescript-eslint/no-explicit-any */
         `Invocation error: ${e.errors.map((x: any) => x.message).join("")}`
       );
-      setGlobalError("Something went wrong");
+      setGlobalError(t("app.global.messages.general-error"));
     }
   };
 

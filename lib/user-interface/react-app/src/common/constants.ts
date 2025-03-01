@@ -117,7 +117,10 @@ export const useTranslatedConstants = () => {
     name: "",
     embeddingsModel: null,
     crossEncoderModel: null,
-    languages: [{ value: "english", label: t("rag.languages.english") }],
+    languages: [
+      { value: "korean", label: t("rag.languages.korean") },
+      { value: "english", label: t("rag.languages.english") }
+    ],
     hybridSearch: false,
     chunkSize: 1000,
     chunkOverlap: 200,
@@ -142,7 +145,10 @@ export const useTranslatedConstants = () => {
     name: "",
     embeddingsModel: null,
     crossEncoderModel: null,
-    languages: [{ value: "english", label: t("rag.languages.english") }],
+    languages: [
+      { value: "korean", label: t("rag.languages.korean") },
+      { value: "english", label: t("rag.languages.english") }
+    ],
     metric: similarityMetrics[0].value,
     index: true,
     hybridSearch: false,
