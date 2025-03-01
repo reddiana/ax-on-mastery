@@ -7,11 +7,11 @@
 2. 검색 스코어링 메커니즘
 3. 고급 쿼리 기법 소개
 
-이 섹션의 내용은 별도로 마련된 [[생성형 검색]](./D4-생성형검색.pptx) 슬라이드 자료를 통해 제공됩니다.
+이 섹션의 내용은 별도로 마련된 [[생성형 검색]](./TODO) 슬라이드 자료를 통해 제공됩니다.
 
 강사와 함께 관련 내용을 접해보면서, 키워드 검색의 핵심 개념과 구현 방법을 이해합니다.
 
-[![생성형 검색](../images/generative-search/generative-search-introduction.png)](./D4-생성형검색.pptx)
+[![생성형 검색](../images/generative-search/generative-search-introduction.png)](./TODO)
 
 ---
 
