@@ -241,12 +241,31 @@ resource "aws_security_group" "create_opensearch_workspace_sg" {
 
 # 디렉토리의 모든 파일의 해시를 계산하는 함수
 locals {
+  # Windows의 경우 $env:TEMP, Linux/MacOS의 경우 /tmp 사용
+  # 운영체제별 임시 디렉토리 경로 설정
+  tmp_dir = (
+    fileexists("C:/Windows")
+    ? replace(dirname(pathexpand("$TEMP")), "/", "\\") # Windows
+    : "/tmp"                                           # Linux/MacOS
+  )
+
+  # 프로젝트별 고유한 임시 디렉토리 생성을 위한 해시
+  project_hash = substr(sha256(path.module), 0, 8)
+
+  # 최종 임시 디렉토리 경로
+  lambda_tmp_dir = "${local.tmp_dir}/terraform_lambda_${local.project_hash}"
+
   shared_code_dir = "${path.module}/../../shared/layers/python-sdk/python/genai_core"
   # 디렉토리 내 모든 파일의 해시를 연결하여 하나의 해시값 생성
   shared_code_hash = sha1(join("", [
     for f in fileset(local.shared_code_dir, "**/*") :
     filesha1("${local.shared_code_dir}/${f}")
   ]))
+}
+
+# 디버깅을 위한 출력
+output "debug_tmp_dir" {
+  value = local.lambda_tmp_dir
 }
 
 # 소스 코드 준비를 위한 로컬 실행
@@ -256,26 +275,76 @@ resource "null_resource" "prepare_create_opensearch_workspace_lambda_code" {
     lambda_file = filemd5("${path.module}/functions/create-workflow/create/index.py")
     # 공유 코드 디렉토리의 모든 파일 변경 감지
     shared_code = local.shared_code_hash
+    # tmp 디렉토리가 없을 때도 트리거되도록 현재 시간 추가
+    # tmp_dir_check = pathexists(local.lambda_tmp_dir) ? local.lambda_tmp_dir : timestamp()
+    tmp_dir_check = timestamp()
   }
+
+  # provisioner "local-exec" {
+  #   command = <<EOF
+  #     # 임시 디렉토리 생성
+  #     mkdir -p ${path.module}/tmp_lambda
+  #
+  #     # Lambda 함수 코드 복사
+  #     cp ${path.module}/functions/create-workflow/create/index.py ${path.module}/tmp_lambda/
+  #
+  #     # 공유 코드 디렉토리 복사
+  #     cp -r ${path.module}/../../shared/layers/python-sdk/python/genai_core ${path.module}/tmp_lambda/
+  #   EOF
+  # }
 
   provisioner "local-exec" {
     command = <<EOF
-      # 임시 디렉토리 생성
-      mkdir -p ${path.module}/tmp_lambda
-
-      # Lambda 함수 코드 복사
-      cp ${path.module}/functions/create-workflow/create/index.py ${path.module}/tmp_lambda/
-
-      # 공유 코드 디렉토리 복사
-      cp -r ${path.module}/../../shared/layers/python-sdk/python/genai_core ${path.module}/tmp_lambda/
+      ${fileexists("C:/Windows") ? "if not exist ${local.lambda_tmp_dir} mkdir ${local.lambda_tmp_dir}" : "mkdir -p ${local.lambda_tmp_dir}"}
+      ${fileexists("C:/Windows") ? "copy" : "cp"} ${path.module}/functions/create-workflow/create/index.py ${local.lambda_tmp_dir}/
+      ${fileexists("C:/Windows") ? "xcopy /E /I /Y" : "cp -r"} ${path.module}/../../shared/layers/python-sdk/python/genai_core ${local.lambda_tmp_dir}/
     EOF
   }
+
+#   provisioner "local-exec" {
+#     command = fileexists("C:/Windows") ? <<EOF
+#     if not exist "${local.lambda_tmp_dir}" mkdir "${local.lambda_tmp_dir}"
+#     copy "${path.module}/functions/create-workflow/create/index.py" "${local.lambda_tmp_dir}\"
+#     xcopy /E /I /Y "${path.module}/../../shared/layers/python-sdk/python/genai_core" "${local.lambda_tmp_dir}\genai_core\"
+#     EOF
+#       : <<EOF
+#     mkdir -p "${local.lambda_tmp_dir}"
+#     cp "${path.module}/functions/create-workflow/create/index.py" "${local.lambda_tmp_dir}/"
+#     cp -r "${path.module}/../../shared/layers/python-sdk/python/genai_core" "${local.lambda_tmp_dir}/"
+#     EOF
+#   }
+#
+#   provisioner "local-exec" {
+#     command = fileexists("C:/Windows") ? <<EOF
+#     if not exist "${local.lambda_tmp_dir}" mkdir "${local.lambda_tmp_dir}"
+#     copy "${path.module}/functions/create-workflow/create/index.py" "${local.lambda_tmp_dir}\"
+#     xcopy /E /I /Y "${path.module}/../../shared/layers/python-sdk/python/genai_core" "${local.lambda_tmp_dir}\genai_core\"
+# EOF
+#       : <<EOF
+#     mkdir -p "${local.lambda_tmp_dir}"
+#     cp "${path.module}/functions/create-workflow/create/index.py" "${local.lambda_tmp_dir}/"
+#     cp -r "${path.module}/../../shared/layers/python-sdk/python/genai_core" "${local.lambda_tmp_dir}/"
+# EOF
+#   }
+
+
+  # Destroy 시에 임시 파일 삭제
+  # provisioner "local-exec" {
+  #   when    = destroy
+  #   command = fileexists("C:/Windows") ? "if exist ${local.lambda_tmp_dir} rmdir /S /Q ${local.lambda_tmp_dir}" : "rm -rf ${local.lambda_tmp_dir}"
+  # }
+}
+
+# null_resource의 실행 결과를 추적하기 위한 로컬 값
+locals {
+  code_hash = sha256(jsonencode(null_resource.prepare_create_opensearch_workspace_lambda_code.triggers))
 }
 
 # 공유 코드와 Lambda 함수 코드를 함께 ZIP으로 패키징
 data "archive_file" "lambda_zip" {
   type        = "zip"
-  source_dir  = "${path.module}/tmp_lambda"
+  # source_dir  = "${path.module}/tmp_lambda"
+  source_dir  = local.lambda_tmp_dir
   output_path = "${path.module}/functions/create-workflow/create/create-opensearch-worksspace-lambda.zip"
   depends_on = [null_resource.prepare_create_opensearch_workspace_lambda_code]
 }
@@ -286,8 +355,11 @@ resource "null_resource" "cleanup_temporary_create_opensearch_workspace_lambda_c
     lambda_zip = data.archive_file.lambda_zip.output_path
   }
 
+  # provisioner "local-exec" {
+  #   command = "rm -rf ${path.module}/tmp_lambda"
+  # }
   provisioner "local-exec" {
-    command = "rm -rf ${path.module}/tmp_lambda"
+    command = fileexists("C:/Windows") ? "if exist ${local.lambda_tmp_dir} rmdir /S /Q ${local.lambda_tmp_dir}" : "rm -rf ${local.lambda_tmp_dir}"
   }
 
   depends_on = [aws_lambda_function.create_opensearch_workspace]
@@ -324,4 +396,201 @@ resource "aws_lambda_function" "create_opensearch_workspace" {
     )
   }
   depends_on = [aws_cloudwatch_log_group.create_opensearch_workspace]
+}
+
+# Random suffix for log group name
+resource "random_id" "suffix" {
+  byte_length = 8
+}
+
+# CloudWatch Log Group
+resource "aws_cloudwatch_log_group" "create_opensearch_workspace_state_machine" {
+  name              = "/aws/vendedlogs/states/CreateOpenSearchWorkspace-${random_id.suffix.hex}"
+  retention_in_days = var.log_retention_days
+
+  # 조건부 retention 설정
+  lifecycle {
+    prevent_destroy = false
+  }
+}
+
+resource "aws_iam_role" "create_opensearch_workspace_step_function_role" {
+  name = "CreateOpenSearchWorkspaceStepFunctionRole"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "states.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+# TODO: 실제 운영 환경에서는 최소한의 권한만 부여할 것
+resource "aws_iam_policy" "create_opensearch_workspace_step_function_role_policy" {
+  name = "CreateOpenSearchWorkspaceStepFunctionRolePolicy"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = "kms:*"
+        Resource = ["*"]
+      },
+      {
+        Effect   = "Allow"
+        Action = ["dynamodb:*"]
+        Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action = ["lambda:*"]
+        Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action = ["xray:*"]
+        Resource = "*"
+      },
+      {
+        Effect   = "Allow"
+        Action = ["logs:*"]
+        Resource = "*"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy_attachment" "create_opensearch_workspace_step_function_role_attachment" {
+  role       = aws_iam_role.create_opensearch_workspace_step_function_role.name
+  policy_arn = aws_iam_policy.create_opensearch_workspace_step_function_role_policy.arn
+}
+
+resource "aws_sfn_state_machine" "create_opensearch_workspace" {
+  name     = "CreateOpenSearchWorkspace"
+  role_arn = aws_iam_role.create_opensearch_workspace_step_function_role.arn
+
+  definition = jsonencode({
+    Comment = "Create OpenSearch Workspace Workflow",
+    StartAt = "SetCreating",
+    States = {
+      SetCreating = {
+        Type       = "Task",
+        Resource   = "arn:aws:states:::dynamodb:updateItem",
+        Parameters = {
+          TableName = var.workspaces_table_name,
+          Key = {
+            workspace_id = {
+              S = "$.workspace_id"
+            },
+            object_type = {
+              S = "workspace"
+            }
+          },
+          UpdateExpression = "set #status=:statusValue",
+          ExpressionAttributeNames = {
+            "#status" = "status"
+          },
+          ExpressionAttributeValues = {
+            ":statusValue" = {
+              S = "creating"
+            }
+          }
+        },
+        ResultPath = null,
+        Next       = "Create"
+      },
+      Create = {
+        Type       = "Task",
+        Resource   = "arn:aws:states:::lambda:invoke",
+        Parameters = {
+          FunctionName = aws_lambda_function.create_opensearch_workspace.arn,
+          Payload = {
+            "Input.$" = "$"
+          }
+        },
+        ResultPath = "$.createResult",
+        Catch = [{
+          ErrorEquals = ["States.ALL"],
+          ResultPath  = "$.createResult",
+          Next        = "HandleError"
+        }],
+        Next = "SetReady"
+      },
+      HandleError = {
+        Type       = "Task",
+        Resource   = "arn:aws:states:::dynamodb:updateItem",
+        Parameters = {
+          TableName = var.workspaces_table_name,
+          Key = {
+            workspace_id = {
+              S = "$.workspace_id"
+            },
+            object_type = {
+              S = "workspace"
+            }
+          },
+          UpdateExpression = "set #status = :error",
+          ExpressionAttributeNames = {
+            "#status" = "status"
+          },
+          ExpressionAttributeValues = {
+            ":error" = {
+              S = "error"
+            }
+          }
+        },
+        Next = "Fail"
+      },
+      SetReady = {
+        Type       = "Task",
+        Resource   = "arn:aws:states:::dynamodb:updateItem",
+        Parameters = {
+          TableName = var.workspaces_table_name,
+          Key = {
+            workspace_id = {
+              S = "$.workspace_id"
+            },
+            object_type = {
+              S = "workspace"
+            }
+          },
+          UpdateExpression = "set #status=:statusValue",
+          ExpressionAttributeNames = {
+            "#status" = "status"
+          },
+          ExpressionAttributeValues = {
+            ":statusValue" = {
+              S = "ready"
+            }
+          }
+        },
+        ResultPath = null,
+        Next       = "Success"
+      },
+      Fail = {
+        Type  = "Fail",
+        Cause = "Workspace creation failed"
+      },
+      Success = {
+        Type = "Succeed"
+      }
+    }
+  })
+
+  logging_configuration {
+    log_destination = "${aws_cloudwatch_log_group.create_opensearch_workspace_state_machine.arn}:*"
+    level = "ALL"
+    include_execution_data = true
+  }
+
+  timeouts {
+    create = "10m"
+  }
 }
