@@ -26,17 +26,24 @@ parse_git_branch_and_status() {
     fi
 }
 
-parse_venv() {
-    if [ -n "$VIRTUAL_ENV" ]; then
-        echo "($(basename $VIRTUAL_ENV))"
-    fi
-}
+# parse_venv() {
+#     if [ -n "$VIRTUAL_ENV" ]; then
+#         echo "($(basename $VIRTUAL_ENV))"
+#     fi
+# }
 
 # pyenv 설정
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init --path)"
-eval "$(pyenv init - bash)"
+
+# pyenv 초기화
+eval "$(pyenv init -)"
 eval "$(pyenv virtualenv-init -)"
 
-export PS1='\[\033[01;35m\]$(parse_venv)\[\033[00m\]\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[33m\]$(parse_git_branch_and_status)\[\033[00m\]\$ '
+
+# export PS1='\[\033[01;35m\]$(parse_venv)\[\033[00m\]\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[33m\]$(parse_git_branch_and_status)\[\033[00m\]\$ '
+export PS1='\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[33m\]$(parse_git_branch_and_status)\[\033[00m\]\$ '
+
+# OPENAI_API_KEY 설정할 것을 표시
+echo "OpenAI 모델을 활용하기 위하여 다음과 같이 환경 변수를 설정하세요."
+echo "export OPEANAI_API_KEY=sk-proj-XXXXXXXX"
