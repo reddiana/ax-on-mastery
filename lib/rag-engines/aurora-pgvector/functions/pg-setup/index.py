@@ -81,6 +81,24 @@ def lambda_handler(event, context: LambdaContext):
             # Quering the RAG only requires read operations
             cur.execute("GRANT pg_read_all_data TO aurora_db_iam_read; ")
 
+       # (2025-03-02) KSH: Korean support (조건부 TEXT SEARCH CONFIGURATION 생성)
+        cur.execute(
+            "SELECT 1 FROM pg_catalog.pg_ts_config WHERE cfgname = 'korean';"
+        )
+        rows = cur.fetchall()
+
+        if not rows:  # 'korean' 설정이 없으면 생성
+            logger.info("Creating TEXT SEARCH CONFIGURATION for Korean")
+            cur.execute("CREATE TEXT SEARCH CONFIGURATION korean ( COPY = simple );")
+        else:
+            logger.info("TEXT SEARCH CONFIGURATION for Korean already exists")
+
+        # ALTER TEXT SEARCH CONFIGURATION: word 타입을 simple로 매핑
+        logger.info("Updating TEXT SEARCH CONFIGURATION korean mapping")
+        cur.execute(
+            "ALTER TEXT SEARCH CONFIGURATION korean ALTER MAPPING FOR word WITH simple;"
+        )
+
         cur.close()
         dbconn.close()
 
