@@ -2,6 +2,7 @@ import * as cdk from "aws-cdk-lib";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
 import * as oss from "aws-cdk-lib/aws-opensearchserverless";
 import * as sfn from "aws-cdk-lib/aws-stepfunctions";
+import * as iam from "aws-cdk-lib/aws-iam";
 import { Construct } from "constructs";
 import { Shared } from "../../shared";
 import { SystemConfig } from "../../shared/types";
@@ -102,6 +103,36 @@ export class OpenSearchVector extends Construct {
 
     cfnEncryptionSecurityPolicy.node.addDependency(cfnNetworkSecurityPolicy);
 
+    const cfnDataAccessPolicy = new oss.CfnAccessPolicy(
+      this,
+      "DataAccessPolicy",
+      {
+        name: Utils.getName(props.config, "genaichatbot-data-policy", 32),
+        type: "data",
+        policy: JSON.stringify([
+          {
+            Rules: [
+              {
+                ResourceType: "index",
+                Resource: [`index/${collectionName}/*`],
+                Permission: ["aoss:*"],
+              },
+              {
+                ResourceType: "collection",
+                Resource: [`index/${collectionName}`],
+                Permission: ["aoss:*"],
+              },
+            ],
+            Principal: [new iam.AccountRootPrincipal()],
+          },
+        ]).replace(/(\r\n|\n|\r)/gm, ""),
+      }
+    );
+
+    cfnDataAccessPolicy.node.addDependency(
+      cfnEncryptionSecurityPolicy
+    );
+
     // Force recreation if a key is set because
     // the encryption policy needs to be set before creation
     const cfnCollection = new oss.CfnCollection(
@@ -115,6 +146,111 @@ export class OpenSearchVector extends Construct {
 
     if (props.config.retainOnDelete) {
       cfnCollection.applyRemovalPolicy(
+        cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+      );
+    }
+
+    const additionalSearchCollectionName = "axog-additional-search";
+    /*
+     * (2025-03-02) Additional search collection for hands-on lab.
+     * This is public access for smooth hands-on lab experience.
+     */
+    const cfnNetworkSecurityPolicyAdditional = new oss.CfnSecurityPolicy(
+      this,
+      "NetworkSecurityPolicyAdditional",
+      {
+        name: `${additionalSearchCollectionName}-network`,
+        type: "network",
+        policy: JSON.stringify([
+          {
+            Rules: [
+              {
+                ResourceType: "collection",
+                Resource: [`collection/${additionalSearchCollectionName}`],
+              },
+            ],
+            AllowFromPublic: true,
+          },
+          {
+            Rules: [
+              {
+                ResourceType: "dashboard",
+                Resource: [`collection/${additionalSearchCollectionName}`],
+              },
+            ],
+            AllowFromPublic: true,
+          },
+        ]).replace(/(\r\n|\n|\r)/gm, ""),
+      }
+    );
+
+    // Not meaningful, but to be consistent with the original code.
+    cfnNetworkSecurityPolicyAdditional.node.addDependency(cfnVpcEndpoint);
+
+    const cfnEncryptionSecurityPolicyAdditional = new oss.CfnSecurityPolicy(
+      this,
+      "EncryptionSecurityPolicyAdditional",
+      {
+        name: `${additionalSearchCollectionName}-enc`,
+        type: "encryption",
+        policy: JSON.stringify({
+          Rules: [
+            {
+              ResourceType: "collection",
+              Resource: [`collection/${additionalSearchCollectionName}`],
+            },
+          ],
+          AWSOwnedKey: true,
+        }).replace(/(\r\n|\n|\r)/gm, ""),
+      }
+    );
+
+    cfnEncryptionSecurityPolicyAdditional.node.addDependency(
+      cfnEncryptionSecurityPolicyAdditional
+    );
+
+    const cfnDataAccessPolicyAdditional = new oss.CfnAccessPolicy(
+      this,
+      "DataAccessPolicyAdditional",
+      {
+        name: `${additionalSearchCollectionName}-data`,
+        type: "data",
+        policy: JSON.stringify([
+          {
+            Rules: [
+              {
+                ResourceType: "index",
+                Resource: [`index/${additionalSearchCollectionName}/*`],
+                Permission: ["aoss:*"],
+              },
+              {
+                ResourceType: "collection",
+                Resource: [`index/${additionalSearchCollectionName}`],
+                Permission: ["aoss:*"],
+              },
+            ],
+            Principal: [new iam.AccountRootPrincipal()],
+          },
+        ]).replace(/(\r\n|\n|\r)/gm, ""),
+      }
+    );
+
+    cfnDataAccessPolicyAdditional.node.addDependency(
+      cfnEncryptionSecurityPolicyAdditional
+    );
+
+    // Additional search collection.
+    const cfnCollectionAdditional = new oss.CfnCollection(
+      this,
+      "OpenSearchCollectionAdditionalSearch",
+      {
+        name: additionalSearchCollectionName,
+        type: "SEARCH",
+      }
+    );
+
+    if (props.config.retainOnDelete) {
+      cfnCollectionAdditional.applyRemovalPolicy(
         cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
       );
     }

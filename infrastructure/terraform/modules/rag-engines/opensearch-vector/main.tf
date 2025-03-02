@@ -147,6 +147,115 @@ resource "aws_opensearchserverless_collection" "opensearch_vector" {
   ]
 }
 
+# 추가 OpenSearch 서비리스 컬렉션
+# 추가 네트워크 보안 정책
+resource "aws_opensearchserverless_security_policy" "opensearch_additional_search_collection_network_policy" {
+  name        = "${var.opensearch_additional_search_collection_name}-network"
+  type        = "network"
+  description = "Public access for dashboard, public access for collection endpoint for additional search collection"
+  policy = jsonencode([
+    {
+      Description = "VPC access for additional search collection endpoint",
+      Rules = [
+        {
+          ResourceType = "collection",
+          Resource = [
+            "collection/${var.opensearch_additional_search_collection_name}"
+          ]
+        }
+      ],
+      AllowFromPublic = true
+      # Public 접근을 막을 경우에는 아래를 적용할 것
+      # AllowFromPublic = local.collection_allow_from_public,
+      # SourceVPCEs = local.collection_allow_from_public ? [] : [
+      #   aws_opensearchserverless_vpc_endpoint.opensearch_vector.id
+      # ]
+    },
+    {
+      Description = "Public access for additional search dashboards",
+      Rules = [
+        {
+          ResourceType = "dashboard"
+          Resource = [
+            "collection/${var.opensearch_additional_search_collection_name}"
+          ]
+        }
+      ],
+      AllowFromPublic = true
+      # Public 접근을 막을 경우에는 아래를 적용할 것
+      # AllowFromPublic = true,
+      # SourceVPCEs = local.dashboard_allow_from_public ? [] : [
+      #   aws_opensearchserverless_vpc_endpoint.opensearch_vector.id
+      # ]
+    }
+  ])
+}
+
+# 암호화 정책
+resource "aws_opensearchserverless_security_policy" "opensearch_additional_search_collection_encryption_policy" {
+  name        = "${var.opensearch_additional_search_collection_name}-enc"
+  type        = "encryption"
+  description = "OpenSearch Serverless encryption policy for additional search collection"
+  policy = jsonencode({
+    Rules = [
+      {
+        ResourceType = "collection",
+        Resource = [
+          "collection/${var.opensearch_additional_search_collection_name}"
+        ]
+      }
+    ],
+    AWSOwnedKey = true
+  })
+}
+
+# 데이터 접근 정책
+# (주의) 현재 CDK 소스의 빠른 전환을 위해 주체 및 권한이 폭넓게 정의되어 있음
+# TODO: 실제 운영 환경에서는 최소한의 권한만 부여할 것
+resource "aws_opensearchserverless_access_policy" "opensearch_additional_search_collection_data_access_policy" {
+  name        = "${var.opensearch_additional_search_collection_name}-data"
+  type        = "data"
+  description = "Allow index and collection access"
+  policy = jsonencode([
+    {
+      Rules = [
+        {
+          ResourceType = "index",
+          Resource = [
+            "index/${var.opensearch_additional_search_collection_name}/*"
+          ],
+          Permission = [
+            "aoss:*"
+          ]
+        },
+        {
+          ResourceType = "collection",
+          Resource = [
+            "collection/${var.opensearch_additional_search_collection_name}"
+          ],
+          Permission = [
+            "aoss:*"
+          ]
+        }
+      ],
+      Principal = [
+        "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+      ]
+    }
+  ])
+}
+
+resource "aws_opensearchserverless_collection" "opensearch_additional_search_collection" {
+  name        = var.opensearch_additional_search_collection_name
+  description = "OpenSearch Serverless additional search collection"
+  type        = "SEARCH"
+  depends_on = [
+    aws_opensearchserverless_security_policy.opensearch_additional_search_collection_network_policy,
+    aws_opensearchserverless_security_policy.opensearch_additional_search_collection_encryption_policy,
+    aws_opensearchserverless_access_policy.opensearch_additional_search_collection_data_access_policy
+  ]
+}
+
 # IAM role for the Lambda function
 resource "aws_iam_role" "create_opensearch_workspace_role" {
   name = "CreateOpenSearchWorkspaceRole"

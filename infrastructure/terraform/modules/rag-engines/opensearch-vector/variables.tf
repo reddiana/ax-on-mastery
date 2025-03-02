@@ -4,6 +4,12 @@ variable "opensearch_collection_name" {
   default     = "genaichatbot-workspaces"
 }
 
+variable "opensearch_additional_search_collection_name" {
+  description = "The name of OpenSearch Serverless additional search collection"
+    type        = string
+  default = "axog-additional-search"
+}
+
 variable "vpc_id" {
   description = "VPC ID"
   type        = string

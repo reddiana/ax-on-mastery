@@ -25,7 +25,7 @@
       },
       "opensearch": {
         "enabled": true,
-        "allowFromPublic": false
+        "allowFromPublic": true
       },
       "kendra": {
         "enabled": false,
