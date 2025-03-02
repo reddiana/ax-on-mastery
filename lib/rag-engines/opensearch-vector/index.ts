@@ -2,13 +2,13 @@ import * as cdk from "aws-cdk-lib";
 import * as ec2 from "aws-cdk-lib/aws-ec2";
 import * as oss from "aws-cdk-lib/aws-opensearchserverless";
 import * as sfn from "aws-cdk-lib/aws-stepfunctions";
-import * as iam from "aws-cdk-lib/aws-iam";
 import { Construct } from "constructs";
 import { Shared } from "../../shared";
 import { SystemConfig } from "../../shared/types";
 import { Utils } from "../../shared/utils";
 import { RagDynamoDBTables } from "../rag-dynamodb-tables";
 import { CreateOpenSearchWorkspace } from "./create-opensearch-workspace";
+import { Stack } from "aws-cdk-lib";
 
 export interface OpenSearchVectorProps {
   readonly config: SystemConfig;
@@ -71,11 +71,23 @@ export class OpenSearchVector extends Construct {
             ],
             AllowFromPublic:
               props.config.rag.engines.opensearch.allowFromPublic ?? false,
-            // SourceVPCEs: [cfnVpcEndpoint.attrId],
             ...(props.config.rag.engines.opensearch.allowFromPublic
               ? {}
               : { SourceVPCEs: [cfnVpcEndpoint.attrId] }),
           },
+          {
+            Rules: [
+              {
+                ResourceType: "dashboard",
+                Resource: [`collection/${collectionName}`],
+              },
+            ],
+            AllowFromPublic:
+              props.config.rag.engines.opensearch.allowFromPublic ?? false,
+            ...(props.config.rag.engines.opensearch.allowFromPublic
+              ? {}
+              : { SourceVPCEs: [cfnVpcEndpoint.attrId] }),
+          }
         ]).replace(/(\r\n|\n|\r)/gm, ""),
       }
     );
@@ -119,11 +131,13 @@ export class OpenSearchVector extends Construct {
               },
               {
                 ResourceType: "collection",
-                Resource: [`index/${collectionName}`],
+                Resource: [`collection/${collectionName}`],
                 Permission: ["aoss:*"],
               },
             ],
-            Principal: [new iam.AccountRootPrincipal()],
+            Principal: [
+              `arn:aws:iam::${Stack.of(this).account}:root`
+            ],
           },
         ]).replace(/(\r\n|\n|\r)/gm, ""),
       }
@@ -185,7 +199,7 @@ export class OpenSearchVector extends Construct {
     );
 
     // Not meaningful, but to be consistent with the original code.
-    cfnNetworkSecurityPolicyAdditional.node.addDependency(cfnVpcEndpoint);
+    // cfnNetworkSecurityPolicyAdditional.node.addDependency(cfnVpcEndpoint);
 
     const cfnEncryptionSecurityPolicyAdditional = new oss.CfnSecurityPolicy(
       this,
@@ -205,9 +219,9 @@ export class OpenSearchVector extends Construct {
       }
     );
 
-    cfnEncryptionSecurityPolicyAdditional.node.addDependency(
-      cfnEncryptionSecurityPolicyAdditional
-    );
+    // cfnEncryptionSecurityPolicyAdditional.node.addDependency(
+    //   cfnEncryptionSecurityPolicyAdditional
+    // );
 
     const cfnDataAccessPolicyAdditional = new oss.CfnAccessPolicy(
       this,
@@ -225,19 +239,21 @@ export class OpenSearchVector extends Construct {
               },
               {
                 ResourceType: "collection",
-                Resource: [`index/${additionalSearchCollectionName}`],
+                Resource: [`collection/${additionalSearchCollectionName}`],
                 Permission: ["aoss:*"],
               },
             ],
-            Principal: [new iam.AccountRootPrincipal()],
+            Principal: [
+              `arn:aws:iam::${Stack.of(this).account}:root`
+            ],
           },
         ]).replace(/(\r\n|\n|\r)/gm, ""),
       }
     );
 
-    cfnDataAccessPolicyAdditional.node.addDependency(
-      cfnEncryptionSecurityPolicyAdditional
-    );
+    // cfnDataAccessPolicyAdditional.node.addDependency(
+    //   cfnEncryptionSecurityPolicyAdditional
+    // );
 
     // Additional search collection.
     const cfnCollectionAdditional = new oss.CfnCollection(
@@ -248,6 +264,10 @@ export class OpenSearchVector extends Construct {
         type: "SEARCH",
       }
     );
+
+    cfnCollectionAdditional.node.addDependency(cfnNetworkSecurityPolicyAdditional);
+    cfnCollectionAdditional.node.addDependency(cfnEncryptionSecurityPolicyAdditional);
+    cfnCollectionAdditional.node.addDependency(cfnDataAccessPolicyAdditional);
 
     if (props.config.retainOnDelete) {
       cfnCollectionAdditional.applyRemovalPolicy(
