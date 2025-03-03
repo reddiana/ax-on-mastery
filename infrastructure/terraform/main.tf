@@ -25,6 +25,7 @@ module "rag_engines" {
 
 module "chatbot-api" {
   source = "./modules/chatbot-api"
+  cognito_user_pool_id = module.authentication.cognito_user_pool_id
 }
 
 # module "sns" {
