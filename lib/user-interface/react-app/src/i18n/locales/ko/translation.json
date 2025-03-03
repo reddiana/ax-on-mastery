@@ -491,6 +491,31 @@
               }
             }
           }
+        },
+        "add-data": {
+          "title": "title",
+          "container": {
+            "workspace": {
+              "label": "label"
+            }
+          },
+          "tab": {
+            "upload-files": {
+              "label": "파일 업로드"
+            },
+            "add-texts": {
+              "label": "텍스트 추가"
+            },
+            "add-qnas": {
+              "label": "질의 응답 추가"
+            },
+            "crawl-website": {
+              "label": "웹 사이트 크롤링"
+            },
+            "rss-feeds": {
+              "label": "RSS 피드"
+            }
+          }
         }
       },
       "embeddings": {

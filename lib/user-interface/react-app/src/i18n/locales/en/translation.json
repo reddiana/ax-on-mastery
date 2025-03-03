@@ -491,6 +491,31 @@
               }
             }
           }
+        },
+        "add-data": {
+          "title": "title",
+          "container": {
+            "workspace": {
+              "label": "label"
+            }
+          },
+          "tab": {
+            "upload-files": {
+              "label": "Upload Files"
+            },
+            "add-texts": {
+              "label": "Add Text"
+            },
+            "add-qnas": {
+              "label": "Add Q&A"
+            },
+            "crawl-website": {
+              "label": "Crawl Website"
+            },
+            "rss-feeds": {
+              "label": "RSS Feeds"
+            }
+          }
         }
       },
       "embeddings": {

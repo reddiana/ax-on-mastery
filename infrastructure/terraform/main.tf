@@ -23,6 +23,10 @@ module "rag_engines" {
   default_environment_variables = module.shared.default_environment_variables
 }
 
+module "chatbot-api" {
+  source = "./modules/chatbot-api"
+}
+
 # module "sns" {
 #   source = "./modules/sns"
 # }

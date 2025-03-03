@@ -27,8 +27,10 @@ import DataFileUpload from "./data-file-upload";
 import { useTranslatedConstants } from "../../../common/constants";
 import AddRssSubscription from "./add-rss-subscription";
 import { Workspace } from "../../../API";
+import { useTranslation } from "react-i18next";
 
 export default function AddData() {
+  const { t } = useTranslation();
   const { CHATBOT_NAME } = useTranslatedConstants();
   const onFollow = useOnFollow();
   const appContext = useContext(AppContext);
@@ -128,7 +130,7 @@ export default function AddData() {
                 ]
               : []),
             {
-              text: "Add Data",
+              text: t("rag.page.workspaces.add-data.title"),
               href: "/rag/workspaces/add-data",
             },
           ]}
@@ -139,7 +141,7 @@ export default function AddData() {
           <SpaceBetween size="l">
             <Container>
               <SpaceBetween size="l">
-                <FormField label="Workspace" errorText={errors.workspace}>
+                <FormField label={t("rag.page.workspaces.add-data.container.workspace.label")} errorText={errors.workspace}>
                   <Select
                     loadingText="Loading workspaces (might take few seconds)..."
                     statusType={workspacesLoadingStatus}
@@ -177,7 +179,7 @@ export default function AddData() {
               <Tabs
                 tabs={[
                   {
-                    label: "Upload Files",
+                    label: t("rag.page.workspaces.add-data.tab.upload-files.label"),
                     id: "file",
                     content: (
                       <DataFileUpload
@@ -188,7 +190,7 @@ export default function AddData() {
                     ),
                   },
                   {
-                    label: "Add Text",
+                    label: t("rag.page.workspaces.add-data.tab.add-texts.label"),
                     id: "text",
                     content: (
                       <AddText
@@ -201,7 +203,7 @@ export default function AddData() {
                     ),
                   },
                   {
-                    label: "Add Q&A",
+                    label: t("rag.page.workspaces.add-data.tab.add-qnas.label"),
                     id: "qna",
                     disabled: disabledTabs.includes("qna"),
                     content: (
@@ -215,7 +217,7 @@ export default function AddData() {
                     ),
                   },
                   {
-                    label: "Crawl Website",
+                    label: t("rag.page.workspaces.add-data.tab.crawl-website.label"),
                     id: "website",
                     disabled: disabledTabs.includes("website"),
                     content: (
@@ -229,7 +231,7 @@ export default function AddData() {
                     ),
                   },
                   {
-                    label: "RSS Feeds",
+                    label: t("rag.page.workspaces.add-data.tab.rss-feeds.label"),
                     id: "rssfeed",
                     disabled: disabledTabs.includes("rssfeed"),
                     content: (
