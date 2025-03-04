@@ -37,3 +37,37 @@ variable "is_private" {
   type        = bool
   default     = false
 }
+
+# GraphQL 리졸버
+variable "vpc_id" {
+  description = "VPC ID"
+  type        = string
+}
+
+# Lambda function
+variable "python_runtime" {
+  description = "Python runtime version"
+  type        = string
+  default     = "python3.11"
+}
+
+variable "lambda_architecture" {
+  description = "Lambda architecture"
+  type        = string
+  default     = "x86_64"
+}
+
+variable "private_subnets" {
+}
+variable "lambda_powertools_layer_arn" {
+}
+variable "common_lambda_layer_arn" {
+}
+
+variable "default_environment_variables" {
+}
+
+variable "config_parameter_name" {
+}
+
+variable "x_origin_verify_secret_arn" {}

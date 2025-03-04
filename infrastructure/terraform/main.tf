@@ -26,6 +26,13 @@ module "rag_engines" {
 module "chatbot-api" {
   source = "./modules/chatbot-api"
   cognito_user_pool_id = module.authentication.cognito_user_pool_id
+  vpc_id = module.shared.vpc_id
+  private_subnets = module.shared.private_subnets
+  lambda_powertools_layer_arn = module.shared.lambda_powertools_layer_arn
+  common_lambda_layer_arn = module.shared.common_lambda_layer_arn
+  default_environment_variables = module.shared.default_environment_variables
+  config_parameter_name = module.shared.config_parameter_name
+  x_origin_verify_secret_arn = module.shared.x_origin_verify_secret_arn
 }
 
 # module "sns" {

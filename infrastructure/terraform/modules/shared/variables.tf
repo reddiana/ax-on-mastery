@@ -63,3 +63,8 @@ variable "powertools_layer_version" {
   description = "Version number for the AWS Lambda Powertools layer"
   default     = 2
 }
+
+# AWS Secrets Manager Secret
+variable "x_origin_verify_secret_name" {
+  default = "X-Origin-Verify-Secret"
+}

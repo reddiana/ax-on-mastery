@@ -380,3 +380,25 @@ resource "aws_lambda_layer_version" "common_lambda_layer" {
   compatible_runtimes = ["python${var.python_runtime}"]
   compatible_architectures = [var.lambda_architecture]
 }
+
+# Secrets Manager
+resource "aws_secretsmanager_secret" "x_origin_verify_secret" {
+  name       = var.x_origin_verify_secret_name
+
+  # TODO: Terraform에서 `removal_policy: DESTROY`를 반영하기 위해 `recovery_window_in_days = 0` 설정
+  recovery_window_in_days = 0
+}
+
+# 특수문자 제외한 랜덤 문자열 생성
+resource "random_password" "x_origin_verify_secret_value" {
+  length           = 32   # CDK에서는 20자 제한이 없지만, 적절한 길이 설정
+  special          = false # 특수문자 제외 (CDK의 excludePunctuation 반영)
+}
+
+# Secret 값 설정
+resource "aws_secretsmanager_secret_version" "x_origin_verify_secret_value" {
+  secret_id     = aws_secretsmanager_secret.x_origin_verify_secret.id
+  secret_string = jsonencode({
+    headerValue = random_password.x_origin_verify_secret_value.result
+  })
+}

@@ -362,7 +362,7 @@ locals {
   project_hash = substr(sha256(path.module), 0, 8)
 
   # 최종 임시 디렉토리 경로
-  lambda_tmp_dir = "${local.tmp_dir}/terraform_lambda_${local.project_hash}"
+  lambda_tmp_dir = "${local.tmp_dir}/terraform-lambda-${local.project_hash}/create-opensearch-workspace"
 
   shared_code_dir = "${path.module}/../../shared/layers/python-sdk/python/genai_core"
   # 디렉토리 내 모든 파일의 해시를 연결하여 하나의 해시값 생성
@@ -389,59 +389,13 @@ resource "null_resource" "prepare_create_opensearch_workspace_lambda_code" {
     tmp_dir_check = timestamp()
   }
 
-  # provisioner "local-exec" {
-  #   command = <<EOF
-  #     # 임시 디렉토리 생성
-  #     mkdir -p ${path.module}/tmp_lambda
-  #
-  #     # Lambda 함수 코드 복사
-  #     cp ${path.module}/functions/create-workflow/create/index.py ${path.module}/tmp_lambda/
-  #
-  #     # 공유 코드 디렉토리 복사
-  #     cp -r ${path.module}/../../shared/layers/python-sdk/python/genai_core ${path.module}/tmp_lambda/
-  #   EOF
-  # }
-
   provisioner "local-exec" {
     command = <<EOF
       ${fileexists("C:/Windows") ? "if not exist ${local.lambda_tmp_dir} mkdir ${local.lambda_tmp_dir}" : "mkdir -p ${local.lambda_tmp_dir}"}
       ${fileexists("C:/Windows") ? "copy" : "cp"} ${path.module}/functions/create-workflow/create/index.py ${local.lambda_tmp_dir}/
-      ${fileexists("C:/Windows") ? "xcopy /E /I /Y" : "cp -r"} ${path.module}/../../shared/layers/python-sdk/python/genai_core ${local.lambda_tmp_dir}/
+      ${fileexists("C:/Windows") ? "xcopy /E /I /Y" : "cp -r"} ${local.shared_code_dir} ${local.lambda_tmp_dir}/
     EOF
   }
-
-#   provisioner "local-exec" {
-#     command = fileexists("C:/Windows") ? <<EOF
-#     if not exist "${local.lambda_tmp_dir}" mkdir "${local.lambda_tmp_dir}"
-#     copy "${path.module}/functions/create-workflow/create/index.py" "${local.lambda_tmp_dir}\"
-#     xcopy /E /I /Y "${path.module}/../../shared/layers/python-sdk/python/genai_core" "${local.lambda_tmp_dir}\genai_core\"
-#     EOF
-#       : <<EOF
-#     mkdir -p "${local.lambda_tmp_dir}"
-#     cp "${path.module}/functions/create-workflow/create/index.py" "${local.lambda_tmp_dir}/"
-#     cp -r "${path.module}/../../shared/layers/python-sdk/python/genai_core" "${local.lambda_tmp_dir}/"
-#     EOF
-#   }
-#
-#   provisioner "local-exec" {
-#     command = fileexists("C:/Windows") ? <<EOF
-#     if not exist "${local.lambda_tmp_dir}" mkdir "${local.lambda_tmp_dir}"
-#     copy "${path.module}/functions/create-workflow/create/index.py" "${local.lambda_tmp_dir}\"
-#     xcopy /E /I /Y "${path.module}/../../shared/layers/python-sdk/python/genai_core" "${local.lambda_tmp_dir}\genai_core\"
-# EOF
-#       : <<EOF
-#     mkdir -p "${local.lambda_tmp_dir}"
-#     cp "${path.module}/functions/create-workflow/create/index.py" "${local.lambda_tmp_dir}/"
-#     cp -r "${path.module}/../../shared/layers/python-sdk/python/genai_core" "${local.lambda_tmp_dir}/"
-# EOF
-#   }
-
-
-  # Destroy 시에 임시 파일 삭제
-  # provisioner "local-exec" {
-  #   when    = destroy
-  #   command = fileexists("C:/Windows") ? "if exist ${local.lambda_tmp_dir} rmdir /S /Q ${local.lambda_tmp_dir}" : "rm -rf ${local.lambda_tmp_dir}"
-  # }
 }
 
 # null_resource의 실행 결과를 추적하기 위한 로컬 값
@@ -452,7 +406,6 @@ locals {
 # 공유 코드와 Lambda 함수 코드를 함께 ZIP으로 패키징
 data "archive_file" "lambda_zip" {
   type        = "zip"
-  # source_dir  = "${path.module}/tmp_lambda"
   source_dir  = local.lambda_tmp_dir
   output_path = "${path.module}/functions/create-workflow/create/create-opensearch-worksspace-lambda.zip"
   depends_on = [null_resource.prepare_create_opensearch_workspace_lambda_code]
@@ -464,9 +417,6 @@ resource "null_resource" "cleanup_temporary_create_opensearch_workspace_lambda_c
     lambda_zip = data.archive_file.lambda_zip.output_path
   }
 
-  # provisioner "local-exec" {
-  #   command = "rm -rf ${path.module}/tmp_lambda"
-  # }
   provisioner "local-exec" {
     command = fileexists("C:/Windows") ? "if exist ${local.lambda_tmp_dir} rmdir /S /Q ${local.lambda_tmp_dir}" : "rm -rf ${local.lambda_tmp_dir}"
   }
@@ -483,6 +433,7 @@ resource "aws_lambda_function" "create_opensearch_workspace" {
   runtime          = var.python_runtime
   architectures = [var.lambda_architecture]
   role             = aws_iam_role.create_opensearch_workspace_role.arn
+  timeout = 900
   vpc_config {
     subnet_ids = var.private_subnets
     security_group_ids = [aws_security_group.create_opensearch_workspace_sg.id]
@@ -491,7 +442,6 @@ resource "aws_lambda_function" "create_opensearch_workspace" {
     log_format = "JSON"
     log_group = aws_cloudwatch_log_group.create_opensearch_workspace.name
   }
-  timeout = 900
   environment {
     variables = merge(
       var.default_environment_variables,

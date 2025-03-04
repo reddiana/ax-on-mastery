@@ -43,3 +43,11 @@ output "common_lambda_layer_arn" {
 output "default_environment_variables" {
   value = local.default_environment_variables
 }
+
+output "config_parameter_name" {
+  value = aws_ssm_parameter.config.name
+}
+
+output "x_origin_verify_secret_arn" {
+  value = aws_secretsmanager_secret.x_origin_verify_secret.arn
+}
