@@ -94,11 +94,11 @@ export default function NavigationPanel() {
     if (userContext.userRoles.includes(UserRole.ADMIN)) {
       items.push({
         type: "section",
-        text: "Admin",
+        text: t("navigation-panel.admin"),
         items: [
           {
             type: "link",
-            text: "Applications",
+            text: t("navigation-panel.applications"),
             href: "/admin/applications",
           },
         ],

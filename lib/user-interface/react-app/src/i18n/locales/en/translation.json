@@ -109,7 +109,9 @@
     "embeddings": "Embeddings",
     "cross-encoders": "Cross Encoders",
     "engines": "Engines",
-    "documentations": "Documentations (TBD)"
+    "documentations": "Documentations (TBD)",
+    "admin": "Admin",
+    "applications": "Artifact Applications"
   },
   "chatbot": {
     "chat": {
@@ -514,6 +516,30 @@
             },
             "rss-feeds": {
               "label": "RSS Feeds"
+            }
+          },
+          "upload-file": {
+            "constraint-text": "Text documents up to 100MB supported"
+          },
+          "add-texts": {
+            "form": {
+              "title": {
+                "label": "Title",
+                "placeholder": "My Document"
+              },
+              "content": {
+                "label": "Content"
+              }
+            }
+          },
+          "add-qnas": {
+            "form": {
+              "question": {
+                "label": "Question"
+              },
+              "answer": {
+                "label": "Answer"
+              }
             }
           }
         }

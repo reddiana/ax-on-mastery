@@ -17,6 +17,7 @@ import { ApiClient } from "../../../common/api-client/api-client";
 import { Utils } from "../../../common/utils";
 import { useNavigate } from "react-router-dom";
 import { Workspace } from "../../../API";
+import { useTranslation } from "react-i18next";
 
 export interface AddTextProps {
   data: AddDataData;
@@ -32,6 +33,7 @@ interface AddTextData {
 }
 
 export default function AddText(props: AddTextProps) {
+  const { t } = useTranslation();
   const appContext = useContext(AppContext);
   const navigate = useNavigate();
   const [flashbarItem, setFlashbarItem] =
@@ -123,16 +125,16 @@ export default function AddText(props: AddTextProps) {
       <SpaceBetween size="l">
         <Container>
           <SpaceBetween size="l">
-            <FormField label="Title" errorText={errors.title}>
+            <FormField label={t("rag.page.workspaces.add-data.add-texts.form.title.label")} errorText={errors.title}>
               <Input
-                placeholder="My Document"
+                placeholder={t("rag.page.workspaces.add-data.add-texts.form.title.placeholder")}
                 data-locator="document-title"
                 disabled={props.submitting}
                 value={data.title}
                 onChange={({ detail: { value } }) => onChange({ title: value })}
               />
             </FormField>
-            <FormField label="Content" errorText={errors.content}>
+            <FormField label={t("rag.page.workspaces.add-data.add-texts.form.content.label")} errorText={errors.content}>
               <Textarea
                 disabled={props.submitting}
                 data-locator="document-content"

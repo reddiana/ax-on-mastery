@@ -109,7 +109,9 @@
     "embeddings": "임베딩",
     "cross-encoders": "크로스 인코더",
     "engines": "엔진",
-    "documentations": "관련 문서 (TBD)"
+    "documentations": "관련 문서 (TBD)",
+    "admin": "관리",
+    "applications": "애플리케이션 생성"
   },
   "chatbot": {
     "chat": {
@@ -514,6 +516,30 @@
             },
             "rss-feeds": {
               "label": "RSS 피드"
+            }
+          },
+          "upload-file": {
+            "constraint-text": "다음 파일 유형에 대해 100MB까지 업로드를 지원합니다."
+          },
+          "add-texts": {
+            "form": {
+              "title": {
+                "label": "제목",
+                "placeholder": "내 문서"
+              },
+              "content": {
+                "label": "내용"
+              }
+            }
+          },
+          "add-qnas": {
+            "form": {
+              "question": {
+                "label": "질의"
+              },
+              "answer": {
+                "label": "응답"
+              }
             }
           }
         }

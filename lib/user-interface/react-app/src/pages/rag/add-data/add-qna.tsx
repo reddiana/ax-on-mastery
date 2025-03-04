@@ -16,6 +16,7 @@ import { ApiClient } from "../../../common/api-client/api-client";
 import { useNavigate } from "react-router-dom";
 import { Utils } from "../../../common/utils";
 import { Workspace } from "../../../API";
+import { useTranslation } from "react-i18next";
 
 export interface AddQnAProps {
   data: AddDataData;
@@ -31,6 +32,7 @@ interface AddQnAData {
 }
 
 export default function AddQnA(props: AddQnAProps) {
+  const { t } = useTranslation();
   const appContext = useContext(AppContext);
   const navigate = useNavigate();
   const [globalError, setGlobalError] = useState<string | undefined>(undefined);
@@ -122,7 +124,7 @@ export default function AddQnA(props: AddQnAProps) {
       <SpaceBetween size="l">
         <Container>
           <SpaceBetween size="l">
-            <FormField label="Question" errorText={errors.question}>
+            <FormField label={t("rag.page.workspaces.add-data.add-qnas.form.question.label")} errorText={errors.question}>
               <Textarea
                 disabled={props.submitting}
                 value={data.question}
@@ -132,7 +134,7 @@ export default function AddQnA(props: AddQnAProps) {
                 }
               />
             </FormField>
-            <FormField label="Answer" errorText={errors.answer}>
+            <FormField label={t("rag.page.workspaces.add-data.add-qnas.form.answer.label")} errorText={errors.answer}>
               <Textarea
                 disabled={props.submitting}
                 value={data.answer}

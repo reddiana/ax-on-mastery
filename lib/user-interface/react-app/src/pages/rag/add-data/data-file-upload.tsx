@@ -18,6 +18,7 @@ import { Utils } from "../../../common/utils";
 import { FileUploader } from "../../../common/file-uploader";
 import { useNavigate } from "react-router-dom";
 import { Workspace } from "../../../API";
+import { useTranslation } from "react-i18next";
 
 export interface DataFileUploadProps {
   data: AddDataData;
@@ -48,6 +49,7 @@ const fileExtensions = new Set([
 ]);
 
 export default function DataFileUpload(props: DataFileUploadProps) {
+  const { t } = useTranslation();
   const appContext = useContext(AppContext);
   const navigate = useNavigate();
   const [files, setFiles] = useState<File[]>([]);
@@ -208,7 +210,7 @@ export default function DataFileUpload(props: DataFileUploadProps) {
                 showFileSize
                 showFileThumbnail
                 tokenLimit={3}
-                constraintText={`Text documents up to 100MB supported (${Array.from(
+                constraintText={`${t("rag.page.workspaces.add-data.upload-file.constraint-text")} (${Array.from(
                   fileExtensions.values()
                 ).join(", ")})`}
                 fileErrors={fileErrors}
