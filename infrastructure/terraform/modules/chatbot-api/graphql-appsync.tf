@@ -150,7 +150,7 @@ resource "aws_iam_role_policy_attachment" "graphql_api_handler_lambda_role_attac
   policy_arn = aws_iam_policy.graphql_api_handler_lambda_role_policy.arn
 }
 
-# VPC access policy for Lambda
+# Basic execution policy for Lambda
 resource "aws_iam_role_policy_attachment" "graphql_api_handler_lambda_role_lambda_basic_execution" {
   role       = aws_iam_role.graphql_api_handler_lambda_role.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
@@ -233,7 +233,11 @@ resource "aws_lambda_function" "graphql_api_handler" {
         X_ORIGIN_VERIFY_SECRET_ARN: var.x_origin_verify_secret_arn,
         API_KEYS_SECRETS_ARN: var.api_keys_secrets_arn,
         SESSIONS_TABLE_NAME: aws_dynamodb_table.sessions_table.name,
-        SESSIONS_BY_USER_ID_INDEX_NAME: local.sessions_table_gsi_name
+        SESSIONS_BY_USER_ID_INDEX_NAME: local.sessions_table_gsi_name,
+        APPLICATIONS_TABLE_NAME: aws_dynamodb_table.application.name,
+        USER_FEEDBACK_BUCKET_NAME: aws_s3_bucket.user_feedback.bucket,
+        UPLOAD_BUCKET_NAME: ""  # TODO: props.ragEngines?.uploadBucket?.bucketName ?? "",
+        CHATBOT_FILES_BUCKET_NAME: aws_s3_bucket.files.bucket # TODO: props.filesBucket.bucketName
       }
     )
   }
@@ -260,19 +264,6 @@ resource "aws_lambda_provisioned_concurrency_config" "graphql_api_handler_lambda
   qualifier                          = aws_lambda_alias.graphql_api_handler_lambda_alias.name
   provisioned_concurrent_executions  = 5
   depends_on = [aws_lambda_alias.graphql_api_handler_lambda_alias]
-}
-
-# AppSync Lambda 데이터 소스
-resource "aws_appsync_datasource" "proxy_resolver_function" {
-  api_id           = aws_appsync_graphql_api.chatbot_api.id
-  name             = "proxyResolverFunction"
-  service_role_arn = aws_iam_role.appsync_lambda_role.arn
-  type             = "AWS_LAMBDA"
-
-  lambda_config {
-    # Lambda 함수 대신 alias를 사용하여 콜드 스타트 방지
-    function_arn = aws_lambda_alias.graphql_api_handler_lambda_alias.arn
-  }
 }
 
 # AppSync가 Lambda를 호출할 수 있도록 하는 IAM Role
@@ -312,4 +303,310 @@ resource "aws_iam_role_policy" "lambda_invoke_policy" {
       }
     ]
   })
+}
+
+# AppSync Lambda 데이터 소스
+resource "aws_appsync_datasource" "proxy_resolver_function" {
+  api_id           = aws_appsync_graphql_api.chatbot_api.id
+  name             = "proxyResolverFunction"
+  service_role_arn = aws_iam_role.appsync_lambda_role.arn
+  type             = "AWS_LAMBDA"
+
+  lambda_config {
+    # Lambda 함수 대신 alias를 사용하여 콜드 스타트 방지
+    function_arn = aws_lambda_alias.graphql_api_handler_lambda_alias.arn
+  }
+}
+
+# GraphQL 리졸버 필드
+locals {
+  query_operations = [
+    "checkHealth",
+    "getUploadFileURL",
+    "getFileURL",
+    "listModels",
+    "listWorkspaces",
+    "getWorkspace",
+    "listRagEngines",
+    "performSemanticSearch",
+    "listSessions",
+    "listEmbeddingModels",
+    "calculateEmbeddings",
+    "getSession",
+    "listKendraIndexes",
+    "listBedrockKnowledgeBases",
+    "isKendraDataSynching",
+    "listDocuments",
+    "getDocument",
+    "getRSSPosts",
+    "listCrossEncoders",
+    "rankPassages",
+    "listRoles",
+    "getApplication",
+    "listApplications"
+  ]
+
+  mutation_operations = [
+    "createKendraWorkspace",
+    "createBedrockKBWorkspace",
+    "createOpenSearchWorkspace",
+    "createAuroraWorkspace",
+    "startKendraDataSync",
+    "deleteWorkspace",
+    "deleteDocument",
+    "addTextDocument",
+    "addUserFeedback",
+    "addQnADocument",
+    "setDocumentSubscriptionStatus",
+    "addWebsite",
+    "addRssFeed",
+    "updateRssFeed",
+    "deleteUserSessions",
+    "deleteSession",
+    "createApplication",
+    "updateApplication",
+    "deleteApplication"
+  ]
+}
+
+# Query 리졸버 생성
+resource "aws_appsync_resolver" "query_resolvers" {
+  for_each    = toset(local.query_operations)
+  api_id      = aws_appsync_graphql_api.chatbot_api.id
+  type        = "Query"
+  field       = each.value
+  data_source = aws_appsync_datasource.proxy_resolver_function.name
+
+  # 기본 리졸버 설정
+  request_template = <<EOF
+{
+    "version": "2018-05-29",
+    "operation": "Invoke",
+    "payload": {
+        "field": "${each.value}",
+        "arguments": $util.toJson($context.arguments)
+    }
+}
+EOF
+
+  response_template = "$util.toJson($context.result)"
+}
+
+# Mutation 리졸버 생성
+resource "aws_appsync_resolver" "mutation_resolvers" {
+  for_each    = toset(local.mutation_operations)
+  api_id      = aws_appsync_graphql_api.chatbot_api.id
+  type        = "Mutation"
+  field       = each.value
+  data_source = aws_appsync_datasource.proxy_resolver_function.name
+
+  # 기본 리졸버 설정
+  request_template = <<EOF
+{
+    "version": "2018-05-29",
+    "operation": "Invoke",
+    "payload": {
+        "field": "${each.value}",
+        "arguments": $util.toJson($context.arguments)
+    }
+}
+EOF
+
+  response_template = "$util.toJson($context.result)"
+}
+
+/**
+ * WAF for rate limit
+ * rate limit은 10분 동안 단일 IP 주소에서 허용되는 최대 요청 수입니다.
+ * IP 주소는 제한 아래로 떨어지면 자동으로 차단이 해제됩니다.
+ */
+resource "aws_wafv2_web_acl" "waf_web_acl_graphql" {
+  name        = "WafAppsync"
+  description = "WAFv2 ACL for APPSync"
+  scope       = "REGIONAL"
+
+  default_action {
+    allow {}
+  }
+
+  # Rate Limit Rule for LLM requests.
+  rule {
+    name     = "LimitLLMRequestsPerIP"
+    priority = 1
+
+    # override_action {
+    #   none {}
+    # }
+
+    action {
+      block {
+        custom_response {
+          response_code = 429
+        }
+      }
+    }
+
+    statement {
+      rate_based_statement {
+        limit              = var.llm_rate_per_ip
+        aggregate_key_type = "IP"
+        evaluation_window_sec = 600  # 10 minutes
+
+        scope_down_statement {
+          and_statement {
+            statement {
+              byte_match_statement {
+                search_string         = "/graphql"
+                positional_constraint = "EXACTLY"
+
+                field_to_match {
+                  uri_path {}
+                }
+
+                text_transformation {
+                  priority = 0
+                  type     = "NONE"
+                }
+              }
+            }
+
+            statement {
+              byte_match_statement {
+                search_string         = "mutation SendQuery("
+                positional_constraint = "CONTAINS"
+
+                field_to_match {
+                  body {
+                    oversize_handling = "MATCH"
+                  }
+                }
+
+                text_transformation {
+                  priority = 0
+                  type     = "NONE"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name               = "LimitRequestsPerIP"
+      sampled_requests_enabled  = true
+    }
+  }
+
+  # Rate limiting rule
+  rule {
+    name     = "LimitRequestsPerIP"
+    priority = 10
+
+    action {
+      block {}
+    }
+
+    statement {
+      rate_based_statement {
+        limit              = var.rate_limit_per_ip
+        evaluation_window_sec = 600  # 10 minutes
+        aggregate_key_type = "IP"
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = true
+      metric_name                = "LimitRequestsPerIP"
+      sampled_requests_enabled   = true
+    }
+  }
+
+  # Allow Internal Calls Rule
+  rule {
+    name     = "AllowInternalCalls"
+    priority = 2
+
+    # override_action {
+    #   none {}
+    # }
+
+    action {
+      allow {}
+    }
+
+    statement {
+      ip_set_reference_statement {
+        arn = aws_wafv2_ip_set.vpc_public_ips.arn
+      }
+    }
+
+    visibility_config {
+      cloudwatch_metrics_enabled = false
+      metric_name               = "AllowInternalCalls"
+      sampled_requests_enabled  = false
+    }
+  }
+
+  visibility_config {
+    cloudwatch_metrics_enabled = true
+    metric_name                = "WebACLMetric"
+    sampled_requests_enabled   = true
+  }
+}
+
+# IP Set for VPC Public IPs
+# resource "aws_wafv2_ip_set" "vpc_public_ips" {
+#   name               = "VPCPublicIPs"
+#   description        = "IP set for VPC public IPs"
+#   scope              = "REGIONAL"
+#   ip_address_version = "IPV4"
+#   addresses          = [for eip in data.aws_eip.nat_ips : "${eip.public_ip}/32"]
+# }
+
+# Data source to get NAT Gateway EIPs
+# data "aws_eip" "nat_ips" {
+#   for_each = toset(data.aws_nat_gateway.nat_gateways[*].id)
+#   id       = each.value
+# }
+#
+# data "aws_nat_gateway" "nat_gateways" {
+#   vpc_id = var.vpc_id
+# }
+
+# data "aws_nat_gateway" "nat_gateways" {
+#   for_each = toset(data.aws_subnet.public_subnets[*].id)
+#   subnet_id = each.value
+#   vpc_id    = var.vpc_id
+# }
+
+# NAT Gateway 직접 조회
+data "aws_nat_gateways" "all" {
+  vpc_id = var.vpc_id
+}
+
+# 개별 NAT Gateway 정보 조회
+data "aws_nat_gateway" "each" {
+  for_each = toset(data.aws_nat_gateways.all.ids)
+  id       = each.value
+}
+
+resource "aws_wafv2_ip_set" "vpc_public_ips" {
+  name               = "VPCPublicIPs"
+  description        = "IP set for VPC public IPs"
+  scope              = "REGIONAL"
+  ip_address_version = "IPV4"
+  # addresses          = [for nat in data.aws_nat_gateway.nat_gateways : "${nat.public_ip}/32"]
+  # addresses          = [for nat in data.aws_nat_gateways.all.ids : "${nat.public_ip}/32"]
+  addresses          = [
+    for nat in data.aws_nat_gateway.each : "${nat.public_ip}/32"
+  ]
+}
+
+
+# WAF Web ACL Association
+resource "aws_wafv2_web_acl_association" "appsync" {
+  resource_arn = aws_appsync_graphql_api.chatbot_api.arn
+  web_acl_arn  = aws_wafv2_web_acl.waf_web_acl_graphql.arn
 }

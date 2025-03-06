@@ -41,12 +41,6 @@ variable "opensearch_enabled" {
   description = "Whether OpenSearch RAG engine is enabled"
 }
 
-variable "rate_limit_per_ip" {
-  description = "The maximum number of requests from a single IP address that are allowed in a ten-minute period"
-  type        = number
-  default     = 400
-}
-
 variable "python_runtime" {
   type    = string
   default = "3.11"

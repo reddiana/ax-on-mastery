@@ -358,7 +358,7 @@ export class ApiResolvers extends Construct {
           );
         }
       }
-    }
+    } // End of addPermissions()
 
     addPermissions(appSyncLambdaResolver);
 

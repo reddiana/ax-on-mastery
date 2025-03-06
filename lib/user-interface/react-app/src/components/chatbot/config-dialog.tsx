@@ -73,6 +73,9 @@ export default function ConfigDialog(props: ConfigDialogProps) {
       ...data,
     });
 
+    // Local storage에 저장
+    localStorage.setItem('maxTokens', data.maxTokens.toString());
+
     props.setVisible(false);
   };
 

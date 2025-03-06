@@ -270,50 +270,6 @@ resource "aws_vpc_endpoint" "ec2" {
   security_group_ids = [aws_security_group.interface_security_group.id]
 }
 
-/**
- * WAF for rate limit
- * rate limit은 10분 동안 단일 IP 주소에서 허용되는 최대 요청 수입니다.
- * IP 주소는 제한 아래로 떨어지면 자동으로 차단이 해제됩니다.
- */
-resource "aws_wafv2_web_acl" "main" {
-  name        = "WafAppsync"
-  description = "WAFv2 ACL for APPSync"
-  scope       = "REGIONAL"
-
-  default_action {
-    allow {}
-  }
-
-  # Rate limiting rule
-  rule {
-    name     = "LimitRequestsPerIP"
-    priority = 10
-
-    action {
-      block {}
-    }
-
-    statement {
-      rate_based_statement {
-        limit              = var.rate_limit_per_ip
-        aggregate_key_type = "IP"
-      }
-    }
-
-    visibility_config {
-      cloudwatch_metrics_enabled = true
-      metric_name                = "LimitRequestsPerIP"
-      sampled_requests_enabled   = true
-    }
-  }
-
-  visibility_config {
-    cloudwatch_metrics_enabled = true
-    metric_name                = "WebACLMetric"
-    sampled_requests_enabled   = true
-  }
-}
-
 # SSM Parameter 생성
 resource "aws_ssm_parameter" "config" {
   name = "AXOG-Shared-Config"
@@ -331,23 +287,51 @@ locals {
   common_lambda_layer_tmp_dir                     = "${local.tmp_dir}/terraform-common-lambda-layer-${local.project_hash}"
   common_lambda_layer_code_dir_suffix             = "common"
   common_lambda_layer_code_dir                    = "${path.module}/layers/${local.common_lambda_layer_code_dir_suffix}"
-  common_lambda_layer_code_hash = sha1(join("", [
+
+  common_lambda_layer_code_hash =  sha1(join("", [
     for f in fileset(local.common_lambda_layer_code_dir, "**/*") :
     filesha1("${local.common_lambda_layer_code_dir}/${f}")
   ]))
+  # 디렉토리가 없거나 비어있을 때는 고정된 SHA1 해시값 사용
+  # common_lambda_layer_output_dir_exists = fileexists("${local.common_lambda_layer_tmp_dir}/.")
+  empty_hash = "da39a3ee5e6b4b0d3255bfef95601890afd80709"  # 빈 문자열의 SHA1 해시
+  # common_lambda_layer_output_hash = local.common_lambda_layer_output_dir_exists ? (
+  #   length(fileset(local.common_lambda_layer_tmp_dir, "**/*")) > 0 ? (
+  # sha1(join("", [
+  #   for f in fileset(local.common_lambda_layer_tmp_dir, "**/*")
+  #   : filesha1("${local.common_lambda_layer_tmp_dir}/${f}")
+  # ]))
+  # ) : local.empty_hash
+  # ) : local.empty_hash
 
   # 디렉토리 상태 확인 함수
-  check_directory = {
+  common_lambda_layer_output_dir_check = {
     exists = can(fileset("${local.common_lambda_layer_tmp_dir}/asset-output", "**/*"))
     empty  = length(try(fileset("${local.common_lambda_layer_tmp_dir}/asset-output", "**/*"), [])) == 0
   }
 
   # 조건부 해시 생성
-  common_lambda_layer_output_hash = (
-    !local.check_directory.exists || local.check_directory.empty ?
-    timestamp() :
-    try(local.common_lambda_layer_code_hash, timestamp())
-  )
+  # common_lambda_layer_output_hash_dir_checked = (
+  #   !local.common_lambda_layer_output_dir_check.exists || local.common_lambda_layer_output_dir_check.empty ?
+  #   local.empty_hash :
+  #   try(local.common_lambda_layer_code_hash, local.empty_hash)
+  # )
+  common_lambda_layer_output_hash = local.common_lambda_layer_output_dir_check.exists ? (
+      length(fileset("${local.common_lambda_layer_tmp_dir}/asset-output", "**/*")) > 0 ? (
+        sha1(join("", [
+            for f in fileset("${local.common_lambda_layer_tmp_dir}/asset-output", "**/*")
+            : filesha1("${local.common_lambda_layer_tmp_dir}/asset-output/${f}")
+          ]
+        )
+      )
+    ) : local.empty_hash
+  ) : local.empty_hash
+
+  # 파이썬 패키지 번들링 디렉터리 외부에 위치해야 함 -> 해시값 변경 방지
+  hash_file = abspath("${path.module}/.last_hash_common_lambda_layer")
+  # hash_file = abspath("${local.common_lambda_layer_tmp_dir}/.last_hash_common_lambda_layer")
+  # 저장된 해시값 읽기 (파일이 없으면 empty_hash 사용)
+  saved_hash = can(file(local.hash_file)) ? trimspace(file(local.hash_file)) : local.empty_hash
 
   python_runtime_version = "3.11"
   # lambda_python_image   = "amazon/aws-lambda-python:3.11"
@@ -366,35 +350,63 @@ resource "aws_s3_bucket" "common_lambda_layer_bucket" {
 # (참고)람다 레이어는 해당 아키텍처 툴체인 환경에서: https://repost.aws/knowledge-center/lambda-import-module-error-python
 resource "null_resource" "pip_install" {
   triggers = {
-    requirements = filemd5("${path.module}/layers/common/requirements.txt")
+    # requirements = filemd5("${path.module}/layers/common/requirements.txt")
     # directory_state = local.common_lambda_layer_output_hash
+    # saved_hash = local.saved_hash     # 저장된 해시값만 사용
+    # code_hash = local.common_lambda_layer_code_hash
+    last_run = timestamp()
   }
 
   provisioner "local-exec" {
     command = <<EOF
-      # 임시 디렉토리 생성
-      ${fileexists("C:/Windows") ? "if not exist ${local.common_lambda_layer_tmp_dir}/asset-output mkdir ${local.common_lambda_layer_tmp_dir}/asset-output" : "mkdir -p ${local.common_lambda_layer_tmp_dir}/asset-output"}
-      ${fileexists("C:/Windows") ? "xcopy /E /I /Y" : "cp -r"} ${local.common_lambda_layer_code_dir} ${local.common_lambda_layer_tmp_dir}/
+      set -e
+      # if [ "${trimspace(local.saved_hash)}" != "${local.common_lambda_layer_output_hash}" ]; then
+      # requirements.txt가 변경되었거나 output 디렉토리가 비어있을 때만 실행
+      if [ ! -f "${local.common_lambda_layer_tmp_dir}/asset-output/.built" ] || [ "${filemd5("${path.module}/layers/common/requirements.txt")}" != "$(cat "${local.common_lambda_layer_tmp_dir}/asset-output/.requirements_hash" 2>/dev/null || echo '')" ]; then
+        ${fileexists("C:/Windows") ? "xcopy /E /I /Y" : "cp -r"} ${local.common_lambda_layer_code_dir} ${local.common_lambda_layer_tmp_dir}/
+        # 임시 디렉토리 생성
+        ${fileexists("C:/Windows") ? "if not exist ${local.common_lambda_layer_tmp_dir}/asset-output mkdir ${local.common_lambda_layer_tmp_dir}/asset-output" : "mkdir -p ${local.common_lambda_layer_tmp_dir}/asset-output"}
+        ${fileexists("C:/Windows") ? "xcopy /E /I /Y" : "cp -r"} ${local.common_lambda_layer_code_dir} ${local.common_lambda_layer_tmp_dir}/
 
-      docker run --rm \
-        --platform linux/amd64 \
-        -v ${local.common_lambda_layer_tmp_dir}/common:/var/task \
-        -v ${local.common_lambda_layer_tmp_dir}/asset-output:/opt \
-        --entrypoint "" \
-        ${local.lambda_python_image} \
-        bash -c '\
-          python -m pip install --upgrade pip && \
-          pip install -r /var/task/requirements.txt -t /opt/python --no-cache-dir'
+        docker run --rm \
+          --platform linux/amd64 \
+          -v ${local.common_lambda_layer_tmp_dir}/common:/var/task \
+          -v ${local.common_lambda_layer_tmp_dir}/asset-output:/opt \
+          --entrypoint "" \
+          ${local.lambda_python_image} \
+          bash -c '\
+            python -m pip install --upgrade pip && \
+            pip install --upgrade -r /var/task/requirements.txt -t /opt/python --no-cache-dir'
 
-      # 불필요한 파일/디렉토리 제거
-      cd ${local.common_lambda_layer_tmp_dir}/asset-output/python
-      find . -type f -name "*.pyc" -delete
+        # 불필요한 파일/디렉토리 제거
+        cd ${local.common_lambda_layer_tmp_dir}/asset-output/python
+        find . -type f -name "*.pyc" -delete
 
-      # 특정 패키지 제거
-      rm -rf sqlalchemy*
+        # 특정 패키지 제거
+        rm -rf sqlalchemy*
+
+        #echo "${local.common_lambda_layer_output_hash}" > ${local.hash_file}
+        # 빌드 완료 마커 및 해시 저장
+        echo "${filemd5("${path.module}/layers/common/requirements.txt")}" > "${local.common_lambda_layer_tmp_dir}/asset-output/.requirements_hash"
+        touch "${local.common_lambda_layer_tmp_dir}/asset-output/.built"
+      else
+        echo "No changes detected. Skipping bundling common Lambda layer."
+      fi
     EOF
   }
 }
+
+# resource "null_resource" "create_directory_if_missing" {
+#   triggers = {
+#     directory_state = timestamp()
+#   }
+#
+#   provisioner "local-exec" {
+#     command = <<EOF
+#       ${fileexists("C:/Windows") ? "if not exist ${local.common_lambda_layer_tmp_dir}/asset-output mkdir ${local.common_lambda_layer_tmp_dir}/asset-output" : "mkdir -p ${local.common_lambda_layer_tmp_dir}/asset-output"}
+#     EOF
+#   }
+# }
 
 data "archive_file" "common_lambda_layer_zip" {
   type       = "zip"
@@ -407,20 +419,23 @@ data "archive_file" "common_lambda_layer_zip" {
   depends_on = [null_resource.pip_install]
 }
 
+# TODO: Provisioned Concurrency 설정
+
+
 # 임시 디렉토리 정리
-resource "null_resource" "cleanup_temporary_common_lambda_layer_directory" {
-  triggers = {
-    directory_state = data.archive_file.common_lambda_layer_zip.output_path
-  }
-
-  provisioner "local-exec" {
-    command = <<EOF
-      ${fileexists("C:/Windows") ? "rmdir /s /q" : "rm -rf"} ${local.common_lambda_layer_tmp_dir}
-    EOF
-  }
-
-  depends_on = [data.archive_file.common_lambda_layer_zip]
-}
+# resource "null_resource" "cleanup_temporary_common_lambda_layer_directory" {
+#   triggers = {
+#     directory_state = data.archive_file.common_lambda_layer_zip.output_path
+#   }
+#
+#   provisioner "local-exec" {
+#     command = <<EOF
+#       ${fileexists("C:/Windows") ? "rmdir /s /q" : "rm -rf"} ${local.common_lambda_layer_tmp_dir}
+#     EOF
+#   }
+#
+#   depends_on = [data.archive_file.common_lambda_layer_zip]
+# }
 
 # S3에 Layer 코드 업로드
 resource "aws_s3_object" "common_lambda_layer_zip" {

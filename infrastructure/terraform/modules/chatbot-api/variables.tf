@@ -73,3 +73,17 @@ variable "config_parameter_name" {
 variable "x_origin_verify_secret_arn" {}
 
 variable "api_keys_secrets_arn" {}
+
+# WAF Web ACL
+variable "llm_rate_per_ip" {
+  description = "The maximum number of requests for LLM from a single IP address that are allowed in a ten-minute period"
+  type        = number
+  default = 100
+}
+
+variable "rate_limit_per_ip" {
+  description = "The maximum number of requests from a single IP address that are allowed in a ten-minute period"
+  type        = number
+  default     = 400
+}
+
