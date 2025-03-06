@@ -381,7 +381,8 @@
           "inputs": {
             "header": "Inputs",
             "item-label": "Query text",
-            "load-sample-data": "Load sample data"
+            "load-sample-data": "Load sample data (Korean)",
+            "load-sample-data-2": "Load sample data (English)"
           },
           "passages": {
             "header": "Passages",

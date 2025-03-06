@@ -68,3 +68,8 @@ variable "powertools_layer_version" {
 variable "x_origin_verify_secret_name" {
   default = "X-Origin-Verify-Secret"
 }
+
+# AWS Secrets Manager Secret 생성
+variable "api_keys_secret_name" {
+  default = "Api-Keys-Secret"
+}

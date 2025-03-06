@@ -71,3 +71,5 @@ variable "config_parameter_name" {
 }
 
 variable "x_origin_verify_secret_arn" {}
+
+variable "api_keys_secrets_arn" {}

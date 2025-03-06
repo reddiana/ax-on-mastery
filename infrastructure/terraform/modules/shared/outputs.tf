@@ -51,3 +51,7 @@ output "config_parameter_name" {
 output "x_origin_verify_secret_arn" {
   value = aws_secretsmanager_secret.x_origin_verify_secret.arn
 }
+
+output "api_keys_secrets_arn" {
+  value = aws_secretsmanager_secret.api_keys_secret.arn
+}

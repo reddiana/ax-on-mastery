@@ -1,3 +1,7 @@
+locals {
+  sessions_table_gsi_name = "byUserId"
+}
+
 resource "aws_dynamodb_table" "sessions_table" {
   name           = "SessionsTable"
   billing_mode   = "PAY_PER_REQUEST"
@@ -21,7 +25,7 @@ resource "aws_dynamodb_table" "sessions_table" {
 
   # GSI 설정
   global_secondary_index {
-    name            = "byUserId"
+    name            = local.sessions_table_gsi_name
     hash_key        = "UserId"
     projection_type = "ALL"
   }

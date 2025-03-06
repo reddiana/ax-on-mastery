@@ -230,9 +230,86 @@ resource "aws_lambda_function" "graphql_api_handler" {
         CONFIG_PARAMGER_NAME: var.config_parameter_name,
         # TODO: 세이지메이커 모델 - 현재는 비어 있음
         MODELS_PARAMETER_NAME: "[]",
-        X_ORIGIN_VERIFY_SECRET_ARN: var.x_origin_verify_secret_arn
+        X_ORIGIN_VERIFY_SECRET_ARN: var.x_origin_verify_secret_arn,
+        API_KEYS_SECRETS_ARN: var.api_keys_secrets_arn,
+        SESSIONS_TABLE_NAME: aws_dynamodb_table.sessions_table.name,
+        SESSIONS_BY_USER_ID_INDEX_NAME: local.sessions_table_gsi_name
       }
     )
   }
+  publish = true
   depends_on = [aws_cloudwatch_log_group.graphql_api_handler_lambda_log_group]
+}
+
+# Lambda Alias 생성
+resource "aws_lambda_alias" "graphql_api_handler_lambda_alias" {
+  name             = "Prod"
+  function_name    = aws_lambda_function.graphql_api_handler.function_name
+  function_version = aws_lambda_function.graphql_api_handler.version
+}
+
+# Provisioned Concurrency 설정
+# 이슈: Numpy는 런타임 아키텍처와 맞는 머신에서 빌드디어야 함 -> 도커를 써야하나?!
+# See: https://github.com/numpy/numpy/issues/27338
+# And also: https://repost.aws/knowledge-center/lambda-import-module-error-python
+resource "aws_lambda_provisioned_concurrency_config" "graphql_api_handler_lambda_concurrency" {
+  # TODO: 현재 환경 변수가 완전히 설정되지 않았으므로 초기화 과정에서 실패함
+  # 일단 생성하지 않음
+  count = 0
+  function_name                     = aws_lambda_function.graphql_api_handler.function_name
+  qualifier                          = aws_lambda_alias.graphql_api_handler_lambda_alias.name
+  provisioned_concurrent_executions  = 5
+  depends_on = [aws_lambda_alias.graphql_api_handler_lambda_alias]
+}
+
+# AppSync Lambda 데이터 소스
+resource "aws_appsync_datasource" "proxy_resolver_function" {
+  api_id           = aws_appsync_graphql_api.chatbot_api.id
+  name             = "proxyResolverFunction"
+  service_role_arn = aws_iam_role.appsync_lambda_role.arn
+  type             = "AWS_LAMBDA"
+
+  lambda_config {
+    # Lambda 함수 대신 alias를 사용하여 콜드 스타트 방지
+    function_arn = aws_lambda_alias.graphql_api_handler_lambda_alias.arn
+  }
+}
+
+# AppSync가 Lambda를 호출할 수 있도록 하는 IAM Role
+resource "aws_iam_role" "appsync_lambda_role" {
+  name = "appsync-lambda-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "appsync.amazonaws.com"
+        }
+      }
+    ]
+  })
+}
+
+# Lambda 호출 권한을 부여하는 IAM Policy
+resource "aws_iam_role_policy" "lambda_invoke_policy" {
+  name = "lambda-invoke-policy"
+  role = aws_iam_role.appsync_lambda_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "lambda:InvokeFunction"
+        ]
+        Resource = [
+          aws_lambda_alias.graphql_api_handler_lambda_alias.arn
+        ]
+      }
+    ]
+  })
 }

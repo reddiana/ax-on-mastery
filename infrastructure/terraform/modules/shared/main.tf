@@ -321,43 +321,105 @@ resource "aws_ssm_parameter" "config" {
   value = jsonencode(local.config)
 }
 
+locals {
+  tmp_dir                                  = (
+    fileexists("C:/Windows")
+    ? replace(dirname(pathexpand("$TEMP")), "/", "\\") # Windows
+    : "/tmp"                                           # Linux/MacOS
+  )
+  project_hash = substr(sha256(path.module), 0, 8)
+  common_lambda_layer_tmp_dir                     = "${local.tmp_dir}/terraform-common-lambda-layer-${local.project_hash}"
+  common_lambda_layer_code_dir_suffix             = "common"
+  common_lambda_layer_code_dir                    = "${path.module}/layers/${local.common_lambda_layer_code_dir_suffix}"
+  common_lambda_layer_code_hash = sha1(join("", [
+    for f in fileset(local.common_lambda_layer_code_dir, "**/*") :
+    filesha1("${local.common_lambda_layer_code_dir}/${f}")
+  ]))
+
+  # 디렉토리 상태 확인 함수
+  check_directory = {
+    exists = can(fileset("${local.common_lambda_layer_tmp_dir}/asset-output", "**/*"))
+    empty  = length(try(fileset("${local.common_lambda_layer_tmp_dir}/asset-output", "**/*"), [])) == 0
+  }
+
+  # 조건부 해시 생성
+  common_lambda_layer_output_hash = (
+    !local.check_directory.exists || local.check_directory.empty ?
+    timestamp() :
+    try(local.common_lambda_layer_code_hash, timestamp())
+  )
+
+  python_runtime_version = "3.11"
+  # lambda_python_image   = "amazon/aws-lambda-python:3.11"
+  # lambda_python_image   = "public.ecr.aws/sam/build-python${local.python_runtime_version}:latest"
+  # public.ecr.aws/sam/build-python3.11:latest-x86_64
+  # lambda_python_image   = "public.ecr.aws/sam/build-python${local.python_runtime_version}:latest-x86_64"
+  lambda_python_image   = "public.ecr.aws/lambda/python:3.11"
+}
+
 # Lambda Layer를 위한 S3 버킷 생성
 resource "aws_s3_bucket" "common_lambda_layer_bucket" {
   bucket = "ax-on-general-common-lambda-layer-${data.aws_caller_identity.current.account_id}"
 }
 
-data "archive_file" "common_lambda_layer_zip" {
-  type       = "zip"
-  source_dir = "${path.module}/asset-output"
-  output_path = "${path.module}/common-lambda-layer.zip"
-
-  # requirements.txt 설치 및 불필요한 파일 제거를 위한 스크립트
-  depends_on = [null_resource.pip_install]
-}
-
 # Python 패키지 설치 및 정리
+# (참고)람다 레이어는 해당 아키텍처 툴체인 환경에서: https://repost.aws/knowledge-center/lambda-import-module-error-python
 resource "null_resource" "pip_install" {
   triggers = {
     requirements = filemd5("${path.module}/layers/common/requirements.txt")
+    # directory_state = local.common_lambda_layer_output_hash
   }
 
   provisioner "local-exec" {
     command = <<EOF
       # 임시 디렉토리 생성
-      mkdir -p ${path.module}/asset-output/python
+      ${fileexists("C:/Windows") ? "if not exist ${local.common_lambda_layer_tmp_dir}/asset-output mkdir ${local.common_lambda_layer_tmp_dir}/asset-output" : "mkdir -p ${local.common_lambda_layer_tmp_dir}/asset-output"}
+      ${fileexists("C:/Windows") ? "xcopy /E /I /Y" : "cp -r"} ${local.common_lambda_layer_code_dir} ${local.common_lambda_layer_tmp_dir}/
 
-      # Python 패키지 설치
-      pip install -r ${path.module}/layers/common/requirements.txt \
-          -t ${path.module}/asset-output/python \
-          --no-cache-dir
+      docker run --rm \
+        --platform linux/amd64 \
+        -v ${local.common_lambda_layer_tmp_dir}/common:/var/task \
+        -v ${local.common_lambda_layer_tmp_dir}/asset-output:/opt \
+        --entrypoint "" \
+        ${local.lambda_python_image} \
+        bash -c '\
+          python -m pip install --upgrade pip && \
+          pip install -r /var/task/requirements.txt -t /opt/python --no-cache-dir'
 
-      # sqlalchemy 제거
-      rm -rf ${path.module}/asset-output/python/sqlalchemy*
+      # 불필요한 파일/디렉토리 제거
+      cd ${local.common_lambda_layer_tmp_dir}/asset-output/python
+      find . -type f -name "*.pyc" -delete
 
-      # .pyc 파일 제거
-      find ${path.module}/asset-output/python -name "*.pyc" -type f -delete
+      # 특정 패키지 제거
+      rm -rf sqlalchemy*
     EOF
   }
+}
+
+data "archive_file" "common_lambda_layer_zip" {
+  type       = "zip"
+  # source_dir = "${path.module}/asset-output"
+  # output_path = "${path.module}/common-lambda-layer.zip"
+  source_dir = "${local.common_lambda_layer_tmp_dir}/asset-output"
+  output_path = "common-lambda-layer.zip"
+
+  # requirements.txt 설치 및 불필요한 파일 제거를 위한 스크립트
+  depends_on = [null_resource.pip_install]
+}
+
+# 임시 디렉토리 정리
+resource "null_resource" "cleanup_temporary_common_lambda_layer_directory" {
+  triggers = {
+    directory_state = data.archive_file.common_lambda_layer_zip.output_path
+  }
+
+  provisioner "local-exec" {
+    command = <<EOF
+      ${fileexists("C:/Windows") ? "rmdir /s /q" : "rm -rf"} ${local.common_lambda_layer_tmp_dir}
+    EOF
+  }
+
+  depends_on = [data.archive_file.common_lambda_layer_zip]
 }
 
 # S3에 Layer 코드 업로드
@@ -379,12 +441,14 @@ resource "aws_lambda_layer_version" "common_lambda_layer" {
   s3_key      = aws_s3_object.common_lambda_layer_zip.key
   compatible_runtimes = ["python${var.python_runtime}"]
   compatible_architectures = [var.lambda_architecture]
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 # Secrets Manager
 resource "aws_secretsmanager_secret" "x_origin_verify_secret" {
   name       = var.x_origin_verify_secret_name
-
   # TODO: Terraform에서 `removal_policy: DESTROY`를 반영하기 위해 `recovery_window_in_days = 0` 설정
   recovery_window_in_days = 0
 }
@@ -402,3 +466,16 @@ resource "aws_secretsmanager_secret_version" "x_origin_verify_secret_value" {
     headerValue = random_password.x_origin_verify_secret_value.result
   })
 }
+
+resource "aws_secretsmanager_secret" "api_keys_secret" {
+  name       = var.api_keys_secret_name
+  # `removalPolicy: DESTROY`를 반영하기 위해 `recovery_window_in_days = 0` 설정
+  recovery_window_in_days = 0
+}
+
+# Secret 초기값 설정 (CDK의 secretObjectValue: {} 반영)
+resource "aws_secretsmanager_secret_version" "api_keys_secret_value" {
+  secret_id     = aws_secretsmanager_secret.api_keys_secret.id
+  secret_string = jsonencode({})
+}
+
