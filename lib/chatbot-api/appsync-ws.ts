@@ -109,6 +109,7 @@ export class RealtimeResolvers extends Construct {
     );
     outgoingMessageHandlerAlias.addEventSource(new SqsEventSource(props.queue));
 
+    // Done.
     props.topic.grantPublish(resolverFunction);
     if (props.topicKey && resolverFunction.role) {
       props.topicKey.grant(
@@ -118,6 +119,7 @@ export class RealtimeResolvers extends Construct {
       );
     }
 
+    // Done
     props.applicationTable.grantReadData(resolverFunction);
 
     const functionDataSource = props.api.addLambdaDataSource(

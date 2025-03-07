@@ -44,6 +44,7 @@ export class RealtimeGraphqlApiBackend extends Construct {
         : sns.TracingConfig.PASS_THROUGH,
     });
 
+    // Not enabled for now.
     if (props.advancedMonitoring) {
       // https://docs.aws.amazon.com/xray/latest/devguide/xray-services-sns.html#xray-services-sns-configuration
       const stack = cdk.Stack.of(scope);
