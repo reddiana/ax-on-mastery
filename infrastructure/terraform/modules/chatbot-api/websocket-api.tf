@@ -114,7 +114,7 @@ data "archive_file" "lambda_realtime_resolver_zip" {
 
 # Lambda Function (Resolver)
 resource "aws_lambda_function" "realtime_resolver" {
-  function_name = "lambda-resolver"
+  function_name = "RealtimeResolver"
   description   = "Appsync resolver handling LLM Queries"
   filename      = data.archive_file.lambda_realtime_resolver_zip.output_path
   role          = aws_iam_role.realtime_resolver_lambda_role.arn
@@ -164,7 +164,7 @@ resource "aws_security_group" "outgoing_message_handler_lambda_security_group" {
 
 resource "null_resource" "outgoing_message_handler_lambda_build" {
   triggers = {
-    # always_run = "${timestamp()}" # 항상 실행
+    # always_run = timestamp() # 항상 실행
     source_code_hash = filemd5("${path.module}/functions/outgoing-message-appsync/index.ts")
   }
 
@@ -179,14 +179,17 @@ resource "null_resource" "outgoing_message_handler_lambda_build" {
         --external:aws-xray-sdk-core \
         --external:@aws-sdk/* \
         --outfile=dist/index.js
+      cd dist
+      zip -r ../function.zip .
     EOT
   }
 }
 
 resource "aws_lambda_function" "outgoing_message_handler" {
   # filename         = "${path.module}/functions/outgoing-message-appsync/index.js"
-  filename         = "${path.module}/functions/outgoing-message-appsync/dist/index.js"
-  function_name    = "outgoing-message-handler"
+  # filename         = "${path.module}/functions/outgoing-message-appsync/dist/index.js"
+  filename         = "${path.module}/functions/outgoing-message-appsync/function.zip"
+  function_name    = "OutgoingMessageHandler"
   role            = aws_iam_role.outgoing_message_handler_lambda_role.arn
   handler         = "index.handler"
   runtime         = "nodejs18.x"
@@ -194,8 +197,8 @@ resource "aws_lambda_function" "outgoing_message_handler" {
 
   # VPC 설정
   vpc_config {
-    subnet_ids         = var.vpc_id
-    security_group_ids = aws_security_group.outgoing_message_handler_lambda_security_group
+    subnet_ids         = var.private_subnets
+    security_group_ids = [aws_security_group.outgoing_message_handler_lambda_security_group.id]
   }
 
   # 환경 변수
@@ -203,7 +206,7 @@ resource "aws_lambda_function" "outgoing_message_handler" {
     variables = merge(
       var.default_environment_variables,
       {
-        GRAPHQL_ENDPOINT     = aws_appsync_graphql_api.chatbot_api.uris
+        GRAPHQL_ENDPOINT     = aws_appsync_graphql_api.chatbot_api.uris["GRAPHQL"]
         COGNITO_USER_POOL_ID = var.cognito_user_pool_id
       }
     )
@@ -213,7 +216,7 @@ resource "aws_lambda_function" "outgoing_message_handler" {
   layers = [local.powertools_layer_js_arn]
 
   tracing_config {
-    mode = "Disabled"
+    mode = "PassThrough"
   }
 
   logging_config {
@@ -252,7 +255,7 @@ resource "aws_iam_role" "outgoing_message_handler_lambda_role" {
 
 # TODO: 실제 운영 환경에서는 최소한의 권한만 부여할 것
 resource "aws_iam_policy" "outgoing_message_handler_lambda_role_policy" {
-  name = "RealtimeResolverLambdaRolePolicy"
+  name = "OutgoingMessageHandlerLambdaRolePolicy"
   policy = jsonencode({
     "Version" : "2012-10-17",
     "Statement" : [
@@ -318,9 +321,9 @@ resource "aws_appsync_datasource" "realtime_resolver_function" {
 }
 
 # NONE 데이터소스 생성
-resource "aws_appsync_datasource" "none" {
+resource "aws_appsync_datasource" "relay_source" {
   api_id = aws_appsync_graphql_api.chatbot_api.id
-  name   = "relay-source"
+  name   = "relaysource"
   type   = "NONE"
 }
 
@@ -341,14 +344,14 @@ resource "aws_appsync_resolver" "publish_response" {
   api_id      = aws_appsync_graphql_api.chatbot_api.id
   type        = "Mutation"
   field       = "publishResponse"
-  data_source = aws_appsync_datasource.none.name
+  data_source = aws_appsync_datasource.relay_source.name
 
   runtime {
     name            = "APPSYNC_JS"
     runtime_version = "1.0.0"
   }
 
-  code = file("${path.module}/lib/chatbot-api/functions/resolvers/publish-response-resolver.js")
+  code = file("${path.module}/functions/resolvers/publish-response-resolver.js")
 }
 
 # receiveMessages Subscription 리졸버
@@ -356,12 +359,12 @@ resource "aws_appsync_resolver" "subscription" {
   api_id      = aws_appsync_graphql_api.chatbot_api.id
   type        = "Subscription"
   field       = "receiveMessages"
-  data_source = aws_appsync_datasource.none.name
+  data_source = aws_appsync_datasource.relay_source.name
 
   runtime {
     name            = "APPSYNC_JS"
     runtime_version = "1.0.0"
   }
 
-  code = file("${path.module}/lib/chatbot-api/functions/resolvers/subscribe-resolver.js")
+  code = file("${path.module}/functions/resolvers/subscribe-resolver.js")
 }

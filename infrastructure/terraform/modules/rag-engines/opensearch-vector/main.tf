@@ -364,7 +364,7 @@ locals {
   # 최종 임시 디렉토리 경로
   lambda_tmp_dir = "${local.tmp_dir}/terraform-lambda-${local.project_hash}/create-opensearch-workspace"
 
-  shared_code_dir = "${path.module}/../../shared/layers/python-sdk/python/genai_core"
+  shared_code_dir = "${path.module}/../../shared/python-sdk/python/genai_core"
   # 디렉토리 내 모든 파일의 해시를 연결하여 하나의 해시값 생성
   shared_code_hash = sha1(join("", [
     for f in fileset(local.shared_code_dir, "**/*") :

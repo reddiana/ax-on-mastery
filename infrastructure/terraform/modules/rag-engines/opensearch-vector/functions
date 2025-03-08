@@ -1,1 +1,1 @@
-../../../../../lib/rag-engines/opensearch-vector/functions
+../../../../../src/lambda/rag-engines/opensearch-vector/functions

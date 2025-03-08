@@ -83,7 +83,7 @@ locals {
     for f in fileset(local.graphql_api_handler_lambda_code_dir, "**/*") :
     filesha1("${local.graphql_api_handler_lambda_code_dir}/${f}")
   ]))
-  shared_code_dir = "${path.module}/../shared/layers/python-sdk/python/genai_core"
+  shared_code_dir = "${path.module}/../shared/python-sdk/python/genai_core"
   shared_code_hash = sha1(join("", [
     for f in fileset(local.shared_code_dir, "**/*") :
     filesha1("${local.shared_code_dir}/${f}")

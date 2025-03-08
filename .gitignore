@@ -450,10 +450,16 @@ docs/.vitepress/dist
 lib/user-interface/react-app/.graphqlconfig.yml
 
 # Amplify auto-generated files
-lib/user-interface/react-app/src/API.ts
-lib/user-interface/react-app/src/graphql/mutations.ts
-lib/user-interface/react-app/src/graphql/queries.ts
-lib/user-interface/react-app/src/graphql/subscriptions.ts
+# (205-03-08) Refleted some refactoring
+**/react-app/src/API.ts
+**/react-app/src/graphql/mutations.ts
+**/react-app/src/graphql/queries.ts
+**/react-app/src/graphql/subscriptions.ts
+
+#lib/user-interface/react-app/src/API.ts
+#lib/user-interface/react-app/src/graphql/mutations.ts
+#lib/user-interface/react-app/src/graphql/queries.ts
+#lib/user-interface/react-app/src/graphql/subscriptions.ts
 
 # js function
 !lib/authentication/lambda/updateUserPoolClient/index.js
@@ -489,6 +495,8 @@ crash.*.log
 *.tfvars
 *.tfvars.json
 !common.tfvars
+!prod.tfvars
+!dev.tfvars
 
 # Ignore override files as they are usually used to override resources locally and so
 # are not checked in
