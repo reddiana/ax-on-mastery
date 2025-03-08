@@ -222,7 +222,7 @@ resource "null_resource" "outgoing_message_handler_lambda_build" {
 resource "aws_lambda_function" "outgoing_message_handler" {
   # filename         = "${path.module}/functions/outgoing-message-appsync/index.js"
   # filename         = "${path.module}/functions/outgoing-message-appsync/dist/index.js"
-  filename         = "${path.module}/functions/outgoing-message-appsync/function.zip"
+  filename         = "${path.module}/functions/function.zip"
   function_name    = "OutgoingMessageHandler"
   role            = aws_iam_role.outgoing_message_handler_lambda_role.arn
   handler         = "index.handler"

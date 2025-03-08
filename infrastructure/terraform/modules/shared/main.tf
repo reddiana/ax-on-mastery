@@ -372,6 +372,7 @@ resource "null_resource" "pip_install" {
           --platform linux/amd64 \
           -v ${local.common_lambda_layer_tmp_dir}/common:/var/task \
           -v ${local.common_lambda_layer_tmp_dir}/asset-output:/opt \
+          --user root \
           --entrypoint "" \
           ${local.lambda_python_image} \
           bash -c '\
@@ -380,10 +381,10 @@ resource "null_resource" "pip_install" {
 
         # 불필요한 파일/디렉토리 제거
         cd ${local.common_lambda_layer_tmp_dir}/asset-output/python
-        find . -type f -name "*.pyc" -delete
+        sudo find . -type f -name "*.pyc" -delete
 
         # 특정 패키지 제거
-        rm -rf sqlalchemy*
+        sudo rm -rf sqlalchemy*
 
         #echo "${local.common_lambda_layer_output_hash}" > ${local.hash_file}
         # 빌드 완료 마커 및 해시 저장
