@@ -98,7 +98,7 @@ resource "aws_security_group" "api_security_group" {
 
 # IAM Role for Lambda
 resource "aws_iam_role" "graphql_api_handler_lambda_role" {
-  name = "lambda_execution_role"
+  name = "GraphqApiHandlerLambdaRole"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -170,7 +170,7 @@ resource "null_resource" "prepare_graphql_api_handler_lambda_code" {
     # 공유 코드 디렉토리의 모든 파일 변경 감지
     shared_code = local.shared_code_hash
     # tmp 디렉토리가 없을 때도 트리거되도록 현재 시간 추가
-    tmp_dir_check = timestamp()
+    tmp_dir_check = timestamp()   # Just kickstart.
   }
 
   provisioner "local-exec" {
@@ -186,7 +186,6 @@ resource "null_resource" "prepare_graphql_api_handler_lambda_code" {
 data "archive_file" "graphql_api_handler_lambda_zip" {
   type        = "zip"
   source_dir  = "${local.graphql_api_handler_lambda_tmp_dir}/${local.graphql_api_handler_lambda_code_dir_suffix}"
-  # output_path = "${local.graphql_api_handler_lambda_tmp_dir}/lambda.zip"
   output_path = "graphql_api_handler_lambda.zip"
   depends_on = [null_resource.prepare_graphql_api_handler_lambda_code]
 }

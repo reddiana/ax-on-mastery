@@ -35,6 +35,7 @@ export class AxOnGeneralStack extends cdk.Stack {
       "Authentication",
       props.config
     );
+    // (Terraform conversion) Skipped for now.
     const models = new Models(this, "Models", {
       config: props.config,
       shared,
@@ -66,6 +67,7 @@ export class AxOnGeneralStack extends cdk.Stack {
 
     // check if any deployed model requires langchain interface or if bedrock is enabled from config
     let langchainInterface: LangChainInterface | undefined;
+    // (Terrafom conversion) langchainModels.length == 0 but, bedrock is enabled.
     if (langchainModels.length > 0 || props.config.bedrock?.enabled) {
       langchainInterface = new LangChainInterface(this, "LangchainInterface", {
         shared,
@@ -420,27 +422,24 @@ export class AxOnGeneralStack extends cdk.Stack {
       );
 
       if (ragEngines?.sageMakerRagModels?.model) {
-        NagSuppressions.addStackSuppressions(
-          this,
-          [
-            {
-              id: "AwsSolutions-SF1",
-              reason: "SFN implicitly created by CDK.",
-            },
-            {
-              id: "AwsSolutions-SF2",
-              reason: "SFN implicitly created by CDK.",
-            },
-            {
-              id: "AwsSolutions-IAM4",
-              reason: "IAM role implicitly created by CDK.",
-            },
-            {
-              id: "AwsSolutions-IAM5",
-              reason: "IAM role implicitly created by CDK.",
-            },
-          ]
-        );
+        NagSuppressions.addStackSuppressions(this, [
+          {
+            id: "AwsSolutions-SF1",
+            reason: "SFN implicitly created by CDK.",
+          },
+          {
+            id: "AwsSolutions-SF2",
+            reason: "SFN implicitly created by CDK.",
+          },
+          {
+            id: "AwsSolutions-IAM4",
+            reason: "IAM role implicitly created by CDK.",
+          },
+          {
+            id: "AwsSolutions-IAM5",
+            reason: "IAM role implicitly created by CDK.",
+          },
+        ]);
         // NagSuppressions.addResourceSuppressionsByPath(
         //   this,
         //   [
