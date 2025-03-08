@@ -137,41 +137,27 @@ resource "aws_lambda_function" "langchain_interface" {
     variables = merge(
       var.default_environment_variables,
       {
-        CHATBOT_FILES_BUCKET_NAME: props.chatbotFilesBucket.bucketName,
+        CHATBOT_FILES_BUCKET_NAME: var.chatbot_files_bucket_name,
         CONFIG_PARAMGER_NAME: var.config_parameter_name,
-        SESSIONS_TABLE_NAME: aws_dynamodb_table.sessions_table.name,
-        SESSIONS_BY_USER_ID_INDEX_NAME: props.byUserIdIndex,
-        APPLICATIONS_TABLE_NAME: props.applicationTable.tableName,
-        API_KEYS_SECRETS_ARN: props.shared.apiKeysSecret.secretArn,
-        MESSAGES_TOPIC_ARN: props.messagesTopic.topicArn,
-        WORKSPACES_TABLE_NAME:
-              props.ragEngines?.workspacesTable.tableName ?? "",
-        WORKSPACES_BY_OBJECT_TYPE_INDEX_NAME:
-              props.ragEngines?.workspacesByObjectTypeIndexName ?? "",
-        AURORA_DB_USER: AURORA_DB_USERS.READ_ONLY,
-        AURORA_DB_HOST:
-                    props.ragEngines?.auroraPgVector?.database?.clusterEndpoint
-              ?.hostname ?? "",
-        AURORA_DB_PORT:
-                props.ragEngines?.auroraPgVector?.database?.clusterEndpoint?.port +
-        "",
-        SAGEMAKER_RAG_MODELS_ENDPOINT:
-                    props.ragEngines?.sageMakerRagModels?.model?.endpoint
-              ?.attrEndpointName ?? "",
-        OPEN_SEARCH_COLLECTION_ENDPOINT:
-                props.ragEngines?.openSearchVector?.openSearchCollectionEndpoint ??
-          "",
-        DEFAULT_KENDRA_INDEX_ID:
-                  props.ragEngines?.kendraRetrieval?.kendraIndex?.attrId ?? "",
-        DEFAULT_KENDRA_INDEX_NAME:
-                  props.ragEngines?.kendraRetrieval?.kendraIndex?.name ?? "",
-        DEFAULT_KENDRA_S3_DATA_SOURCE_ID:
-                  props.ragEngines?.kendraRetrieval?.kendraS3DataSource?.attrId ?? "",
-        DEFAULT_KENDRA_S3_DATA_SOURCE_BUCKET_NAME:
-                  props.ragEngines?.kendraRetrieval?.kendraS3DataSourceBucket
-              ?.bucketName ?? "",      }
+        SESSIONS_TABLE_NAME: var.sessions_table_name,
+        SESSIONS_BY_USER_ID_INDEX_NAME: var.session_by_user_id_index_name,
+        APPLICATIONS_TABLE_NAME: var.application_table_name,
+        API_KEYS_SECRETS_ARN: var.api_keys_secrets_arn,
+        MESSAGES_TOPIC_ARN: var.message_topic_arn,
+        WORKSPACES_TABLE_NAME: var.workspaces_table_name,
+        WORKSPACES_BY_OBJECT_TYPE_INDEX_NAME: var.workspaces_by_object_type_index_name,
+        AURORA_DB_USER: "aurora_db_iam_read",
+        AURORA_DB_HOST: "",     ## TODO:
+        AURORA_DB_PORT: 5432,
+        SAGEMAKER_RAG_MODELS_ENDPOINT: "",  # TODO
+        OPEN_SEARCH_COLLECTION_ENDPOINT: var.open_search_collection_endpoint,
+        DEFAULT_KENDRA_INDEX_ID: "",
+        DEFAULT_KENDRA_INDEX_NAME: "",
+        DEFAULT_KENDRA_S3_DATA_SOURCE_ID: "",
+        DEFAULT_KENDRA_S3_DATA_SOURCE_BUCKET_NAME:"",
+      }
     )
   }
   publish = true
-  depends_on = [aws_cloudwatch_log_group.graphql_api_handler_lambda_log_group]
+  depends_on = [aws_cloudwatch_log_group.langchain_interface_lambda_log_group]
 }

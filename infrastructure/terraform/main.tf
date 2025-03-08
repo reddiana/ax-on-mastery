@@ -37,6 +37,25 @@ module "chatbot-api" {
   vpc_nat_public_ips = module.shared.nat_public_ips
 }
 
+module "langchain_interface" {
+  source = "./modules/model-interfaces"
+  chatbot_files_bucket_name = module.chatbot-api.files_bucket.bucket
+  vpc_id = module.shared.vpc_id
+  private_subnets = module.shared.private_subnets
+  lambda_powertools_layer_arn = module.shared.lambda_powertools_layer_arn
+  common_lambda_layer_arn = module.shared.common_lambda_layer_arn
+  default_environment_variables = module.shared.default_environment_variables
+  config_parameter_name = module.shared.config_parameter_name
+  sessions_table_name = module.chatbot-api.sessions_table_name
+  session_by_user_id_index_name = module.chatbot-api.sessions_table_gsi_name
+  application_table_name = module.chatbot-api.application_table_name
+  api_keys_secrets_arn = module.shared.api_keys_secrets_arn
+  message_topic_arn = module.chatbot-api.message_topic_arn
+  open_search_collection_endpoint = module.rag_engines.open_search_collection_endpoint
+  workspaces_table_name = module.rag_engines.workspaces_table_name
+  workspaces_by_object_type_index_name = module.rag_engines.workspaces_by_object_type_index_name
+}
+
 # module "sns" {
 #   source = "./modules/sns"
 # }

@@ -30,3 +30,21 @@ variable "lambda_architecture" {
   type        = string
   default     = "x86_64"
 }
+
+variable "chatbot_files_bucket_name" {}
+variable "sessions_table_name" {
+}
+variable "session_by_user_id_index_name" {
+}
+variable "application_table_name" {
+}
+variable "api_keys_secrets_arn" {
+}
+variable "message_topic_arn" {
+}
+variable "workspaces_table_name" {
+}
+variable "workspaces_by_object_type_index_name" {
+}
+variable "open_search_collection_endpoint" {
+}

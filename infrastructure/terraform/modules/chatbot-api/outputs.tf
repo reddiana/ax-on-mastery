@@ -11,7 +11,6 @@ output "sessions_table_gsi_name" {
   value = local.sessions_table_gsi_name
 }
 
-# outputs.tf
 output "application_table" {
   value = aws_dynamodb_table.application
 }
@@ -39,6 +38,10 @@ output "mutation_resolver_arns" {
   value = {
     for k, v in aws_appsync_resolver.mutation_resolvers : k => v.arn
   }
+}
+
+output "message_topic_arn" {
+  value = aws_sns_topic.messages_topic.arn
 }
 
 # S3 버킷
