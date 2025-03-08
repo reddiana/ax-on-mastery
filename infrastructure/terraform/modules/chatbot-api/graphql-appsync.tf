@@ -582,15 +582,15 @@ resource "aws_wafv2_web_acl" "waf_web_acl_graphql" {
 # }
 
 # NAT Gateway 직접 조회
-data "aws_nat_gateways" "all" {
-  vpc_id = var.vpc_id
-}
+# data "aws_nat_gateways" "all" {
+#   vpc_id = var.vpc_id
+# }
 
-# 개별 NAT Gateway 정보 조회
-data "aws_nat_gateway" "each" {
-  for_each = toset(data.aws_nat_gateways.all.ids)
-  id       = each.value
-}
+# # 개별 NAT Gateway 정보 조회
+# data "aws_nat_gateway" "each" {
+#   for_each = toset(data.aws_nat_gateways.all.ids)
+#   id       = each.value
+# }
 
 resource "aws_wafv2_ip_set" "vpc_public_ips" {
   name               = "VPCPublicIPs"
@@ -599,8 +599,11 @@ resource "aws_wafv2_ip_set" "vpc_public_ips" {
   ip_address_version = "IPV4"
   # addresses          = [for nat in data.aws_nat_gateway.nat_gateways : "${nat.public_ip}/32"]
   # addresses          = [for nat in data.aws_nat_gateways.all.ids : "${nat.public_ip}/32"]
-  addresses          = [
-    for nat in data.aws_nat_gateway.each : "${nat.public_ip}/32"
+  # addresses          = [
+  #   for nat in data.aws_nat_gateway.each : "${nat.public_ip}/32"
+  # ]
+  addresses = [
+    for ip in var.vpc_nat_public_ips : "${ip}/32"
   ]
 }
 

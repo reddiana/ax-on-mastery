@@ -34,6 +34,7 @@ module "chatbot-api" {
   config_parameter_name = module.shared.config_parameter_name
   x_origin_verify_secret_arn = module.shared.x_origin_verify_secret_arn
   api_keys_secrets_arn = module.shared.api_keys_secrets_arn
+  vpc_nat_public_ips = module.shared.nat_public_ips
 }
 
 # module "sns" {

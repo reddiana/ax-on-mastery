@@ -87,3 +87,5 @@ variable "rate_limit_per_ip" {
   default     = 400
 }
 
+variable "vpc_nat_public_ips" {}
+
