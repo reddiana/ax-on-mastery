@@ -1,5 +1,5 @@
 output "open_search_collection_endpoint" {
-  value = module.opensearch-vector
+  value = module.opensearch-vector.open_search_collection_endpoint
 }
 
 output "workspaces_table_name" {
