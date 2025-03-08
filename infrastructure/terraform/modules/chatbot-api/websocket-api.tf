@@ -7,6 +7,40 @@ resource "aws_sns_topic" "messages_topic" {
   name              = "messages-topic"
 }
 
+resource "aws_sns_topic_subscription" "messages_subscription" {
+  topic_arn = aws_sns_topic.messages_topic.arn
+  protocol  = "sqs"
+  endpoint  = aws_sqs_queue.outgoing_messages_queue.arn
+
+  filter_policy = jsonencode({
+    direction = ["Out"]
+  })
+}
+
+resource "aws_sqs_queue_policy" "messages_queue_policy" {
+  queue_url = aws_sqs_queue.outgoing_messages_queue.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "Allow SNS Messages"
+        Effect = "Allow"
+        Principal = {
+          Service = "sns.amazonaws.com"
+        }
+        Action   = "sqs:SendMessage"
+        Resource = aws_sqs_queue.outgoing_messages_queue.arn
+        Condition = {
+          ArnEquals = {
+            "aws:SourceArn": aws_sns_topic.messages_topic.arn
+          }
+        }
+      }
+    ]
+  })
+}
+
 # SQS Queue (Dead Letter Queue) 생성
 resource "aws_sqs_queue" "outgoing_message_dlq" {
   name = "outgoing-messages-dlq"
