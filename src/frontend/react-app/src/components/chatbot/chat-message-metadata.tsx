@@ -30,7 +30,7 @@ export function ChatMessageMetadata({
   if (!showMetadata) return null;
 
   return (
-    <ExpandableSection variant="footer" headerText="Metadata">
+    <ExpandableSection variant="footer" headerText={<span className="metadata-custom-header-text-dark-mode">Metadata</span>}>
       <JsonView
         shouldInitiallyExpand={(level) => level < 2}
         data={JSON.parse(JSON.stringify(metadata).replace(/\\n/g, "\\\\n"))}

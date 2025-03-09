@@ -117,7 +117,7 @@ export function BaseChatMessage({
     >
       {children}
       {!waiting && expandableContent && (
-        <ExpandableSection variant="footer" headerText="Metadata">
+        <ExpandableSection variant="footer" headerText={<span className="metadata-custom-header-text-dark-mode">Metadata</span>}>
           {expandableContent}
         </ExpandableSection>
       )}

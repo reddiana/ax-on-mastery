@@ -111,3 +111,8 @@ body.awsui-dark-mode {
   color:rgb(74, 205, 234);
   font-weight: 600;
 }
+
+// (2025-03-09) 김상현: 다크모드에서 "Metadata" 텍스트 색상 변경
+.metadata-custom-header-text-dark-mode {
+  color: #ff00ff;
+}
