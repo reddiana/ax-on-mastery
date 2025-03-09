@@ -199,7 +199,9 @@ resource "aws_sqs_queue" "langchain_interface_ingestion_queue" {
 }
 
 # SQS 큐에 대한 IAM 정책 설정
-resource "aws_sqs_queue_policy" "queue_policy" {
+# (205-03-09) KSH Terraform fix: Coalesce the queue policy.
+# See: https://github.com/hashicorp/terraform-provider-aws/issues/24046
+resource "aws_sqs_queue_policy" "langchain_interface_ingestion_queue_policy" {
   queue_url = aws_sqs_queue.langchain_interface_ingestion_queue.id
 
   policy = jsonencode({
@@ -208,13 +210,15 @@ resource "aws_sqs_queue_policy" "queue_policy" {
       {
         Effect = "Allow"
         Principal = {
-          Service = ["events.amazonaws.com", "sqs.amazonaws.com"]
+          Service = ["events.amazonaws.com", "sqs.amazonaws.com", "sns.amazonaws.com"]
         }
         Action = "sqs:SendMessage"
         Resource = aws_sqs_queue.langchain_interface_ingestion_queue.arn
       }
     ]
   })
+
+  depends_on = [aws_sqs_queue.langchain_interface_ingestion_queue]
 }
 
 resource "aws_lambda_event_source_mapping" "langchain_interface_ingestion_queue_mapping" {
@@ -239,25 +243,26 @@ resource "aws_sns_topic_subscription" "chatbot_message_topic_to_langchain_interf
 }
 
 # SQS 큐가 SNS 토픽으로부터 메시지를 받을 수 있도록 하는 추가 권한 설정
-resource "aws_sqs_queue_policy" "allow_sns_messages" {
-  queue_url = aws_sqs_queue.langchain_interface_ingestion_queue.id
+# (205-03-09) KSH Terraform fix: Coalesce the queue policy. -> Disalbed and merged into langchain_interface_ingestion_queue_policy.
+# resource "aws_sqs_queue_policy" "allow_sns_messages" {
+#   queue_url = aws_sqs_queue.langchain_interface_ingestion_queue.id
 
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Effect = "Allow"
-        Principal = {
-          Service = "sns.amazonaws.com"
-        }
-        Action = "sqs:SendMessage"
-        Resource = aws_sqs_queue.langchain_interface_ingestion_queue.arn
-        Condition = {
-          ArnEquals = {
-            "aws:SourceArn": var.messages_topic_arn
-          }
-        }
-      }
-    ]
-  })
-}
+#   policy = jsonencode({
+#     Version = "2012-10-17"
+#     Statement = [
+#       {
+#         Effect = "Allow"
+#         Principal = {
+#           Service = "sns.amazonaws.com"
+#         }
+#         Action = "sqs:SendMessage"
+#         Resource = aws_sqs_queue.langchain_interface_ingestion_queue.arn
+#         # Condition = {
+#         #   ArnEquals = {
+#         #     "aws:SourceArn": var.messages_topic_arn
+#         #   }
+#         # }
+#       }
+#     ]
+#   })
+# }

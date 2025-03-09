@@ -17,29 +17,32 @@ resource "aws_sns_topic_subscription" "messages_subscription" {
   })
 }
 
-resource "aws_sqs_queue_policy" "messages_queue_policy" {
-  queue_url = aws_sqs_queue.outgoing_messages_queue.id
+# (205-03-09) KSH Terraform fix: Coalesce the queue policy.
+# 아래 outgoing_messages_queue_policy 리소스로 통합
+# See: https://github.com/hashicorp/terraform-provider-aws/issues/24046
+# resource "aws_sqs_queue_policy" "messages_queue_policy" {
+#   queue_url = aws_sqs_queue.outgoing_messages_queue.id
 
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid    = "Allow SNS Messages"
-        Effect = "Allow"
-        Principal = {
-          Service = "sns.amazonaws.com"
-        }
-        Action   = "sqs:SendMessage"
-        Resource = aws_sqs_queue.outgoing_messages_queue.arn
-        Condition = {
-          ArnEquals = {
-            "aws:SourceArn": aws_sns_topic.messages_topic.arn
-          }
-        }
-      }
-    ]
-  })
-}
+#   policy = jsonencode({
+#     Version = "2012-10-17"
+#     Statement = [
+#       {
+#         Sid    = "Allow SNS Messages"
+#         Effect = "Allow"
+#         Principal = {
+#           Service = "sns.amazonaws.com"
+#         }
+#         Action   = "sqs:SendMessage"
+#         Resource = aws_sqs_queue.outgoing_messages_queue.arn
+#         Condition = {
+#           ArnEquals = {
+#             "aws:SourceArn": aws_sns_topic.messages_topic.arn
+#           }
+#         }
+#       }
+#     ]
+#   })
+# }
 
 # SQS Queue (Dead Letter Queue) 생성
 resource "aws_sqs_queue" "outgoing_message_dlq" {
@@ -68,7 +71,7 @@ resource "aws_sqs_queue_policy" "outgoing_messages_queue_policy" {
       {
         Effect = "Allow"
         Principal = {
-          Service = ["events.amazonaws.com", "sqs.amazonaws.com"]
+          Service = ["events.amazonaws.com", "sqs.amazonaws.com", "sns.amazonaws.com"]
         }
         Action   = "sqs:SendMessage"
         Resource = aws_sqs_queue.outgoing_messages_queue.arn
