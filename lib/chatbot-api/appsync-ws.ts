@@ -54,7 +54,7 @@ export class RealtimeResolvers extends Construct {
       handler: "index.handler",
       description: "Appsync resolver handling LLM Queries",
       runtime: Runtime.PYTHON_3_11,
-      memorySize: 1024,
+      memorySize: 2048,
       tracing: props.advancedMonitoring ? Tracing.ACTIVE : Tracing.DISABLED,
       environment: {
         ...props.shared.defaultEnvironmentVariables,
@@ -87,6 +87,7 @@ export class RealtimeResolvers extends Construct {
         handler: "index.handler",
         description: "Sends LLM Responses to Appsync",
         runtime: Runtime.NODEJS_18_X,
+        memorySize: 1024,
         loggingFormat: LoggingFormat.JSON,
         tracing: props.advancedMonitoring ? Tracing.ACTIVE : Tracing.DISABLED,
         logRetention: props.logRetention,
@@ -107,12 +108,12 @@ export class RealtimeResolvers extends Construct {
         provisionedConcurrentExecutions: 5,
       }
     );
-    outgoingMessageHandlerAlias.addEventSource(new SqsEventSource(props.queue,
-      {
+    outgoingMessageHandlerAlias.addEventSource(
+      new SqsEventSource(props.queue, {
         batchSize: 1,
         maxBatchingWindow: cdk.Duration.seconds(0),
-      }
-    ));
+      })
+    );
 
     // Done.
     props.topic.grantPublish(resolverFunction);

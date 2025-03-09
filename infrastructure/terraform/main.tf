@@ -54,6 +54,7 @@ module "langchain_interface" {
   open_search_collection_endpoint = module.rag_engines.open_search_collection_endpoint
   workspaces_table_name = module.rag_engines.workspaces_table_name
   workspaces_by_object_type_index_name = module.rag_engines.workspaces_by_object_type_index_name
+  messages_topic_arn = module.chatbot-api.message_topic_arn
 }
 
 # module "sns" {

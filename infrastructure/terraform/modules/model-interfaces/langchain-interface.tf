@@ -123,7 +123,8 @@ resource "aws_lambda_function" "langchain_interface" {
   layers = [var.lambda_powertools_layer_arn, var.common_lambda_layer_arn]
   runtime       = var.python_runtime
   architectures = [var.lambda_architecture]
-  memory_size   = 1024
+  # (2025-03-09) KSH (실험): Lambda 메모리를 2048MB로 설정
+  memory_size   = 2048
   timeout       = 900
   vpc_config {
     subnet_ids = var.private_subnets
@@ -160,4 +161,103 @@ resource "aws_lambda_function" "langchain_interface" {
   }
   publish = true
   depends_on = [aws_cloudwatch_log_group.langchain_interface_lambda_log_group]
+}
+
+# Lambda Alias 생성
+resource "aws_lambda_alias" "langchain_interface_lambda_alias" {
+  name             = "Prod"
+  function_name    = aws_lambda_function.langchain_interface.function_name
+  function_version = aws_lambda_function.langchain_interface.version
+}
+
+# TODO: Provisioned Concurrency 설정
+resource "aws_lambda_provisioned_concurrency_config" "langchain_interface_lambda_provisioned_concurrency" {
+  count                             = 0
+  function_name                     = aws_lambda_function.langchain_interface.function_name
+  qualifier                         = aws_lambda_alias.langchain_interface_lambda_alias.name
+  provisioned_concurrent_executions = 5
+}
+
+# Dead Letter Queue (DLQ) 생성
+resource "aws_sqs_queue" "langchain_interface_ingestion_dlq" {
+  name = "langchain-interface-dlq"
+  sqs_managed_sse_enabled = true
+}
+
+# 메인 큐 생성
+resource "aws_sqs_queue" "langchain_interface_ingestion_queue" {
+  name = "langchain-interface-ingestion-queue"
+
+  # 가시성 타임아웃 설정 (15분 * 6 = 90분)
+  visibility_timeout_seconds = 5400
+
+  # DLQ 설정
+  redrive_policy = jsonencode({
+    deadLetterTargetArn = aws_sqs_queue.langchain_interface_ingestion_dlq.arn
+    maxReceiveCount     = 3
+  })
+}
+
+# SQS 큐에 대한 IAM 정책 설정
+resource "aws_sqs_queue_policy" "queue_policy" {
+  queue_url = aws_sqs_queue.langchain_interface_ingestion_queue.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = ["events.amazonaws.com", "sqs.amazonaws.com"]
+        }
+        Action = "sqs:SendMessage"
+        Resource = aws_sqs_queue.langchain_interface_ingestion_queue.arn
+      }
+    ]
+  })
+}
+
+resource "aws_lambda_event_source_mapping" "langchain_interface_ingestion_queue_mapping" {
+  event_source_arn = aws_sqs_queue.langchain_interface_ingestion_queue.arn
+  function_name    = aws_lambda_alias.langchain_interface_lambda_alias.arn
+  batch_size       = 1
+  maximum_batching_window_in_seconds = 0
+  enabled          = true
+}
+
+resource "aws_sns_topic_subscription" "chatbot_message_topic_to_langchain_interface_ingestion_queue" {
+  topic_arn = var.messages_topic_arn
+  protocol  = "sqs"
+  endpoint  = aws_sqs_queue.langchain_interface_ingestion_queue.arn
+
+  filter_policy = jsonencode({
+    direction = ["IN"]              # Direction.In에 해당
+    modelInterface = ["langchain"]  # ModelInterface.LangChain에 해당
+  })
+
+  raw_message_delivery = false
+}
+
+# SQS 큐가 SNS 토픽으로부터 메시지를 받을 수 있도록 하는 추가 권한 설정
+resource "aws_sqs_queue_policy" "allow_sns_messages" {
+  queue_url = aws_sqs_queue.langchain_interface_ingestion_queue.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "sns.amazonaws.com"
+        }
+        Action = "sqs:SendMessage"
+        Resource = aws_sqs_queue.langchain_interface_ingestion_queue.arn
+        Condition = {
+          ArnEquals = {
+            "aws:SourceArn": var.messages_topic_arn
+          }
+        }
+      }
+    ]
+  })
 }

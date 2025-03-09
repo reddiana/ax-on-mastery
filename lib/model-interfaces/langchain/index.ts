@@ -46,7 +46,8 @@ export class LangChainInterface extends Construct {
         ? lambda.Tracing.ACTIVE
         : lambda.Tracing.DISABLED,
       timeout: cdk.Duration.minutes(15),
-      memorySize: 1024,
+      // (2025-03-09) KSH (실험): 메모리 크기 = 2048MB
+      memorySize: 2048,
       logRetention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
       loggingFormat: lambda.LoggingFormat.JSON,
       layers: [props.shared.powerToolsLayer, props.shared.commonLayer],
@@ -290,8 +291,12 @@ export class LangChainInterface extends Construct {
       })
     );
 
+    // (2025-03-09) KSH (실험): 배치 크기 = 1, 배치 윈도우 = 0
     requestHandlerAlias.addEventSource(
-      new lambdaEventSources.SqsEventSource(queue)
+      new lambdaEventSources.SqsEventSource(queue, {
+        batchSize: 1,
+        maxBatchingWindow: cdk.Duration.seconds(0),
+      })
     );
 
     this.ingestionQueue = queue;
@@ -317,4 +322,6 @@ export class LangChainInterface extends Construct {
       endpoint.attrEndpointName
     );
   }
+
+  // (2025-03-09) KSH: Done for Terraform conversion.
 }

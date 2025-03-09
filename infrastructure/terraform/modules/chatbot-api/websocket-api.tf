@@ -227,6 +227,7 @@ resource "aws_lambda_function" "outgoing_message_handler" {
   role            = aws_iam_role.outgoing_message_handler_lambda_role.arn
   handler         = "index.handler"
   runtime         = "nodejs18.x"
+  memory_size     = 1024
   description     = "Sends LLM Responses to Appsync"
 
   # VPC 설정

@@ -48,3 +48,5 @@ variable "workspaces_by_object_type_index_name" {
 }
 variable "open_search_collection_endpoint" {
 }
+
+variable "messages_topic_arn" {}

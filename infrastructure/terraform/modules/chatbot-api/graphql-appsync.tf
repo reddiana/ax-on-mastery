@@ -212,7 +212,7 @@ resource "aws_lambda_function" "graphql_api_handler" {
   layers = [var.lambda_powertools_layer_arn, var.common_lambda_layer_arn]
   runtime       = var.python_runtime
   architectures = [var.lambda_architecture]
-  memory_size   = 1024
+  memory_size   = 2048
   timeout       = 600
   vpc_config {
     subnet_ids = var.private_subnets
