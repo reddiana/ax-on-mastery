@@ -1,3 +1,18 @@
+# `Node.js` 버전 업그레이드
+```bash
+# nvm 설치 (맥/리눅스)
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.0/install.sh | bash
+
+# Windows의 경우 nvm-windows 설치
+# https://github.com/coreybutler/nvm-windows/releases
+
+# 최신 Node.js 20 버전 설치
+nvm install 20
+
+# Node.js 20 버전으로 전환
+nvm use 20
+```
+
 # User Interface
 
 ## Running locally

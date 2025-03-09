@@ -107,7 +107,12 @@ export class RealtimeResolvers extends Construct {
         provisionedConcurrentExecutions: 5,
       }
     );
-    outgoingMessageHandlerAlias.addEventSource(new SqsEventSource(props.queue));
+    outgoingMessageHandlerAlias.addEventSource(new SqsEventSource(props.queue,
+      {
+        batchSize: 1,
+        maxBatchingWindow: cdk.Duration.seconds(0),
+      }
+    ));
 
     // Done.
     props.topic.grantPublish(resolverFunction);
