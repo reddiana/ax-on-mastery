@@ -334,7 +334,7 @@ resource "aws_lambda_event_source_mapping" "outgoing_message_handler_sqs" {
   enabled          = true
 
   # SQS 관련 추가 설정 (선택적)
-  batch_size = 5  # 기본값: 10
+  batch_size = 10  # 기본값: 10
   maximum_batching_window_in_seconds = 0
   # scaling_config {
   #   maximum_concurrency = 10
