@@ -1,6 +1,6 @@
 # 로그 버킷
 resource "aws_s3_bucket" "logs" {
-  bucket_prefix = "logs-bucket-"
+  bucket = "chatbot-logs-bucket-${data.aws_caller_identity.current.account_id}"
   force_destroy = !var.retain_on_delete
 }
 
@@ -32,7 +32,7 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "logs" {
 
 # 파일 버킷
 resource "aws_s3_bucket" "files" {
-  bucket_prefix = "files-bucket-"
+  bucket = "chatbot-files-bucket-${data.aws_caller_identity.current.account_id}"
   force_destroy = !var.retain_on_delete
 }
 
@@ -110,7 +110,7 @@ resource "aws_s3_bucket_cors_configuration" "files" {
 
 # 사용자 피드백 버킷
 resource "aws_s3_bucket" "user_feedback" {
-  bucket_prefix = "user-feedback-bucket-"
+  bucket = "user-feedback-bucket-${data.aws_caller_identity.current.account_id}"
   force_destroy = !var.retain_on_delete
 }
 

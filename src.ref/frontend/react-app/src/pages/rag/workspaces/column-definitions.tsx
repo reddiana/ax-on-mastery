@@ -1,0 +1,92 @@
+import { StatusIndicator, TableProps } from "@cloudscape-design/components";
+import {
+  PropertyFilterProperty,
+  PropertyFilterOperator,
+} from "@cloudscape-design/collection-hooks";
+import RouterLink from "../../../components/wrappers/router-link";
+import { useTranslatedConstants } from "../../../common/constants";
+import { DateTime } from "luxon";
+import { Workspace } from "../../../API";
+import { useTranslation } from "react-i18next";
+
+export const WorkspacesColumnDefinitions = (): TableProps.ColumnDefinition<Workspace>[] => {
+  const { t } = useTranslation();
+  const { Labels } = useTranslatedConstants();
+  return [
+    {
+      id: "name",
+      header: t("rag.page.workspaces.table.header.name"),
+      sortingField: "name",
+      cell: (item: Workspace) => (
+        <RouterLink href={`/rag/workspaces/${item.id}`}>{item.name}</RouterLink>
+      ),
+      isRowHeader: true,
+    },
+    {
+      id: "engine",
+      header: t("rag.page.workspaces.table.header.engine"),
+      sortingField: "engine",
+      cell: (item: Workspace) => Labels.engineMap[item.engine],
+    },
+    {
+      id: "status",
+      header: t("rag.page.workspaces.table.header.status"),
+      sortingField: "status",
+      cell: (item) => (
+        <StatusIndicator type={Labels.statusTypeMap[item.status!]}>
+          {Labels.statusMap[item.status!]}
+        </StatusIndicator>
+      ),
+      minWidth: 120,
+    },
+    {
+      id: "documents",
+      header: t("rag.page.workspaces.table.header.documents"),
+      sortingField: "documents",
+      cell: (item: Workspace) => item.documents,
+    },
+    {
+      id: "timestamp",
+      header: t("rag.page.workspaces.table.header.creation-date"),
+      sortingField: "timestamp",
+      cell: (item: Workspace) =>
+        DateTime.fromISO(new Date(item.createdAt).toISOString()).toLocaleString(
+          DateTime.DATETIME_SHORT
+        ),
+      sortingComparator(a, b) {
+        return a.createdAt.localeCompare(b.createdAt);
+      },
+    },
+  ];
+}
+
+export const WorkspaceColumnFilteringProperties = (): PropertyFilterProperty[] => {
+  const { t } = useTranslation();
+  return [
+    {
+      propertyLabel: t("rag.page.workspaces.table.header.name"),
+      key: "name",
+      groupValuesLabel: "Name values",
+      operators: [":", "!:", "=", "!="] as PropertyFilterOperator[],
+    },
+    {
+      propertyLabel: t("rag.page.workspaces.table.header.engine"),
+      key: "engine",
+      groupValuesLabel: "Engine values",
+      operators: [":", "!:", "=", "!="] as PropertyFilterOperator[],
+    },
+    {
+      propertyLabel: t("rag.page.workspaces.table.header.status"),
+      key: "status",
+      groupValuesLabel: "Status values",
+      operators: [":", "!:", "=", "!="] as PropertyFilterOperator[],
+    },
+    {
+      propertyLabel: t("rag.page.workspaces.table.header.documents"),
+      key: "documents",
+      groupValuesLabel: "Documents",
+      defaultOperator: ">" as PropertyFilterOperator,
+      operators: ["<", "<=", ">", ">="] as PropertyFilterOperator[],
+    },
+  ].sort((a, b) => a.propertyLabel.localeCompare(b.propertyLabel));
+}
