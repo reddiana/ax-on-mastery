@@ -532,3 +532,6 @@ terraform.rc
 terragrunt-debug.tfvars.json
 
 **/.last_hash*
+
+# Some experimentation in notebooks folder.
+/book/notebooks/prompt-engineering-papers/

@@ -241,28 +241,3 @@ resource "aws_sns_topic_subscription" "chatbot_message_topic_to_langchain_interf
 
   raw_message_delivery = false
 }
-
-# SQS 큐가 SNS 토픽으로부터 메시지를 받을 수 있도록 하는 추가 권한 설정
-# (205-03-09) KSH Terraform fix: Coalesce the queue policy. -> Disalbed and merged into langchain_interface_ingestion_queue_policy.
-# resource "aws_sqs_queue_policy" "allow_sns_messages" {
-#   queue_url = aws_sqs_queue.langchain_interface_ingestion_queue.id
-
-#   policy = jsonencode({
-#     Version = "2012-10-17"
-#     Statement = [
-#       {
-#         Effect = "Allow"
-#         Principal = {
-#           Service = "sns.amazonaws.com"
-#         }
-#         Action = "sqs:SendMessage"
-#         Resource = aws_sqs_queue.langchain_interface_ingestion_queue.arn
-#         # Condition = {
-#         #   ArnEquals = {
-#         #     "aws:SourceArn": var.messages_topic_arn
-#         #   }
-#         # }
-#       }
-#     ]
-#   })
-# }

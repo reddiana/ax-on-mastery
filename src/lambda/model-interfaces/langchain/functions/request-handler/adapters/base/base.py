@@ -231,6 +231,7 @@ class ModelAdapter:
         retriever = None
 
         if workspace_id:
+            # (2025-03-10) KSH: 수업에 활용하기 위하여 아래를 else 부분과 동일하게 하면 기능이 비활성화되고 이후 수업을 진행한 후 활성활 -> 수업 효과 극대화!
             retriever = WorkspaceRetriever(workspace_id=workspace_id)
             # Only stream the last llm call (otherwise the internal
             # llm response will be visible)

@@ -229,7 +229,6 @@ export DEPLOYER_AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --o
 export DEPLOYEE_AWS_ACCOUNT_ID=${DEPLOYER_AWS_ACCOUNT_ID} && echo "Deployee AWS Account ID: $DEPLOYEE_AWS_ACCOUNT_ID"
 export AWS_REGION="ap-northeast-2" && echo "AWS Regions: $AWS_REGION"
 export AWS_BEDROCK_REGION="us-west-2" && echo "AWS Bedrock Region: $AWS_BEDROCK_REGION"
-export AXOG_ENVIRONMENT="dev" && echo "Environment: $AXOG_ENVIRONMENT"
 export AXOG_TF_LOCK_TABLE=ax-on-general-terraform-lock && echo "Terraform lock table: $AXOG_TF_LOCK_TABLE"
 ```
 

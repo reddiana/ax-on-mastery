@@ -20,7 +20,6 @@ remote_state {
   backend = "s3"
   config = {
     bucket  = "ax-on-general-terraform-state-${get_aws_account_id()}"
-    # key = "${get_env("DEPLOYEE_AWS_ACCOUNT_ID", get_aws_account_id())}/${get_env("AXOG_ENVIRONMENT", "")}/terraform.tfstate"    # 환경 및 계정별 State 파일 분리
     key = "${get_env("DEPLOYEE_AWS_ACCOUNT_ID", get_aws_account_id())}/${path_relative_to_include()}/terraform.tfstate"
     region  = get_env("AWS_REGION", "ap-northeast-2")
     encrypt = true
@@ -36,6 +35,5 @@ inputs = {
   deployee_aws_account_id = get_env("DEPLOYEE_AWS_ACCOUNT_ID", get_aws_account_id())  # Default: Deployer 계정
   region = get_env("AWS_REGION", "ap-northeast-2")
   bedrock_region = get_env("AWS_BEROCK_REGION", "us-west-2")
-  # environment = get_env("AXOG_ENVIRONMENT", "")
   prefix = get_env("AXOG_PREFIX", "")
 }
