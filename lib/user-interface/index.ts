@@ -80,6 +80,7 @@ export class UserInterface extends Construct {
       this.publishedDomain = props.config.domain ? props.config.domain : "";
       redirectSignIn = `https://${this.publishedDomain}/index.html`;
     } else {
+      // KSH: Terraform 전환 잠정 완료
       const publicWebsite = new PublicWebsite(this, "PublicWebsite", {
         ...props,
         websiteBucket: websiteBucket,

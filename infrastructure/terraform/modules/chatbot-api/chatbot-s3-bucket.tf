@@ -82,6 +82,11 @@ resource "aws_s3_bucket_lifecycle_configuration" "files" {
     id     = "Delete mark for delete and incomplete uploads"
     status = "Enabled"
 
+    # filter 블록 추가
+    filter {
+      prefix = ""  # 모든 객체에 적용
+    }
+
     abort_incomplete_multipart_upload {
       days_after_initiation = 1
     }

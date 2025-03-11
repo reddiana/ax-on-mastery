@@ -24,7 +24,7 @@ output "application_table_name" {
 }
 
 # GraphQL
-output "appsync_api_url" {
+output "graphql_api_url" {
   value = aws_appsync_graphql_api.chatbot_api.uris["GRAPHQL"]
 }
 

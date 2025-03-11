@@ -570,8 +570,9 @@
               "prefix": "입력값"
             },
             "remove-input": "입력값 제거",
-            "load-sample-data": "샘플 데이터 로드",
-            "add-new-input": "입력값 추가"
+            "load-sample-data": "샘플 데이터 로드 (한국어)",
+            "add-new-input": "입력값 추가",
+            "load-sample-data-2": "샘플 데이터 로드 (영어)"
           }
         },
         "result": {

@@ -61,4 +61,7 @@ module "user_interface" {
   source = "./modules/user-interface"
   chatbot_files_bucket_name = module.chatbot-api.files_bucket.bucket
   upload_bucket_name = ""
+  cognito_user_pool_client_id = module.authentication.cognito_user_pool_client_id
+  cognito_user_pool_id = module.authentication.cognito_user_pool_id
+  graphql_api_url = module.chatbot-api.graphql_api_url
 }

@@ -570,8 +570,9 @@
               "prefix": "Input"
             },
             "remove-input": "Remove",
-            "load-sample-data": "Load sample data",
-            "add-new-input": "Add new input"
+            "load-sample-data": "Load sample data (Korean)",
+            "add-new-input": "Add new input",
+            "load-sample-data-2": "Load sample data (English)"
           }
         },
         "result": {
