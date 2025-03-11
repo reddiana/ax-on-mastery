@@ -278,15 +278,15 @@ resource "aws_ssm_parameter" "config" {
 }
 
 locals {
-  tmp_dir                                  = (
+  tmp_dir = (
     fileexists("C:/Windows")
-    ? replace(dirname(pathexpand("$TEMP")), "/", "\\") # Windows
-    : "/tmp"                                           # Linux/MacOS
+    ? replace("${path.module}/.axog", "/", "\\") # Windows
+    : "${path.module}/.axog"                     # Linux/MacOS
   )
   project_hash = substr(sha256(path.module), 0, 8)
-  common_lambda_layer_tmp_dir                     = "${local.tmp_dir}/terraform-common-lambda-layer-${local.project_hash}"
+  common_lambda_layer_tmp_dir                     = "${abspath(local.tmp_dir)}/terraform-common-lambda-layer-${local.project_hash}"
   common_lambda_layer_code_dir_suffix             = "common"
-  common_lambda_layer_code_dir                    = "${path.module}/layers/${local.common_lambda_layer_code_dir_suffix}"
+  common_lambda_layer_code_dir                    = "${abspath(path.module)}/layers/${local.common_lambda_layer_code_dir_suffix}"
 
   common_lambda_layer_code_hash =  sha1(join("", [
     for f in fileset(local.common_lambda_layer_code_dir, "**/*") :
@@ -363,15 +363,14 @@ resource "null_resource" "pip_install" {
       # if [ "${trimspace(local.saved_hash)}" != "${local.common_lambda_layer_output_hash}" ]; then
       # requirements.txt가 변경되었거나 output 디렉토리가 비어있을 때만 실행
       if [ ! -f "${local.common_lambda_layer_tmp_dir}/asset-output/.built" ] || [ "${filemd5("${path.module}/layers/common/requirements.txt")}" != "$(cat "${local.common_lambda_layer_tmp_dir}/asset-output/.requirements_hash" 2>/dev/null || echo '')" ]; then
-        ${fileexists("C:/Windows") ? "xcopy /E /I /Y" : "cp -r"} ${local.common_lambda_layer_code_dir} ${local.common_lambda_layer_tmp_dir}/
         # 임시 디렉토리 생성
         ${fileexists("C:/Windows") ? "if not exist ${local.common_lambda_layer_tmp_dir}/asset-output mkdir ${local.common_lambda_layer_tmp_dir}/asset-output" : "mkdir -p ${local.common_lambda_layer_tmp_dir}/asset-output"}
         ${fileexists("C:/Windows") ? "xcopy /E /I /Y" : "cp -r"} ${local.common_lambda_layer_code_dir} ${local.common_lambda_layer_tmp_dir}/
 
         docker run --rm \
           --platform linux/amd64 \
-          -v ${local.common_lambda_layer_tmp_dir}/common:/var/task \
-          -v ${local.common_lambda_layer_tmp_dir}/asset-output:/opt \
+          -v "${local.common_lambda_layer_tmp_dir}/common:/var/task" \
+          -v "${local.common_lambda_layer_tmp_dir}/asset-output:/opt" \
           --user root \
           --entrypoint "" \
           ${local.lambda_python_image} \

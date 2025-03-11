@@ -354,15 +354,15 @@ locals {
   # 운영체제별 임시 디렉토리 경로 설정
   tmp_dir = (
     fileexists("C:/Windows")
-    ? replace(dirname(pathexpand("$TEMP")), "/", "\\") # Windows
-    : "/tmp"                                           # Linux/MacOS
+    ? replace(dirname(pathexpand("./.axog")), "/", "\\") # Windows
+    : pathexpand("./.axog")                              # Linux/MacOS
   )
 
   # 프로젝트별 고유한 임시 디렉토리 생성을 위한 해시
   project_hash = substr(sha256(path.module), 0, 8)
 
   # 최종 임시 디렉토리 경로
-  lambda_tmp_dir = "${local.tmp_dir}/terraform-lambda-${local.project_hash}/create-opensearch-workspace"
+  lambda_tmp_dir = "${abspath(local.tmp_dir)}/terraform-lambda-${local.project_hash}/create-opensearch-workspace"
 
   shared_code_dir = "${path.module}/../../shared/python-sdk/python/genai_core"
   # 디렉토리 내 모든 파일의 해시를 연결하여 하나의 해시값 생성

@@ -70,15 +70,15 @@ resource "aws_iam_role_policy_attachment" "attach_logging_policy" {
 # GraphQL 리졸버 설정
 locals {
   graphql_api_handler_lambda_function_name = "GraphQLApiHandler"
-  tmp_dir                                  = (
+  tmp_dir = (
     fileexists("C:/Windows")
-    ? replace(dirname(pathexpand("$TEMP")), "/", "\\") # Windows
-    : "/tmp"                                           # Linux/MacOS
+    ? replace("${path.module}/.axog", "/", "\\") # Windows
+    : "${path.module}/.axog"                     # Linux/MacOS
   )
   project_hash = substr(sha256(path.module), 0, 8)
-  graphql_api_handler_lambda_tmp_dir  = "${local.tmp_dir}/terraform-lambda-${local.project_hash}/graphql-api-handler"
+  graphql_api_handler_lambda_tmp_dir  = "${abspath(local.tmp_dir)}/terraform-lambda-${local.project_hash}/graphql-api-handler"
   graphql_api_handler_lambda_code_dir_suffix = "api-handler"
-  graphql_api_handler_lambda_code_dir = "${path.module}/functions/${local.graphql_api_handler_lambda_code_dir_suffix}"
+  graphql_api_handler_lambda_code_dir = "${abspath(path.module)}/functions/${local.graphql_api_handler_lambda_code_dir_suffix}"
   graphql_api_handler_lambda_code_hash = sha1(join("", [
     for f in fileset(local.graphql_api_handler_lambda_code_dir, "**/*") :
     filesha1("${local.graphql_api_handler_lambda_code_dir}/${f}")

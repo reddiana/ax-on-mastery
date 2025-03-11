@@ -71,11 +71,11 @@ resource "aws_cloudwatch_log_group" "langchain_interface_lambda_log_group" {
 
 locals {
   langchain_interface_lambda_function_name = "LangchainInterfaceLambda"
-  tmp_dir                                  = (
+  tmp_dir = (
     fileexists("C:/Windows")
-    ? replace(dirname(pathexpand("$TEMP")), "/", "\\") # Windows
-    : "/tmp"                                           # Linux/MacOS
-  )
+    ? replace("${path.module}/.axog", "/", "\\") # Windows
+    : "${path.module}/.axog"                     # Linux/MacOS
+  )  
   project_hash = substr(sha256(path.module), 0, 8)
   langchain_interface_lambda_tmp_dir  = "${local.tmp_dir}/terraform-lambda-${local.project_hash}/langchain-interface"
   langchain_interface_lambda_code_dir_suffix = "request-handler"
