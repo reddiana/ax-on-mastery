@@ -77,9 +77,9 @@ locals {
     : "${path.module}/.axog"                     # Linux/MacOS
   )  
   project_hash = substr(sha256(path.module), 0, 8)
-  langchain_interface_lambda_tmp_dir  = "${local.tmp_dir}/terraform-lambda-${local.project_hash}/langchain-interface"
+  langchain_interface_lambda_tmp_dir  = "${abspath(local.tmp_dir)}/terraform-lambda-${local.project_hash}/langchain-interface"
   langchain_interface_lambda_code_dir_suffix = "request-handler"
-  langchain_interface_lambda_code_dir = "${path.module}/functions/${local.langchain_interface_lambda_code_dir_suffix}"
+  langchain_interface_lambda_code_dir = "${abspath(path.module)}/functions/${local.langchain_interface_lambda_code_dir_suffix}"
   langchain_interface_lambda_code_hash = sha1(join("", [
     for f in fileset(local.langchain_interface_lambda_code_dir, "**/*") :
     filesha1("${local.langchain_interface_lambda_code_dir}/${f}")
