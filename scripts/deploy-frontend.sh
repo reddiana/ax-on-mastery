@@ -38,7 +38,9 @@ if [ -z "$UI_BUCKET_NAME" ] || [ "$UI_BUCKET_NAME" == "None" ]; then
 fi
 
 # Copy the build dist files to the S3 bucket.
-aws s3 cp dist s3://"${UI_BUCKET_NAME}"/ --recursive --include "*"
+#aws s3 cp dist s3://"${UI_BUCKET_NAME}"/ --recursive --include "*"
+# (2025-03-13) Change to sync command.
+#aws s3 sync dist s3://"${UI_BUCKET_NAME}" --delete
 
 # Return to the previous directory.
 cd - || exit

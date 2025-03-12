@@ -210,6 +210,7 @@ export class UserInterface extends Construct {
         : this.cloudFrontDistribution,
     });
 
+    // (2025-03-13) KSH: CDK 전환 완료
     /**
      * CDK NAG suppression
      */

@@ -542,6 +542,32 @@
                 "label": "Answer"
               }
             }
+          },
+          "crawl-website": {
+            "option": {
+              "website": "Website",
+              "sitemap": "Sitemap"
+            },
+            "website-address": {
+              "label": "Website Address",
+              "description": "Address should start with http:// or https://"
+            },
+            "sitemap": {
+              "label": "Sitemap",
+              "description": "Address should start with http:// or https://"
+            },
+            "follow-links": {
+              "label": "Follow Links",
+              "description": "Follow links on the website to crawl more pages"
+            },
+            "page-limit": {
+              "label": "Page Limit",
+              "description": "Maximum number of pages to crawl"
+            },
+            "enabled-content-type": {
+              "label": "Enabled Content Types",
+              "description": "Content Types to Enable for crawlingl"
+            }
           }
         }
       },
@@ -805,7 +831,7 @@
       "l2": "Euclidean distance / L2 norm"
     },
     "distanceFunctionScoreMapOpenSearch": {
-      "l2": "1 divided by 1 + L2 norm"
+      "l2": "1 / (1 + L2 Norm)"
     },
     "sourceTypeMap": {
       "vector_search": "Vector search",

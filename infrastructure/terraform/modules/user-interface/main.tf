@@ -421,3 +421,124 @@ resource "aws_s3_object" "aws_exports" {
   content_type = "application/json"
   depends_on = [local_file.aws_exports]
 }
+
+resource "aws_s3_bucket_cors_configuration" "chatbot_files_bucket_cors" {
+  bucket = var.chatbot_files_bucket_name
+
+  cors_rule {
+    allowed_methods = ["GET", "PUT", "POST", "DELETE"]
+    allowed_origins = ["*"]
+    allowed_headers = ["*"]
+    expose_headers = [
+      "x-amz-server-side-encryption",
+      "x-amz-request-id",
+      "x-amz-id-2",
+      "ETag"
+    ]
+    max_age_seconds = 3000
+  }
+}
+
+################################
+# React.js 프론트엔드 배포
+################################
+
+locals {
+  frontend_app_path = "${path.module}/react-app"
+  mime_types = {
+    ".html" = "text/html"
+    ".css"  = "text/css"
+    ".js"   = "application/javascript"
+    ".json" = "application/json"
+    ".png"  = "image/png"
+    ".jpg"  = "image/jpeg"
+    ".gif"  = "image/gif"
+    ".svg"  = "image/svg+xml"
+    ".ico"  = "image/x-icon"
+  }
+}
+
+resource "null_resource" "build_frontend" {
+  triggers = {
+    # always_run = timestamp()
+    source_code_hash = filemd5("${local.frontend_app_path}/package.json")  # 특정 파일 변경 시 실행
+  }
+
+  provisioner "local-exec" {
+    working_dir = local.frontend_app_path
+    command = <<-EOT
+      # Node.js 18 환경 확인
+      if ! command -v node &> /dev/null; then
+        echo "Node.js is not installed"
+        exit 1
+      fi
+
+      # 의존성 설치 및 빌드
+      npm ci
+      npm run build
+      aws s3 sync dist s3://${aws_s3_bucket.website.id} --delete
+      aws cloudfront create-invalidation --distribution-id ${aws_cloudfront_distribution.website.id} --paths "/*"
+    EOT
+  }
+
+  depends_on = [aws_cloudfront_distribution.website]
+}
+
+# 빌드된 파일 목록을 가져오는 null_resource
+# resource "null_resource" "get_built_files" {
+#   depends_on = [null_resource.build_frontend]
+#
+#   triggers = {
+#     build_number = null_resource.build_frontend.id
+#   }
+#
+#   # 빌드된 파일 목록을 로컬 파일로 저장
+#   provisioner "local-exec" {
+#     command = "find ${local.frontend_app_path}/dist -type f -printf '%P\n' > ${path.module}/built_files.txt"
+#   }
+# }
+
+# S3에 빌드된 파일들을 업로드
+# TODO: 여기를 확인할 것
+# resource "aws_s3_object" "frontend_app" {
+#   for_each = fileset("${local.frontend_app_path}/dist", "**/*")
+#
+#   bucket = aws_s3_bucket.website.id
+#   key    = each.value
+#   source = "${local.frontend_app_path}/dist/${each.value}"
+#
+#   # content type 설정
+#   content_type = lookup(local.mime_types, regex("\\.[^.]+$", each.value), null)
+#
+#   # 캐시 제어 설정
+#   cache_control = "max-age=3600"
+#
+#   # CloudFront 배포가 있는 경우, CloudFront 무효화를 위한 etag 설정
+#   etag = fileexists("${local.frontend_app_path}/dist/${each.value}") ? filemd5("${local.frontend_app_path}/dist/${each.value}") : null
+#
+#   # 빌드가 완료된 후에 실행되도록 의존성 설정
+#   depends_on = [null_resource.build_and_deploy]
+# }
+
+# CloudFront 무효화 (CloudFront 배포가 있는 경우에만)
+# resource "null_resource" "invalidate_cloudfront" {
+#   triggers = {
+#     # 파일이 변경될 때마다 무효화 실행
+#     website_files = join(",", [for file in aws_s3_object.frontend_app : file.etag])
+#     exports_files = join(",", [for file in aws_s3_object.frontend_app : file.etag])
+#   }
+#
+#   provisioner "local-exec" {
+#     command = <<-EOT
+#       aws cloudfront create-invalidation \
+#         --distribution-id ${aws_cloudfront_distribution.website.id} \
+#         --paths "/*"
+#     EOT
+#   }
+#
+#   depends_on = [
+#     aws_s3_object.frontend_app,
+#     aws_s3_object.aws_exports,
+#     aws_cloudfront_distribution.website
+#   ]
+# }

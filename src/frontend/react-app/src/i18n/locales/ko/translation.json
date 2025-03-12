@@ -542,6 +542,32 @@
                 "label": "응답"
               }
             }
+          },
+          "crawl-website": {
+            "option": {
+              "website": "웹 사이트",
+              "sitemap": "사이트맵"
+            },
+            "website-address": {
+              "label": "웹 사이트 주소",
+              "description": "주소는 http:// 혹은 https://로 시작해야 합니다."
+            },
+            "sitemap": {
+              "label": "사이트맵",
+              "description": "주소는 http:// 혹은 https://로 시작해야 합니다."
+            },
+            "follow-links": {
+              "label": "링크 추적",
+              "description": "웹사이트 내 링크를 탐색하여 더 많은 페이지를 추가로 수집합니다"
+            },
+            "page-limit": {
+              "label": "페이지 제한",
+              "description": "수집할 페이지 최대 개수"
+            },
+            "enabled-content-type": {
+              "label": "콘텐츠 유형",
+              "description": "수집 대상 콘텐츠 유형"
+            }
           }
         }
       },
@@ -805,7 +831,7 @@
       "l2": "유클리드 거리 / L2 노름"
     },
     "distanceFunctionScoreMapOpenSearch": {
-      "l2": "1 나누기 1 + L2 노름"
+      "l2": "1 / (1 + L2 Norm)"
     },
     "sourceTypeMap": {
       "vector_search": "벡터 검색",

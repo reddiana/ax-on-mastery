@@ -20,6 +20,7 @@ import { useNavigate } from "react-router-dom";
 import { Utils } from "../../../common/utils";
 import { ApiClient } from "../../../common/api-client/api-client";
 import { Workspace } from "../../../API";
+import { useTranslation } from "react-i18next";
 
 export interface CrawlWebsiteProps {
   data: AddDataData;
@@ -39,6 +40,7 @@ interface CrawlWebisteData {
 }
 
 export default function CrawlWebsite(props: CrawlWebsiteProps) {
+  const { t } = useTranslation();
   const appContext = useContext(AppContext);
   const navigate = useNavigate();
   const [flashbarItem, setFlashbarItem] =
@@ -182,15 +184,15 @@ export default function CrawlWebsite(props: CrawlWebsiteProps) {
               }
               label="URL Type"
               options={[
-                { id: "website", text: "Website" },
-                { id: "sitemap", text: "Sitemap" },
+                { id: "website", text: t("rag.page.workspaces.add-data.crawl-website.option.website") },
+                { id: "sitemap", text: t("rag.page.workspaces.add-data.crawl-website.option.sitemap") },
               ]}
             />
             {data.urlType === "website" && (
               <FormField
-                label="Website Address"
+                label={t("rag.page.workspaces.add-data.crawl-website.website-address.label")}
                 errorText={errors.websiteUrl}
-                description="Address should start with http:// or https://"
+                description={t("rag.page.workspaces.add-data.crawl-website.website-address.description")}
               >
                 <Input
                   placeholder="https://example.com"
@@ -205,9 +207,9 @@ export default function CrawlWebsite(props: CrawlWebsiteProps) {
             )}
             {data.urlType === "sitemap" && (
               <FormField
-                label="Sitemap"
+                label={t("rag.page.workspaces.add-data.crawl-website.sitemap.label")}
                 errorText={errors.sitemapUrl}
-                description="Address should start with http:// or https://"
+                description={t("rag.page.workspaces.add-data.crawl-website.sitemap.description")}
               >
                 <Input
                   placeholder="https://example.com/sitemap.xml"
@@ -221,8 +223,8 @@ export default function CrawlWebsite(props: CrawlWebsiteProps) {
               </FormField>
             )}
             <FormField
-              label="Follow Links"
-              description="Follow links on the website to crawl more pages"
+              label={t("rag.page.workspaces.add-data.crawl-website.follow-links.label")}
+              description={t("rag.page.workspaces.add-data.crawl-website.follow-links.description")}
               errorText={errors.followLinks}
             >
               <Toggle
@@ -236,9 +238,9 @@ export default function CrawlWebsite(props: CrawlWebsiteProps) {
               </Toggle>
             </FormField>
             <FormField
-              label="Page Limit"
+              label={t("rag.page.workspaces.add-data.crawl-website.page-limit.label")}
               errorText={errors.limit}
-              description="Maximum number of pages to crawl"
+              description={t("rag.page.workspaces.add-data.crawl-website.page-limit.description")}
             >
               <Input
                 type="number"
@@ -250,9 +252,9 @@ export default function CrawlWebsite(props: CrawlWebsiteProps) {
               />
             </FormField>
             <FormField
-              label="Enabled Content Types"
+              label={t("rag.page.workspaces.add-data.crawl-website.enabled-content-type.label")}
               errorText={errors.contentTypes}
-              description="Content Types to Enable for crawlingl"
+              description={t("rag.page.workspaces.add-data.crawl-website.enabled-content-type.description")}
             >
               <Multiselect
                 disabled={props.submitting}
