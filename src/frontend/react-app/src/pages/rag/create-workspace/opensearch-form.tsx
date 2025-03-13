@@ -6,6 +6,7 @@ import {
   FormField,
   Input,
   ExpandableSection,
+  Toggle,
 } from "@cloudscape-design/components";
 import EmbeddingSelector from "./embeddings-selector-field";
 import { CrossEncoderSelectorField } from "./cross-encoder-selector-field";
@@ -61,6 +62,20 @@ export function OpenSearchForm(props: OpenSearchFormProps) {
           submitting={props.submitting}
           selectedLanguages={props.data.languages}
         />
+        <FormField
+          label={t("rag.page.create-workspace.form.common.additional-settings.custom-loaders.label")}
+          description={t("rag.page.create-workspace.form.common.additional-settings.custom-loaders.description")}
+        >
+          <Toggle
+            disabled={props.submitting}
+            checked={props.data.useCustomLoaders || false}
+            onChange={({ detail: { checked } }) =>
+              props.onChange({ useCustomLoaders: checked })
+            }
+          >
+            {t("rag.page.create-workspace.form.common.additional-settings.custom-loaders.toggle")}
+          </Toggle>
+        </FormField>
       </SpaceBetween>
     </Container>
   );

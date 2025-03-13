@@ -32,11 +32,11 @@
             },
             "amazon-opensearch": {
               "name": "Amazon Opensearch VectorSearch",
-              "description": "With OpenSearch Service’s vector database capabilities, you can implement semantic search, Retrieval Augmented Generation (RAG) with LLMs, recommendation engines, and search rich media."
+              "description": "With OpenSearch Service's vector database capabilities, you can implement semantic search, Retrieval Augmented Generation (RAG) with LLMs, recommendation engines, and search rich media."
             },
             "amazon-bedrock-knowledge-base": {
               "name": "Amazon Bedrock Knowledge Bases",
-              "description": "With Knowledge Bases for Amazon Bedrock, you can give FMs and agents contextual information from your company’s private data sources for Retrieval Augmented Generation (RAG) to deliver more relevant, accurate, and customized responses."
+              "description": "With Knowledge Bases for Amazon Bedrock, you can give FMs and agents contextual information from your company's private data sources for Retrieval Augmented Generation (RAG) to deliver more relevant, accurate, and customized responses."
             },
             "amazon-kendra": {
               "name": "Amazon Kendra",
@@ -659,8 +659,13 @@
               },
               "hybrid-search": {
                 "label": "Hybrid Search",
-                "description": "Use vector similarity together with Open Search full-text queries for hybrid search. Cross encoding is required to rank the results.",
+                "description": "Use vector similarity along with OpenSearch full-text search queries for hybrid search. Cross-encoding is required for ranking the results.",
                 "use-hybrid-search-toggle": "Use hybrid search"
+              },
+              "custom-loaders": {
+                "label": "Custom Loaders",
+                "description": "Use custom document loaders to process documents.",
+                "toggle": "Use custom loaders"
               }
             },
             "workspace-name": {

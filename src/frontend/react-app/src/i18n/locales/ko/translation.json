@@ -661,6 +661,11 @@
                 "label": "하이브리드 검색",
                 "description": "하이브리드 검색을 위해 OpenSearch 전문(全文) 검색 쿼리와 함께 벡터 유사도를 사용합니다. 결과의 순위를 매기기 위해서는 크로스 인코딩이 필요합니다.",
                 "use-hybrid-search-toggle": "하이브리드 검색 사용"
+              },
+              "custom-loaders": {
+                "label": "사용자 정의 로더",
+                "description": "사용자 정의 문서 로더를 사용하여 문서를 처리합니다.",
+                "toggle": "사용자 정의 로더 사용"
               }
             },
             "workspace-name": {

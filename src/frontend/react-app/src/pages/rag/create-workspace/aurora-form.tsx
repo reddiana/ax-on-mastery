@@ -70,6 +70,20 @@ export default function AuroraForm(props: AuroraFormProps) {
           submitting={props.submitting}
           selectedLanguages={props.data.languages}
         />
+        <FormField
+          label={t("rag.page.create-workspace.form.common.additional-settings.custom-loaders.label")}
+          description={t("rag.page.create-workspace.form.common.additional-settings.custom-loaders.description")}
+        >
+          <Toggle
+            disabled={props.submitting}
+            checked={props.data.useCustomLoaders || false}
+            onChange={({ detail: { checked } }: { detail: { checked: boolean } }) =>
+              props.onChange({ useCustomLoaders: checked })
+            }
+          >
+            {t("rag.page.create-workspace.form.common.additional-settings.custom-loaders.toggle")}
+          </Toggle>
+        </FormField>
       </SpaceBetween>
     </Container>
   );

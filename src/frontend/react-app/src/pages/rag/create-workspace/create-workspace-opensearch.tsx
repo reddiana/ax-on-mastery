@@ -123,6 +123,7 @@ export default function CreateWorkspaceOpenSearch() {
         chunkingStrategy: "recursive",
         chunkSize: data.chunkSize,
         chunkOverlap: data.chunkOverlap,
+        useCustomLoaders: data.useCustomLoaders || false,
       });
 
       navigate("/rag/workspaces");

@@ -23,6 +23,7 @@
   },
   "exclude": [
     "dist",
+    "venv",
     "node_modules",
     "cdk.out",
     "src/frontend/react-app",

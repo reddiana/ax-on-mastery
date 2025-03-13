@@ -25,6 +25,7 @@ class Workspace(BaseModel):
     id: str
     name: str
     engine: str
+    use_custom_loaders: bool = False  # 커스텀 로더 사용 여부
 
 
 class WorkspaceStatus(Enum):
