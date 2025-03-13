@@ -29,6 +29,7 @@
     "src/frontend/react-app",
     "src.ref/frontend/react-app",
     "src.ref/frontend/react-app",
+    "src.init/frontend/react-app",
     "lib/user-interface/react-app",
     "infrastructure/terraform/modules/user-interface/react-app"
   ]
