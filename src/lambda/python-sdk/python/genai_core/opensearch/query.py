@@ -91,6 +91,8 @@ def query_workspace_open_search(
     unique_items = list(unique_items.values())
 
     if cross_encoder_model_name is not None:
+        # (KSH) 도전 과제 후보 1: Cross-encoder를 사용한 reranking
+        # 이 블록을 비워두고 Re-ranking을 구현해보세요.
         cross_encoder_model = genai_core.cross_encoder.get_cross_encoder_model(
             cross_encoder_model_provider, cross_encoder_model_name
         )
@@ -98,6 +100,7 @@ def query_workspace_open_search(
         if cross_encoder_model is None:
             raise genai_core.types.CommonError("Cross encoder model not found")
 
+        # 여기부터 구현해 주세요!
         score_dict = dict({})
         if len(unique_items) > 0:
             passages = [record["content"] for record in unique_items]
@@ -110,6 +113,7 @@ def query_workspace_open_search(
                 unique_items[i]["score"] = score
                 score_dict[unique_items[i]["chunk_id"]] = score
         unique_items = sorted(unique_items, key=lambda x: x["score"], reverse=True)
+        # 여기까지 구현해 주세요!
 
         for record in vector_search_records:
             record["score"] = score_dict[record["chunk_id"]]

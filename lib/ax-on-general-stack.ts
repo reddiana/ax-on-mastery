@@ -98,6 +98,7 @@ export class AxOnGeneralStack extends cdk.Stack {
         })
       );
 
+      // (TODO) Terraform conversion check.
       for (const model of models.models) {
         if (model.interface === ModelInterface.LangChain) {
           langchainInterface.addSageMakerEndpoint(model);
@@ -114,6 +115,7 @@ export class AxOnGeneralStack extends cdk.Stack {
         model.name.toLocaleLowerCase().includes("idefics")
     );
 
+    // (2025-03-14) KSH: 테라폼 전환 제외
     // check if any deployed model requires idefics interface
     let ideficsInterface;
     if (ideficsModels.length > 0) {
@@ -152,6 +154,7 @@ export class AxOnGeneralStack extends cdk.Stack {
       }
     }
 
+    // (2025-03-14) KSH: 테라폼 전환 완료
     const userInterface = new UserInterface(this, "UserInterface", {
       shared,
       config: props.config,
@@ -163,6 +166,7 @@ export class AxOnGeneralStack extends cdk.Stack {
       uploadBucket: ragEngines?.uploadBucket,
     });
 
+    // (2025-03-14) KSH: 테라폼 전환 제외
     if (props.config.cognitoFederation?.enabled) {
       const oAuthParams = {
         scopes: [
@@ -218,6 +222,7 @@ export class AxOnGeneralStack extends cdk.Stack {
       }
     }
 
+    // (2025-03-14) KSH: 테라폼 전환 제외
     const monitoringStack = new cdk.NestedStack(this, "MonitoringStack");
     const monitoringConstruct = new Monitoring(monitoringStack, "Monitoring", {
       shared,

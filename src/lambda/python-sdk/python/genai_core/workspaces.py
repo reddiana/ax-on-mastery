@@ -32,11 +32,20 @@ WORKSPACE_OBJECT_TYPE = "workspace"
 if WORKSPACES_TABLE_NAME:
     table = dynamodb.Table(WORKSPACES_TABLE_NAME)
 
+def reget_table():
+    # (2025-03-13) KSH: Re-read environment variable to get the table.
+    workspaces_table_name = WORKSPACES_TABLE_NAME
+    if workspaces_table_name is None:
+        workspaces_table_name = os.environ.get("WORKSPACES_TABLE_NAME")
+    if workspaces_table_name is not None:
+        table = dynamodb.Table(workspaces_table_name)
+    return table
 
 def list_workspaces():
     all_items = []
     last_evaluated_key = None
 
+    table = reget_table()
     while True:
         if last_evaluated_key:
             response = table.query(
@@ -66,6 +75,7 @@ def list_workspaces():
 
 
 def get_workspace(workspace_id: str):
+    table = reget_table()
     response = table.get_item(
         Key={"workspace_id": workspace_id, "object_type": WORKSPACE_OBJECT_TYPE}
     )
@@ -77,6 +87,7 @@ def get_workspace(workspace_id: str):
 def set_status(workspace_id: str, status: str):
     timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
+    table = reget_table()
     response = table.update_item(
         Key={"workspace_id": workspace_id, "object_type": WORKSPACE_OBJECT_TYPE},
         UpdateExpression="SET #status=:status, updated_at=:timestampValue",
@@ -107,6 +118,8 @@ def create_workspace_aurora(
     chunk_size: int,
     chunk_overlap: int,
 ):
+    table = reget_table()
+
     workspace_id = str(uuid.uuid4())
     timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
@@ -177,6 +190,8 @@ def create_workspace_open_search(
     chunk_size: int,
     chunk_overlap: int,
 ):
+    table = reget_table()
+
     workspace_id = str(uuid.uuid4())
     timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
@@ -237,6 +252,8 @@ def create_workspace_open_search(
 def create_workspace_kendra(
     workspace_name: str, kendra_index: dict, use_all_data: bool
 ):
+    table = reget_table()
+
     workspace_id = str(uuid.uuid4())
     timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     kendra_index_id = kendra_index["id"]
@@ -283,6 +300,8 @@ def create_workspace_kendra(
 def create_workspace_bedrock_kb(
     workspace_name: str, knowledge_base: dict, hybrid_search: bool
 ):
+    table = reget_table()
+
     workspace_id = str(uuid.uuid4())
     timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     knowledge_base_id = knowledge_base["id"]
@@ -312,6 +331,8 @@ def create_workspace_bedrock_kb(
 
 
 def delete_workspace(workspace_id: str):
+    table = reget_table()
+
     response = table.get_item(
         Key={"workspace_id": workspace_id, "object_type": WORKSPACE_OBJECT_TYPE}
     )

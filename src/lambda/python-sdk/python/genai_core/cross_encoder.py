@@ -26,7 +26,11 @@ def get_cross_encoder_models():
     config = genai_core.parameters.get_config()
     models = config["rag"]["crossEncoderModels"]
 
-    if not SAGEMAKER_RAG_MODELS_ENDPOINT:
+    # (2025-03-13) KSH: Re-read the environment variable.
+    sagemaker_rag_models_endpoint = SAGEMAKER_RAG_MODELS_ENDPOINT
+    if sagemaker_rag_models_endpoint is None:
+        sagemaker_rag_models_endpoint = os.environ.get("SAGEMAKER_RAG_MODELS_ENDPOINT")
+    if not sagemaker_rag_models_endpoint:
         models = list(filter(lambda x: x["provider"] != "sagemaker", models))
 
     return models
@@ -60,8 +64,12 @@ def _rank_passages_sagemaker(
     #     }
     # )
 
+    # (2025-03-13) KSH: Re-read the environment variable.
+    sagemaker_rag_models_endpoint = SAGEMAKER_RAG_MODELS_ENDPOINT
+    if sagemaker_rag_models_endpoint is None:
+        sagemaker_rag_models_endpoint = os.environ.get("SAGEMAKER_RAG_MODELS_ENDPOINT")
     response = client.invoke_endpoint(
-        EndpointName=SAGEMAKER_RAG_MODELS_ENDPOINT,
+        EndpointName=sagemaker_rag_models_endpoint,
         ContentType="application/json",
         Body=json.dumps(
             {

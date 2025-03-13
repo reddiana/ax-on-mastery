@@ -111,6 +111,7 @@ def _generate_embeddings_cohere(
         Task.SEARCH_QUERY.value if task == Task.RETRIEVE else Task.SEARCH_DOCUMENT.value
     )
     body = json.dumps({"texts": input, "input_type": input_type})
+    # body = json.dumps({"texts": ["이 상품의 특징은?"], "input_type": input_type})
     response = bedrock.invoke_model(
         body=body,
         modelId=model.name,
