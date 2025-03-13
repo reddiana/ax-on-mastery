@@ -6,6 +6,7 @@ import genai_core.documents
 import genai_core.workspaces
 import genai_core.aurora.create
 from langchain_community.document_loaders import S3FileLoader
+from genai_core.document_processor.pdf_loader import CustomPDFLoader
 
 WORKSPACE_ID = os.environ.get("WORKSPACE_ID")
 DOCUMENT_ID = os.environ.get("DOCUMENT_ID")
@@ -44,10 +45,21 @@ def main():
             )
             content = object["Body"].read().decode("utf-8")
         else:
-            loader = S3FileLoader(INPUT_BUCKET_NAME, INPUT_OBJECT_KEY)
-            print(f"loader: {loader}")
-            docs = loader.load()
-            content = docs[0].page_content
+            # 워크스페이스의 useCustomLoaders 옵션 확인
+            use_custom_loaders = workspace.get("use_custom_loaders", False)
+            
+            if extension == ".pdf" and use_custom_loaders:
+                # PDF 파일이고 useCustomLoaders가 활성화된 경우 커스텀 로더 사용
+                loader = CustomPDFLoader(INPUT_BUCKET_NAME, INPUT_OBJECT_KEY)
+                print(f"Using custom PDF loader: {loader}")
+                docs = loader.load()
+                content = "\n".join(doc.page_content for doc in docs)
+            else:
+                # 그 외의 경우 기존 S3FileLoader 사용
+                loader = S3FileLoader(INPUT_BUCKET_NAME, INPUT_OBJECT_KEY)
+                print(f"Using default S3FileLoader: {loader}")
+                docs = loader.load()
+                content = docs[0].page_content
 
         if (
             INPUT_BUCKET_NAME != PROCESSING_BUCKET_NAME

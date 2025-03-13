@@ -132,6 +132,7 @@ export default function CreateWorkspaceAurora() {
         chunkingStrategy: "recursive",
         chunkSize: data.chunkSize,
         chunkOverlap: data.chunkOverlap,
+        useCustomLoaders: data.useCustomLoaders || false,
       });
 
       navigate(`/rag/workspaces/${result.data?.createAuroraWorkspace.id}`);

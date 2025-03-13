@@ -76,6 +76,7 @@ export interface AuroraWorkspaceCreateInput {
   hybridSearch: boolean;
   chunkSize: number;
   chunkOverlap: number;
+  useCustomLoaders: boolean;
 }
 
 export interface OpenSearchWorkspaceCreateInput {
@@ -86,6 +87,7 @@ export interface OpenSearchWorkspaceCreateInput {
   hybridSearch: boolean;
   chunkSize: number;
   chunkOverlap: number;
+  useCustomLoaders: boolean;
 }
 
 export interface KendraWorkspaceCreateInput {

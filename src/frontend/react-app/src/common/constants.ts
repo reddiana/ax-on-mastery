@@ -124,6 +124,7 @@ export const useTranslatedConstants = () => {
     hybridSearch: false,
     chunkSize: 1000,
     chunkOverlap: 200,
+    useCustomLoaders: false,
   };
 
   const similarityMetrics = [
@@ -155,6 +156,7 @@ export const useTranslatedConstants = () => {
     hybridSearch: false,
     chunkSize: 1000,
     chunkOverlap: 200,
+    useCustomLoaders: false,
   };
 
   return {

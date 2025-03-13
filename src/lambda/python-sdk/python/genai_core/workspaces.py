@@ -117,6 +117,7 @@ def create_workspace_aurora(
     chunking_strategy: str,
     chunk_size: int,
     chunk_overlap: int,
+    use_custom_loaders: bool = False,
 ):
     table = reget_table()
 
@@ -150,6 +151,7 @@ def create_workspace_aurora(
         "chunking_strategy": chunking_strategy,
         "chunk_size": chunk_size,
         "chunk_overlap": chunk_overlap,
+        "use_custom_loaders": use_custom_loaders,
         "documents": 0,
         "vectors": 0,
         "size_in_bytes": 0,
@@ -189,6 +191,7 @@ def create_workspace_open_search(
     chunking_strategy: str,
     chunk_size: int,
     chunk_overlap: int,
+    use_custom_loaders: bool = False,
 ):
     table = reget_table()
 
@@ -222,6 +225,7 @@ def create_workspace_open_search(
         "chunking_strategy": chunking_strategy,
         "chunk_size": chunk_size,
         "chunk_overlap": chunk_overlap,
+        "use_custom_loaders": use_custom_loaders,
         "documents": 0,
         "vectors": 0,
         "size_in_bytes": 0,

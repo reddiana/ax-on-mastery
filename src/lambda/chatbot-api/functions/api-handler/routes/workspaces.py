@@ -45,6 +45,7 @@ class CreateWorkspaceAuroraRequest(BaseModel):
     chunkingStrategy: str = SAFE_SHORT_STR_VALIDATION
     chunkSize: int = Field(gt=100)
     chunkOverlap: int = Field(gt=0)
+    useCustomLoaders: bool = False
 
 
 class CreateWorkspaceOpenSearchRequest(BaseModel):
@@ -63,6 +64,7 @@ class CreateWorkspaceOpenSearchRequest(BaseModel):
     chunkingStrategy: str = SAFE_SHORT_STR_VALIDATION
     chunkSize: int = Field(gt=0)
     chunkOverlap: int = Field(gt=0)
+    useCustomLoaders: bool = False
 
 
 class CreateWorkspaceKendraRequest(BaseModel):
@@ -229,6 +231,7 @@ def _create_workspace_aurora(request: CreateWorkspaceAuroraRequest, config: dict
             chunking_strategy=request.chunkingStrategy,
             chunk_size=request.chunkSize,
             chunk_overlap=request.chunkOverlap,
+            use_custom_loaders=request.useCustomLoaders,
         )
     )
 
@@ -291,6 +294,7 @@ def _create_workspace_open_search(
             chunking_strategy=request.chunkingStrategy,
             chunk_size=request.chunkSize,
             chunk_overlap=request.chunkOverlap,
+            use_custom_loaders=request.useCustomLoaders,
         )
     )
 
