@@ -355,7 +355,7 @@ def add_website(input: dict):
 
     path = str(request.address)
     document_sub_type = "sitemap" if request.sitemap else None
-    limit = min(max(request.limit, 1), 1000)
+    limit = min(max(request.limit, 1), 10000)
 
     result = genai_core.documents.create_document(
         workspace_id=request.workspaceId,
@@ -392,7 +392,7 @@ def add_rss_feed(
     if _is_hostname_internal(request.address.host):
         raise genai_core.types.CommonError("Invalid URL.")
 
-    limit = min(max(request.limit, 1), 1000)
+    limit = min(max(request.limit, 1), 10000)
 
     result = genai_core.documents.create_document(
         workspace_id=request.workspaceId,
@@ -424,7 +424,7 @@ def update_rss_feed(input: dict):
     if request.limit == None:
         raise genai_core.types.CommonError("limit is not set")
 
-    limit = min(max(request.limit, 1), 1000)
+    limit = min(max(request.limit, 1), 10000)
     genai_core.documents.update_document(
         workspace_id=request.workspaceId,
         document_id=request.documentId,
