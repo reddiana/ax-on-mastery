@@ -34,7 +34,6 @@ jobs:
           large-packages: true
           docker-images: true
           swap-storage: true
-            - name: Checkout Repository
       - name: Checkout Repository
         uses: actions/checkout@v4
         # (2025-03-14) KSH: 도커 이미지 캐시로 인해 디스크 풀 발생!
