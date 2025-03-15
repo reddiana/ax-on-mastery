@@ -1,3 +1,4 @@
+import os
 import boto3
 import openai
 import genai_core.types
