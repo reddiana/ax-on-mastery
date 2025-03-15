@@ -89,7 +89,7 @@ export class LangChainInterface extends Construct {
         // (2025-03-15) KSH: 추가된 환경변수 - LangSmith
         LANGSMITH_TRACING: "true",
         LANGSMITH_ENDPOINT: "https://api.smith.langchain.com",
-        LANGSMITH_API_KEY: "<Should be set in the AWS Secrets Manager>",
+        _LANGSMITH_API_KEY_: "<Should be set in the AWS Secrets Manager>",
         // 현재는 고정값, 추후 Parameter Store로 분리하여 변경 가능하게 수정하면 좋을 듯
         LANGSMITH_PROJECT: "ax-on-general-with-aws"
       },
