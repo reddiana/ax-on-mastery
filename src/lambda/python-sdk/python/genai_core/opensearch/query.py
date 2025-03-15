@@ -132,6 +132,7 @@ def query_workspace_open_search(
         }
     else:
         if cross_encoder_model_name is not None:
+            # (KSH) 도전 과제 후보 2: Cross-encoder를 사용한 reranking, 그리고 threshold를 사용한 필터링
             ret_items = list(
                 filter(lambda val: val["score"] > threshold, unique_items)
             )[:limit]

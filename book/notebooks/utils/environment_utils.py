@@ -44,6 +44,26 @@ class AWSAuthManager:
             print("AWS authentication re-check failed: ", str(e))
             return False
 
+class WorkspaceIdEnsurer:
+    def __init__(self):
+        self.workspace_id = None
+
+    def ensure_workspace_id(self):
+        try:
+            if "WORKSPACE_ID" in os.environ:
+                print(f"Using existing workspace ID: {os.environ['WORKSPACE_ID']}")
+                self.workspace_id = os.environ['WORKSPACE_ID']
+                return self.workspace_id
+            else:
+                self.workspace_id = input("Workspace ID: ")
+                os.environ['WORKSPACE_ID'] = self.workspace_id
+                print("Workspace ID set successfully: ", self.workspace_id)
+                return self.workspace_id
+        except Exception as e:
+            print("Workspace ID setting failed: ", str(e))
+            raise e
+
 # 사용
-auth_manager = AWSAuthManager()
-auth_manager.check_auth()
+# if __name__ == "__main__":
+#     auth_manager = AWSAuthManager()
+#     auth_manager.check_auth()

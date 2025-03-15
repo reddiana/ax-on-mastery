@@ -23,6 +23,12 @@ export const WorkspacesColumnDefinitions = (): TableProps.ColumnDefinition<Works
       isRowHeader: true,
     },
     {
+      id: "id",
+      header: "ID",
+      sortingField: "id",
+      cell: (item: Workspace) => item.id,
+    },
+    {
       id: "engine",
       header: t("rag.page.workspaces.table.header.engine"),
       sortingField: "engine",

@@ -54,7 +54,7 @@ export default function WorkspacesTable() {
     pagination: { pageSize: 50 },
     sorting: {
       defaultState: {
-        sortingColumn: WorkspacesColumnDefinitions()[4],
+        sortingColumn: WorkspacesColumnDefinitions()[5],
         isDescending: true,
       },
     },
