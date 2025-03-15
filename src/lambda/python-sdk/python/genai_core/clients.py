@@ -7,8 +7,19 @@ from botocore.config import Config
 
 sts_client = boto3.client("sts")
 
+# (2025-03-15) KSH: LangSmith API Key를 환경 변수에 설정
+def _ensure_langsmith_key():
+    """LANGSMITH_API_KEY가 환경 변수에 없을 경우에만 설정"""
+    if "LANGSMITH_API_KEY" not in os.environ:
+        try:
+            langsmith_key = genai_core.parameters.get_external_api_key("LANGSMITH_API_KEY")
+            if langsmith_key:
+                os.environ["LANGSMITH_API_KEY"] = langsmith_key
+        except Exception as e:
+            print(f"Error setting LANGSMITH_API_KEY: {str(e)}")
 
 def get_openai_client():
+    _ensure_langsmith_key()
     api_key = genai_core.parameters.get_external_api_key("OPENAI_API_KEY")
     if not api_key:
         return None
@@ -19,6 +30,7 @@ def get_openai_client():
 
 
 def get_sagemaker_client():
+    _ensure_langsmith_key()
     config = Config(retries={"max_attempts": 15, "mode": "adaptive"})
 
     client = boto3.client("sagemaker-runtime", config=config)
@@ -27,6 +39,7 @@ def get_sagemaker_client():
 
 
 def get_bedrock_client(service_name="bedrock-runtime"):
+    _ensure_langsmith_key()
     config = genai_core.parameters.get_config()
     bedrock_config = config.get("bedrock", {})
     bedrock_enabled = bedrock_config.get("enabled", False)
