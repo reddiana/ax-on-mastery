@@ -51,7 +51,7 @@ export default function ApplicationTable() {
     pagination: { pageSize: 50 },
     sorting: {
       defaultState: {
-        sortingColumn: ApplicationColumnDefinitions[4],
+        sortingColumn: ApplicationColumnDefinitions()[4],
         isDescending: true,
       },
     },

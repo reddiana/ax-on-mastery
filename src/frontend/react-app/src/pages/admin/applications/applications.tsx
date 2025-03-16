@@ -4,8 +4,10 @@ import useOnFollow from "../../../common/hooks/use-on-follow";
 import BaseAppLayout from "../../../components/base-app-layout";
 import { useTranslatedConstants } from "../../../common/constants";
 import ApplicationTable from "./application-table";
+import { useTranslation } from "react-i18next";
 
 export default function Applications() {
+  const { t } = useTranslation();
   const { CHATBOT_NAME } = useTranslatedConstants();
   const onFollow = useOnFollow();
 
@@ -21,7 +23,7 @@ export default function Applications() {
               href: "/",
             },
             {
-              text: "Applications",
+              text: t("breadcrumb.applications"),
               href: "/admin/applications",
             },
           ]}

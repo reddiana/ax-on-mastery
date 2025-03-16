@@ -19,6 +19,7 @@ import { useNavigate } from "react-router-dom";
 import { Utils } from "../../../common/utils";
 import { ApiClient } from "../../../common/api-client/api-client";
 import { Workspace } from "../../../API";
+import { useTranslation } from "react-i18next";
 
 export interface AddRssSubscriptionProps {
   data: AddDataData;
@@ -37,6 +38,7 @@ interface AddRssSubscriptionData {
 }
 
 export default function AddRssSubscription(props: AddRssSubscriptionProps) {
+  const { t } = useTranslation();
   const appContext = useContext(AppContext);
   const navigate = useNavigate();
   const [flashbarItem, setFlashbarItem] =
@@ -159,9 +161,9 @@ export default function AddRssSubscription(props: AddRssSubscriptionProps) {
         <Container>
           <SpaceBetween size="l">
             <FormField
-              label="RSS Feed URL"
+              label={t("rag.page.workspaces.add-data.add-rss-subscription.rss-feed-url-label")}
               errorText={errors.rssFeedUrl}
-              description="Address should start with http:// or https://"
+              description={t("rag.page.workspaces.add-data.add-rss-subscription.rss-feed-url-description")}
             >
               <Input
                 placeholder="https://example.com/rss"
@@ -174,8 +176,8 @@ export default function AddRssSubscription(props: AddRssSubscriptionProps) {
               />
             </FormField>
             <FormField
-              label="RSS Feed Title"
-              description="Give your feed a title to recognize it in the future"
+              label={t("rag.page.workspaces.add-data.add-rss-subscription.rss-feed-title-label")}
+              description={t("rag.page.workspaces.add-data.add-rss-subscription.rss-feed-title-description")}
             >
               <Input
                 placeholder="Cool RSS Feed"
@@ -188,8 +190,8 @@ export default function AddRssSubscription(props: AddRssSubscriptionProps) {
               />
             </FormField>
             <FormField
-              label="Follow Links"
-              description="Follow links on the website to crawl more pages"
+              label={t("rag.page.workspaces.add-data.add-rss-subscription.follow-links-label")}
+              description={t("rag.page.workspaces.add-data.add-rss-subscription.follow-links-description")}
               errorText={errors.followLinks}
             >
               <Toggle
@@ -203,9 +205,9 @@ export default function AddRssSubscription(props: AddRssSubscriptionProps) {
               </Toggle>
             </FormField>
             <FormField
-              label="Page Limit"
+              label={t("rag.page.workspaces.add-data.add-rss-subscription.link-limit-label")}
               errorText={errors.limit}
-              description="Maximum number of pages to crawl for each post in the RSS Feed"
+              description={t("rag.page.workspaces.add-data.add-rss-subscription.link-limit-description")}
             >
               <Input
                 type="number"
@@ -217,9 +219,9 @@ export default function AddRssSubscription(props: AddRssSubscriptionProps) {
               />
             </FormField>
             <FormField
-              label="Enabled Content Types"
+              label={t("rag.page.workspaces.add-data.add-rss-subscription.content-types-label")}
               errorText={errors.contentTypes}
-              description="Content Types to Enable for crawlingl"
+              description={t("rag.page.workspaces.add-data.add-rss-subscription.content-types-description")}
             >
               <Multiselect
                 disabled={props.submitting}

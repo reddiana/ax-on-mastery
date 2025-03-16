@@ -89,7 +89,8 @@
       "state": {
         "empty": {
           "no-resource-short": "{{resourceName}} 리소스가 없습니다.",
-          "no-resource-long": "이 리소스와 연결된 {{resourceName}}이(가) 없습니다."
+          "no-resource-long": "이 리소스와 연결된 {{resourceName}}이(가) 없습니다.",
+          "create": "{{resourceName}} 생성"
         }
       }
     }
@@ -111,7 +112,7 @@
     "engines": "엔진",
     "documentations": "관련 문서 (TBD)",
     "admin": "관리",
-    "applications": "애플리케이션 생성"
+    "applications": "애플리케이션 설정"
   },
   "chatbot": {
     "chat": {
@@ -568,6 +569,18 @@
               "label": "콘텐츠 유형",
               "description": "수집 대상 콘텐츠 유형"
             }
+          },
+          "add-rss-subscription": {
+            "rss-feed-url-label": "RSS 피드 URL",
+            "rss-feed-url-description": "주소는 http:// 혹은 https://로 시작해야 합니다.",
+            "rss-feed-title-label": "RSS 피드 타이틀",
+            "rss-feed-title-description": "나중에 식별할 수 있도록 피드에 제목을 지정하세요.",
+            "follow-links-label": "링크 추적",
+            "follow-links-description": "더 많은 페이지를 크롤링하기 위해 웹사이트의 링크를 따라갑니다.",
+            "link-limit-label": "페이지 제한",
+            "link-limit-description": "RSS 피드의 각 게시물마다 크롤링할 최대 페이지 수",
+            "content-types-label": "수집할 콘텐츠 유형",
+            "content-types-description": "크롤링을 허용할 콘텐츠 유형"
           }
         }
       },
@@ -859,7 +872,8 @@
     "embeddings": "임베딩",
     "cross-encoders": "크로스 인코더",
     "engines": "엔진",
-    "create-workspace": "워크스페이스 생성"
+    "create-workspace": "워크스페이스 생성",
+    "applications": "애플리케이션"
   },
   "sessions": {
     "page": {
@@ -934,5 +948,80 @@
     "clearFiltersText": "필터 지우기",
     "removeTokenButtonAriaLabelPrefix": "토큰 제거",
     "enteredTextLabelPrefix": "사용:"
+  },
+  "admin": {
+    "page": {
+      "applications": {
+        "button": {
+          "create-application-configuration": "애플리케이션 생성"
+        },
+        "title": "애플리케이션",
+        "configuration": {
+          "resource-name": "애플리케이션",
+          "header": "애플리케이션 구성",
+          "form": {
+            "name-label": "애플리케이션 이름",
+            "name-description": "이 이름은 최종 사용자에게 표시됩니다.",
+            "name-placeholder": "내 애플리케이션",
+            "model-label": "모델",
+            "model-placeholder": "모멜을 선택하세요.",
+            "workspace-label": "워크스페이스",
+            "workspace-placeholder": "워크스페이스를 선택하세요 (RAG 데이터 소스)",
+            "workspace-empty": "워크스페이스가 없습니다.",
+            "roles-label": "역할",
+            "roles-placeholder": "역할을 선택하세요.",
+            "model-settings": {
+              "header": "모델 설정",
+              "system-prompt-label": "시스템 프롬프트. 설정되지 않은 경우 기본 프롬프트가 사용됩니다.",
+              "system-prompt-description": "이 프롬프트는 워크스페이스가 선택되지 않은 경우에만 사용됩니다.",
+              "system-prompt-placeholder": "시스템 프롬프트",
+              "workspace-system-prompt-label": "워크스페이스 사용 시의 시스템 프롬프트입니다. 설정되지 않은 경우 기본 프롬프트가 사용됩니다.",
+              "workspace-system-prompt-description": "이 프롬프트는 워크스페이스가 선택된 경우에만 사용됩니다.",
+              "workspace-system-prompt-placeholder": "워크스페이스 사용 시 시스템 프롬프트",
+              "condense-system-prompt-label": "축약 시스템 프롬프트입니다. 설정하지 않으면 기본 프롬프트가 사용됩니다.",
+              "condense-system-prompt-description": "워크스페이스 엔진이 사용하는 하나의 짧은 쿼리로 사용자 세션 기록을 압축합니다.",
+              "condense-system-prompt-placeholder": "축약 시스템 프롬프트",
+              "image-input-label": "이미지 입력",
+              "image-input-description": "모델이 지원하는 경우, 사용자가 이미지를 세션에 업로드하여 모델이 분석할 수 있습니다.",
+              "image-input-toggle": "이미지 입력 허용",
+              "video-input-label": "비디오 입력",
+              "video-input-description": "모델이 지원하는 경우, 사용자가 비디오를 세션에 업로드하여 모델이 분석할 수 있습니다.",
+              "video-input-toggle": "비디오 입력 허용",
+              "document-input-label": "문서 입력",
+              "document-input-description": "모델이 지원하는 경우, 사용자가 텍스트 문서를 세션에 업로드할 수 있습니다. 예를 들어, 문서를 요약할 수 있습니다.",
+              "document-input-toggle": "문서 입력 허용",
+              "streaming-label": "스트리밍",
+              "streaming-description": "선택한 모델이 지원하는 경우 (가드레일은 선택된 Bedrock 모델을 제외하고 스트리밍을 비활성화합니다).",
+              "streaming-toggle": "활성화",
+              "max-token-label": "최대 토큰",
+              "max-token-description": "LLM이 생성하는 최대 토큰 수입니다. 숫자가 높을수록 응답이 길어집니다. 이는 대상 모델과 직접적으로 관련이 있습니다.",
+              "temperature-label": "온도",
+              "temperature-description": "높은 온도 설정은 일반적으로 더 다양하고 창의적인 출력을 생성하지만, 주제에서 벗어날 가능성도 높아질 수 있습니다.",
+              "top-p-label": "Top-P",
+              "top-p-description": "Top-P는 확률의 합계를 기반으로 상위 토큰을 선택합니다. 핵 샘플링이라고도 하며, 언어 모델 출력의 무작위성을 제어하는 또 다른 하이퍼파라미터입니다. 이 방법은 전체 어휘를 무작위로 샘플링하는 전통적인 방법보다 더 다양하고 흥미로운 출력을 생성할 수 있습니다."
+            }
+          }
+        },
+        "filter": {
+          "placeholder": "애플리케이션 펄터링"
+        },
+        "table": {
+          "header": {
+            "name": "이름",
+            "model": "모델",
+            "workspace": "워크스페이스",
+            "roles": "역할",
+            "image-input": "이미지 입력",
+            "video-input": "비디오 입력",
+            "document-input": "문서 입력",
+            "creation-date": "생성 일자"
+          }
+        },
+        "manage-application": {
+          "description": "애플리케이션은 최종 사용자가 상호작용할 수 있는 모델과 RAG 워크스페이스를 정의합니다.",
+          "header": "애플리케이션 관리"
+        }
+      }
+    }
   }
 }

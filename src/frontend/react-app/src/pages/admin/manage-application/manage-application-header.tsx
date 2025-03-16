@@ -1,12 +1,14 @@
 import { Header } from "@cloudscape-design/components";
+import { useTranslation } from "react-i18next";
 
 export function ManageApplicationHeader() {
+  const { t } = useTranslation();
   return (
     <Header
       variant="h1"
-      description="An application restricts what model and RAG workspace end users can interact with."
+      description={t("admin.page.applications.manage-application.description")}
     >
-      Manage Application
+      {t("admin.page.applications.manage-application.header")}
     </Header>
   );
 }

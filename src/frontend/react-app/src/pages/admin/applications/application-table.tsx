@@ -18,8 +18,10 @@ import { Utils } from "../../../common/utils";
 import { ApplicationPageHeader } from "./application-page-header";
 import { ApplicationColumnDefinitions } from "./column-definitions";
 import { ApplicationColumnFilteringProperties } from "./application-filtering-properties";
+import { useTranslation } from "react-i18next";
 
 export default function ApplicationTable() {
+  const { t } = useTranslation();
   const appContext = useContext(AppContext);
   const [applications, setApplications] = useState<Application[]>([]);
   const [globalError, setGlobalError] = useState<string | undefined>(undefined);
@@ -36,7 +38,7 @@ export default function ApplicationTable() {
       filteringProperties: ApplicationColumnFilteringProperties,
       empty: (
         <TableEmptyState
-          resourceName="Application Configuration"
+          resourceName={t("admin.page.applications.configuration.resource-name")}
           createHref="/admin/applications/manage"
         />
       ),
@@ -51,7 +53,7 @@ export default function ApplicationTable() {
     pagination: { pageSize: 50 },
     sorting: {
       defaultState: {
-        sortingColumn: ApplicationColumnDefinitions[4],
+        sortingColumn: ApplicationColumnDefinitions()[4],
         isDescending: true,
       },
     },
@@ -94,7 +96,7 @@ export default function ApplicationTable() {
       <Table
         {...collectionProps}
         items={items}
-        columnDefinitions={ApplicationColumnDefinitions}
+        columnDefinitions={ApplicationColumnDefinitions()}
         selectionType="single"
         variant="full-page"
         stickyHeader={true}
@@ -119,7 +121,7 @@ export default function ApplicationTable() {
           <PropertyFilter
             {...propertyFilterProps}
             i18nStrings={PropertyFilterI18nStrings()}
-            filteringPlaceholder={"Filter Applicatioins"}
+            filteringPlaceholder={t("admin.page.applications.filter.placeholder")}
             countText={TextHelper.getTextFilterCounterText(filteredItemsCount)}
             expandToViewport={true}
           />

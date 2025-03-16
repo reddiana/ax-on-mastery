@@ -1,0 +1,103 @@
+import sys
+import uuid
+import warnings
+warnings.filterwarnings('ignore')
+
+import dotenv
+dotenv.load_dotenv()
+
+sys.path.append("../../book/notebooks")
+sys.path.append("../../src/lambda/model-interfaces/langchain/functions/request-handler")
+sys.path.append("../../src/lambda/python-sdk/python-sdk")
+
+from genai_core.registry import registry
+from aws_lambda_powertools import Logger
+import adapters  # noqa: F401 Needed to register the adapters
+
+logger = Logger()
+
+def on_llm_new_token(user_id, session_id, self, token, run_id, chunk, parent_run_id, *args, **kwargs):
+    pass
+
+def handle_run(detail):
+    user_id = detail["userId"]
+    user_groups = detail["userGroups"]
+    data = detail["data"]
+    provider = data["provider"]
+    model_id = data["modelName"]
+    mode = data["mode"]
+    prompt = data["text"]
+    workspace_id = data.get("workspaceId", None)
+    session_id = data.get("sessionId")
+    images = data.get("images", [])
+    documents = data.get("documents", [])
+    videos = data.get("videos", [])
+    system_prompts = detail.get("systemPrompts", {})
+    if not session_id:
+        session_id = str(uuid.uuid4())
+
+    adapter = registry.get_adapter(f"{provider}.{model_id}")
+
+    adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
+        user_id, session_id, *args, **kwargs
+    )
+
+    model = adapter(
+        model_id=model_id,
+        mode=mode,
+        session_id=session_id,
+        user_id=user_id,
+        model_kwargs=data.get("modelKwargs", {}),
+    )
+
+    response = model.run(
+        prompt=prompt,
+        workspace_id=workspace_id,
+        user_groups=user_groups,
+        images=images,
+        documents=documents,
+        videos=videos,
+        system_prompts=system_prompts,
+    )
+
+    # logger.debug(response)
+
+    print(f"사용자 질의: {prompt}\n")
+    print(f"모델 ID: {model_id}\n")
+    print(f"워크스페이스 ID: {workspace_id}\n")
+    print(f"답변: {response['content']}")
+
+def perform_llm(workspace_id):
+    # Workspace ID를 설정하고 수행
+    detail = {
+        "action": "run",
+        "modelInterface": "langchain",
+        "direction": "IN",
+        "timestamp": "1742125870",
+        "userId": "74d83dec-0011-7030-d1cb-dbe541127889",
+        "userGroups": ["admin"],
+        "data": {
+            "modelName": "anthropic.claude-3-5-sonnet-20241022-v2:0",
+            "provider": "bedrock",
+            # "sessionId": "aa5d7f3e-f889-43bc-8130-949276397e6f",
+            "images": [],
+            "documents": [],
+            "videos": [],
+            "workspaceId": workspace_id,
+            "modelKwargs": {
+                "streaming": False,
+                "maxTokens": 4096,
+                "temperature": 0.1,
+                "topP": 0.9,
+                "seed": 0
+            },
+            "text": "장병들을 위한 상품을 소개해 주세요.",
+            "mode": "chain"
+        }
+    }
+    handle_run(detail)
+
+
+if __name__ == '__main__':
+    workspace_id = "8e446443-32f0-4dfd-af20-e4bdf5bf0156"
+    perform_llm(workspace_id)

@@ -26,7 +26,10 @@ export const TableEmptyState = (props: {
           {props.createText ? (
             <>{props.createText}</>
           ) : (
-            <>Create {props.resourceName}</>
+            <>
+              <Trans i18nKey="components.table.state.empty.create" values={{ resourceName: props.resourceName }}
+              />
+            </>
           )}
         </RouterButton>
       )}

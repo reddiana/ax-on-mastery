@@ -22,7 +22,10 @@ import { Application } from "../../../API";
 import { useTranslatedConstants } from "../../../common/constants.ts";
 import { useTranslation } from "react-i18next";
 
-const nameRegex = /^[\w\s+_-]+$/;
+// const nameRegex = /^[\w\s+_-]+$/;
+// const nameRegex = /^[\w\u0020-\u9fff+_-]+$/;
+// const nameRegex = /^[\w\u0020-\u9fff\-_.:/]*$/;
+const nameRegex = /^[\w가-힣+_\-\s]+$/;
 const customPromptRegex = /^[A-Za-z0-9-_., !?]*$/;
 
 const defaults: ApplicationManageInput = {

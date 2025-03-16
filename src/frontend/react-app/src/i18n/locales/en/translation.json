@@ -89,7 +89,8 @@
       "state": {
         "empty": {
           "no-resource-short": "No {{resourceName}}s",
-          "no-resource-long": "No {{resourceName}}s associated with this resource."
+          "no-resource-long": "No {{resourceName}}s associated with this resource.",
+          "create": "Create {{resourceName}}"
         }
       }
     }
@@ -568,6 +569,18 @@
               "label": "Enabled Content Types",
               "description": "Content Types to Enable for crawlingl"
             }
+          },
+          "add-rss-subscription": {
+            "rss-feed-url-label": "RSS Feed URL",
+            "rss-feed-url-description": "Address should start with http:// or https://",
+            "rss-feed-title-label": "RSS Feed Title",
+            "rss-feed-title-description": "Give your feed a title to recognize it in the future",
+            "follow-links-label": "Follow Links",
+            "follow-links-description": "Follow links on the website to crawl more pages",
+            "link-limit-label": "Page Limit",
+            "link-limit-description": "Maximum number of pages to crawl for each post in the RSS Feed",
+            "content-types-label": "Enabled Content Types",
+            "content-types-description": "Content Types to Enable for crawling"
           }
         }
       },
@@ -859,7 +872,8 @@
     "embeddings": "Embeddings",
     "cross-encoders": "Cross Encoders",
     "engines": "Engines",
-    "create-workspace": "Create Workspace"
+    "create-workspace": "Create Workspace",
+    "applications": "Applications"
   },
   "sessions": {
     "page": {
@@ -934,5 +948,80 @@
     "clearFiltersText": "Clear filters",
     "removeTokenButtonAriaLabelPrefix": "Remove token",
     "enteredTextLabelPrefix": "Use:"
+  },
+  "admin": {
+    "page": {
+      "applications": {
+        "button": {
+          "create-application-configuration": "Create Application"
+        },
+        "title": "title",
+        "configuration": {
+          "resource-name": "Application",
+          "header": "Application Configuration",
+          "form": {
+            "name-label": "Application Name",
+            "name-description": "The name will be visible to end-users.",
+            "name-placeholder": "My Application",
+            "model-label": "Model",
+            "model-placeholder": "Choose a model",
+            "workspace-label": "Workspace",
+            "workspace-placeholder": "Select a workspace (RAG data source)",
+            "workspace-empty": "No workspace available",
+            "roles-label": "Roles",
+            "roles-placeholder": "Choose roles",
+            "model-settings": {
+              "header": "Model settings",
+              "system-prompt-label": "System Prompt. Default prompt will be used if it is not set.",
+              "system-prompt-description": "The prompt is only used when no workspace is selected.",
+              "system-prompt-placeholder": "System Prompt",
+              "workspace-system-prompt-label": "System Prompt when using a workspace. Default prompt will be used if it is not set.",
+              "workspace-system-prompt-description": "The prompt is only used when a workspace is selected.",
+              "workspace-system-prompt-placeholder": "System Prompt with workspace",
+              "condense-system-prompt-label": "Condense System Prompt. Default prompt will be used if it is not set.",
+              "condense-system-prompt-description": "It condenses the user session history into one short query used by the workspace engine.",
+              "condense-system-prompt-placeholder": "Condense System Prompt",
+              "image-input-label": "Image Input",
+              "image-input-description": "If supported by the model, an user can upload images to a session allowing the model to analyze them.",
+              "image-input-toggle": "Allow image input",
+              "video-input-label": "Video Input",
+              "video-input-description": "If supported by the model, an user can upload videos to a session allowing the model to analyze them.",
+              "video-input-toggle": "Allow video input",
+              "document-input-label": "Document Input",
+              "document-input-description": "If supported by the model, an user can upload text documents to a session. For example, a document a can be summarized.",
+              "document-input-toggle": "Allow document input",
+              "streaming-label": "Streaming",
+              "streaming-description": "If supported by the selected model (Guaradrails will disable streaming except for selected Bedrock models).",
+              "streaming-toggle": "Enabled",
+              "max-token-label": "Max Tokens",
+              "max-token-description": "This is the maximum number of tokens that the LLM generates. The higher the number, the longer the response. This is strictly related to the target model.",
+              "temperature-label": "Temperature",
+              "temperature-description": "A higher temperature setting usually results in a more varied and inventive output, but it may also raise the chances of deviating from the topic.",
+              "top-p-label": "Top-P",
+              "top-p-description": "Top-P picks from the top tokens based on the sum of their probabilities. Also known as nucleus sampling, is another hyperparameter that controls the randomness of language model output. This method can produce more diverse and interesting output than traditional methods that randomly sample the entire vocabulary."
+            }
+          }
+        },
+        "filter": {
+          "placeholder": "Filter Applications"
+        },
+        "table": {
+          "header": {
+            "name": "Name",
+            "model": "Model",
+            "workspace": "Workspace",
+            "roles": "Roles",
+            "image-input": "Image Input",
+            "video-input": "Video Input",
+            "document-input": "Document Input",
+            "creation-date": "Creation Date"
+          }
+        },
+        "manage-application": {
+          "description": "An application restricts what model and RAG workspace end users can interact with.",
+          "header": "Manage Application"
+        }
+      }
+    }
   }
 }

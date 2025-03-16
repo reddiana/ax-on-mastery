@@ -24,6 +24,7 @@ import { getSelectedModelMetadata } from "../../../components/chatbot/utils";
 import { OptionsHelper } from "../../../common/helpers/options-helper";
 import { useNavigate } from "react-router-dom";
 import { ChabotOutputModality } from "../../../components/chatbot/types";
+import { useTranslation } from "react-i18next";
 
 const workspaceDefaultOptions: SelectProps.Option[] = [
   {
@@ -46,6 +47,7 @@ export interface ApplicationFormProps {
 }
 
 export default function ApplicationForm(props: ApplicationFormProps) {
+  const { t } = useTranslation();
   const appContext = useContext(AppContext);
   const navigate = useNavigate();
 
@@ -167,18 +169,28 @@ export default function ApplicationForm(props: ApplicationFormProps) {
       !props.data.enableGuardrails);
 
   return (
-    <Container header={<Header variant="h2">Application Configuration</Header>}>
+    <Container
+      header={
+        <Header variant="h2">
+          {t("admin.page.applications.configuration.header")}
+        </Header>
+      }
+    >
       <SpaceBetween size="l">
         {loading && <StatusIndicator type="loading">Loading</StatusIndicator>}
         {!loading && (
           <>
             <FormField
-              label="Application Name"
-              description="The name will be visible to end-users."
+              label={t("admin.page.applications.configuration.form.name-label")}
+              description={t(
+                "admin.page.applications.configuration.form.name-description"
+              )}
               errorText={props.errors.name}
             >
               <Input
-                placeholder="My Application"
+                placeholder={t(
+                  "admin.page.applications.configuration.form.name-placeholder"
+                )}
                 data-locator="name"
                 disabled={props.submitting}
                 value={props.data.name}
@@ -188,12 +200,12 @@ export default function ApplicationForm(props: ApplicationFormProps) {
               />
             </FormField>
 
-            <FormField label="Model" errorText={props.errors.model}>
+            <FormField label={t("admin.page.applications.configuration.form.model-label")} errorText={props.errors.model}>
               <Select
                 disabled={props.submitting}
                 data-locator="select-model"
                 selectedAriaLabel="Selected"
-                placeholder="Choose a model"
+                placeholder={t("admin.page.applications.configuration.form.model-placeholder")}
                 statusType={modelsStatus}
                 loadingText="Loading models (might take few seconds)..."
                 selectedOption={selectedModel}
@@ -206,12 +218,12 @@ export default function ApplicationForm(props: ApplicationFormProps) {
             </FormField>
 
             {appContext?.config.rag_enabled && (
-              <FormField label="Workspace" errorText={props.errors.workspace}>
+              <FormField label={t("admin.page.applications.configuration.form.workspace-label")} errorText={props.errors.workspace}>
                 <Select
                   disabled={!selectedModelMetadata?.ragSupported}
                   loadingText="Loading workspaces (might take few seconds)..."
                   statusType={workspacesStatus}
-                  placeholder="Select a workspace (RAG data source)"
+                  placeholder={t("admin.page.applications.configuration.form.workspace-placeholder")}
                   filteringType="auto"
                   selectedOption={selectedWorkspace}
                   options={workspaceOptions}
@@ -225,18 +237,18 @@ export default function ApplicationForm(props: ApplicationFormProps) {
                       });
                     }
                   }}
-                  empty={"No Workspaces available"}
+                  empty={t("admin.page.applications.configuration.form.workspace-empty")}
                 />
               </FormField>
             )}
 
-            <FormField label="Roles" errorText={props.errors.roles}>
+            <FormField label={t("admin.page.applications.configuration.form.roles-label")} errorText={props.errors.roles}>
               <Multiselect
                 disabled={props.submitting}
                 options={rolesOptions}
                 data-locator="select-role"
                 selectedOptions={props.data.selectedRoles}
-                placeholder="Choose roles"
+                placeholder={t("admin.page.applications.configuration.form.roles-placeholder")}
                 statusType={rolesStatus}
                 empty={"We can't find a match"}
                 filteringType="auto"
@@ -246,15 +258,15 @@ export default function ApplicationForm(props: ApplicationFormProps) {
               />
             </FormField>
 
-            <ExpandableSection headerText="Model settings" variant="footer">
+            <ExpandableSection headerText={t("admin.page.applications.configuration.form.model-settings.header")} variant="footer">
               <SpaceBetween size="l">
                 <FormField
-                  label="System Prompt. Default prompt will be used if it is not set."
-                  description="The prompt is only used when no workspace is selected."
+                  label={t("admin.page.applications.configuration.form.model-settings.system-prompt-label")}
+                  description={t("admin.page.applications.configuration.form.model-settings.system-prompt-description")}
                   errorText={props.errors.systemPrompt}
                 >
                   <Textarea
-                    placeholder="System Prompt"
+                    placeholder={t("admin.page.applications.configuration.form.model-settings.system-prompt-placeholder")}
                     disabled={
                       !!selectedWorkspace &&
                       selectedWorkspace.label !==
@@ -268,12 +280,12 @@ export default function ApplicationForm(props: ApplicationFormProps) {
                 </FormField>
 
                 <FormField
-                  label="System Prompt when using a workspace. Default prompt will be used if it is not set."
-                  description="The prompt is only used when a workspace is selected."
+                  label={t("admin.page.applications.configuration.form.model-settings.workspace-system-prompt-label")}
+                  description={t("admin.page.applications.configuration.form.model-settings.workspace-system-prompt-description")}
                   errorText={props.errors.systemPromptRag}
                 >
                   <Textarea
-                    placeholder="System Prompt with workspace"
+                    placeholder={t("admin.page.applications.configuration.form.model-settings.workspace-system-prompt-placeholder")}
                     disabled={
                       !selectedWorkspace ||
                       selectedWorkspace.label ===
@@ -287,12 +299,12 @@ export default function ApplicationForm(props: ApplicationFormProps) {
                 </FormField>
 
                 <FormField
-                  label="Condense System Prompt. Default prompt will be used if it is not set."
-                  description="It condenses the user session history into one short query used by the workspace engine."
+                  label={t("admin.page.applications.configuration.form.model-settings.condense-system-prompt-label")}
+                  description={t("admin.page.applications.configuration.form.model-settings.condense-system-prompt-description")}
                   errorText={props.errors.condenseSystemPrompt}
                 >
                   <Textarea
-                    placeholder="Condense System Prompt"
+                    placeholder={t("admin.page.applications.configuration.form.model-settings.condense-system-prompt-placeholder")}
                     disabled={
                       !selectedWorkspace ||
                       selectedWorkspace.label ===
@@ -305,8 +317,8 @@ export default function ApplicationForm(props: ApplicationFormProps) {
                   />
                 </FormField>
                 <FormField
-                  label="Image Input"
-                  description="If supported by the model, an user can upload images to a session allowing the model to analyze them."
+                  label={t("admin.page.applications.configuration.form.model-settings.image-input-label")}
+                  description={t("admin.page.applications.configuration.form.model-settings.image-input-description")}
                   errorText={props.errors.allowImageInput}
                 >
                   <Toggle
@@ -322,12 +334,12 @@ export default function ApplicationForm(props: ApplicationFormProps) {
                       props.onChange({ allowImageInput: checked })
                     }
                   >
-                    Allow image input
+                    {t("admin.page.applications.configuration.form.model-settings.image-input-toggle")}
                   </Toggle>
                 </FormField>
                 <FormField
-                  label="Video Input"
-                  description="If supported by the model, an user can upload videos to a session allowing the model to analyze them."
+                  label={t("admin.page.applications.configuration.form.model-settings.video-input-label")}
+                  description={t("admin.page.applications.configuration.form.model-settings.video-input-description")}
                   errorText={props.errors.allowVideoInput}
                 >
                   <Toggle
@@ -343,13 +355,13 @@ export default function ApplicationForm(props: ApplicationFormProps) {
                       props.onChange({ allowVideoInput: checked })
                     }
                   >
-                    Allow video input
+                    {t("admin.page.applications.configuration.form.model-settings.video-input-toggle")}
                   </Toggle>
                 </FormField>
 
                 <FormField
-                  label="Document Input"
-                  description="If supported by the model, an user can upload text documents to a session. For example, a document a can be summarized."
+                  label={t("admin.page.applications.configuration.form.model-settings.document-input-label")}
+                  description={t("admin.page.applications.configuration.form.model-settings.document-input-description")}
                   errorText={props.errors.allowDocumentInput}
                 >
                   <Toggle
@@ -369,13 +381,13 @@ export default function ApplicationForm(props: ApplicationFormProps) {
                       props.onChange({ allowDocumentInput: checked })
                     }
                   >
-                    Allow document input
+                    {t("admin.page.applications.configuration.form.model-settings.document-input-toggle")}
                   </Toggle>
                 </FormField>
 
                 <FormField
-                  label="Streaming"
-                  description="If supported by the selected model (Guaradrails will disable streaming except for selected Bedrock models)."
+                  label={t("admin.page.applications.configuration.form.model-settings.streaming-label")}
+                  description={t("admin.page.applications.configuration.form.model-settings.streaming-description")}
                   errorText={props.errors.streaming}
                 >
                   <Toggle
@@ -385,7 +397,7 @@ export default function ApplicationForm(props: ApplicationFormProps) {
                       props.onChange({ streaming: checked })
                     }
                   >
-                    Enabled
+                    {t("admin.page.applications.configuration.form.model-settings.streaming-toggle")}
                   </Toggle>
                 </FormField>
                 {!outputModality && (
@@ -394,9 +406,9 @@ export default function ApplicationForm(props: ApplicationFormProps) {
                 {outputModality === ChabotOutputModality.Text && (
                   <>
                     <FormField
-                      label="Max Tokens"
+                      label={t("admin.page.applications.configuration.form.model-settings.max-token-label")}
                       errorText={props.errors.maxTokens}
-                      description="This is the maximum number of tokens that the LLM generates. The higher the number, the longer the response. This is strictly related to the target model."
+                      description={t("admin.page.applications.configuration.form.model-settings.max-token-description")}
                     >
                       <Input
                         type="number"
@@ -409,9 +421,9 @@ export default function ApplicationForm(props: ApplicationFormProps) {
                     </FormField>
 
                     <FormField
-                      label="Temperature"
+                      label={t("admin.page.applications.configuration.form.model-settings.temperature-label")}
                       errorText={props.errors.temperature}
-                      description="A higher temperature setting usually results in a more varied and inventive output, but it may also raise the chances of deviating from the topic."
+                      description={t("admin.page.applications.configuration.form.model-settings.temperature-description")}
                     >
                       <Input
                         type="number"
@@ -427,9 +439,9 @@ export default function ApplicationForm(props: ApplicationFormProps) {
                     </FormField>
 
                     <FormField
-                      label="Top-P"
+                      label={t("admin.page.applications.configuration.form.model-settings.top-p-label")}
                       errorText={props.errors.topP}
-                      description="Top-P picks from the top tokens based on the sum of their probabilities. Also known as nucleus sampling, is another hyperparameter that controls the randomness of language model output. This method can produce more diverse and interesting output than traditional methods that randomly sample the entire vocabulary."
+                      description={t("admin.page.applications.configuration.form.model-settings.top-p-description")}
                     >
                       <Input
                         type="number"

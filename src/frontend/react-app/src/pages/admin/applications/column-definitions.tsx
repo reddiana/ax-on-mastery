@@ -2,12 +2,14 @@ import { Checkbox, TableProps } from "@cloudscape-design/components";
 import RouterLink from "../../../components/wrappers/router-link";
 import { DateTime } from "luxon";
 import { Application } from "../../../API";
+import { useTranslation } from "react-i18next";
 
-export const ApplicationColumnDefinitions: TableProps.ColumnDefinition<Application>[] =
-  [
+export const ApplicationColumnDefinitions = (): TableProps.ColumnDefinition<Application>[] => {
+  const { t } = useTranslation();
+  return [
     {
       id: "name",
-      header: "Name",
+      header: t("admin.page.applications.table.header.name"),
       sortingField: "name",
       cell: (item: Application) => (
         <RouterLink href={`/application/${item.id}`}>{item.name}</RouterLink>
@@ -16,19 +18,19 @@ export const ApplicationColumnDefinitions: TableProps.ColumnDefinition<Applicati
     },
     {
       id: "model",
-      header: "Model",
+      header: t("admin.page.applications.table.header.model"),
       sortingField: "model",
       cell: (item: Application) => item.model,
     },
     {
       id: "workspace",
-      header: "Workspace",
+      header: t("admin.page.applications.table.header.workspace"),
       sortingField: "workspace",
       cell: (item: Application) => item.workspace?.split("::")[0],
     },
     {
       id: "roles",
-      header: "Roles",
+      header: t("admin.page.applications.table.header.roles"),
       sortingField: "roles",
       cell: (item: Application) => (
         <div>
@@ -40,7 +42,7 @@ export const ApplicationColumnDefinitions: TableProps.ColumnDefinition<Applicati
     },
     {
       id: "image-input",
-      header: "Image Input",
+      header: t("admin.page.applications.table.header.image-input"),
       sortingField: "image-input",
       cell: (item: Application) => (
         <Checkbox checked={item.allowImageInput ?? false} />
@@ -48,7 +50,7 @@ export const ApplicationColumnDefinitions: TableProps.ColumnDefinition<Applicati
     },
     {
       id: "video-input",
-      header: "Video Input",
+      header: t("admin.page.applications.table.header.video-input"),
       sortingField: "video-input",
       cell: (item: Application) => (
         <Checkbox checked={item.allowVideoInput ?? false} />
@@ -56,7 +58,7 @@ export const ApplicationColumnDefinitions: TableProps.ColumnDefinition<Applicati
     },
     {
       id: "document-input",
-      header: "Document Input",
+      header: t("admin.page.applications.table.header.document-input"),
       sortingField: "document-input",
       cell: (item: Application) => (
         <Checkbox checked={item.allowDocumentInput ?? false} />
@@ -64,7 +66,7 @@ export const ApplicationColumnDefinitions: TableProps.ColumnDefinition<Applicati
     },
     {
       id: "created-date",
-      header: "Creation Date",
+      header: t("admin.page.applications.table.header.creation-date"),
       sortingField: "created-date",
       cell: (item: Application) => {
         if (!item.createTime) return "-";
@@ -77,3 +79,4 @@ export const ApplicationColumnDefinitions: TableProps.ColumnDefinition<Applicati
       },
     },
   ];
+};

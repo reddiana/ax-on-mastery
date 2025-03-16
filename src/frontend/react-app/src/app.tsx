@@ -205,9 +205,9 @@ function App() {
                   <Route
                     path="/admin"
                     element={
-                      <Layout showHeader={true}>
+                      // <Layout showHeader={true}>
                         <Outlet />
-                      </Layout>
+                      // </Layout>
                     }
                   >
                     <Route

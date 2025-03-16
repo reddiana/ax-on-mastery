@@ -13,6 +13,7 @@ import { AppContext } from "../../../common/app-context";
 import { Application } from "../../../API";
 import { Utils } from "../../../common/utils";
 import ApplicationDeleteModal from "./application-delete-modal";
+import { useTranslation } from "react-i18next";
 
 interface ApplicationPageHeaderProps extends HeaderProps {
   title?: string;
@@ -25,6 +26,7 @@ export function ApplicationPageHeader({
   title = "Applications",
   ...props
 }: ApplicationPageHeaderProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const appContext = useContext(AppContext);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -100,13 +102,13 @@ export function ApplicationPageHeader({
               variant="primary"
               href="/admin/applications/manage"
             >
-              Create Application
+              {t("admin.page.applications.button.create-application-configuration")}
             </RouterButton>
           </SpaceBetween>
         }
         {...props}
       >
-        {title}
+        {t("admin.page.applications.title")}
       </Header>
     </>
   );
