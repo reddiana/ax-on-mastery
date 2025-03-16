@@ -10,8 +10,9 @@ sts_client = boto3.client("sts")
 
 # (2025-03-15) KSH: LangSmith API Key를 환경 변수에 설정
 def _ensure_langsmith_key():
-    """LANGSMITH_API_KEY가 환경 변수에 없을 경우에만 설정"""
-    if "LANGSMITH_API_KEY" not in os.environ:
+    """LANGSMITH_TRACING이 true이고 LANGSMITH_API_KEY가 환경 변수에 없을 경우에만 설정"""
+    if (os.environ.get("LANGSMITH_TRACING", "").lower() == "true" and
+            "LANGSMITH_API_KEY" not in os.environ):
         try:
             langsmith_key = genai_core.parameters.get_external_api_key("LANGSMITH_API_KEY")
             if langsmith_key:
