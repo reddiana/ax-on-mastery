@@ -92,7 +92,8 @@ def perform_llm(workspace_id):
                 "seed": 0
             },
             "text": "장병들을 위한 상품을 소개해 주세요.",
-            "mode": "chain"
+            "mode": "chain",
+            "useAdvancedRag": True
         }
     }
     handle_run(detail)
