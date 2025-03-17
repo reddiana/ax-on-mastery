@@ -94,7 +94,12 @@ def handle_run(record):
     documents = data.get("documents", [])
     videos = data.get("videos", [])
     system_prompts = record.get("systemPrompts", {})
-    use_advanced_rag = data.get("useAdvancedRag", False)
+    # advanced_rag = data.get("advancedRag", False)
+    advanced_rag = False
+    if workspace_id is not None:
+        workspace = genai_core.workspaces.get_workspace(workspace_id)
+        if workspace is not None:
+            advanced_rag = workspace.get("advanced_rag", False)
     if not session_id:
         session_id = str(uuid.uuid4())
 
@@ -120,6 +125,7 @@ def handle_run(record):
         documents=documents,
         videos=videos,
         system_prompts=system_prompts,
+        advanced_rag=advanced_rag,
     )
 
     logger.debug(response)

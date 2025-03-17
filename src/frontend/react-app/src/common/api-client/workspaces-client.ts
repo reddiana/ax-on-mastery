@@ -83,6 +83,7 @@ export class WorkspacesClient {
     crossEncoderModelProvider?: string;
     crossEncoderModelName?: string;
     languages: string[];
+    advancedRag: boolean;
     hybridSearch: boolean;
     chunkingStrategy: string;
     chunkSize: number;

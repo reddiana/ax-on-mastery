@@ -128,7 +128,9 @@ export default function CreateWorkspaceAurora() {
         languages: data.languages.map((x) => x.value ?? ""),
         metric: data.metric,
         index: data.index,
-        hybridSearch: data.hybridSearch && crossEncoderSelected,
+        // (2025-03-18) KSH: 하이브리드 검색과 크로스인코더 옵션 분리
+        // hybridSearch: data.hybridSearch && crossEncoderSelected,
+        hybridSearch: data.hybridSearch,
         chunkingStrategy: "recursive",
         chunkSize: data.chunkSize,
         chunkOverlap: data.chunkOverlap,

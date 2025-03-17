@@ -15,6 +15,7 @@ import { HybridSearchField } from "./hybrid-search-field";
 import { LanguageSelectorField } from "./language-selector-field";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AdvancedRagField } from "./advanced-rag-field.tsx";
 
 export interface OpenSearchFormProps {
   data: OpenSearchWorkspaceCreateInput;
@@ -95,6 +96,13 @@ function OpenSearchFooter(props: {
   return (
     <ExpandableSection headerText={t("rag.page.create-workspace.form.common.additional-settings.header")} variant="footer">
       <SpaceBetween size="l">
+        <AdvancedRagField
+          submitting={props.submitting}
+          disabled={false}
+          errors={props.errors}
+          checked={props.data.advancedRag}
+          onChange={props.onChange}
+        />
         <CrossEncoderSelectorField
           errors={props.errors}
           submitting={props.submitting}
@@ -105,9 +113,11 @@ function OpenSearchFooter(props: {
             props.onChange(data);
           }}
         />
+        {/*(2025-03-18) KSH: 하이브리드 검색이 크로스인코더에 종속될 필요는 없어서 조건 분리*/}
         <HybridSearchField
           submitting={props.submitting}
-          disabled={!props.crossEncodingEnabled || noEncodingSelected}
+          // disabled={!props.crossEncodingEnabled || noEncodingSelected}
+          disabled={noEncodingSelected && false}
           errors={props.errors}
           checked={props.data.hybridSearch && props.crossEncodingEnabled}
           onChange={props.onChange}

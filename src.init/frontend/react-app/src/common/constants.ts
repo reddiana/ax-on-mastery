@@ -121,7 +121,7 @@ export const useTranslatedConstants = () => {
       { value: "korean", label: t("rag.languages.korean") },
       { value: "english", label: t("rag.languages.english") }
     ],
-    hybridSearch: false,
+    advancedRag: false,
     chunkSize: 1000,
     chunkOverlap: 200,
   };
@@ -152,7 +152,7 @@ export const useTranslatedConstants = () => {
     ],
     metric: similarityMetrics[0].value,
     index: true,
-    hybridSearch: false,
+    advancedRag: false,
     chunkSize: 1000,
     chunkOverlap: 200,
   };

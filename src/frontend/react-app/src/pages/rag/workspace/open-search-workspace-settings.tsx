@@ -21,7 +21,7 @@ export default function OpenSearchWorkspaceSettings(
   const { Labels } = useTranslatedConstants();
   return (
     <Container
-      header={<Header variant="h2">{t("rag.page.workspace-settings.aurora.header")}</Header>}
+      header={<Header variant="h2">{t("rag.page.workspace-settings.opensearch.header")}</Header>}
     >
       <ColumnLayout columns={3} variant="text-grid">
         <SpaceBetween size="l">
@@ -70,9 +70,15 @@ export default function OpenSearchWorkspaceSettings(
             <div>{props.workspace.embeddingsModelDimensions}</div>
           </div>
           <div>
+            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.advanced-rag.label")}</Box>
+            <div>{props.workspace.advancedRag ? "Yes" : "No"}</div>
+          </div>
+          <div>
             <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.hybrid-search.label")}</Box>
             <div>{props.workspace.hybridSearch ? "Yes" : "No"}</div>
           </div>
+        </SpaceBetween>
+        <SpaceBetween size="l">
           <div>
             <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.cross-encoder-provider.label")}</Box>
             <div>{props.workspace.crossEncoderModelProvider ?? "None"}</div>
@@ -81,8 +87,6 @@ export default function OpenSearchWorkspaceSettings(
             <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.cross-encoder-model.label")}</Box>
             <div>{props.workspace.crossEncoderModelName ?? "None"}</div>
           </div>
-        </SpaceBetween>
-        <SpaceBetween size="l">
           <div>
             <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.metric.label")}</Box>
             <div>

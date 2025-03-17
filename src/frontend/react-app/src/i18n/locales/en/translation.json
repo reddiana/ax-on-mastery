@@ -683,7 +683,12 @@
                 "label": "Custom Loaders",
                 "description": "Use custom document loaders to process documents.",
                 "toggle": "Use custom loaders"
-              }
+              },
+              "advanced-rag": {
+                "label": "Advanced RAG",
+                "description": "This implementation uses advanced RAG techniques to enhance document retrieval through query transformations. Currently, Query Expansion is implemented to transform queries. Note that an OpenAI API key is required as query expansion relies on LLM inference."
+              },
+              "advanced-rag-toggle": "Use Advanced RAG"
             },
             "workspace-name": {
               "label": "Workspace Name",
@@ -774,8 +779,14 @@
             },
             "chunk-overlap": {
               "label": "Chunk overlap"
+            },
+            "advanced-rag": {
+              "label": "Advanced RAG"
             }
           }
+        },
+        "opensearch": {
+          "header": "OpenSearch Workspace Settings"
         }
       }
     },

@@ -147,9 +147,11 @@ function AuroraFooter(props: {
             props.onChange(data);
           }}
         />
+        {/*(2025-03-18) KSH: 하이브리드 검색이 크로스인코더에 종속될 필요는 없어서 조건 분리*/}
         <HybridSearchField
           submitting={props.submitting}
-          disabled={!props.crossEncodingEnabled || noEncodingSelected}
+          // disabled={!props.crossEncodingEnabled || noEncodingSelected}
+          disabled={noEncodingSelected && false}
           errors={props.errors}
           checked={props.data.hybridSearch && props.crossEncodingEnabled}
           onChange={props.onChange}

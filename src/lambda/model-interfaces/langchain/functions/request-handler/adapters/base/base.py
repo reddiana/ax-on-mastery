@@ -14,9 +14,21 @@ from langchain.chains.conversational_retrieval.prompts import (
     QA_PROMPT,
     CONDENSE_QUESTION_PROMPT,
 )
+from langchain_core.runnables.passthrough import (
+    RunnablePassthrough,
+)
+from langchain.schema.runnable import (
+    RunnableMap,
+    RunnableLambda
+)
 from typing import Dict, List, Any
 
-from genai_core.langchain import WorkspaceRetriever, DynamoDBChatMessageHistory
+from genai_core.langchain import (
+    WorkspaceRetriever,
+    QueryExpandedWorkspaceRetriever,
+    flatten_and_dedupe_docs,
+    DynamoDBChatMessageHistory
+)
 from genai_core.types import ChatbotMode
 from genai_core.types import CommonError
 from genai_core.clients import get_bedrock_client
@@ -26,6 +38,12 @@ from langchain_core.outputs import LLMResult, ChatGeneration
 from langchain_core.messages.ai import AIMessage, AIMessageChunk
 from langchain_core.messages.human import HumanMessage
 from langchain_aws import ChatBedrockConverse
+from genai_core.langchain import (
+    QueryExpander
+)
+
+import warnings
+warnings.filterwarnings("ignore", category=PendingDeprecationWarning)
 
 logger = Logger()
 
@@ -213,6 +231,89 @@ class ModelAdapter:
         # Needs to be implemented per adapter. (For example Bedrock needs to use base64)
         raise CommonError("Prompt formatting not supported for this adapter")
 
+    """
+    (2025-03-17) KSH:
+    확장 옵션에 따라 RAG 체인을 생성합니다.
+    """
+    def create_retrieval_chain_with_options(
+            self,
+            workspace_id,
+            llm,
+            llm_without_streaming,
+            system_prompts,
+            *args,
+            **kwargs
+    ):
+        advanced_rag = kwargs.get('advanced_rag', False)
+
+        # 기본 WorkspaceRetriever 설정
+        base_retriever = WorkspaceRetriever(workspace_id=workspace_id)
+        history_aware_retriever = create_history_aware_retriever(
+            llm_without_streaming,
+            base_retriever,
+            self.get_condense_question_prompt(
+                custom_prompt=system_prompts.get("condenseSystemPrompt")
+            ),
+        )
+
+        # 디버깅을 위한 로그 추가
+        def debug_input(x):
+            logger.info(f"Input to history_aware_retriever: {x}")
+            logger.info(f"Input type: {type(x)}")
+            return x
+
+        if advanced_rag:
+            # 기본 쿼리 확장 수
+            num_query_expansions = kwargs.get('num_query_expansions', 3)
+            # 쿼리 확장 모델
+            # (주의) OpenAI API 키 설정 필요 (OPENAI_API_KEY)
+            query_expansion_model = kwargs.get('query_expansion_model', "gpt-4o-mini")
+            query_expander = QueryExpander(model=query_expansion_model)
+
+            def format_for_history_aware_retriever(expanded_queries_and_history):
+                expanded_queries = expanded_queries_and_history["expanded_queries"]
+                chat_history = expanded_queries_and_history["chat_history"]
+
+                # 각 쿼리를 history_aware_retriever가 기대하는 형식으로 변환
+                return [{
+                    "input": query,  # history_aware_retriever가 기대하는 키
+                    "chat_history": chat_history
+                } for query in expanded_queries]
+
+            retrieval_chain = (
+                    RunnableMap({
+                        "expanded_queries": lambda x: query_expander.run(
+                            x["input"],
+                            num_query_expansions
+                        ),
+                        "chat_history": lambda x: x["chat_history"]
+                    })
+                    # | debug_input
+                    | RunnableLambda(format_for_history_aware_retriever)
+                    | history_aware_retriever.map()
+                    | flatten_and_dedupe_docs
+            )
+
+            # 확장된 쿼리에 의한 LLM 결과의 관련성을 검사하는 체인을 구성할 수도 있으나,
+            # 체인이 과하게 복잡해지므로 현재 수준에 구현을 멈춥니다.
+            # 만약 쿼리 확장으로 인해 환각 (Hallucination)이 발현될 경우 실습 쥬피터 노트북 파일
+            # (book/notebooks/day5_lab5_advanced_rag.ipynb) 파일을 참조하여 질의 대 답변의 연관성을 계산하여
+            # 연관성이 떨어질 경우 답변을 하지 않도록 통제할 수 있습니다.
+        else:
+            # 기존 검색 체인
+            retrieval_chain = history_aware_retriever
+
+        # QA Chain
+        qa_chain = create_stuff_documents_chain(
+            llm,
+            self.get_qa_prompt(custom_prompt=system_prompts.get("systemPromptRag")),
+        )
+
+        # 최종 RAG Chain
+        rag_chain = create_retrieval_chain(retrieval_chain, qa_chain)
+
+        return rag_chain, base_retriever
+
     def run_with_chain_v2(
             self,
             user_prompt,
@@ -222,6 +323,8 @@ class ModelAdapter:
             videos=[],
             user_groups=None,
             system_prompts={},
+            *args,
+            **kwargs,
     ):
         if not self.llm:
             raise ValueError("llm must be set")
@@ -231,23 +334,14 @@ class ModelAdapter:
         retriever = None
 
         if workspace_id:
-            retriever = WorkspaceRetriever(workspace_id=workspace_id)
-            # Only stream the last llm call (otherwise the internal
-            # llm response will be visible)
-            llm_without_streaming = self.get_llm({"streaming": False})
-            history_aware_retriever = create_history_aware_retriever(
-                llm_without_streaming,
-                retriever,
-                self.get_condense_question_prompt(
-                    custom_prompt=system_prompts.get("condenseSystemPrompt")
-                ),
-            )
-            question_answer_chain = create_stuff_documents_chain(
+            chain, retriever = self.create_retrieval_chain_with_options(
+                workspace_id,
                 self.llm,
-                self.get_qa_prompt(custom_prompt=system_prompts.get("systemPromptRag")),
-            )
-            chain = create_retrieval_chain(
-                history_aware_retriever, question_answer_chain
+                self.get_llm({"streaming": False}),
+                system_prompts,
+                advanced_rag=kwargs.get("advanced_rag", False),
+                num_query_expansions=kwargs.get("num_query_expansions", 3),
+                query_expansion_model=kwargs.get("query_expansion_model", "gpt-4o-mini"),
             )
         else:
             chain = (
@@ -272,6 +366,7 @@ class ModelAdapter:
                     and self.model_kwargs.get("streaming", False)
             ):
                 answer = ""
+                # 스트리밍 호출
                 for chunk in conversation.stream(
                         input={"input": user_prompt}, config=config
                 ):
@@ -283,6 +378,7 @@ class ModelAdapter:
                             if "text" in c:
                                 answer = answer + c.get("text")
             else:
+                # 일반 호출
                 response = conversation.invoke(
                     input={"input": user_prompt}, config=config
                 )
@@ -568,6 +664,7 @@ class ModelAdapter:
                     videos,
                     user_groups,
                     system_prompts=system_prompts,
+                    advanced_rag=kwargs.get("advanced_rag", False),
                 )
             else:
                 response = self.run_with_chain(

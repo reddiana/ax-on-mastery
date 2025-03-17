@@ -84,6 +84,7 @@ export interface OpenSearchWorkspaceCreateInput {
   embeddingsModel: SelectProps.Option | null;
   languages: readonly SelectProps.Option[];
   crossEncoderModel: SelectProps.Option | null;
+  advancedRag: boolean;
   hybridSearch: boolean;
   chunkSize: number;
   chunkOverlap: number;

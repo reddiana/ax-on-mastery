@@ -11,6 +11,7 @@ sys.path.append("../../src/lambda/model-interfaces/langchain/functions/request-h
 sys.path.append("../../src/lambda/python-sdk/python-sdk")
 
 from genai_core.registry import registry
+from genai_core.workspaces import get_workspace
 from aws_lambda_powertools import Logger
 import adapters  # noqa: F401 Needed to register the adapters
 
@@ -35,7 +36,7 @@ def handle_run(detail):
     documents = data.get("documents", [])
     videos = data.get("videos", [])
     system_prompts = detail.get("systemPrompts", {})
-    use_advanced_rag = data.get("useAdvancedRag", False)
+    advanced_rag = data.get("advancedRag", False)
     if not session_id:
         session_id = str(uuid.uuid4())
 
@@ -61,7 +62,7 @@ def handle_run(detail):
         documents=documents,
         videos=videos,
         system_prompts=system_prompts,
-        use_advanced_rag=use_advanced_rag
+        advanced_rag=advanced_rag
     )
 
     # logger.debug(response)
@@ -72,7 +73,11 @@ def handle_run(detail):
     print(f"답변: {response['content']}")
 
 def perform_llm(workspace_id):
-    # Workspace ID를 설정하고 수행
+    advanced_rag = False
+    if workspace_id is not None:
+        workspace = get_workspace(workspace_id)
+        if workspace is not None:
+            advanced_rag = workspace.get("advanced_rag", False)
     detail = {
         "action": "run",
         "modelInterface": "langchain",
@@ -89,7 +94,7 @@ def perform_llm(workspace_id):
             "videos": [],
             "workspaceId": workspace_id,
             "modelKwargs": {
-                "streaming": False,
+                "streaming": True,
                 "maxTokens": 4096,
                 "temperature": 0.1,
                 "topP": 0.9,
@@ -97,7 +102,7 @@ def perform_llm(workspace_id):
             },
             "text": "장병들을 위한 상품을 소개해 주세요.",
             "mode": "chain",
-            # "useAdvancedRag": True
+            "advancedRag": advanced_rag
         }
     }
     handle_run(detail)
@@ -105,4 +110,6 @@ def perform_llm(workspace_id):
 
 if __name__ == '__main__':
     workspace_id = "8e446443-32f0-4dfd-af20-e4bdf5bf0156"
+    # workspace_id = "113afab4-ccda-4410-aaee-3644f688779d"
     perform_llm(workspace_id)
+    # perform_llm(workspace_id, False)

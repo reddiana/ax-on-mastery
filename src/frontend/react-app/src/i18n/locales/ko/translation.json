@@ -683,7 +683,12 @@
                 "label": "사용자 정의 로더",
                 "description": "사용자 정의 문서 로더를 사용하여 문서를 처리합니다.",
                 "toggle": "사용자 정의 로더 사용"
-              }
+              },
+              "advanced-rag": {
+                "label": "고급 RAG",
+                "description": "본 구현은 질의어 변환을 통한 문서 검색 향상을 위해 고급 RAG 기술을 사용합니다. 현재는 질의어 확장 방식이 구현되어 있으며, 질의어 확장이 LLM 추론을 필요로 하므로 OpenAI API 키가 필요합니다."
+              },
+              "advanced-rag-toggle": "고급 RAG 사용"
             },
             "workspace-name": {
               "label": "워크스페이스 이름",
@@ -774,8 +779,14 @@
             },
             "chunk-overlap": {
               "label": "청크 중첩"
+            },
+            "advanced-rag": {
+              "label": "고급 RAG"
             }
           }
+        },
+        "opensearch": {
+          "header": "오픈서치 워크스페이스 설정"
         }
       }
     },
