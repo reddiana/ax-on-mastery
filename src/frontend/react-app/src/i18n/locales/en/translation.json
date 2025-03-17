@@ -75,6 +75,10 @@
       },
       "button": {
         "get-started": "Getting Started"
+      },
+      "architecture": {
+        "description": "The following diagram illustrates the overall system architecture.",
+        "header": "System Architecture"
       }
     },
     "global": {

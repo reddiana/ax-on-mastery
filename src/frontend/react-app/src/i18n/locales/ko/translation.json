@@ -75,6 +75,10 @@
       },
       "button": {
         "get-started": "시작하기"
+      },
+      "architecture": {
+        "description": "다음 다이어그램은 전체 시스템 아키텍처를 나타낸 것입니다.",
+        "header": "시스템 아키텍처"
       }
     },
     "global": {

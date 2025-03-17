@@ -250,6 +250,21 @@ export default function Welcome() {
                 },
               ]}
             />
+            <Header
+              variant="h1"
+              description={t("app.home.architecture.description")}
+            >
+              {t("app.home.architecture.header")}
+            </Header>
+            <Container
+              media={{
+                content: (
+                  <img src="/images/AX-on-General-System-Architecture.png" alt="placeholder" />
+                ),
+                width: 300,
+                position: "top",
+              }}
+            />
           </SpaceBetween>
         </ContentLayout>
       }

@@ -94,6 +94,7 @@ def handle_run(record):
     documents = data.get("documents", [])
     videos = data.get("videos", [])
     system_prompts = record.get("systemPrompts", {})
+    use_advanced_rag = data.get("useAdvancedRag", False)
     if not session_id:
         session_id = str(uuid.uuid4())
 

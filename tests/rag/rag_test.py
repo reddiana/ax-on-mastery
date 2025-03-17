@@ -17,7 +17,9 @@ import adapters  # noqa: F401 Needed to register the adapters
 logger = Logger()
 
 def on_llm_new_token(user_id, session_id, self, token, run_id, chunk, parent_run_id, *args, **kwargs):
-    pass
+    logger.debug("Streaming is disabled, ignoring token")
+    return
+
 
 def handle_run(detail):
     user_id = detail["userId"]
@@ -33,6 +35,7 @@ def handle_run(detail):
     documents = data.get("documents", [])
     videos = data.get("videos", [])
     system_prompts = detail.get("systemPrompts", {})
+    use_advanced_rag = data.get("useAdvancedRag", False)
     if not session_id:
         session_id = str(uuid.uuid4())
 
@@ -58,6 +61,7 @@ def handle_run(detail):
         documents=documents,
         videos=videos,
         system_prompts=system_prompts,
+        use_advanced_rag=use_advanced_rag
     )
 
     # logger.debug(response)
@@ -93,7 +97,7 @@ def perform_llm(workspace_id):
             },
             "text": "장병들을 위한 상품을 소개해 주세요.",
             "mode": "chain",
-            "useAdvancedRag": True
+            # "useAdvancedRag": True
         }
     }
     handle_run(detail)
