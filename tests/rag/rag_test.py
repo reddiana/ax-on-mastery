@@ -109,5 +109,7 @@ def perform_rag(query, workspace_id):
 
 
 if __name__ == '__main__':
-    workspace_id = "8e446443-32f0-4dfd-af20-e4bdf5bf0156"
+    workspace_id = "8e446443-32f0-4dfd-af20-e4bdf5bf0156"   # 은행상품-v1-titan-ko-reranker-사용자정의로더
+    perform_rag("장병들을 위한 상품을 소개해 주세요.", workspace_id)
+    workspace_id = "7dec5354-c4b6-4b89-a032-c568d62d6b2b"   # 은행상품-v1
     perform_rag("장병들을 위한 상품을 소개해 주세요.", workspace_id)

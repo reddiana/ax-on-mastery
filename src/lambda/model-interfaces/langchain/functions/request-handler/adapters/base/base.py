@@ -310,7 +310,10 @@ class ModelAdapter:
             # 연관성이 떨어질 경우 답변을 하지 않도록 통제할 수 있습니다.
         else:
             # 기존 검색 체인
-            retrieval_chain = history_aware_retriever
+            retrieval_chain = (
+                history_aware_retriever
+                | RunnableLambda(collect_search_results)
+            )
 
         # QA Chain
         qa_chain = create_stuff_documents_chain(
@@ -403,7 +406,7 @@ class ModelAdapter:
             # In the RAG flow, the history is not updated automatically
             self.chat_history.add_message(HumanMessage(user_prompt))
             self.chat_history.add_message(AIMessage(answer))
-        if retriever is not None:
+        if collector is not None:
             workspace_documents = [
                 {
                     "page_content": doc.page_content,
