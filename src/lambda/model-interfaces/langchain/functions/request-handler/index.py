@@ -13,6 +13,7 @@ from aws_lambda_powertools.utilities.typing import LambdaContext
 import adapters  # noqa: F401 Needed to register the adapters
 from genai_core.utils.websocket import send_to_client
 from genai_core.types import ChatbotAction
+from genai_core.workspaces import get_workspace
 
 processor = BatchProcessor(event_type=EventType.SQS)
 tracer = Tracer()
@@ -97,7 +98,7 @@ def handle_run(record):
     # advanced_rag = data.get("advancedRag", False)
     advanced_rag = False
     if workspace_id is not None:
-        workspace = genai_core.workspaces.get_workspace(workspace_id)
+        workspace = get_workspace(workspace_id)
         if workspace is not None:
             advanced_rag = workspace.get("advanced_rag", False)
     if not session_id:
