@@ -8,23 +8,6 @@ from langchain.load import dumps, loads
 
 logger = Logger()
 
-# def flatten_and_dedup_docs(documents: list[list]):
-#     flattened_docs = [dumps(doc) for sublist in documents for doc in sublist]
-#     print(f"FLATTENED DOCS: {len(flattened_docs)}")
-#     # chunk_id를 키로 사용하여 딕셔너리 생성 (자동으로 중복 제거)
-#     deduped_dict = {
-#         doc.metadata.get('chunk_id'): doc
-#         for doc in flattened_docs
-#         if doc.metadata.get('chunk_id')
-#     }
-#     print(f"DEDUPED DOCS: {len(deduped_dict.values())}")
-#     # 딕셔너리의 값들을 리스트로 변환
-#     return list(deduped_dict.values())
-#     # # deduped_docs = list(set(flattened_docs))
-#     # print(f"DEDUPED DOCS: {len(deduped_docs)}")
-#     # # return [loads(doc) for doc in deduped_docs]
-#     # return [loads(doc) for doc in deduped_docs]
-
 def flatten_and_dedup_docs(documents: list[list]):
     # 중첩 리스트를 평탄화
     flattened_docs = [doc for sublist in documents for doc in sublist]
