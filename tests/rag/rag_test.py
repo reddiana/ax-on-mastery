@@ -72,7 +72,7 @@ def handle_run(detail):
     print(f"워크스페이스 ID: {workspace_id}\n")
     print(f"답변: {response['content']}")
 
-def perform_llm(workspace_id):
+def perform_rag(query, workspace_id):
     advanced_rag = False
     if workspace_id is not None:
         workspace = get_workspace(workspace_id)
@@ -100,7 +100,7 @@ def perform_llm(workspace_id):
                 "topP": 0.9,
                 "seed": 0
             },
-            "text": "장병들을 위한 상품을 소개해 주세요.",
+            "text": query,
             "mode": "chain",
             "advancedRag": advanced_rag
         }
@@ -110,6 +110,4 @@ def perform_llm(workspace_id):
 
 if __name__ == '__main__':
     workspace_id = "8e446443-32f0-4dfd-af20-e4bdf5bf0156"
-    # workspace_id = "113afab4-ccda-4410-aaee-3644f688779d"
-    perform_llm(workspace_id)
-    # perform_llm(workspace_id, False)
+    perform_rag("장병들을 위한 상품을 소개해 주세요.", workspace_id)

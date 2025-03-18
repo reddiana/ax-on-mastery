@@ -412,7 +412,6 @@ class ModelAdapter:
                 # for doc in retriever.get_last_search_documents()
                 for doc in collector.get_all_documents()
             ]
-            print(workspace_documents)
 
         clean_prompts = []
         for prompt in self.callback_handler.prompts:
