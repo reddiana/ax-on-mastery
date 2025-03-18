@@ -8,10 +8,39 @@ from langchain.load import dumps, loads
 
 logger = Logger()
 
-def flatten_and_dedupe_docs(documents: list[list]):
-    flattened_docs = [dumps(doc) for sublist in documents for doc in sublist]
-    deduped_docs = list(set(flattened_docs))
-    return [loads(doc) for doc in deduped_docs]
+# def flatten_and_dedup_docs(documents: list[list]):
+#     flattened_docs = [dumps(doc) for sublist in documents for doc in sublist]
+#     print(f"FLATTENED DOCS: {len(flattened_docs)}")
+#     # chunk_id를 키로 사용하여 딕셔너리 생성 (자동으로 중복 제거)
+#     deduped_dict = {
+#         doc.metadata.get('chunk_id'): doc
+#         for doc in flattened_docs
+#         if doc.metadata.get('chunk_id')
+#     }
+#     print(f"DEDUPED DOCS: {len(deduped_dict.values())}")
+#     # 딕셔너리의 값들을 리스트로 변환
+#     return list(deduped_dict.values())
+#     # # deduped_docs = list(set(flattened_docs))
+#     # print(f"DEDUPED DOCS: {len(deduped_docs)}")
+#     # # return [loads(doc) for doc in deduped_docs]
+#     # return [loads(doc) for doc in deduped_docs]
+
+def flatten_and_dedup_docs(documents: list[list]):
+    # 중첩 리스트를 평탄화
+    flattened_docs = [doc for sublist in documents for doc in sublist]
+    print(f"FLATTENED DOCS: {len(flattened_docs)}")
+
+    # chunk_id를 키로 사용하여 딕셔너리 생성 (자동으로 중복 제거)
+    deduped_dict = {
+        doc.metadata.get('chunk_id'): doc
+        for doc in flattened_docs
+        if doc.metadata.get('chunk_id')
+    }
+    print(f"DEDUPED DOCS: {len(deduped_dict.values())}")
+
+    # 딕셔너리의 값들을 리스트로 변환
+    return list(deduped_dict.values())
+
 
 class WorkspaceRetriever(BaseRetriever):
     workspace_id: str
@@ -55,6 +84,28 @@ class WorkspaceRetriever(BaseRetriever):
 
         return Document(page_content=page_content, metadata=metadata)
 
+class SearchResultCollector:
+    def __init__(self, retriever):
+        self.retriever = retriever
+        self.all_documents = []
+
+    def collect_documents(self, query_results):
+        """검색 결과를 수집하고 저장"""
+        if isinstance(query_results, list):
+            self.all_documents.extend(query_results)
+        else:
+            self.all_documents.append(query_results)
+        return query_results
+
+    def get_all_documents(self):
+        """수집된 모든 문서 반환"""
+        # return list(set(self.all_documents))  # 중복 제거
+        return self.all_documents
+
+"""
+쿼리 확장 기능을 독자적으로 수행하는 WorkspaceRetriever.
+현재는 사용되지 않습니다.
+"""
 class QueryExpandedWorkspaceRetriever(WorkspaceRetriever):
     # 부모 클래스(WorkspaceRetriever)의 필드들 => Be pydantic!!!
     workspace_id: str

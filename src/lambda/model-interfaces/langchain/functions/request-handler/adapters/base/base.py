@@ -25,8 +25,9 @@ from typing import Dict, List, Any
 
 from genai_core.langchain import (
     WorkspaceRetriever,
+    SearchResultCollector,
     QueryExpandedWorkspaceRetriever,
-    flatten_and_dedupe_docs,
+    flatten_and_dedup_docs,
     DynamoDBChatMessageHistory
 )
 from genai_core.types import ChatbotMode
@@ -262,6 +263,23 @@ class ModelAdapter:
             logger.info(f"Input type: {type(x)}")
             return x
 
+        def format_for_history_aware_retriever(expanded_queries_and_history):
+            expanded_queries = expanded_queries_and_history["expanded_queries"]
+            chat_history = expanded_queries_and_history["chat_history"]
+
+            # 각 쿼리를 history_aware_retriever가 기대하는 형식으로 변환
+            return [{
+                "input": query,  # history_aware_retriever가 기대하는 키
+                "chat_history": chat_history
+            } for query in expanded_queries]
+
+            # 검색 결과를 수집하는 함수
+        def collect_search_results(docs):
+            return collector.collect_documents(docs)
+
+        # 검색 결과 수집기
+        collector = SearchResultCollector(base_retriever)
+
         if advanced_rag:
             # 기본 쿼리 확장 수
             num_query_expansions = kwargs.get('num_query_expansions', 3)
@@ -269,16 +287,6 @@ class ModelAdapter:
             # (주의) OpenAI API 키 설정 필요 (OPENAI_API_KEY)
             query_expansion_model = kwargs.get('query_expansion_model', "gpt-4o-mini")
             query_expander = QueryExpander(model=query_expansion_model)
-
-            def format_for_history_aware_retriever(expanded_queries_and_history):
-                expanded_queries = expanded_queries_and_history["expanded_queries"]
-                chat_history = expanded_queries_and_history["chat_history"]
-
-                # 각 쿼리를 history_aware_retriever가 기대하는 형식으로 변환
-                return [{
-                    "input": query,  # history_aware_retriever가 기대하는 키
-                    "chat_history": chat_history
-                } for query in expanded_queries]
 
             retrieval_chain = (
                     RunnableMap({
@@ -291,7 +299,8 @@ class ModelAdapter:
                     # | debug_input
                     | RunnableLambda(format_for_history_aware_retriever)
                     | history_aware_retriever.map()
-                    | flatten_and_dedupe_docs
+                    | flatten_and_dedup_docs
+                    | RunnableLambda(collect_search_results)
             )
 
             # 확장된 쿼리에 의한 LLM 결과의 관련성을 검사하는 체인을 구성할 수도 있으나,
@@ -312,7 +321,7 @@ class ModelAdapter:
         # 최종 RAG Chain
         rag_chain = create_retrieval_chain(retrieval_chain, qa_chain)
 
-        return rag_chain, base_retriever
+        return rag_chain, base_retriever, collector
 
     def run_with_chain_v2(
             self,
@@ -334,7 +343,7 @@ class ModelAdapter:
         retriever = None
 
         if workspace_id:
-            chain, retriever = self.create_retrieval_chain_with_options(
+            chain, retriever, collector = self.create_retrieval_chain_with_options(
                 workspace_id,
                 self.llm,
                 self.get_llm({"streaming": False}),
@@ -400,8 +409,10 @@ class ModelAdapter:
                     "page_content": doc.page_content,
                     "metadata": doc.metadata,
                 }
-                for doc in retriever.get_last_search_documents()
+                # for doc in retriever.get_last_search_documents()
+                for doc in collector.get_all_documents()
             ]
+            print(workspace_documents)
 
         clean_prompts = []
         for prompt in self.callback_handler.prompts:
