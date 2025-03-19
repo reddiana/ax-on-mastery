@@ -6,7 +6,7 @@ import dynamodb
 import genai_core.workspaces
 
 WORKSPACES_TABLE_NAME = os.environ.get("WORKSPACES_TABLE_NAME", "")
-DOCUMENTS_TABLE_NAME = os.environ.get("DOCUMENTS_TABLE_NAME")
+DOCUMENTS_TABLE_NAME = os.environ.get("DOCUMENTS_TABLE_NAME", "")
 
 documents_table = dynamodb.Table(DOCUMENTS_TABLE_NAME)
 
@@ -87,11 +87,6 @@ def list_documents(
     }
 
 if __name__ == "__main__":
-    import sys
-
-    here = os.path.dirname(__file__)
-    sys.path.append(here + "/../../src/lambda/python-sdk/python")
-
     dotenv.load_dotenv()
     print_all_environment_variables()
 

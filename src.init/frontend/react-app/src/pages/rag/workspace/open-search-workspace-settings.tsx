@@ -21,7 +21,7 @@ export default function OpenSearchWorkspaceSettings(
   const { Labels } = useTranslatedConstants();
   return (
     <Container
-      header={<Header variant="h2">{t("rag.page.workspace-settings.aurora.header")}</Header>}
+      header={<Header variant="h2">{t("rag.page.workspace-settings.opensearch.header")}</Header>}
     >
       <ColumnLayout columns={3} variant="text-grid">
         <SpaceBetween size="l">

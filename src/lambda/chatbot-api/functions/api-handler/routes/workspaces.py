@@ -60,6 +60,7 @@ class CreateWorkspaceOpenSearchRequest(BaseModel):
         min_length=0, max_length=500, pattern=SAFE_STR_MODEL_NAME_REGEX, default=None
     )
     languages: List[Annotated[str, SAFE_SHORT_STR_VALIDATION]]
+    advancedRag: bool
     hybridSearch: bool
     chunkingStrategy: str = SAFE_SHORT_STR_VALIDATION
     chunkSize: int = Field(gt=0)
@@ -290,6 +291,7 @@ def _create_workspace_open_search(
             cross_encoder_model_provider=request.crossEncoderModelProvider,
             cross_encoder_model_name=request.crossEncoderModelName,
             languages=request.languages,
+            advanced_rag=request.advancedRag,
             hybrid_search=request.hybridSearch,
             chunking_strategy=request.chunkingStrategy,
             chunk_size=request.chunkSize,
@@ -361,6 +363,7 @@ def _convert_workspace(workspace: dict):
         "crossEncoderModelName": workspace.get("cross_encoder_model_name"),
         "metric": workspace.get("metric"),
         "index": workspace.get("has_index"),
+        "advancedRag": workspace.get("advanced_rag"),
         "hybridSearch": workspace.get("hybrid_search"),
         "chunkingStrategy": workspace.get("chunking_strategy"),
         "chunkSize": workspace.get("chunk_size"),

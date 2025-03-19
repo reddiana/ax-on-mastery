@@ -15,7 +15,7 @@ const nameRegex = /^[\p{L}\p{N}+_-]+$/u;
 const defaults: BedrockKBWorkspaceCreateInput = {
   name: "",
   knowledgeBaseId: null,
-  hybridSearch: false,
+  advancedRag: false,
 };
 
 export default function CreateWorkspaceBedrockKB() {

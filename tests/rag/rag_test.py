@@ -1,3 +1,4 @@
+import os
 import sys
 import uuid
 import warnings
@@ -6,11 +7,13 @@ warnings.filterwarnings('ignore')
 import dotenv
 dotenv.load_dotenv()
 
-sys.path.append("../../book/notebooks")
-sys.path.append("../../src/lambda/model-interfaces/langchain/functions/request-handler")
-sys.path.append("../../src/lambda/python-sdk/python-sdk")
+here = os.path.dirname(__file__)
+sys.path.append(here + "/../../src/lambda/python-sdk/python")
+sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
+sys.path.append(here + "/../../book/notebooks")
 
 from genai_core.registry import registry
+from genai_core.workspaces import get_workspace
 from aws_lambda_powertools import Logger
 import adapters  # noqa: F401 Needed to register the adapters
 
@@ -35,7 +38,7 @@ def handle_run(detail):
     documents = data.get("documents", [])
     videos = data.get("videos", [])
     system_prompts = detail.get("systemPrompts", {})
-    use_advanced_rag = data.get("useAdvancedRag", False)
+    advanced_rag = data.get("advancedRag", False)
     if not session_id:
         session_id = str(uuid.uuid4())
 
@@ -61,7 +64,7 @@ def handle_run(detail):
         documents=documents,
         videos=videos,
         system_prompts=system_prompts,
-        use_advanced_rag=use_advanced_rag
+        advanced_rag=advanced_rag
     )
 
     # logger.debug(response)
@@ -71,8 +74,12 @@ def handle_run(detail):
     print(f"워크스페이스 ID: {workspace_id}\n")
     print(f"답변: {response['content']}")
 
-def perform_llm(workspace_id):
-    # Workspace ID를 설정하고 수행
+def perform_rag(query, workspace_id):
+    advanced_rag = False
+    if workspace_id is not None:
+        workspace = get_workspace(workspace_id)
+        if workspace is not None:
+            advanced_rag = workspace.get("advanced_rag", False)
     detail = {
         "action": "run",
         "modelInterface": "langchain",
@@ -89,20 +96,22 @@ def perform_llm(workspace_id):
             "videos": [],
             "workspaceId": workspace_id,
             "modelKwargs": {
-                "streaming": False,
+                "streaming": True,
                 "maxTokens": 4096,
                 "temperature": 0.1,
                 "topP": 0.9,
                 "seed": 0
             },
-            "text": "장병들을 위한 상품을 소개해 주세요.",
+            "text": query,
             "mode": "chain",
-            # "useAdvancedRag": True
+            "advancedRag": advanced_rag
         }
     }
     handle_run(detail)
 
 
 if __name__ == '__main__':
-    workspace_id = "8e446443-32f0-4dfd-af20-e4bdf5bf0156"
-    perform_llm(workspace_id)
+    workspace_id = "8e446443-32f0-4dfd-af20-e4bdf5bf0156"   # 은행상품-v1-titan-ko-reranker-사용자정의로더
+    perform_rag("장병들을 위한 상품을 소개해 주세요.", workspace_id)
+    workspace_id = "7dec5354-c4b6-4b89-a032-c568d62d6b2b"   # 은행상품-v1
+    perform_rag("장병들을 위한 상품을 소개해 주세요.", workspace_id)
