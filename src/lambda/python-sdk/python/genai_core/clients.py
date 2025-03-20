@@ -48,9 +48,26 @@ def get_bedrock_client(service_name="bedrock-runtime"):
     if not bedrock_enabled:
         return None
 
-    bedrock_config_data = {"service_name": service_name}
+    bedrock_config_data = {
+        "service_name": service_name
+    }
     region_name = bedrock_config.get("region")
     role_arn = bedrock_config.get("roleArn")
+
+    # Config 객체 생성
+    config = Config(
+        # (2025-03-20 KSH: Need more connections for parallel dataset generation in RAGAS evaluation.
+        max_pool_connections=50,        # 연결 풀 크기 설정
+        retries={
+            'max_attempts': 10,
+            'mode': "standard"
+        },   # 재시도 설정
+        # connect_timeout=5,  # 선택적: 연결 타임아웃
+        # read_timeout=60    # 선택적: 읽기 타임아웃
+    )
+
+    # Config 추가
+    bedrock_config_data["config"] = config
 
     if region_name:
         bedrock_config_data["region_name"] = region_name

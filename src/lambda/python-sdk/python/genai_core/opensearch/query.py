@@ -165,7 +165,7 @@ def query_workspace_open_search(
             "items": ret_items,
         }
 
-    logger.info(ret_value)
+    logger.debug(ret_value)
 
     return ret_value
 

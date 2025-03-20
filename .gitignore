@@ -538,3 +538,5 @@ terragrunt-debug.tfvars.json
 book/notebooks/vector_store
 
 **/chain_visualization*
+
+**/ragas-eval*

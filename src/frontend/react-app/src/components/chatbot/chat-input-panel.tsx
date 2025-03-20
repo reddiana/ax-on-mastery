@@ -65,11 +65,14 @@ import { receiveMessages } from "../../graphql/subscriptions";
 import { Utils } from "../../common/utils";
 import FileDialog from "./file-dialog";
 import { useTranslation } from "react-i18next";
+import { v4 as uuidv4 } from "uuid";
 
 export interface ChatInputPanelProps {
   running: boolean;
   setRunning: Dispatch<SetStateAction<boolean>>;
   session: { id: string; loading: boolean };
+  // (2025-03-20) KSH: 세션 초기화 목적 상태 관리
+  setSession?: Dispatch<SetStateAction<{ id: string; loading: boolean } | undefined>>;
   messageHistory: ChatBotHistoryItem[];
   setMessageHistory: (history: ChatBotHistoryItem[]) => void;
   configuration: ChatBotConfiguration;
@@ -143,6 +146,40 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
       outputModality
     );
   };
+
+  // (2025-03-20) KSH: 세션 초기화
+  const handleClearChat = () => {
+    // 메시지 히스토리 초기화
+    props.setMessageHistory([]);
+    messageHistoryRef.current = [];
+
+    // 새로운 세션 ID 생성
+    const newSessionId = uuidv4();
+    props.setSession?.({id: newSessionId, loading: false});
+
+    // 파일 업로드 초기화
+    props.setConfiguration({
+      ...props.configuration,
+      filesBlob: {
+        images: [],
+        documents: [],
+        videos: [],
+      },
+      images: [],
+      documents: [],
+      videos: [],
+    });
+
+    // 기타 상태 초기화
+    setImages([]);
+    setDocuments([]);
+    setVideos([]);
+    setFilesBlob([]);
+    setState((state) => ({
+      ...state,
+      value: "",
+    }));
+  }
 
   useEffect(() => {
     messageHistoryRef.current = props.messageHistory;
@@ -915,81 +952,81 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
                   : styles.input_controls_selects_1
               }
             >
-              <Select
-                data-locator="select-model"
-                disabled={props.running}
-                statusType={state.modelsStatus}
-                loadingText={t('chatbot.chat.loading-models-text')}
-                placeholder={t('chatbot.chat.select-model-placeholder-text')}
-                empty={
-                  <div>
-                    No models available. Please make sure you have access to
-                    Amazon Bedrock or alternatively deploy a self hosted model
-                    on SageMaker or add API_KEY to Secrets Manager
-                  </div>
-                }
-                filteringType="auto"
-                selectedOption={state.selectedModel}
-                onChange={({ detail }) => {
-                  setState((state) => ({
-                    ...state,
-                    selectedModel: detail.selectedOption,
-                    selectedModelMetadata: getSelectedModelMetadata(
-                      state.models,
-                      detail.selectedOption
-                    ),
-                  }));
-                  props.setConfiguration({
-                    ...props.configuration,
-                    filesBlob: {
+                <Select
+                  data-locator="select-model"
+                  disabled={props.running}
+                  statusType={state.modelsStatus}
+                  loadingText={t('chatbot.chat.loading-models-text')}
+                  placeholder={t('chatbot.chat.select-model-placeholder-text')}
+                  empty={
+                    <div>
+                      No models available. Please make sure you have access to
+                      Amazon Bedrock or alternatively deploy a self hosted model
+                      on SageMaker or add API_KEY to Secrets Manager
+                    </div>
+                  }
+                  filteringType="auto"
+                  selectedOption={state.selectedModel}
+                  onChange={({ detail }) => {
+                    setState((state) => ({
+                      ...state,
+                      selectedModel: detail.selectedOption,
+                      selectedModelMetadata: getSelectedModelMetadata(
+                        state.models,
+                        detail.selectedOption
+                      ),
+                    }));
+                    props.setConfiguration({
+                      ...props.configuration,
+                      filesBlob: {
+                        images: [],
+                        documents: [],
+                        videos: [],
+                      },
                       images: [],
                       documents: [],
                       videos: [],
-                    },
-                    images: [],
-                    documents: [],
-                    videos: [],
-                  });
-                  setImages([]);
-                  setDocuments([]);
-                  setVideos([]);
-                  setFilesBlob([]);
-                  if (detail.selectedOption?.value) {
-                    StorageHelper.setSelectedLLM(detail.selectedOption.value);
-                  }
-                }}
-                options={modelsOptions}
-              />
-              {appContext?.config.rag_enabled && (
-                <Select
-                  disabled={
-                    props.running ||
-                    !state.selectedModelMetadata?.ragSupported ||
-                    isMediaGenerationModel(outputModality)
-                  }
-                  loadingText="Loading workspaces (might take few seconds)..."
-                  statusType={state.workspacesStatus}
-                  placeholder="Select a workspace (RAG data source)"
-                  filteringType="auto"
-                  selectedOption={state.selectedWorkspace}
-                  options={workspaceOptions}
-                  onChange={({ detail }) => {
-                    if (detail.selectedOption?.value === "__create__") {
-                      navigate("/rag/workspaces/create");
-                    } else {
-                      setState((state) => ({
-                        ...state,
-                        selectedWorkspace: detail.selectedOption,
-                      }));
-
-                      StorageHelper.setSelectedWorkspaceId(
-                        detail.selectedOption?.value ?? ""
-                      );
+                    });
+                    setImages([]);
+                    setDocuments([]);
+                    setVideos([]);
+                    setFilesBlob([]);
+                    if (detail.selectedOption?.value) {
+                      StorageHelper.setSelectedLLM(detail.selectedOption.value);
                     }
                   }}
-                  empty={"No Workspaces available"}
+                  options={modelsOptions}
                 />
-              )}
+                {appContext?.config.rag_enabled && (
+                  <Select
+                    disabled={
+                      props.running ||
+                      !state.selectedModelMetadata?.ragSupported ||
+                      isMediaGenerationModel(outputModality)
+                    }
+                    loadingText="Loading workspaces (might take few seconds)..."
+                    statusType={state.workspacesStatus}
+                    placeholder="Select a workspace (RAG data source)"
+                    filteringType="auto"
+                    selectedOption={state.selectedWorkspace}
+                    options={workspaceOptions}
+                    onChange={({ detail }) => {
+                      if (detail.selectedOption?.value === "__create__") {
+                        navigate("/rag/workspaces/create");
+                      } else {
+                        setState((state) => ({
+                          ...state,
+                          selectedWorkspace: detail.selectedOption,
+                        }));
+
+                        StorageHelper.setSelectedWorkspaceId(
+                          detail.selectedOption?.value ?? ""
+                        );
+                      }
+                    }}
+                    empty={"No Workspaces available"}
+                  />
+                )}
             </div>
             <div className={styles.input_controls_right}>
               <SpaceBetween
@@ -997,6 +1034,14 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
                 size="xxs"
                 alignItems="center"
               >
+                <Button
+                  onClick={() => {handleClearChat()}}
+                  iconName="remove"
+                  // variant={"icon"}
+                >
+                  {t('chatbot.multichat.config.clear-message-button-text')}
+                </Button>
+
                 <div style={{ paddingTop: "1px" }}>
                   <ConfigDialog
                     sessionId={props.session.id}

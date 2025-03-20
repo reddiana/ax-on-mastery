@@ -346,6 +346,8 @@ class ModelAdapter:
         retriever = None
 
         if workspace_id:
+            # (2025-03-18) KSH: 도전 과제 3번
+            # 쿼리 확장 기능 추가
             chain, retriever, collector = self.create_retrieval_chain_with_options(
                 workspace_id,
                 self.llm,

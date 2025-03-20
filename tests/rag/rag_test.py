@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 import uuid
@@ -15,13 +16,30 @@ sys.path.append(here + "/../../book/notebooks")
 from genai_core.registry import registry
 from genai_core.workspaces import get_workspace
 from aws_lambda_powertools import Logger
-import adapters  # noqa: F401 Needed to register the adapters
+import adapters  # (중요) noqa: F401 Needed to register the adapters
 
 logger = Logger()
+logging.getLogger("langchain_core.callbacks.manager").setLevel(logging.ERROR)
 
-def on_llm_new_token(user_id, session_id, self, token, run_id, chunk, parent_run_id, *args, **kwargs):
+# def on_llm_new_token(user_id, session_id, *args, **kwargs):
+#     logger.debug("Streaming is disabled, ignoring token")
+#     return
+
+def on_llm_new_token(user_id, session_id, *args, **kwargs) -> None:
+    """LLM 스트리밍 토큰을 처리하는 콜백"""
     logger.debug("Streaming is disabled, ignoring token")
     return
+
+# def on_chain_end(outputs, run_id: str, parent_run_id: str | None = None, **kwargs) -> None:
+#     """Chain 종료 시 처리하는 콜백"""
+#     try:
+#         if 'output' not in outputs:
+#             logger.warning("Chain output key not found in outputs")
+#             return
+#         # 출력 처리
+#         logger.debug(f"Chain output: {outputs['output']}")
+#     except Exception as e:
+#         logger.error(f"Error in chain end callback: {e}")
 
 
 def handle_run(detail):
@@ -47,6 +65,9 @@ def handle_run(detail):
     adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
         user_id, session_id, *args, **kwargs
     )
+    # adapter.on_chain_end = lambda *args, **kwargs: on_chain_end(
+    #     user_id, session_id, *args, **kwargs
+    # )
 
     model = adapter(
         model_id=model_id,
@@ -76,9 +97,9 @@ def handle_run(detail):
 
 def perform_rag(query, workspace_id):
     advanced_rag = False
-    if workspace_id is not None:
+    if workspace_id:
         workspace = get_workspace(workspace_id)
-        if workspace is not None:
+        if workspace:
             advanced_rag = workspace.get("advanced_rag", False)
     detail = {
         "action": "run",

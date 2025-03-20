@@ -177,6 +177,7 @@ const Chat = forwardRef((props: { sessionId?: string; applicationId?: string }, 
         {session && (
           <ChatInputPanel
             session={session}
+            setSession={setSession}
             running={running}
             setRunning={setRunning}
             messageHistory={messageHistory}

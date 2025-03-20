@@ -112,7 +112,7 @@ npm ci && npm run build
 npm run test && pip install -r pytest_requirements.txt && pytest tests
 ```
 
-**5단계.** 완료되면 필요한 기능을 설정하기 위해 구성 명령어를 실행합니다:
+**5단계.** (선택 사항) 완료되면 필요한 기능을 설정하기 위해 구성 명령어를 실행합니다:
 
 ```bash
 npm run config
@@ -143,7 +143,7 @@ npm run cdk bootstrap aws://{targetAccountId}/{targetRegion}
 이제 다음 명령어로 배포할 수 있습니다:
 
 ```bash
-npm run cdk deploy
+npx cdk deploy --require-approval never
 ```
 
 > **참고**: 이 단계의 소요 시간은 배포하는 구성요소에 따라 크게 달라질 수 있습니다.
@@ -226,7 +226,7 @@ REACT_APP_URL=https://dxxxxxxxxxxxxx.cloudfront.net pytest integtests/user_inter
 **중요:** 이러한 변경을 한 후에는 솔루션을 재배포하는 것이 필요합닏다:
 
 ```bash
-npx cdk deploy
+npx cdk deploy --require-approval never
 ```
 
 ## 정리
