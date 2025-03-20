@@ -1,6 +1,7 @@
 import logging
 import os
 import sys
+from datetime import datetime
 import uuid
 import warnings
 warnings.filterwarnings('ignore')
@@ -21,26 +22,20 @@ import adapters  # (중요) noqa: F401 Needed to register the adapters
 logger = Logger()
 logging.getLogger("langchain_core.callbacks.manager").setLevel(logging.ERROR)
 
-# def on_llm_new_token(user_id, session_id, *args, **kwargs):
-#     logger.debug("Streaming is disabled, ignoring token")
-#     return
+from datetime import datetime
+import pytz
+
+# DynamoDB 시간 저장 및 조회 타임존 이슈 Workaround
+# 백엔드 환경에는 영향 없음
+# KST = pytz.timezone('Asia/Seoul')
+UTC = pytz.UTC
+current_time = datetime.now(UTC)
+
 
 def on_llm_new_token(user_id, session_id, *args, **kwargs) -> None:
     """LLM 스트리밍 토큰을 처리하는 콜백"""
     logger.debug("Streaming is disabled, ignoring token")
     return
-
-# def on_chain_end(outputs, run_id: str, parent_run_id: str | None = None, **kwargs) -> None:
-#     """Chain 종료 시 처리하는 콜백"""
-#     try:
-#         if 'output' not in outputs:
-#             logger.warning("Chain output key not found in outputs")
-#             return
-#         # 출력 처리
-#         logger.debug(f"Chain output: {outputs['output']}")
-#     except Exception as e:
-#         logger.error(f"Error in chain end callback: {e}")
-
 
 def handle_run(detail):
     user_id = detail["userId"]
@@ -105,7 +100,7 @@ def perform_rag(query, workspace_id):
         "action": "run",
         "modelInterface": "langchain",
         "direction": "IN",
-        "timestamp": "1742125870",
+        "timestamp": str(int(datetime.now().timestamp())),  # 현재 시간의 타임스탬프
         "userId": "74d83dec-0011-7030-d1cb-dbe541127889",
         "userGroups": ["admin"],
         "data": {
@@ -132,7 +127,9 @@ def perform_rag(query, workspace_id):
 
 
 if __name__ == '__main__':
+    # 고급 RAG 활성화 워크스페이스
     workspace_id = "8e446443-32f0-4dfd-af20-e4bdf5bf0156"   # 은행상품-v1-titan-ko-reranker-사용자정의로더
     perform_rag("장병들을 위한 상품을 소개해 주세요.", workspace_id)
+    # 고릅 RAG 비활성화 워크스페이스
     workspace_id = "7dec5354-c4b6-4b89-a032-c568d62d6b2b"   # 은행상품-v1
     perform_rag("장병들을 위한 상품을 소개해 주세요.", workspace_id)

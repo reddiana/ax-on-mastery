@@ -294,7 +294,7 @@ class ModelAdapter:
                             x["input"],
                             num_query_expansions
                         ),
-                        "chat_history": lambda x: x["chat_history"]
+                        "chat_history": lambda x: x.get("chat_history", [])  # chat_history가 없을 경우 빈 리스트 반환
                     })
                     # | debug_input
                     | RunnableLambda(format_for_history_aware_retriever)
@@ -311,7 +311,11 @@ class ModelAdapter:
         else:
             # 기존 검색 체인
             retrieval_chain = (
-                history_aware_retriever
+                RunnableMap({
+                    "input": lambda x: x["input"],
+                    "chat_history": lambda x: x.get("chat_history", [])  # chat_history 명시적 전달
+                })
+                | history_aware_retriever
                 | RunnableLambda(collect_search_results)
             )
 
