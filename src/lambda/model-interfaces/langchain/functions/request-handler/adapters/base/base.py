@@ -344,6 +344,7 @@ class ModelAdapter:
         self.callback_handler.prompts = []
         workspace_documents = []
         retriever = None
+        collector = None
 
         if workspace_id:
             # (2025-03-18) KSH: 도전 과제 3번
