@@ -95,11 +95,10 @@ def handle_run(record):
     documents = data.get("documents", [])
     videos = data.get("videos", [])
     system_prompts = record.get("systemPrompts", {})
-    # advanced_rag = data.get("advancedRag", False)
     advanced_rag = False
-    if workspace_id is not None:
+    if workspace_id:
         workspace = get_workspace(workspace_id)
-        if workspace is not None:
+        if workspace:
             advanced_rag = workspace.get("advanced_rag", False)
     if not session_id:
         session_id = str(uuid.uuid4())
