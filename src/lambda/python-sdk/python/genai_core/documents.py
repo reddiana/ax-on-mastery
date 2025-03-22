@@ -374,12 +374,16 @@ def create_document(
     )
 
     workspace_engine = workspace["engine"]
+    result = {
+        "workspace_id": workspace_id,
+        "document_id": document_id,
+    }
     if workspace_engine == "kendra":
         _process_document_kendra(
             workspace, document, content=content, content_complement=content_complement
         )
     else:
-        _process_document(
+        response = _process_document(
             workspace,
             document,
             content=content,
@@ -387,10 +391,11 @@ def create_document(
             **kwargs,
         )
 
-    return {
-        "workspace_id": workspace_id,
-        "document_id": document_id,
-    }
+        # result에 crawler_job_id 및 iteration 추가
+        result["crawler_job_id"] = response.get("crawler_job_id")
+        result["iteration"] = response.get("iteration")
+
+    return result
 
 
 def update_document(workspace_id: str, document_id: str, document_type: str, **kwargs):
@@ -505,8 +510,8 @@ def _process_document(
                 }
             ),
         )
-
         logger.info("Response for _process_document", response=response)
+        return response
     elif document_type == "qna":
         chunk_complements = None
         if content_complement is not None:
@@ -522,6 +527,7 @@ def _process_document(
         )
 
         set_status(workspace_id, document_id, "processed")
+        return {"status", "processed"}
     elif document_type == "website":
         document_sub_type = document["document_sub_type"]
         path = document["path"]
@@ -576,24 +582,35 @@ def _process_document(
             ContentType="application/json",
         )
 
-        response = sfn_client.start_execution(
-            stateMachineArn=WEBSITE_CRAWLING_WORKFLOW_ARN,
-            input=json.dumps(
-                {
-                    "workspace_id": workspace_id,
-                    "document_id": document_id,
-                    "bucket_name": PROCESSING_BUCKET_NAME,
-                    "object_key": iteration_object_key,
-                },
-                cls=genai_core.utils.json.CustomEncoder,
-            ),
-        )
+        # (2025-03-22) KSH: Batch Workflow Step Function 호출 여부, 기본값 = True
+        skip_website_crawling_workflow = kwargs.get("skip_website_crawling_workflow", False)
+        if skip_website_crawling_workflow:
+            response = {
+                "crawler_job_id": crawler_job_id,
+                "iteration": iteration,
+                "skip_website_crawling_workflow": True,
+                "resoan": "Website crawling wofkflow skip rquested by caller."
+            }
+        else:
+            response = sfn_client.start_execution(
+                stateMachineArn=WEBSITE_CRAWLING_WORKFLOW_ARN,
+                input=json.dumps(
+                    {
+                        "workspace_id": workspace_id,
+                        "document_id": document_id,
+                        "bucket_name": PROCESSING_BUCKET_NAME,
+                        "object_key": iteration_object_key,
+                    },
+                    cls=genai_core.utils.json.CustomEncoder,
+                ),
+            )
 
         logger.info("Response for _process_document", response=response)
+        return response
     elif document_type == "rssfeed":
         set_status(workspace_id, document_id, "enabled")
-        _trigger_rss_feed_ingestor(workspace_id, document_id)
-
+        result = _trigger_rss_feed_ingestor(workspace_id, document_id)
+        return {"status": "enabled", "result": result}
 
 def _upload_document_content(
         workspace_id: str,
@@ -657,6 +674,7 @@ def _trigger_rss_feed_ingestor(
             ),
         )
         logger.info("Response for _trigger_rss_feed_ingestor", response=response)
+        return response
     except Exception as e:
         logger.exception(e)
 
