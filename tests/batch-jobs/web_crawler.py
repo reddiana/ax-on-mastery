@@ -60,7 +60,9 @@ def perform_crawl_website(
         sitemap=False,
         address=HttpUrl.build(
             scheme=website_parsed.scheme,
-            host=website_parsed.hostname
+            host=website_parsed.hostname,
+            path=website_parsed.path,
+            query=website_parsed.query
         ),
         followLinks=follow_links,
         limit=limit,
