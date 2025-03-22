@@ -7,7 +7,8 @@
   "scripts": {
     "build": "amplify codegen && tsc",
     "cdk": "cdk",
-    "deploy": "npx cdk deploy",
+    "deploy": "npx cdk deploy --require-approval never",
+    "destroy": "npx cdk destroy --require-approval never",
     "hotswap": "cdk deploy --hotswap",
     "watch": "cdk watch",
     "test": "jest",
