@@ -66,12 +66,7 @@ for model_id in models_list:
     download_model_with_retry(
         model_id,
         local_dir=str(model_folder),
-<<<<<<< HEAD
         local_dir_use_symlinks=False
-=======
-        local_dir_use_symlinks=False,
-        timeout=600
->>>>>>> 397770f9e86bad2ace0d6700eabf97b4d4fca79f
     )
 
     print(f"Model snapshot downloaded to: {model_folder}", flush=True)
