@@ -26,7 +26,6 @@ from routes.documents import (
 from urllib.parse import urlparse
 
 PROCESSING_BUCKET_NAME = os.environ["INPUT_BUCKET_NAME"]
-WORKSPACE_ID = os.environ["WORKSPACE_ID"]
 
 s3_client = boto3.client("s3")
 
