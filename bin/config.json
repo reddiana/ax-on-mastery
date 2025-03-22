@@ -6,8 +6,8 @@
     "enabled": true,
     "region": "us-west-2",
     "guardrails": {
-      "enabled": false,
-      "identifier": "",
+      "enabled": true,
+      "identifier": "odgrm8hyut1q",
       "version": "DRAFT"
     }
   },
@@ -39,12 +39,6 @@
       }
     },
     "embeddingsModels": [
-      {
-        "provider": "sagemaker",
-        "name": "intfloat/multilingual-e5-large",
-        "dimensions": 1024,
-        "default": false
-      },
       {
         "provider": "sagemaker",
         "name": "sentence-transformers/all-MiniLM-L6-v2",
