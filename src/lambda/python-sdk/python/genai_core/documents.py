@@ -392,8 +392,11 @@ def create_document(
         )
 
         # result에 crawler_job_id 및 iteration 추가
-        result["crawler_job_id"] = response.get("crawler_job_id")
-        result["iteration"] = response.get("iteration")
+        # response에 crawler_job_id 및 iteration이 있을 경우 해당 값을 result에 추가
+        # 이는 웹 크롤러의 로컬 테스팅 시에 사용됨
+        if "crawler_job_id" in response and "iteration" in response:
+            result["crawler_job_id"] = response["crawler_job_id"]
+            result["iteration"] = response["iteration"]
 
     return result
 

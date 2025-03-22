@@ -24,7 +24,6 @@ logger.setLevel(logging.INFO)
 """
 
 embeddings_models = [
-    "intfloat/multilingual-e5-large",
     "sentence-transformers/all-MiniLM-L6-v2",
 ]
 
