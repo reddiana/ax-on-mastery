@@ -10,6 +10,9 @@ import boto3
 from huggingface_hub import snapshot_download
 from tenacity import retry, stop_after_attempt, wait_exponential
 
+# 환경 변수로 타임아웃 설정
+os.environ['HF_HUB_DOWNLOAD_TIMEOUT'] = '600'  # 600초
+
 # (2025-03-22) KSH: 허깅페이스 모델 다운로드 시 타임아웃 불안정성 대응
 @retry(
     stop=stop_after_attempt(5),  # 최대 3번 시도
@@ -21,9 +24,6 @@ def download_model_with_retry(model_id, local_dir, local_dir_use_symlinks):
         local_dir=local_dir,
         local_dir_use_symlinks=local_dir_use_symlinks
     )
-
-# 환경 변수로 타임아웃 설정
-os.environ['HF_HUB_DOWNLOAD_TIMEOUT'] = '600'  # 600초
 
 s3_client = boto3.client("s3")
 
@@ -66,7 +66,12 @@ for model_id in models_list:
     download_model_with_retry(
         model_id,
         local_dir=str(model_folder),
+<<<<<<< HEAD
         local_dir_use_symlinks=False
+=======
+        local_dir_use_symlinks=False,
+        timeout=600
+>>>>>>> 397770f9e86bad2ace0d6700eabf97b4d4fca79f
     )
 
     print(f"Model snapshot downloaded to: {model_folder}", flush=True)
