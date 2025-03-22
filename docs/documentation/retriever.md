@@ -1,32 +1,34 @@
-# Document stores
+# 문서 저장소
 
-This solution uses "pluggable" document stores to implement RAG, also called **engines**. A document store implementation must provide the following functions:
+이 솔루션은 RAG를 구현하기 위해 확장 가능한 "Pluggable" 문서 저장소를 사용하며, 이를 **엔진**이라고도 합니다. 문서 저장소 구현은 다음 기능을 제공해야 합니다:
 
-- a **query** function to retrieve documents from the store. The function is invoked with the following parameters:
-  - `workspace_id`: str - the workspace id
-  - `workspace`: dict: a dictionary containing additional metadata related to your datastore
-  - `query`: str - the query to search the documents
-  - `full_response`: boolean - a flag indicating if the response should also include the retrieval scores
-- a **create** function that gets invoked when a new workspace using this document store is created. Perform any operations needed to create resources that needs to be exclusively associated with the workspace
-- a **delete** function that gets invoked when a workspace is removed. Cleanup any resources you have might have created that are to the exclusive use of the workspace
+- 저장소에서 문서를 검색하는 **query** 함수. 이 함수는 다음 매개변수와 함께 호출됩니다:
+  - `workspace_id`: str - 워크스페이스 ID
+  - `workspace`: dict - 데이터 저장소와 관련된 추가 메타데이터가 포함된 딕셔너리
+  - `query`: str - 문서를 검색하기 위한 쿼리
+  - `full_response`: boolean - 응답에 검색 점수도 포함해야 하는지를 나타내는 플래그
+- 이 문서 저장소를 사용하는 새 워크스페이스가 생성될 때 호출되는 **create** 함수. 워크스페이스와 독점적으로 연결되어야 하는 리소스를 생성하는 데 필요한 작업 수행
+- 워크스페이스가 제거될 때 호출되는 **delete** 함수. 워크스페이스의 독점적 사용을 위해 생성했을 수 있는 모든 리소스 정리
 
-To keep the current convention, create a new folder inside `layers/python-sdk/python/genai_core/` called after your engine in which you create the different functions. Export all the different functions via an `__init__.py` file in the same folder.
+현재 규칙을 유지하기 위해, `src/lambda/python-sdk/python/genai_core/` 내부에 엔진 이름으로 된 새 폴더를 만들고 그 안에 다양한 함수를 생성하세요. 같은 폴더의 `__init__.py` 파일을 통해 모든 다양한 함수를 내보내세요.
 
-You need to modify the `semantic_search.py` file to add the invocation for your query function based on the type of engine.
+엔진 유형에 따라 쿼리 함수 호출을 추가하기 위해 `semantic_search.py` 파일을 수정해야 합니다.
 
-You also need to add a specific `create_workspace_<engine>` in the `workspaces.py` file. This function is then invoked by the REST API workspace route handler `lib/chatbot-api/functions/api-handler/routes/workspaces.py`.
+또한 `workspaces.py` 파일에 특정 `create_workspace_<engine>`을 추가해야 합니다. 이 함수는 REST API 워크스페이스 라우트 핸들러 `src/lambda/chatbot-api/functions/api-handler/routes/workspaces.py`에 의해 호출됩니다.
 
-[ ] Added API handler function
+그리고 다음과 같은 사항이 체크되어야 합니다.
 
-[ ] Added create_workspace
+[ ] API 핸들러 함수 추가됨
 
-The call to the **delete** function for your workspace must be added to the `rag-engines/workspaces/functions/delete-workspace-workflow/delete/index.py` function.
+[ ] create_workspace 추가됨
 
-[ ] Added delete
+워크스페이스의 **delete** 함수 호출은 `src/lambda/rag-engines/workspaces/functions/delete-workspace-workflow/delete/index.py` 함수에 추가되어야 합니다.
 
-The support for your workspace type must also be added to the front-end.
+[ ] delete 추가됨
 
-- `react-app/src/components/pages/rag/workspace` to implement the document store specific settings
-- `react-app/src/components/pages/rag/create-workspace` to implement components necessary to create a new workspace based on this document store
+워크스페이스 유형에 대한 지원은 프론트엔드에도 추가되어야 합니다.
 
-[ ] Added UI
+- `src/fronteend/react-app/src/components/pages/rag/workspace` - 문서 저장소 특정 설정 구현
+- `src/frontend/react-app/src/components/pages/rag/create-workspace` - 이 문서 저장소를 기반으로 새 워크스페이스를 생성하는 데 필요한 컴포넌트 구현
+
+[ ] UI 추가됨

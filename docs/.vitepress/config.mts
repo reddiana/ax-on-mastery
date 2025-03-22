@@ -11,7 +11,7 @@ export default defineConfig({
       provider: 'local'
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/aws-samples/aws-genai-llm-chatbot' }
+      { icon: 'github', link: 'https://github.com/shkim4u/ax-on-general-with-aws' }
     ],
     nav: [
       { text: 'Home', link: '/' },

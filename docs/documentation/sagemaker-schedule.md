@@ -1,17 +1,17 @@
-# Sagemaker Schedule
+# SageMaker 스케줄
 
-This feature set during the installation setup allows the user to set a cron schedule to start and stop their sagemaker hosted models if they enabled any.
+설치 설정 중에 설정되는 이 기능은 사용자가 활성화한 SageMaker 호스팅 모델을 시작하고 중지하기 위한 cron 스케줄을 설정할 수 있게 합니다.
 
-As specificed during setup the user has a choice between Simple and CRON Format.
+설정 중에 지정된 대로 사용자는 Simple과 CRON 형식 중에서 선택할 수 있습니다.
 
-Cron is more powerful in terms of its scheduling capability but Simple should suffice for most users.
+Cron은 스케줄링 기능 면에서 더 강력하지만 Simple 형식이 대부분의 사용자에게 충분할 것입니다.
 
-The schedule if enabled and set during the setup utilises the Amazone EventBridge Scheduler to coordinate the starting and stopping of the models for the given schedule.
+스케줄이 활성화되고 설정 중에 설정되면 Amazon EventBridge Scheduler를 활용하여 주어진 스케줄에 따라 모델의 시작과 중지를 조정합니다.
 
-Amazon EventBridge Scheduler utilises a specific cron format and you can read about that in the [EventBridge docs](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cron-expressions.html)
+Amazon EventBridge Scheduler는 특정 cron 형식을 활용하며 [EventBridge 문서](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-cron-expressions.html)에서 이에 대해 자세히 알아볼 수 있습니다.
 
-### Limitations
+### 제한사항
 
-The sagemaker endpoint must be active when running further CDK deployments otherwise some dependencies will fail attempting to enumerate the sagemaker endpoint.
+추가 CDK 배포를 실행할 때 SageMaker 엔드포인트가 활성 상태여야 합니다. 그렇지 않으면 일부 종속성이 SageMaker 엔드포인트를 열거하려고 시도할 때 실패할 수 있습니다.
 
-If this happens and you need to run a deployment simply use the AWS Console to re-create the sagemaker endpoint and then continue the CDK deployment.
+이런 일이 발생하고 배포를 실행해야 하는 경우, AWS 콘솔을 사용하여 SageMaker 엔드포인트를 다시 생성한 다음 CDK 배포를 계속하세요.

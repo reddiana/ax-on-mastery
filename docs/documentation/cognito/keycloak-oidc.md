@@ -1,23 +1,23 @@
-# Keycloak and Cognito OIDC integration
+# Keycloak과 Cognito OIDC 통합
 
-[Keycloak](https://github.com/keycloak/keycloak) describes itself as:
+[Keycloak](https://github.com/keycloak/keycloak)에 대해서는 다음과 같이 설명되어 있습니다:
 
-> Open Source Identity and Access Management For Modern Applications and Services 
+> 현대적인 애플리케이션과 서비스를 위한 오픈 소스 신원 및 접근 관리
 
-This is a short guide on how to configure OIDC federation between cognito and keycloak. This guide is not a recommendation for keycloak and assumes a certain level of knowledge and familiarity with it.
+이는 Cognito와 Keycloak 간의 OIDC 페더레이션을 구성하는 방법에 대한 간단한 가이드입니다. 이 가이드는 Keycloak을 추천하는 것이 아니며 이에 대한 일정 수준의 지식과 사전 지식을 전제로 합니다.
 
-This guide is for example purposes only and additional configuration may be required to meet your security/integration requirements.
+이 가이드는 예시 용도로만 제공되며 보안/통합 요구사항을 충족하기 위해 추가 구성이 필요할 수 있습니다.
 
-1. Under the desired realm within keycloak navigate to clients and create a new client using the `create client` button and select `OpenID Connect`.
-2. You will need to enter a `Client ID` this is something to identify the integration and then click `Next`
-3. Toggle on `Client Authentication` and click `Next`
-4. Finally click `Save`.
-5. You will need to deploy the chatbot after finishing its confiugration before creating the OIDC client within Keycloak.
-6. See details on [Cognito Overview](./overview.md) for the configuration options for federation
-7. Use the `Client ID` set previously and grab the `Client Secret` from the `Credentials` tab within the previously created keycloak client.
-7. You will need to supply the OIDC issuer base url for keycloak to the installer however. In Keycloak this is found under Realm Settings for the KeycLoak Realm you will create the client under. For example: `https://<keycloak-domain>/realms/NGINX/`
-8. Once the chatbot has been successfully deployed we can now update the Keycloak Client with the `Valid redirect URIs`, field must be set to the Cognito Hosted UI domain name with `/oauth2/idresponse` (see below picture for example). then click `Save`.
+1. Keycloak 내의 원하는 영역에서 클라이언트로 이동하여 `클라이언트 생성` 버튼을 사용하여 새 클라이언트를 생성하고 `OpenID Connect`를 선택합니다.
+2. 통합을 식별하기 위한 `클라이언트 ID`를 입력하고 `다음`을 클릭해야 합니다.
+3. `클라이언트 인증`을 켜고 `다음`을 클릭합니다.
+4. 마지막으로 `저장`을 클릭합니다.
+5. Keycloak 내에서 OIDC 클라이언트를 생성하기 전에 구성을 완료한 후 챗봇을 배포해야 합니다.
+6. 페더레이션을 위한 구성 옵션은 [Cognito 개요](./overview.md)를 참조하세요.
+7. 이전에 설정한 `클라이언트 ID`를 사용하고 이전에 생성한 Keycloak 클라이언트의 `자격 증명` 탭에서 `클라이언트 시크릿`을 가져옵니다.
+7. 하지만 설치 프로그램에 Keycloak의 OIDC 발급자 기본 URL을 제공해야 합니다. Keycloak에서는 클라이언트를 생성할 KeycLoak 영역의 영역 설정에서 이를 찾을 수 있습니다. 예: `https://<keycloak-domain>/realms/NGINX/`
+8. 챗봇이 성공적으로 배포되면 이제 Keycloak 클라이언트를 `유효한 리디렉션 URI`로 업데이트할 수 있습니다. 이 필드는 `/oauth2/idresponse`가 포함된 Cognito 호스팅 UI 도메인 이름으로 설정해야 합니다(예시는 아래 그림 참조). 그런 다음 `저장`을 클릭합니다.
 
-![sample](./assets/cognito-keycloak-oidc.png "Keycloak Cognito SAML client")
+![sample](./assets/cognito-keycloak-oidc.png "Keycloak Cognito SAML 클라이언트")
 
-You may also want to map metadata attributes such as email, firstname, lastname etc. however this is not covered in this guide.
+이메일, 이름, 성 등과 같은 메타데이터 속성을 매핑하고 싶을 수 있지만 이 가이드에서는 다루지 않습니다.

@@ -1,26 +1,24 @@
-# Custom public domain
+# 사용자 정의 공개 도메인
 
-Allows to specify a custom domain name via the 'npm run config' CLI setup.
-- Utilises a AWS Public Certificate
-- Utilises a Amazon Route 53 Public Hosted Zone and Domain
+'npm run config' CLI 설정을 통해 사용자 정의 도메인 이름을 지정할 수 있습니다.
+- AWS 공개 인증서 활용
+- Amazon Route 53 공개 호스팅 영역 및 도메인 활용
 
+### 전제 조건:
+1. 선택한 도메인(예: chatbot.example.org)에 대해 us-east-1에서 발급되고 검증된 AWS 인증서 (https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html)
+2. Route 53 공개 호스팅 영역(예: example.org용)
 
-### Prerequisites:  
-1. AWS Certificate issued and validated (https://docs.aws.amazon.com/acm/latest/userguide/dns-validation.html) in us-east-1 for your chosen domain. (i.e. chatbot.example.org)
-2. A Route 53 Public Hosted Zone (i.e. for example.org)
-
-### During 'npm run config'
+### 'npm run config' 실행 중
 ```shellsession
-$ ✔ Do you want to deploy a private website? I.e only accessible in VPC (y/N) · 
+$ ✔ 비공개 웹사이트를 배포하시겠습니까? 즉, VPC에서만 접근 가능 (y/N) · 
 false
-$ ✔ Do you want to provide a custom domain name and corresponding certificate arn for the public website ? (y/N) ·
+$ ✔ 공개 웹사이트에 대한 사용자 정의 도메인 이름과 해당하는 인증서 ARN을 제공하시겠습니까? (y/N) ·
 true
-$ ✔ ACM certificate ARN with custom domain for public website. Note that the certificate must resides in us-east-1 · 
+$ ✔ 공개 웹사이트용 사용자 정의 도메인이 포함된 ACM 인증서 ARN. 인증서는 반드시 us-east-1에 있어야 합니다 · 
 arn:aws:acm:us-east-1:1234567890:certificate/12345678-1234-1234-1234-12345678
-$ ✔ Custom Domain for public website · 
+$ ✔ 공개 웹사이트용 사용자 정의 도메인 · 
 chatbot.example.org
-
 ```
 
-### After Deployment: 
-1. In your Route53 Hosted Zone, add an "A Record" that points to the Cloudfront Alias (https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-to-cloudfront-distribution.html)
+### 배포 후:
+1. Route53 호스팅 영역에서 Cloudfront 별칭을 가리키는 "A 레코드"를 추가하세요 (https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-to-cloudfront-distribution.html)

@@ -1,155 +1,156 @@
-# Deploy
+# 배포
 
-## Environment setup
+## 환경 설정
 
-To deploy the solution you can use 3 different methods:
+솔루션 배포를 위해 3가지 방법을 사용할 수 있습니다:
 
-1. [Github Codespaces](#github-codespaces)
-2. [Local machine](#local-machine)
-3. [AWS Cloud9](#aws-cloud9) (Deprecated)
+1. [AWS Cloud9](#aws-cloud9) (권장)
+2. [Github Codespaces](#github-codespaces)
+3. [로컬 머신](#로컬-머신)
+
+### AWS Cloud9
+
+[AWS Cloud9](https://aws.amazon.com/cloud9/)를 사용한 배포를 권장합니다.
+
+[Cloud9 콘솔](https://console.aws.amazon.com/cloud9control/home?#/create/)을 사용하여 새로운 Cloud9 인스턴스를 생성하세요. 인스턴스 생성 시 다음 값들을 사용하세요:
+
+- 인스턴스 유형으로 `m5.large` 이상 선택
+- 플랫폼으로 `Ubuntu Server 22.04 LTS` 선택
+
+Cloud9 인스턴스와 함께 생성되는 기본 EBS 볼륨이 너무 작으므로 최소 100GB로 증가시켜야 합니다.
+이를 위해 Cloud9 터미널에서 다음 명령어를 실행하세요:
+
+```
+git clone https://github.com/shkim4u/ax-on-general-with-aws.git
+cd aws-genai-llm-chatbot/
+chmod +x scripts/cloud9-resize.sh
+./scripts/cloud9-resize.sh
+```
+
+자세한 내용은 [환경 크기 조정](https://docs.aws.amazon.com/cloud9/latest/user-guide/move-environment.html#move-environment-resize) 문서를 참조하세요.
+
+이제 [배포](#배포) 섹션으로 진행할 수 있습니다.
 
 ### Github Codespaces
 
-To use [GitHub Codespaces](https://github.com/features/codespaces) to deploy the solution, you need the following before proceeding:
+[GitHub Codespaces](https://github.com/features/codespaces)를 사용하여 솔루션을 배포하려면 다음이 필요합니다:
 
-1. An [AWS account](https://aws.amazon.com/premiumsupport/knowledge-center/create-and-activate-aws-account/)
-2. An [IAM User](https://console.aws.amazon.com/iamv2/home?#/users/create) with **AdministratorAccess** policy granted (for production, we recommend restricting access as needed)
+1. [AWS 계정](https://aws.amazon.com/premiumsupport/knowledge-center/create-and-activate-aws-account/)
+2. **AdministratorAccess** 정책이 부여된 [IAM 사용자](https://console.aws.amazon.com/iamv2/home?#/users/create) (프로덕션 환경에서는 필요한 권한만 제한적으로 부여하는 것을 권장합니다)
 
-After creating the user, take note of `Access Key ID` and `Secret Access Key`.
+사용자 생성 후 `Access Key ID`와 `Secret Access Key`를 메모해 두세요.
 
-Next, click on the button below to open your Codespaces environment.
+다음으로, 아래 버튼을 클릭하여 Codespaces 환경을 여세요.
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/aws-samples/aws-genai-llm-chatbot)
+[![GitHub Codespaces에서 열기](https://github.com/codespaces/badge.svg)](https://codespaces.new/aws-samples/aws-genai-llm-chatbot)
 
-Once in the Codespaces terminal, set up the AWS Credentials by running
+Codespaces 터미널에서 다음 명령어를 실행하여 AWS 자격 증명을 설정하세요:
 
 ```shell
 aws configure
 ```
 
 ```shell
-AWS Access Key ID [None]: <the access key from the IAM user generated above>
-AWS Secret Access Key [None]: <the secret access key from the IAM user generated above>
-Default region name: <the region you plan to deploy the solution to>
+AWS Access Key ID [None]: <위에서 생성한 IAM 사용자의 access key>
+AWS Secret Access Key [None]: <위에서 생성한 IAM 사용자의 secret access key>
+Default region name: <솔루션을 배포할 리전>
 Default output format: json
 ```
 
-You are all set for deployment; you can now jump to [step 3 of the deployment section below](#deployment-dependencies-installation).
+이제 배포 준비가 완료되었으며, [배포 섹션의 3단계](#배포-종속성-설치)로 진행할 수 있습니다.
 
-### Local machine
+### 로컬 머신
 
-If are using a local machine, verify that your environment satisfies the following prerequisites:
+로컬 머신을 사용하는 경우, 환경이 다음 전제 조건을 충족하는지 확인하세요:
 
-You have:
+다음 항목들이 필요합니다:
 
-1. An [AWS account](https://aws.amazon.com/premiumsupport/knowledge-center/create-and-activate-aws-account/)
-2. An [IAM User](https://console.aws.amazon.com/iamv2/home?#/users/create) with **AdministratorAccess** policy granted (for production, we recommend restricting access as needed)
-3. [NodeJS 18 or 20](https://nodejs.org/en/download/) installed
+1. [AWS 계정](https://aws.amazon.com/premiumsupport/knowledge-center/create-and-activate-aws-account/)
+2. **AdministratorAccess** 정책이 부여된 [IAM 사용자](https://console.aws.amazon.com/iamv2/home?#/users/create) (프로덕션 환경에서는 필요한 권한만 제한하는 것을 권장)
+3. [NodeJS 18 또는 20](https://nodejs.org/en/download/) 설치
 
-    - If you are using [`nvm`](https://github.com/nvm-sh/nvm) you can run the following before proceeding
-      ```
-      nvm install 18 && nvm use 18
-      ```
-      or
-      ```
-      nvm install 20 && nvm use 20
-      ```
+   - [`nvm`](https://github.com/nvm-sh/nvm)을 사용하는 경우 다음 명령어를 실행할 수 있습니다
+     ```
+     nvm install 18 && nvm use 18
+     ```
+     또는
+     ```
+     nvm install 20 && nvm use 20
+     ```
 
-4. [AWS CLI](https://aws.amazon.com/cli/) installed and configured to use with your AWS account
-5. [AWS CDK CLI](https://docs.aws.amazon.com/cdk/latest/guide/getting_started.html) installed
-6. [Docker](https://docs.docker.com/get-docker/) installed
-    - N.B. [`buildx`](https://github.com/docker/buildx) is also required. For Windows and macOS `buildx` [is included](https://github.com/docker/buildx#windows-and-macos) in [Docker Desktop](https://docs.docker.com/desktop/)
-7. [Python 3+](https://www.python.org/downloads/) installed
+4. [AWS CLI](https://aws.amazon.com/cli/) 설치 및 AWS 계정으로 구성
+5. [AWS CDK CLI](https://docs.aws.amazon.com/cdk/latest/guide/getting_started.html) 설치
+6. [Docker](https://docs.docker.com/get-docker/) 설치
+   - 참고: [`buildx`](https://github.com/docker/buildx)도 필요합니다. Windows와 macOS의 경우 `buildx`는 [Docker Desktop](https://docs.docker.com/desktop/)에 [포함](https://github.com/docker/buildx#windows-and-macos)되어 있습니다
+7. [Python 3+](https://www.python.org/downloads/) 설치
 
-### AWS Cloud9
+## 배포
 
-[AWS Cloud9](https://aws.amazon.com/blogs/devops/how-to-migrate-from-aws-cloud9-to-aws-ide-toolkits-or-aws-cloudshell/) is only available to existing users of Cloud9.
+시작하기 전에 [주의사항](../documentation/precautions.md)과 [보안](../documentation/vulnerability-scanning.md) 페이지를 읽어보세요.
 
-Use the [Cloud9 console](https://console.aws.amazon.com/cloud9control/home?#/create/) to create a new Cloud9 instance. Ensure you use the following values when creating the instance:
-
-- Select `m5.large` or larger as Instance Type.
-- Select `Ubuntu Server 22.04 LTS` as Platform.
-
-The default EBS volume create with the Cloud9 instance is too small and you need to increase it to at least 100GB.
-To do this, run the following command from the Cloud9 terminal:
-
-```
-./scripts/cloud9-resize.sh
-```
-
-See the documentation for more details on [environment resize](https://docs.aws.amazon.com/cloud9/latest/user-guide/move-environment.html#move-environment-resize).
-
-You can now proceed with the [deployment](#deployment)
-
-## Deployment
-
-Before you start, please read the [precautions](../documentation/precautions.md) and [security](../documentation/security.md) pages.
-
-**Step 1.** Clone the repository.
+**1단계.** 리포지토리를 복제합니다.
 
 ```bash
-git clone https://github.com/aws-samples/aws-genai-llm-chatbot
+git clone https://github.com/shkim4u/ax-on-general-with-aws
 ```
 
-**Step 2.** Move into the cloned repository.
+**2단계.** 복제된 리포지토리로 이동합니다.
 
 ```bash
 cd aws-genai-llm-chatbot
 ```
 
-**Step 3.** <a id="deployment-dependencies-installation"></a> Install the project dependencies and build the project.
+**3단계.** 프로젝트 종속성을 설치하고 프로젝트를 빌드합니다.
 
 ```bash
 npm ci && npm run build
 ```
 
-**Step 4.** (Optional) Run the unit tests
+**4단계.** (선택사항) 단위 테스트를 실행합니다
 
 ```bash
 npm run test && pip install -r pytest_requirements.txt && pytest tests
 ```
 
-**Step 5.** Once done, run the configuration command to help you set up the solution with the features you need:
+**5단계.** (선택 사항) 완료되면 필요한 기능을 설정하기 위해 구성 명령어를 실행합니다:
 
 ```bash
 npm run config
 ```
 
-You'll be prompted to configure the different aspects of the solution, such as:
+다음과 같은 솔루션의 다양한 측면을 구성하라는 메시지가 표시됩니다:
 
-- The LLMs or MLMs to enable (we support all models provided by Bedrock that [were enabled](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html) along with SageMaker hosted Idefics, FalconLite, Mistral and more to come).
-- Setup of the RAG system: engine selection (i.e. Aurora w/ pgvector, OpenSearch, Kendra).
-- Embeddings selection.
-- Limit accessibility to website and backend to VPC (private chatbot).
-- Add existing Amazon Kendra indices as RAG sources
+- 활성화할 LLM 또는 MLM ([활성화된](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html) Bedrock 제공 모든 모델과 SageMaker 호스팅 Idefics, FalconLite, Mistral 등 지원)
+- RAG 시스템 설정: 엔진 선택 (예: Aurora w/ pgvector, OpenSearch, Kendra)
+- 임베딩 선택
+- 웹사이트와 백엔드의 접근성을 VPC로 제한 (비공개 챗봇)
+- 기존 Amazon Kendra 인덱스를 RAG 소스로 추가
 
-For more details about the options, please refer to the [configuration page](./config.md)
-
-When done, answer `Y` to create or update your configuration.
+완료되면 구성을 생성하거나 업데이트하기 위해 'Y'로 답하세요.
 
 ![sample](./assets/magic-config-sample.gif "CLI sample")
 
-Your configuration is now stored under `bin/config.json`. You can re-run the `npm run config` command as needed to update your `config.json`
+구성이 `bin/config.json`에 저장됩니다. 필요한 경우 `npm run config` 명령어를 다시 실행하여 `config.json`을 업데이트할 수 있습니다.
 
-**Step 6.** (Optional) Bootstrap AWS CDK on the target account and region
+**6단계.** (선택사항) 대상 계정과 리전에서 AWS CDK 부트스트랩을 실행합니다.
 
-> **Note**: This is required if you have never used AWS CDK on this account and region combination. ([More information on CDK bootstrapping](https://docs.aws.amazon.com/cdk/latest/guide/cli.html#cli-bootstrap)).
+> **참고**: 이 계정과 리전 조합에서 AWS CDK를 처음 사용하는 경우 필요합니다. ([CDK 부트스트래핑에 대한 자세한 정보](https://docs.aws.amazon.com/cdk/latest/guide/cli.html#cli-bootstrap)).
 
 ```bash
 npm run cdk bootstrap aws://{targetAccountId}/{targetRegion}
 ```
 
-You can now deploy by running:
+이제 다음 명령어로 배포할 수 있습니다:
 
 ```bash
-npm run cdk deploy
+npx cdk deploy --require-approval never
 ```
 
-> **Note**: This step duration can vary greatly, depending on the Constructs you are deploying.
+> **참고**: 이 단계의 소요 시간은 배포하는 구성요소에 따라 크게 달라질 수 있습니다.
 
-You can view the progress of your CDK deployment in the [CloudFormation console](https://console.aws.amazon.com/cloudformation/home) in the selected region.
+선택한 리전의 [CloudFormation 콘솔](https://console.aws.amazon.com/cloudformation/home)에서 CDK 배포 진행 상황을 확인할 수 있습니다.
 
-**Step 7.** Once deployed, take note of the `User Interface`, `User Pool` and, if you want to interact with [3P models providers](#3p-models-providers), the `Secret` where to store `API_KEYS` to access 3P model providers.
+**7단계.** 배포가 완료되면 `User Interface`, `User Pool`, 그리고 [3P 모델 제공자](#3p-모델-제공자)와 상호작용하려는 경우 3P 모델 제공자에 접근하기 위한 `API_KEYS`를 저장할 `Secret`을 기록해 두세요.
 
 ```bash
 ...
@@ -160,85 +161,80 @@ AxOnGeneralStack.ApiKeysSecretNameXXXX = ApiKeysSecretName-xxxxxx
 ...
 ```
 
-**Step 8.** Open the generated **Cognito User Pool** Link from outputs above i.e. `https://xxxxx.console.aws.amazon.com/cognito/v2/idp/user-pools/xxxxx_XXXXX/users?region=xxxxx`
+**8단계.** 위의 출력에서 생성된 **Cognito User Pool** 링크를 엽니다. 예: `https://xxxxx.console.aws.amazon.com/cognito/v2/idp/user-pools/xxxxx_XXXXX/users?region=xxxxx`
 
-**Step 9.** Add a user that will be used to log into the web interface.
+**9단계.** 웹 인터페이스 로그인에 사용할 사용자를 추가합니다.
 
-**Step 10.** Assign the admin role to the user.
+**10단계.** 위의 출력에서 `User Interface` URL을 엽니다. 예: `dxxxxxxxxxxxxx.cloudfront.net`
 
-For more information, please refer to [the access control page](../documentation/access-control.md)
+**11단계.** **8단계**에서 생성한 사용자로 로그인하고 지시사항을 따릅니다.
 
-**Step 11.** Open the `User Interface` Url for the outputs above, i.e. `dxxxxxxxxxxxxx.cloudfront.net`.
+**12단계.** (선택사항) 통합 테스트 실행
+테스트는 Cognito 사용자를 생성하기 때문에 AWS 계정에 대한 인증이 필요합니다. 또한 테스트는 Bedrock에서 활성화해야 하는 `anthropic.claude-instant-v1` (Claude Instant), `anthropic.claude-3-haiku-20240307-v1:0` (Claude 3 Haiku) 및 `amazon.titan-embed-text-v1` (Titan Embeddings G1 - Text)를 사용합니다.
 
-**Step 12.** Login with the user created in **Step 8** and follow the instructions.
-
-**Step 13.** (Optional) Run the integration tests
-The tests require to be authenticated against your AWS Account because it will create cognito users. In addition, the tests will use `anthropic.claude-instant-v1` (Claude Instant), `anthropic.claude-3-haiku-20240307-v1:0` (Claude 3 Haiku), `amazon.titan-embed-text-v1` (Titan Embeddings G1 - Text) and `amazon.nova-canvas-v1:0` (Amazon Nova Canvas) which need to be enabled in Bedrock, 1 workspace engine and the SageMaker default models.
-
-To run the tests (Replace the url with the one you used in the steps above)
+테스트를 실행하려면 (위 단계에서 사용한 URL로 교체):
 ```bash
 REACT_APP_URL=https://dxxxxxxxxxxxxx.cloudfront.net pytest integtests/ --ignore integtests/user_interface -n 3 --dist=loadfile 
 ```
-To run the UI tests, you will fist need to download and run [geckodriver](https://github.com/mozilla/geckodriver)
+
+UI 테스트를 실행하려면 먼저 [geckodriver](https://github.com/mozilla/geckodriver)를 다운로드하고 실행해야 합니다:
 ```bash
 REACT_APP_URL=https://dxxxxxxxxxxxxx.cloudfront.net pytest integtests/user_interface 
 ```
 
-## Monitoring
+## 모니터링
 
-Once the deployment is complete, a [Amazon CloudWatch Dashboard](https://console.aws.amazon.com/cloudwatch) will be available in the selected region to monitor the usage of the resources.
+배포가 완료되면 선택한 리전에서 리소스 사용을 모니터링하기 위한 [Amazon CloudWatch 대시보드](https://console.aws.amazon.com/cloudwatch)를 사용할 수 있습니다.
 
-For more information, please refer to [the monitoring page](../documentation/monitoring.md)
+자세한 내용은 [모니터링 페이지](../documentation/monitoring.md)를 참조하세요.
 
+## 사용자 인터페이스 로컬 실행
 
-## Run user interface locally
+사용자 인터페이스를 변경하여 실험하려면 인터페이스를 로컬에서 실행할 수 있습니다. [`lib/user-interface/react-app`](https://github.com/shkim4u/ax-on-general-with-aws/blob/main/lib/user-interface/react-app/README.md) 폴더의 README 파일에서 지침을 참조하세요.
 
-To experiment with changes to the the user interface, you can run the interface locally. See the instructions in the README file of the [`lib/user-interface/react-app`](https://github.com/aws-samples/aws-genai-llm-chatbot/blob/main/lib/user-interface/react-app/README.md) folder.
+## 영어가 아닌 인덱스로 Kendra 사용
 
-## Using Kendra with a non-english index
+영어가 아닌 언어로 된 인덱스로 Kendra를 사용하는 경우, 코드 수정이 필요합니다.
 
-If you're using Kendra with an index in a language other than English, you will need to make some code modifications.
+`lib/shared/layers/python-sdk/python/genai_core/kendra/query.py` 파일의 필터를 수정해야 합니다.
 
-You'll need to modify the filters in the file `lib/shared/layers/python-sdk/python/genai_core/kendra/query.py`.
-
-Example for french :
-
+프랑스어 예시:
 ```python
     if kendra_index_external or kendra_use_all_data:
-    result = kendra.retrieve(
-        IndexId=kendra_index_id,
-        QueryText=query,
-        PageSize=limit,
-        PageNumber=1,
-        AttributeFilter={'AndAllFilters': [{"EqualsTo": {"Key": "_language_code","Value": {"StringValue": "fr"}}}]}
-    )
-else:
-    result = kendra.retrieve(
-        IndexId=kendra_index_id,
-        QueryText=query,
-        PageSize=limit,
-        PageNumber=1,
-        AttributeFilter={'AndAllFilters':
-            [
-                {"EqualsTo": {"Key": "_language_code","Value": {"StringValue": "fr"}}},
-                {"EqualsTo": {"Key": "workspace_id","Value": {"StringValue": workspace_id}}}
-            ]
-        }
-    )
+        result = kendra.retrieve(
+            IndexId=kendra_index_id,
+            QueryText=query,
+            PageSize=limit,
+            PageNumber=1,
+            AttributeFilter={'AndAllFilters': [{"EqualsTo": {"Key": "_language_code","Value": {"StringValue": "fr"}}}]}
+        )
+    else:
+        result = kendra.retrieve(
+            IndexId=kendra_index_id,
+            QueryText=query,
+            PageSize=limit,
+            PageNumber=1,
+            AttributeFilter={'AndAllFilters':
+                [
+                    {"EqualsTo": {"Key": "_language_code","Value": {"StringValue": "fr"}}},
+                    {"EqualsTo": {"Key": "workspace_id","Value": {"StringValue": workspace_id}}}
+                ]
+            }
+        )
 ```
 
-**Important:** After you have done these changes it's essential to redeploy the solution:
+**중요:** 이러한 변경을 한 후에는 솔루션을 재배포하는 것이 필요합닏다:
 
 ```bash
-npx cdk deploy
+npx cdk deploy --require-approval never
 ```
 
-## Clean up
+## 정리
 
-You can remove the stacks and all the associated resources created in your AWS account by running the following command:
+다음 명령어를 실행하여 스택과 AWS 계정에 생성된 모든 관련 리소스를 제거할 수 있습니다:
 
 ```bash
 npx cdk destroy
 ```
 
-> **Note**: Depending on which resources have been deployed. Destroying the stack might take a while, up to 45m. If the deletion fails multiple times, please manually delete the remaining stack's ENIs; you can filter ENIs by VPC/Subnet/etc using the search bar [here](https://console.aws.amazon.com/ec2/home#NIC) in the AWS console) and re-attempt a stack deletion.
+> **참고**: 배포된 리소스에 따라 스택 삭제에 최대 45분까지 걸릴 수 있습니다. 삭제가 여러 번 실패하는 경우, 남아있는 스택의 ENI를 수동으로 삭제하세요. AWS 콘솔의 [여기](https://console.aws.amazon.com/ec2/home#NIC)에서 검색 창을 사용하여 VPC/서브넷 등으로 ENI를 필터링할 수 있습니다. 그런 다음 스택 삭제를 다시 시도하세요.

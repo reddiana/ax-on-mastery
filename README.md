@@ -1,4 +1,4 @@
-# `AX on General for Samsung SDS` 배포하기
+# `AX on Mastery for Samsung SDS` 배포하기
 
 # 공사 중 (Under Construction)...
 

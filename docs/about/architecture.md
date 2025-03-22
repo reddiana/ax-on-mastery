@@ -1,7 +1,7 @@
-# Architecture
+# 아키텍처
 
-This repository comes with several reusable CDK constructs. Giving you the freedom to decide what to deploy and what not.
+이 저장소는 여러 재사용 가능한 CDK 구성요소와 함께 제공됩니다. 무엇을 배포하고 무엇을 배포하지 않을지 결정할 수 있는 자유를 제공합니다.
 
-Here's an overview:
+다음은 전체 아키텍처 개요입니다:
 
-![sample](./assets/architecture.png "Architecture Diagram")
+![sample](./assets/architecture.png "아키텍처 다이어그램")

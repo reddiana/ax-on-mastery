@@ -1,8 +1,3 @@
-# License
+# 라이선스
 
-This library is licensed under the MIT-0 License. See the LICENSE file.
-
-- [Changelog](https://github.com/aws-samples/aws-genai-llm-chatbot/blob/main/CHANGELOG.md) of the project.
-- [License](https://github.com/aws-samples/aws-genai-llm-chatbot/blob/main/LICENSE) of the project.
-- [Code of Conduct](https://github.com/aws-samples/aws-genai-llm-chatbot/blob/main/CODE_OF_CONDUCT.md) of the project.
-- [CONTRIBUTING](https://github.com/aws-samples/aws-genai-llm-chatbot/blob/main/CONTRIBUTING.md#security-issue-notifications) for more information.
+여기에 포함된 소스 코드 및 라이브러리는 삼성SDS와 AWS 사이에 체결된 "삼성SDS AX 교육 위탁 개발" 계약을 따르며 양사에게 동등한 사용 권한이 있습니다.
