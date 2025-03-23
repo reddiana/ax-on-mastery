@@ -4,7 +4,7 @@ import sys
 here = os.path.dirname(__file__)
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
 sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
-sys.path.append(here + "/../..src/lambda/chatbot-api/functions/api-handler")
+sys.path.append(here + "/../../src/lambda/chatbot-api/functions/api-handler")
 
 sys.path.append(here + "/../../book/notebooks")
 

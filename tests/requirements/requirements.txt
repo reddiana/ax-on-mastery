@@ -7,4 +7,8 @@ requests==2.32.2
 tenacity
 tabulate
 openpyxl
-
+feedparser==6.0.11
+psycopg2-binary==2.9.7
+pgvector==0.2.2
+pdfplumber==0.11.0
+aws_xray_sdk==2.14.0
