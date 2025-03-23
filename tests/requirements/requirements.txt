@@ -1,4 +1,4 @@
-boto3==1.28.57
+boto3==1.35.99
 aws-lambda-powertools==2.25.1
 langchain==0.3.14
 langchain-community==0.3.3
