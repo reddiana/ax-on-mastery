@@ -3,6 +3,7 @@ import json
 import uuid
 from datetime import datetime
 from genai_core.registry import registry
+from custom_app_core.registry import registry as custom_app_adapter_registry
 from aws_lambda_powertools import Logger, Tracer
 from aws_lambda_powertools.utilities import parameters
 from aws_lambda_powertools.utilities.batch import BatchProcessor, EventType
@@ -110,43 +111,74 @@ def handle_run(record):
     if application_name:
         logger.info(f"Application Name: {application_name}")
 
-    adapter = registry.get_adapter(f"{provider}.{model_id}")
 
-    adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
-        user_id, session_id, *args, **kwargs
-    )
+    # (2025-03-24) KSH: 특정 애플리케이션의 경우 커스텀 로직을 실행
+    # (예시)
+    # - Open DART REST API 호출 및 재무 정보 요약
+    # - 멀티 에이전트
+    # - Graph RAG 모델 호출
+    customer_app_adapter = None
+    if application_id and application_name:
+        customer_app_adapter = custom_app_adapter_registry.get_adapter(f"application.{application_name}")
 
-    model = adapter(
-        model_id=model_id,
-        mode=mode,
-        session_id=session_id,
-        user_id=user_id,
-        model_kwargs=data.get("modelKwargs", {}),
-    )
+    if not customer_app_adapter:
+        adapter = registry.get_adapter(f"{provider}.{model_id}")
 
-    response = model.run(
-        prompt=prompt,
-        workspace_id=workspace_id,
-        user_groups=user_groups,
-        images=images,
-        documents=documents,
-        videos=videos,
-        system_prompts=system_prompts,
-        advanced_rag=advanced_rag,
-    )
+        adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
+            user_id, session_id, *args, **kwargs
+        )
 
-    logger.debug(response)
+        model = adapter(
+            model_id=model_id,
+            mode=mode,
+            session_id=session_id,
+            user_id=user_id,
+            model_kwargs=data.get("modelKwargs", {}),
+        )
 
-    send_to_client(
-        {
-            "type": "text",
-            "action": ChatbotAction.FINAL_RESPONSE.value,
-            "timestamp": str(int(round(datetime.now().timestamp()))),
-            "userId": user_id,
-            "userGroups": user_groups,
-            "data": response,
-        }
-    )
+        response = model.run(
+            prompt=prompt,
+            workspace_id=workspace_id,
+            user_groups=user_groups,
+            images=images,
+            documents=documents,
+            videos=videos,
+            system_prompts=system_prompts,
+            advanced_rag=advanced_rag,
+        )
+
+        logger.debug(f"Model adapter response: {response}")
+
+        send_to_client(
+            {
+                "type": "text",
+                "action": ChatbotAction.FINAL_RESPONSE.value,
+                "timestamp": str(int(round(datetime.now().timestamp()))),
+                "userId": user_id,
+                "userGroups": user_groups,
+                "data": response,
+            }
+        )
+    else:
+        logger.info(f"Custom app adapter called for: {application_name}")
+        customer_app_adapter_runner = customer_app_adapter(
+            user_id=user_id,
+            user_groups=user_groups,
+            disable_streaming=False,
+            model_kwargs=data.get("modelKwargs", {})
+        )
+        response = customer_app_adapter_runner.run(prompt)
+        logger.debug(f"Custom application adapter response: {response}")
+        send_to_client(
+            {
+                "type": "text",
+                "action": ChatbotAction.FINAL_RESPONSE.value,
+                "timestamp": str(int(round(datetime.now().timestamp()))),
+                "userId": user_id,
+                "userGroups": user_groups,
+                "data": response,
+            }
+        )
 
 
 @tracer.capture_method
