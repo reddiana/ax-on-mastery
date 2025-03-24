@@ -266,6 +266,15 @@ export class LangChainInterface extends Construct {
       })
     );
 
+    // (2025-03-25) KSH: 재무 정보 조회를 위한 DynamoDB 테이블 추가 권한
+    // 아래 Terraform 전환 시 추가 전환할 것
+    requestHandler.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["dynamodb:*"],
+        resources: ["*"],
+      })
+    );
+
     const deadLetterQueue = new sqs.Queue(this, "DLQ", {
       encryption: props.shared.kmsKey ? sqs.QueueEncryption.KMS : undefined,
       encryptionMasterKey: props.shared.kmsKey,
@@ -329,6 +338,5 @@ export class LangChainInterface extends Construct {
       endpoint.attrEndpointName
     );
   }
-
   // (2025-03-09) KSH: Done for Terraform conversion.
 }

@@ -157,6 +157,7 @@ def process_user_input(state: AgentState) -> AgentState:
         state["corp_code"] = corp_code
         state["bsns_year"] = bsns_year
     except Exception as e:
+        logger.error(f"사용자 입력 처리 중 오류가 발생했습니다: {str(e)}")
         state["messages"].append(SystemMessage(content=f"처리 중 오류가 발생했습니다: {str(e)}"))
 
     return state
