@@ -181,7 +181,7 @@ def handle_run(record):
                     "data": {
                         "sessionId": session_id,
                         "token": {
-                            "runId": run_id,
+                            # "runId": run_id,
                             "sequenceNumber": sequence_number,
                             "value": response,
                         },
@@ -220,7 +220,7 @@ def handle_run(record):
                     "data": {
                         "sessionId": session_id,
                         "token": {
-                            "runId": run_id,
+                            # "runId": run_id,
                             "sequenceNumber": sequence_number,
                             "value": str(e),
                         },
