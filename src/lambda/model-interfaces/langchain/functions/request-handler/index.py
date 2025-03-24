@@ -171,6 +171,24 @@ def handle_run(record):
             )
             response = custom_app_adapter_runner.run(prompt)
             logger.info(f"Custom application adapter response: {response}")
+
+            send_to_client(
+                {
+                    "type": "text",
+                    "action": ChatbotAction.LLM_NEW_TOKEN.value,
+                    "userId": user_id,
+                    "timestamp": str(int(round(datetime.now().timestamp()))),
+                    "data": {
+                        "sessionId": session_id,
+                        "token": {
+                            "runId": run_id,
+                            "sequenceNumber": sequence_number,
+                            "value": response,
+                        },
+                    },
+                }
+            )
+
             send_to_client(
                 {
                     "type": "text",
@@ -178,19 +196,35 @@ def handle_run(record):
                     "timestamp": str(int(round(datetime.now().timestamp()))),
                     "userId": user_id,
                     "userGroups": user_groups,
-                    "data": response,
+                    "data": "",
                 }
             )
         except Exception as e:
             logger.error("Custom app adapter failed", error=str(e))
+            # send_to_client(
+            #     {
+            #         "type": "text",
+            #         "action": ChatbotAction.FINAL_RESPONSE.value,
+            #         "timestamp": str(int(round(datetime.now().timestamp()))),
+            #         "userId": user_id,
+            #         "userGroups": user_groups,
+            #         "data": str(e),
+            #     }
+            # )
             send_to_client(
                 {
                     "type": "text",
-                    "action": ChatbotAction.FINAL_RESPONSE.value,
-                    "timestamp": str(int(round(datetime.now().timestamp()))),
+                    "action": ChatbotAction.LLM_NEW_TOKEN.value,
                     "userId": user_id,
-                    "userGroups": user_groups,
-                    "data": str(e),
+                    "timestamp": str(int(round(datetime.now().timestamp()))),
+                    "data": {
+                        "sessionId": session_id,
+                        "token": {
+                            "runId": run_id,
+                            "sequenceNumber": sequence_number,
+                            "value": str(e),
+                        },
+                    },
                 }
             )
 
