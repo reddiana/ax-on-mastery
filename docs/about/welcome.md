@@ -2,20 +2,14 @@
 layout: doc
 ---
 
-# Building RAG use cases with GenAI Chatbot on AWS
+# `AX on Mastery` 교육을 위한 생성형 AI 블루프린트 애플리케이션 구축하기
 
-[![Release Notes](https://img.shields.io/github/v/release/aws-samples/aws-genai-llm-chatbot)](https://github.com/aws-samples/aws-genai-llm-chatbot/releases)
+"AX on Mastery" 블루프린트 애플리케이션은 귀하의 AWS 계정에서 다양한 대규모 언어 모델과 멀티모달 언어 모델, 설정 및 프롬프트를 실험할 수 있도록 즉시 사용 가능한 코드를 제공합니다.
 
-[![GitHub star chart](https://img.shields.io/github/stars/aws-samples/aws-genai-llm-chatbot?style=social)](https://star-history.com/#aws-samples/aws-genai-llm-chatbot)
+![샘플 1](./assets/playground.png "AX on Mastery 샘플 화면 1")
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+![샘플 2](./assets/multichat-playground.png "AX on Mastery 샘플 화면 2")
 
-[![Deploy with GitHub Codespaces](https://github.com/codespaces/badge.svg)](#deploy-with-github-codespaces)
+기능에 대한 더 자세한 사항은 [기능](./features)으로 이동하세요.
 
-The GenAI Chatbot on AWS provides ready-to-use code so you can start experimenting with a variety of Large Language Models and Multimodal Language Models, settings and prompts in your own AWS account.
-
-![sample](./assets/chabot-sample.gif "GenAI Chatbot on AWS")
-
-Want to find out more? Continue to [Features](./features).
-
-Want to get started? Head to the [Deployment Guide](../guide/deploy).
+배포를 시작하려면 [배포 가이드](../guide/deploy)로 이동하세요.

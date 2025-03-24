@@ -1,123 +1,118 @@
-# AWS Resources Deployed
+# AWS 배포 리소스
 
-## Overview
-This page aims to document the AWS Resources that will be deployed to help understand what permissions will be required to successfully deploy the solution.
+## 개요
+이 페이지는 솔루션을 성공적으로 배포하는 데 필요한 권한을 이해하는 데 도움이 되도록 배포될 AWS 리소스를 문서화하는 것을 목표로 합니다.
 
-Because the solution is configurable to deploy an array of resources, not all resources described in the list may be applicable to your deployment. 
+솔루션은 다양한 리소스를 배포하도록 구성할 수 있기 때문에, 목록에 설명된 모든 리소스가 귀하의 배포에 적용되지 않을 수 있습니다.
 
-It is recommended to review the full documentation to understand deployment configurations, security & cost implications, and overall best practices. 
+배포 구성, 보안 및 비용 영향, 전반적인 모범 사례를 이해하기 위해 전체 문서를 검토하는 것이 권장됩니다.
 
-Please note: This is list is considered a best effort approach to helping you understand resources within your environment and may not be not be all encompassing. Please make sure you review the solution and validate requirements before deploying. 
+참고: 이 목록은 환경 내 리소스를 이해하는 데 도움이 되는 최선의 접근 방식이며 모든 것을 포함하지 않을 수 있습니다. 배포 전에 솔루션을 검토하고 요구사항을 확인하시기 바랍니다.
 
-
-## Authentication 
+## 인증
 
 ### Amazon Cognito
-* **User Pool** [**Required**]
-* **User Pool Client** [**Required**]
-    * Attach an existing Cognito Domain for Federation, adds Permission for User Pool to leverage existing Cognito Domain / Creates OIDC or SAML Identity Provider in Cognito [*Optional*]
-* **User Groups** [**Required**]
-  * Admin and workspace_manager roles allow applications (configurable chatbots) and workspace management retrospectively.
+* **사용자 풀** [**필수**]
+* **사용자 풀 클라이언트** [**필수**]
+  * 페더레이션을 위한 기존 Cognito 도메인 연결, 기존 Cognito 도메인을 활용하기 위한 사용자 풀 권한 추가 / Cognito에 OIDC 또는 SAML ID 공급자 생성 [*선택사항*]
+* **사용자 그룹** [**필수**]
+  * Admin 및 workspace_manager 역할은 각각 애플리케이션(구성 가능한 챗봇)과 워크스페이스 관리를 허용합니다.
 
-## Retrieval Augmented Generation (RAG) Engines
-This section describes the RAG engines that house and return stored data for use with Generative AI. Additionally this section includes resources deployed to support data ingestion and processing for RAG.
+## RAG(Retrieval Augmented Generation) 엔진
+이 섹션에서는 생성형 AI와 함께 사용하기 위해 데이터를 저장하고 반환하는 RAG 엔진에 대해 설명합니다. 또한 이 섹션에는 RAG를 위한 데이터 수집 및 처리를 지원하기 위해 배포된 리소스가 포함됩니다.
 
 ### Amazon Aurora PostgreSQL
-* **RAG Workspaces**: If option is enabled, users can create PostgreSQL w/ pgvector data stores for Retrieval Augmented Generation (RAG) workspaces. [*Optional*]
-    * *Note:* This is not enabled by default, user must choose to enable this during pre-deployment configuration.
+* **RAG 워크스페이스**: 옵션이 활성화된 경우, 사용자는 RAG 워크스페이스를 위한 pgvector가 포함된 PostgreSQL 데이터 저장소를 생성할 수 있습니다. [*선택사항*]
+  * *참고:* 이것은 기본적으로 활성화되어 있지 않으며, 사용자는 배포 전 구성 중에 이를 활성화하도록 선택해야 합니다.
 
-### Amazon OpenSearch Serverless Service
-* **RAG Workspaces**: If option is enabled, users can create OpenSearch Serverless Collections for Retrieval Augmented Generation (RAG) workspaces. [*Optional*]
-    * *Note:* This is not enabled by default, user must choose to enable this during pre-deployment configuration.
+### Amazon OpenSearch Serverless 서비스
+* **RAG 워크스페이스**: 옵션이 활성화된 경우, 사용자는 RAG 워크스페이스를 위한 OpenSearch Serverless 컬렉션을 생성할 수 있습니다. [*선택사항*]
+  * *참고:* 이것은 기본적으로 활성화되어 있지 않으며, 사용자는 배포 전 구성 중에 이를 활성화하도록 선택해야 합니다.
 
 ### Amazon Kendra
-* **RAG Workspaces**: If option is enabled, users can create Kendra data stores for Retrieval Augmented Generation (RAG) workspaces. [*Optional*]
-    * *Note:* This is not enabled by default, user must choose to enable this during pre-deployment configuration.
+* **RAG 워크스페이스**: 옵션이 활성화된 경우, 사용자는 RAG 워크스페이스를 위한 Kendra 데이터 저장소를 생성할 수 있습니다. [*선택사항*]
+  * *참고:* 이것은 기본적으로 활성화되어 있지 않으며, 사용자는 배포 전 구성 중에 이를 활성화하도록 선택해야 합니다.
 
 ### Amazon Simple Storage Service (S3)
-* **File Uploads Bucket**: Files uploaded into a RAG workspaces [**Required**]
-* **Processing Bucket**: Bucket to house files being processed for a RAG workspace [**Required**]
+* **파일 업로드 버킷**: RAG 워크스페이스에 업로드된 파일 [**필수**]
+* **처리 버킷**: RAG 워크스페이스를 위해 처리 중인 파일을 보관하는 버킷 [**필수**]
 
 ### DynamoDB
-* **WorkSpaces Table**: Table that houses data about the RAG Workspaces. Does not house the actual RAG data, but rather the metadata/configuration data for the Workspace. [**Required**]
-* **Documents Table**: Table that houses the data about documents that have been or need to be ingested into RAG workspaces (websites, PDFs, text files, RSS feeds, etc.) [**Required**]
+* **워크스페이스 테이블**: RAG 워크스페이스에 대한 데이터를 보관하는 테이블. 실제 RAG 데이터가 아닌 워크스페이스의 메타데이터/구성 데이터를 보관합니다. [**필수**]
+* **문서 테이블**: RAG 워크스페이스에 수집되었거나 수집해야 할 문서(웹사이트, PDF, 텍스트 파일, RSS 피드 등)에 대한 데이터를 보관하는 테이블 [**필수**]
 
 ### Step Functions
-* **File Import Workflow**: State Machine responsible for processing the workflow for ingesting files [**Required**]
-* **Website Crawling Workflow**: State Machine responsible for processing the workflow for Website Crawling [**Required**]
-* **Delete Workspace Workflow**: State Machine responsible for processing RAG Workspace deletions (removing resource associated with the RAG Workspace) [**Required**]
-* **Delete Document Workflow**: State Machine responsible for processing the deletion of a document from within a RAG Workspace [**Required**]
+* **파일 가져오기 워크플로우**: 파일 수집을 위한 워크플로우를 처리하는 상태 머신 [**필수**]
+* **웹사이트 크롤링 워크플로우**: 웹사이트 크롤링을 위한 워크플로우를 처리하는 상태 머신 [**필수**]
+* **워크스페이스 삭제 워크플로우**: RAG 워크스페이스 삭제(RAG 워크스페이스와 관련된 리소스 제거)를 처리하는 상태 머신 [**필수**]
+* **문서 삭제 워크플로우**: RAG 워크스페이스 내에서 문서 삭제를 처리하는 상태 머신 [**필수**]
 
 ### Amazon Batch
-* **Website Crawler Batch Job**: Executes a batch job which runs in an **EC2 Instance** in an ECS Container to handle website crawling processes. The instance is terminated when processing is not active.
-* **File Import Batch Job**: Executes a batch job  which runs in an **EC2 Instance** in an ECS Container to handle file import processes. The instance is terminated when processing isn't active.
+* **웹사이트 크롤러 배치 작업**: ECS 컨테이너의 **EC2 인스턴스**에서 실행되어 웹사이트 크롤링 프로세스를 처리하는 배치 작업. 처리가 활성화되지 않은 경우 인스턴스는 종료됩니다.
+* **파일 가져오기 배치 작업**: ECS 컨테이너의 **EC2 인스턴스**에서 실행되어 파일 가져오기 프로세스를 처리하는 배치 작업. 처리가 활성화되지 않은 경우 인스턴스는 종료됩니다.
 
 ### Amazon Simple Queue Service (SQS)
-* **Ingestion Queue**: Queue that receives what needs to be ingested and is down stream processed. [**Required**]
+* **수집 대기열**: 수집해야 할 항목을 받아 다운스트림 처리하는 대기열 [**필수**]
 
-### Lambda Functions
-* **RSS Ingestor**: Lambda Function responsible for retrieving the latest data from RSS Feed, queueing new posts [**Required**]
-* **Trigger RSS Ingestors Function**: Triggers the RSS Ingestor function for each RSS Feed with an enabled subscription in the Workspace. [**Required**]
-    * *Note:* This is triggered by an EventBridge Rule to execute on a fixed Rate
-* **Crawl Queued RSS Posts Function**: Lambda Function responsible for triggering the Website Crawling Workflow for each RSS Post that requires ingestion [**Required**]
-    * *Note:* This is triggered by an EventBridge Rule to execute on a fixed Rate
-* **Upload Handler Function**: Function responsible for handling file uploads [**Required**]
+### Lambda 함수
+* **RSS 수집기**: RSS 피드에서 최신 데이터를 검색하고 새로운 게시물을 대기열에 추가하는 Lambda 함수 [**필수**]
+* **RSS 수집기 트리거 함수**: 워크스페이스에서 활성화된 구독이 있는 각 RSS 피드에 대해 RSS 수집기 함수를 트리거 [**필수**]
+  * *참고:* 이는 고정된 주기로 실행되도록 EventBridge 규칙에 의해 트리거됩니다
+* **대기열에 있는 RSS 게시물 크롤링 함수**: 수집이 필요한 각 RSS 게시물에 대해 웹사이트 크롤링 워크플로우를 트리거하는 Lambda 함수 [**필수**]
+  * *참고:* 이는 고정된 주기로 실행되도록 EventBridge 규칙에 의해 트리거됩니다
+* **업로드 핸들러 함수**: 파일 업로드를 처리하는 함수 [**필수**]
 
-## Chatbot API
+## 챗봇 API
 
 ### DynamoDB
-* **Session Table**: Houses user chat sessions with chatbot [**Required**]
+* **세션 테이블**: 챗봇과의 사용자 채팅 세션을 보관 [**필수**]
 
 ### Amazon Simple Storage Service (S3)
-* **Logs Bucket**: Houses logs for Chatbot API [**Required**]
-* **Files Bucket**: Houses files uploaded during chat with chatbot [**Required**]
-* **User Feedback Bucket**: Houses data from feedback provided by users chatting with the chatbot and selecting to provide feedback. [**Required**]
-
+* **로그 버킷**: 챗봇 API의 로그를 보관 [**필수**]
+* **파일 버킷**: 챗봇과의 채팅 중 업로드된 파일을 보관 [**필수**]
+* **사용자 피드백 버킷**: 챗봇과 채팅하고 피드백을 제공하기로 선택한 사용자의 피드백 데이터를 보관 [**필수**]
 
 ### Amazon Simple Notification Service (SNS)
-* **Messages Topic**: Topic for managing message bus [**Required**]
+* **메시지 토픽**: 메시지 버스를 관리하기 위한 토픽 [**필수**]
 
 ### Amazon Simple Queue Service (SQS)
-* **Outgoing Messages Queue**: Queue for managing outgoing messages [**Required**]
-* **Outgoing Messages Dead-Letter Queue (DLQ)**: Queue for handling Dead-Letter messages from the Outgoing Messages Queue [**Required**]
+* **발신 메시지 대기열**: 발신 메시지를 관리하기 위한 대기열 [**필수**]
+* **발신 메시지 데드-레터 대기열(DLQ)**: 발신 메시지 대기열의 데드-레터 메시지를 처리하기 위한 대기열 [**필수**]
 
-### AWS Lambda Functions
-* **AppSync GraphQL API Handler**: Function responsible for handling all inbound GraphQL API requests and processing them. [**Required**]
-    * *Note*: The AppSync API handler acts as a single lambda for all API requests. This means that this function has a fairly **broad** permission set attached to interact with database, data stores, AWS Services, etc. 
+### AWS Lambda 함수
+* **AppSync GraphQL API 핸들러**: 모든 인바운드 GraphQL API 요청을 처리하고 처리하는 함수 [**필수**]
+  * *참고*: AppSync API 핸들러는 모든 API 요청에 대한 단일 람다로 작동합니다. 이는 이 함수가 데이터베이스, 데이터 저장소, AWS 서비스 등과 상호 작용하기 위한 꽤 **광범위한** 권한 세트가 첨부되어 있음을 의미합니다.
 
 ### AppSync
-* **GraphQL API**: Primary API for App, containing both Realtime Streaming for Chatbot and Rest API for data. [**Required**]
-    * *Note:* Optionally set GraphQL to be private, within a VPC and not exposed to public internet. 
-    * GraphQL API Resolvers have permissions to call their defined functions/endpoints
+* **GraphQL API**: 챗봇을 위한 실시간 스트리밍과 데이터를 위한 Rest API를 모두 포함하는 앱의 기본 API [**필수**]
+  * *참고:* 선택적으로 GraphQL을 VPC 내에서 비공개로 설정하고 공용 인터넷에 노출되지 않도록 할 수 있습니다.
+  * GraphQL API 리졸버는 정의된 함수/엔드포인트를 호출할 수 있는 권한을 가집니다
 
-## User Interface
+## 사용자 인터페이스
 
 ### Amazon Simple Storage Service (S3)
-* **Upload Logs Bucket**: Bucket that logs from user uploads is stored [**Required**]
-* **Website Bucket**: Bucket that contains the front-end React-based UI [**Required**]
+* **업로드 로그 버킷**: 사용자 업로드의 로그가 저장되는 버킷 [**필수**]
+* **웹사이트 버킷**: 프론트엔드 React 기반 UI가 포함된 버킷 [**필수**]
 
 ### Amazon CloudFront
-* **Front-End Distribution**: Public facing CDN serving the website content from the Website Bucket. [*Optional*, default included]
-    * *Note*:By default, the solution is configured as public facing with a CloudFront Distribution. During pre-deployment configuration, the solution can be deployed inside a VPC as a private site.
-    * "Public" refers to accessibility of the website, not ability to login. A Public site leverages Amazon Cognito as described in the Authentication section.
+* **프론트엔드 배포**: 웹사이트 버킷의 웹사이트 콘텐츠를 제공하는 공개 CDN [*선택사항*, 기본 포함]
+  * *참고*: 기본적으로 솔루션은 CloudFront 배포와 함께 공개적으로 접근 가능하도록 구성됩니다. 배포 전 구성 중에 솔루션을 VPC 내부에 비공개 사이트로 배포할 수 있습니다.
+  * "공개"는 로그인 가능 여부가 아닌 웹사이트의 접근성을 의미합니다. 공개 사이트는 인증 섹션에 설명된 대로 Amazon Cognito를 활용합니다.
 
-### VPC, Load Balancing, & Networking
-* **Private Website Configuration**: The solution can be deployed as a private site, with restricted external access. During pre-deployment configuration, the solution can be deployed within a VPC by deploying an **Application Load Balancer** inside the **VPC**. This additionally routes traffic between services via VPC Endpoints (e.g. S3 access) [*Optional*, alternative to CloudFront deployment]
+### VPC, 로드 밸런싱 및 네트워킹
+* **비공개 웹사이트 구성**: 솔루션은 외부 접근이 제한된 비공개 사이트로 배포될 수 있습니다. 배포 전 구성 중에 **VPC** 내부에 **애플리케이션 로드 밸런서**를 배포하여 솔루션을 VPC 내에 배포할 수 있습니다. 이는 추가적으로 VPC 엔드포인트를 통해 서비스 간 트래픽을 라우팅합니다(예: S3 접근) [*선택사항*, CloudFront 배포의 대안]
 
-
-## ML Models & Endpoints
-*Note:* During the pre-deployment configuration, there is a range of configurations that can be applied to customize model usage to meet specific needs. There is model usage associated with inference and text embedding. 
+## ML 모델 및 엔드포인트
+*참고:* 배포 전 구성 중에 특정 요구사항을 충족하도록 모델 사용을 사용자 지정할 수 있는 다양한 구성이 있습니다. 추론 및 텍스트 임베딩과 관련된 모델 사용이 있습니다.
 
 ### Bedrock
-* **General Model Access**: General access to all bedrock models enabled in the account/region. [*Optional*]
-    * Bedrock access be disabled (not enabled) via the configuration process before deployment. 
-* **Restricted Model Access**: If Bedrock is enabled, an IAM Role ARN can be provided to set custom permissions. This is the alternative to the General Model Access. [*Optional*]
+* **일반 모델 접근**: 계정/리전에서 활성화된 모든 bedrock 모델에 대한 일반 접근 [*선택사항*]
+  * Bedrock 접근은 배포 전 구성 과정에서 비활성화(활성화하지 않음)될 수 있습니다.
+* **제한된 모델 접근**: Bedrock이 활성화된 경우, 사용자 지정 권한을 설정하기 위해 IAM 역할 ARN을 제공할 수 있습니다. 이는 일반 모델 접근의 대안입니다. [*선택사항*]
 
 ### SageMaker
-* **Deployed Models**: Access to the deployment models. This is customizable during the pre-deployment configuration and can vary depending on settings applied. [*Optional*]
-
-
+* **배포된 모델**: 배포된 모델에 대한 접근. 이는 배포 전 구성 중에 사용자 지정할 수 있으며 적용된 설정에 따라 다를 수 있습니다. [*선택사항*]
 
 ---
 
-*This list  does **not** include details around the IAM permissions required for operation of the solution as much of the permissions dynamic based on the pre-deployment configurations.*
+*이 목록은 솔루션 운영에 필요한 IAM 권한에 대한 세부 사항을 포함하지 **않습니다**. 많은 권한이 배포 전 구성에 따라 동적으로 결정되기 때문입니다.*

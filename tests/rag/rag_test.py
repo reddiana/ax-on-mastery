@@ -1,6 +1,10 @@
-import logging
 import os
 import sys
+here = os.path.dirname(__file__)
+sys.path.append(here + "/../../src/lambda/python-sdk/python")
+sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
+sys.path.append(here + "/../../book/notebooks")
+import logging
 from datetime import datetime
 import uuid
 import warnings
@@ -8,11 +12,6 @@ warnings.filterwarnings('ignore')
 
 import dotenv
 dotenv.load_dotenv()
-
-here = os.path.dirname(__file__)
-sys.path.append(here + "/../../src/lambda/python-sdk/python")
-sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
-sys.path.append(here + "/../../book/notebooks")
 
 from genai_core.registry import registry
 from genai_core.workspaces import get_workspace

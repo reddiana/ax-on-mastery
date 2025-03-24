@@ -1,4 +1,4 @@
-# ***AX on General 소개***
+# ***AX on Mastery 소개***
 
 ![삼성SDS의 GenAI 상품 및 서비스 소개](./images/introduction/GenAI-Product-Service-Introduction.png)
 
@@ -18,20 +18,20 @@
 
 셋째, 민첩성과 창의성입니다. 빠르게 변화하는 기술 환경 속에서 새로운 업무 방식을 탐색하고 시도할 수 있는 자세가 필요합니다. 또한 기존 업무 프로세스를 재구조화하고 혁신할 수 있는 창의적인 사고가 요구됩니다.
 
-이러한 생성형 AI 활용 역량 향상을 위해 이번에 ***`AX on General`*** 강좌를 개설하였습니다.
+이러한 생성형 AI 활용 역량 향상을 위해 이번에 ***`AX on Mastery`*** 강좌를 개설하였습니다.
 
 ---
 
 ## 목차
 
-* [AX on General 소개](README.md)
+* [AX on Mastery 소개](README.md)
 * [RAG 검색 최적화](D4-Rag-Optimization/00-RAG-Optimization-README.md)
   * [생성형 검색 개요 - 키워드 검색](D4-Rag-Optimization/01-Generative-Search-Keywoard-Search.md)
   * [키워드 검색 구현 실습](D4-Rag-Optimization/02-Keyword-Search-Implementation.md)
 
 ---
 
-## **AX on General 소개 및 인사말**
+## **AX on Mastery 소개 및 인사말**
 
 Blah blah blah ~~~
 

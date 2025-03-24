@@ -24,7 +24,6 @@ logger.setLevel(logging.INFO)
 """
 
 embeddings_models = [
-    "intfloat/multilingual-e5-large",
     "sentence-transformers/all-MiniLM-L6-v2",
 ]
 
@@ -141,17 +140,31 @@ def predict_fn(input_object, config, context=None):
             features = current_tokenizer(
                 data, padding=True, truncation=True, return_tensors="pt"
             )
-
             features = features.to(device)
 
-            scores = current_model(**features).logits.cpu().numpy()
-            ret_value = list(
-                map(
-                    lambda val: val[-1] if isinstance(val, list) else val,
-                    scores.tolist(),
+            # (2025-03-22) KSH 수정 전: Raw Score (마이너스 값 포함)를 Softmax 정규
+            # scores = current_model(**features).logits.cpu().numpy()
+            # ret_value = list(
+            #     map(
+            #         lambda val: val[-1] if isinstance(val, list) else val,
+            #         scores.tolist(),
+            #     )
+            # )
+
+            # (2025-03-22) KSH 수정 후: Raw Score (마이너스 값 포함)를 Softmax 정규
+            logits = current_model(**features).logits.cpu().numpy()
+
+            # Dongjin-kr/ko-reranker 모델이면 softmax로 정규화
+            if current_model_id == "ko-reranker":
+                scores = F.softmax(torch.tensor(logits), dim=0).numpy()
+                ret_value = scores[:, -1].tolist()  # 마지막 차원을 score로 사용
+            else:
+                # 일반적인 경우
+                ret_value = list(
+                    map(
+                        lambda val: val[-1] if isinstance(val, list) else val,
+                        logits.tolist(),
+                    )
                 )
-            )
-
             return ret_value
-
     return []

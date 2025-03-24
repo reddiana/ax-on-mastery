@@ -96,12 +96,19 @@ def handle_run(record):
     videos = data.get("videos", [])
     system_prompts = record.get("systemPrompts", {})
     advanced_rag = False
+    application_id = data.get("applicationId", None)
+    application_name = data.get("applicationName", None)
     if workspace_id:
         workspace = get_workspace(workspace_id)
         if workspace:
             advanced_rag = workspace.get("advanced_rag", False)
     if not session_id:
         session_id = str(uuid.uuid4())
+
+    if application_id:
+        logger.info(f"Application ID: {application_id}")
+    if application_name:
+        logger.info(f"Application Name: {application_name}")
 
     adapter = registry.get_adapter(f"{provider}.{model_id}")
 
