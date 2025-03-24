@@ -235,7 +235,7 @@ def summarize_data(state: AgentState) -> AgentState:
             )
             state["messages"].append(SystemMessage(content=response.content))
         else:
-            state["messages"].append(SystemMessage(content="재무 데이터가 없습니다."))
+            state["messages"].append(SystemMessage(content="해당 질의에 대한 재무 데이터가 없습니다."))
     except Exception as e:
         state["messages"].append(SystemMessage(content=f"데이터 요약 중 오류가 발생했습니다: {str(e)}"))
 

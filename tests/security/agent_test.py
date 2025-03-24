@@ -107,7 +107,7 @@ def handle_run(detail):
             model_kwargs=data.get("modelKwargs", {})
         )
         response = custom_app_adapter_runner.run(prompt)
-        logger.debug(f"Custom application adapter response: {response}")
+        logger.info(f"Custom application adapter response: {response}")
         print(response)
 
 def perform_agent(query, workspace_id):
@@ -150,4 +150,5 @@ def perform_agent(query, workspace_id):
 
 if __name__ == '__main__':
     # 에이전트 테스트
-    perform_agent("우리은행의 2024년 재무 정보를 조회해 주세요.", None)
+    perform_agent("안녕하세요.", None)
+    # perform_agent("우리은행의 2024년 재무 정보를 조회해 주세요.", None)

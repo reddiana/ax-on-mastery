@@ -19,7 +19,8 @@ class AdapterRegistry:
             if regex.match(application_name):
                 return adapter
         # If no match is found, returns None
-        raise ValueError(
-            f"Adapter for custom application {application_name} not found in registry. "
-            + f"Available custom application adapters: {self.registry}"
-        )
+        # raise ValueError(
+        #     f"Adapter for custom application {application_name} not found in registry. "
+        #     + f"Available custom application adapters: {self.registry}"
+        # )
+        return None

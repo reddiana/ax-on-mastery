@@ -10,6 +10,9 @@ import requests
 from langchain_aws import ChatBedrock
 from langchain_core.messages import HumanMessage, SystemMessage
 
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
 SYSTEM_INSTRUCTION = """You are an interactive financial information agent that retrieves corporate financial data based on the company name provided in the query.
 
 Important Rules:
@@ -147,12 +150,12 @@ def process_user_input(state: AgentState) -> AgentState:
 
         print(f"사용자의 입력을 분석하고 회사 정보를 조회하고 있습니다: {last_message}")
         response = llm.invoke(input=messages)
+        logger.info(response.content)
         extracted = json.loads(response.content)
         corp_code = get_corp_code(extracted["company"])
         bsns_year = extracted["year"]
         state["corp_code"] = corp_code
         state["bsns_year"] = bsns_year
-
     except Exception as e:
         state["messages"].append(SystemMessage(content=f"처리 중 오류가 발생했습니다: {str(e)}"))
 
@@ -193,7 +196,7 @@ def summarize_data(state: AgentState) -> AgentState:
             )
             state["messages"].append(SystemMessage(content=response.content))
         else:
-            state["messages"].append(SystemMessage(content="재무 데이터가 없습니다."))
+            state["messages"].append(SystemMessage(content="해당 질의에 대한 재무 데이터가 없습니다."))
     except Exception as e:
         state["messages"].append(SystemMessage(content=f"데이터 요약 중 오류가 발생했습니다: {str(e)}"))
 

@@ -162,24 +162,37 @@ def handle_run(record):
         )
     else:
         logger.info(f"Custom app adapter called for: {application_name}")
-        custom_app_adapter_runner = custom_app_adapter(
-            user_id=user_id,
-            user_groups=user_groups,
-            disable_streaming=False,
-            model_kwargs=data.get("modelKwargs", {})
-        )
-        response = custom_app_adapter_runner.run(prompt)
-        logger.debug(f"Custom application adapter response: {response}")
-        send_to_client(
-            {
-                "type": "text",
-                "action": ChatbotAction.FINAL_RESPONSE.value,
-                "timestamp": str(int(round(datetime.now().timestamp()))),
-                "userId": user_id,
-                "userGroups": user_groups,
-                "data": response,
-            }
-        )
+        try:
+            custom_app_adapter_runner = custom_app_adapter(
+                user_id=user_id,
+                user_groups=user_groups,
+                disable_streaming=False,
+                model_kwargs=data.get("modelKwargs", {})
+            )
+            response = custom_app_adapter_runner.run(prompt)
+            logger.info(f"Custom application adapter response: {response}")
+            send_to_client(
+                {
+                    "type": "text",
+                    "action": ChatbotAction.FINAL_RESPONSE.value,
+                    "timestamp": str(int(round(datetime.now().timestamp()))),
+                    "userId": user_id,
+                    "userGroups": user_groups,
+                    "data": response,
+                }
+            )
+        except Exception as e:
+            logger.error("Custom app adapter failed", error=str(e))
+            send_to_client(
+                {
+                    "type": "text",
+                    "action": ChatbotAction.FINAL_RESPONSE.value,
+                    "timestamp": str(int(round(datetime.now().timestamp()))),
+                    "userId": user_id,
+                    "userGroups": user_groups,
+                    "data": str(e),
+                }
+            )
 
 
 @tracer.capture_method
