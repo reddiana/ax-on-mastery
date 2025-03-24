@@ -148,7 +148,7 @@ def handle_run(record):
             advanced_rag=advanced_rag,
         )
 
-        logger.debug(f"Model adapter response: {response}")
+        logger.info(f"Model adapter response: {response}")
 
         send_to_client(
             {
