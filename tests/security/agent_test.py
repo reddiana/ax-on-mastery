@@ -18,7 +18,7 @@ from custom_app_core.registry import registry as custom_app_adapter_registry
 from genai_core.workspaces import get_workspace
 from aws_lambda_powertools import Logger
 import adapters  # (중요) noqa: F401 Needed to register the adapters
-import custom_app_adapters
+import custom_app_adapters  # (중요) noqa: F401 Needed to register the custom app adapters
 
 logger = Logger()
 logging.getLogger("langchain_core.callbacks.manager").setLevel(logging.ERROR)
@@ -66,11 +66,11 @@ def handle_run(detail):
     if application_name:
         logger.info(f"Application Name: {application_name}")
 
-    customer_app_adapter = None
+    custom_app_adapter = None
     if application_id and application_name:
-        customer_app_adapter = custom_app_adapter_registry.get_adapter(f"application.{application_name}")
+        custom_app_adapter = custom_app_adapter_registry.get_adapter(f"application.{application_name}")
 
-    if not customer_app_adapter:
+    if not custom_app_adapter:
         adapter = registry.get_adapter(f"{provider}.{model_id}")
 
         adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
@@ -100,13 +100,13 @@ def handle_run(detail):
         return response
     else:
         logger.info(f"Custom app adapter called for: {application_name}")
-        customer_app_adapter_runner = customer_app_adapter(
+        custom_app_adapter_runner = custom_app_adapter(
             user_id=user_id,
             user_groups=user_groups,
             disable_streaming=False,
             model_kwargs=data.get("modelKwargs", {})
         )
-        response = customer_app_adapter_runner.run(prompt)
+        response = custom_app_adapter_runner.run(prompt)
         logger.debug(f"Custom application adapter response: {response}")
         print(response)
 

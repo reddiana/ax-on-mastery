@@ -12,6 +12,7 @@ from aws_lambda_powertools.utilities.data_classes.sqs_event import SQSRecord
 from aws_lambda_powertools.utilities.typing import LambdaContext
 
 import adapters  # noqa: F401 Needed to register the adapters
+import custom_app_adapters  # noqa: F401 Needed to register the custom app adapters
 from genai_core.utils.websocket import send_to_client
 from genai_core.types import ChatbotAction
 from genai_core.workspaces import get_workspace
@@ -117,11 +118,11 @@ def handle_run(record):
     # - Open DART REST API 호출 및 재무 정보 요약
     # - 멀티 에이전트
     # - Graph RAG 모델 호출
-    customer_app_adapter = None
+    custom_app_adapter = None
     if application_id and application_name:
-        customer_app_adapter = custom_app_adapter_registry.get_adapter(f"application.{application_name}")
+        custom_app_adapter = custom_app_adapter_registry.get_adapter(f"application.{application_name}")
 
-    if not customer_app_adapter:
+    if not custom_app_adapter:
         adapter = registry.get_adapter(f"{provider}.{model_id}")
 
         adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
@@ -161,13 +162,13 @@ def handle_run(record):
         )
     else:
         logger.info(f"Custom app adapter called for: {application_name}")
-        customer_app_adapter_runner = customer_app_adapter(
+        custom_app_adapter_runner = custom_app_adapter(
             user_id=user_id,
             user_groups=user_groups,
             disable_streaming=False,
             model_kwargs=data.get("modelKwargs", {})
         )
-        response = customer_app_adapter_runner.run(prompt)
+        response = custom_app_adapter_runner.run(prompt)
         logger.debug(f"Custom application adapter response: {response}")
         send_to_client(
             {
