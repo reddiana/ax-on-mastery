@@ -227,6 +227,16 @@ def handle_run(record):
                     },
                 }
             )
+            send_to_client(
+                {
+                    "type": "text",
+                    "action": ChatbotAction.FINAL_RESPONSE.value,
+                    "timestamp": str(int(round(datetime.now().timestamp()))),
+                    "userId": user_id,
+                    "userGroups": user_groups,
+                    "data": "",
+                }
+            )
 
 
 @tracer.capture_method
