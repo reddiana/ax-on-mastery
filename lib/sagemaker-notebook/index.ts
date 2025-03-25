@@ -14,22 +14,22 @@ export class SageMakerNotebook extends Construct {
     super(scope, id);
 
     // SageMaker 실행 역할 생성
-    const sagemakerRole = new iam.Role(this, 'SageMakerExecutionRole', {
-      assumedBy: new iam.ServicePrincipal('sagemaker.amazonaws.com'),
+    const sagemakerRole = new iam.Role(this, "SageMakerExecutionRole", {
+      assumedBy: new iam.ServicePrincipal("sagemaker.amazonaws.com"),
       managedPolicies: [
-        iam.ManagedPolicy.fromAwsManagedPolicyName('AmazonSageMakerFullAccess'),
-        iam.ManagedPolicy.fromAwsManagedPolicyName('AmazonS3FullAccess')
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonSageMakerFullAccess"),
+        iam.ManagedPolicy.fromAwsManagedPolicyName("AmazonS3FullAccess"),
       ]
     });
 
     // SageMaker Notebook Instance 생성
-    new sagemaker.CfnNotebookInstance(this, 'MyNotebookInstance', {
-      instanceType: props?.instanceType || 'ml.g5.4xlarge',
+    new sagemaker.CfnNotebookInstance(this, "MyNotebookInstance", {
+      instanceType: props?.instanceType || "ml.g5.4xlarge",
       roleArn: sagemakerRole.roleArn,
       notebookInstanceName: props?.notebookInstanceName || 'fine-tuning-notebook-instance',
       volumeSizeInGb: props?.volumeSizeInGb || 200,
-      directInternetAccess: 'Enabled',
-      rootAccess: 'Enabled',
+      directInternetAccess: "Enabled",
+      rootAccess: "Enabled",
     });
 
     NagSuppressions.addResourceSuppressions(sagemakerRole, [

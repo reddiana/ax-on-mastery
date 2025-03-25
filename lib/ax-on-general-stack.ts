@@ -609,10 +609,8 @@ export class AxOnGeneralStack extends cdk.Stack {
       }
     }
 
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      [`/${this.stackName}/SageMakerNotebook/MyNotebookInstance`],
-      [
+    if (props.config.sagemakerNotebook?.enabled) {
+      NagSuppressions.addStackSuppressions(this, [
         {
           id: "AwsSolutions-SM1",
           reason: "No need to use VPC",
@@ -625,8 +623,8 @@ export class AxOnGeneralStack extends cdk.Stack {
           id: "AwsSolutions-SM3",
           reason: "Have to have direct internet.",
         },
-      ]
-    );
+      ]);
+    }
 
     // Implicitly created resources with changing paths
     NagSuppressions.addStackSuppressions(this, [
