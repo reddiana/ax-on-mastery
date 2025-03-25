@@ -6,8 +6,8 @@
     "enabled": true,
     "region": "us-west-2",
     "guardrails": {
-      "enabled": true,
-      "identifier": "he2hnxga8eqd",
+      "enabled": false,
+      "identifier": "odgrm8hyut1q",
       "version": "DRAFT"
     }
   },
