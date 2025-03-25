@@ -107,7 +107,7 @@ export class RealtimeResolvers extends Construct {
       "OutgoingMessageHandlerVersion",
       {
         lambda: outgoingMessageHandler,
-        removalPolicy: cdk.RemovalPolicy.RETAIN,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
       }
     );
 
