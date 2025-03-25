@@ -130,17 +130,27 @@ export class ApiResolvers extends Construct {
           RSS_FEED_INGESTOR_FUNCTION:
             props.ragEngines?.dataImport.rssIngestorFunction?.functionArn ?? "",
           COGNITO_USER_POOL_ID: props.userPool.userPoolId,
+          VERSION_ID: Date.now().toString(),
         },
       }
     );
     this.appSyncLambdaResolver = appSyncLambdaResolver;
 
+    const graphQLAPIHandlerVersion = new lambda.Version(
+      this,
+      `GraphQLAPIHandlerVersion-${Date.now()}`,
+      {
+        lambda: appSyncLambdaResolver,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      }
+    );
     const appSyncLambdaAlias = new lambda.Alias(
       this,
       "AppSyncLambdaResolverAlias",
       {
         aliasName: "Prod",
-        version: appSyncLambdaResolver.currentVersion,
+        // version: appSyncLambdaResolver.currentVersion,
+        version: graphQLAPIHandlerVersion,
         provisionedConcurrentExecutions: 5,
       }
     );
