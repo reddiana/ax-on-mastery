@@ -118,125 +118,170 @@ def handle_run(record):
     # - Open DART REST API 호출 및 재무 정보 요약
     # - 멀티 에이전트
     # - Graph RAG 모델 호출
-    custom_app_adapter = None
-    if application_id and application_name:
-        custom_app_adapter = custom_app_adapter_registry.get_adapter(f"application.{application_name}")
+    # custom_app_adapter = None
+    # if application_id and application_name:
+    #     custom_app_adapter = custom_app_adapter_registry.get_adapter(f"application.{application_name}")
+    #
+    # if not custom_app_adapter:
+    #     adapter = registry.get_adapter(f"{provider}.{model_id}")
+    #
+    #     adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
+    #         user_id, session_id, *args, **kwargs
+    #     )
+    #
+    #     model = adapter(
+    #         model_id=model_id,
+    #         mode=mode,
+    #         session_id=session_id,
+    #         user_id=user_id,
+    #         model_kwargs=data.get("modelKwargs", {}),
+    #     )
+    #
+    #     response = model.run(
+    #         prompt=prompt,
+    #         workspace_id=workspace_id,
+    #         user_groups=user_groups,
+    #         images=images,
+    #         documents=documents,
+    #         videos=videos,
+    #         system_prompts=system_prompts,
+    #         advanced_rag=advanced_rag,
+    #     )
+    #
+    #     logger.info(f"Model adapter response: {response}")
+    #
+    #     send_to_client(
+    #         {
+    #             "type": "text",
+    #             "action": ChatbotAction.FINAL_RESPONSE.value,
+    #             "timestamp": str(int(round(datetime.now().timestamp()))),
+    #             "userId": user_id,
+    #             "userGroups": user_groups,
+    #             "data": response,
+    #         }
+    #     )
+    # else:
+    #     logger.info(f"Custom app adapter called for: {application_name}")
+    #     try:
+    #         custom_app_adapter_runner = custom_app_adapter(
+    #             user_id=user_id,
+    #             user_groups=user_groups,
+    #             disable_streaming=False,
+    #             model_kwargs=data.get("modelKwargs", {})
+    #         )
+    #         response = custom_app_adapter_runner.run(prompt)
+    #         logger.info(f"Custom application adapter response: {response}")
+    #
+    #         send_to_client(
+    #             {
+    #                 "type": "text",
+    #                 "action": ChatbotAction.LLM_NEW_TOKEN.value,
+    #                 "userId": user_id,
+    #                 "timestamp": str(int(round(datetime.now().timestamp()))),
+    #                 "data": {
+    #                     "sessionId": session_id,
+    #                     "token": {
+    #                         # "runId": run_id,
+    #                         "sequenceNumber": sequence_number,
+    #                         "value": response,
+    #                     },
+    #                 },
+    #             }
+    #         )
+    #
+    #         send_to_client(
+    #             {
+    #                 "type": "text",
+    #                 "action": ChatbotAction.FINAL_RESPONSE.value,
+    #                 "timestamp": str(int(round(datetime.now().timestamp()))),
+    #                 "userId": user_id,
+    #                 "userGroups": user_groups,
+    #                 "data": "",
+    #             }
+    #         )
+    #     except Exception as e:
+    #         logger.error("Custom app adapter failed", error=str(e))
+    #         # send_to_client(
+    #         #     {
+    #         #         "type": "text",
+    #         #         "action": ChatbotAction.FINAL_RESPONSE.value,
+    #         #         "timestamp": str(int(round(datetime.now().timestamp()))),
+    #         #         "userId": user_id,
+    #         #         "userGroups": user_groups,
+    #         #         "data": str(e),
+    #         #     }
+    #         # )
+    #         send_to_client(
+    #             {
+    #                 "type": "text",
+    #                 "action": ChatbotAction.LLM_NEW_TOKEN.value,
+    #                 "userId": user_id,
+    #                 "timestamp": str(int(round(datetime.now().timestamp()))),
+    #                 "data": {
+    #                     "sessionId": session_id,
+    #                     "token": {
+    #                         # "runId": run_id,
+    #                         "sequenceNumber": sequence_number,
+    #                         "value": str(e),
+    #                     },
+    #                 },
+    #             }
+    #         )
+    #         send_to_client(
+    #             {
+    #                 "type": "text",
+    #                 "action": ChatbotAction.FINAL_RESPONSE.value,
+    #                 "timestamp": str(int(round(datetime.now().timestamp()))),
+    #                 "userId": user_id,
+    #                 "userGroups": user_groups,
+    #                 "data": "",
+    #             }
+    #         )
 
-    if not custom_app_adapter:
+    adapter = None
+    if application_id and application_name:
+        try:
+            adapter = registry.get_adapter(f"application.{application_name}")
+        except Exception as e:
+            logger.info(f"Application adapter for {application_name} not found and fallback to model adapter: {str(e)}")
+
+    if not adapter:
         adapter = registry.get_adapter(f"{provider}.{model_id}")
 
-        adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
-            user_id, session_id, *args, **kwargs
-        )
+    adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
+        user_id, session_id, *args, **kwargs
+    )
 
-        model = adapter(
-            model_id=model_id,
-            mode=mode,
-            session_id=session_id,
-            user_id=user_id,
-            model_kwargs=data.get("modelKwargs", {}),
-        )
+    model = adapter(
+        model_id=model_id,
+        mode=mode,
+        session_id=session_id,
+        user_id=user_id,
+        model_kwargs=data.get("modelKwargs", {}),
+    )
 
-        response = model.run(
-            prompt=prompt,
-            workspace_id=workspace_id,
-            user_groups=user_groups,
-            images=images,
-            documents=documents,
-            videos=videos,
-            system_prompts=system_prompts,
-            advanced_rag=advanced_rag,
-        )
+    response = model.run(
+        prompt=prompt,
+        workspace_id=workspace_id,
+        user_groups=user_groups,
+        images=images,
+        documents=documents,
+        videos=videos,
+        system_prompts=system_prompts,
+        advanced_rag=advanced_rag,
+    )
 
-        logger.info(f"Model adapter response: {response}")
-
-        send_to_client(
-            {
-                "type": "text",
-                "action": ChatbotAction.FINAL_RESPONSE.value,
-                "timestamp": str(int(round(datetime.now().timestamp()))),
-                "userId": user_id,
-                "userGroups": user_groups,
-                "data": response,
-            }
-        )
-    else:
-        logger.info(f"Custom app adapter called for: {application_name}")
-        try:
-            custom_app_adapter_runner = custom_app_adapter(
-                user_id=user_id,
-                user_groups=user_groups,
-                disable_streaming=False,
-                model_kwargs=data.get("modelKwargs", {})
-            )
-            response = custom_app_adapter_runner.run(prompt)
-            logger.info(f"Custom application adapter response: {response}")
-
-            send_to_client(
-                {
-                    "type": "text",
-                    "action": ChatbotAction.LLM_NEW_TOKEN.value,
-                    "userId": user_id,
-                    "timestamp": str(int(round(datetime.now().timestamp()))),
-                    "data": {
-                        "sessionId": session_id,
-                        "token": {
-                            # "runId": run_id,
-                            "sequenceNumber": sequence_number,
-                            "value": response,
-                        },
-                    },
-                }
-            )
-
-            send_to_client(
-                {
-                    "type": "text",
-                    "action": ChatbotAction.FINAL_RESPONSE.value,
-                    "timestamp": str(int(round(datetime.now().timestamp()))),
-                    "userId": user_id,
-                    "userGroups": user_groups,
-                    "data": "",
-                }
-            )
-        except Exception as e:
-            logger.error("Custom app adapter failed", error=str(e))
-            # send_to_client(
-            #     {
-            #         "type": "text",
-            #         "action": ChatbotAction.FINAL_RESPONSE.value,
-            #         "timestamp": str(int(round(datetime.now().timestamp()))),
-            #         "userId": user_id,
-            #         "userGroups": user_groups,
-            #         "data": str(e),
-            #     }
-            # )
-            send_to_client(
-                {
-                    "type": "text",
-                    "action": ChatbotAction.LLM_NEW_TOKEN.value,
-                    "userId": user_id,
-                    "timestamp": str(int(round(datetime.now().timestamp()))),
-                    "data": {
-                        "sessionId": session_id,
-                        "token": {
-                            # "runId": run_id,
-                            "sequenceNumber": sequence_number,
-                            "value": str(e),
-                        },
-                    },
-                }
-            )
-            send_to_client(
-                {
-                    "type": "text",
-                    "action": ChatbotAction.FINAL_RESPONSE.value,
-                    "timestamp": str(int(round(datetime.now().timestamp()))),
-                    "userId": user_id,
-                    "userGroups": user_groups,
-                    "data": "",
-                }
-            )
+    logger.info(f"Model adapter response: {response}")
+    send_to_client(
+        {
+            "type": "text",
+            "action": ChatbotAction.FINAL_RESPONSE.value,
+            "timestamp": str(int(round(datetime.now().timestamp()))),
+            "userId": user_id,
+            "userGroups": user_groups,
+            "data": response,
+        }
+    )
 
 
 @tracer.capture_method
