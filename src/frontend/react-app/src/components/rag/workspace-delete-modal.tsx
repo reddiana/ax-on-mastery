@@ -6,6 +6,7 @@ import {
   Alert,
 } from "@cloudscape-design/components";
 import { Workspace } from "../../API";
+// import { useTranslation } from "react-i18next";
 
 export interface WorkspaceDeleteModalProps {
   visible: boolean;
@@ -15,6 +16,7 @@ export interface WorkspaceDeleteModalProps {
 }
 
 export default function WorkspaceDeleteModal(props: WorkspaceDeleteModalProps) {
+  // const { t } = useTranslation();
   return (
     <Modal
       visible={props.visible}

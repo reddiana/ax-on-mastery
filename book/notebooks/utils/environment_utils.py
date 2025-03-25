@@ -45,67 +45,6 @@ class AWSAuthManager:
             print("AWS authentication re-check failed: ", str(e))
             return False
 
-# class AWSEnvironmentEnsurer:
-#     def __init__(self):
-#         self.config_parameter_name = None
-#         self.workspaces_table_name = None
-#         self.documents_table_name = None
-#         self.sessions_table_name = None
-#         self.api_keys_secrets_arn = None
-#         self.sagemaker_rag_models_endpoint = None
-#
-#     def ensure_aws_environment(self, reset=False):
-#         try:
-#             if not reset and self.config_parameter_name in os.environ:
-#                 print(f"Using existing configuration parameter name in AWS parameter store: {self.config_parameter_name}")
-#                 self.config_parameter_name = os.environ[self.config_parameter_name]
-#             else:
-#                 self.config_parameter_name = input("Configuration parameter name in AWS parameter store: ")
-#                 os.environ["CONFIG_PARAMETER_NAME"] = self.config_parameter_name
-#                 print("CONFIG_PARAMETER_NAME set successfully: ", self.config_parameter_name)
-#
-#             if not reset and self.workspaces_table_name in os.environ:
-#                 print(f"Using existing workspaces table name: {self.workspaces_table_name}")
-#                 self.workspaces_table_name = os.environ[self.workspaces_table_name]
-#             else:
-#                 self.workspaces_table_name = input("Workspaces table name: ")
-#                 os.environ["WORKSPACES_TABLE_NAME"] = self.workspaces_table_name
-#                 print("WORKSPACES_TABLE_NAME set successfully: ", self.workspaces_table_name)
-#
-#             if not reset and self.documents_table_name in os.environ:
-#                 print(f"Using existing documents table name: {self.documents_table_name}")
-#                 self.documents_table_name = os.environ[self.documents_table_name]
-#             else:
-#                 self.documents_table_name = input("Documents table name: ")
-#                 os.environ["DOCUMENTS_TABLE_NAME"] = self.documents_table_name
-#                 print("DOCUMENTS_TABLE_NAME set successfully: ", self.documents_table_name)
-#
-#             if not reset and self.sessions_table_name in os.environ:
-#                 print(f"Using existing sessions table name: {self.sessions_table_name}")
-#                 self.sessions_table_name = os.environ[self.sessions_table_name]
-#             else:
-#                 self.sessions_table_name = input("Sessions table name: ")
-#                 os.environ["SESSIONS_TABLE_NAME"] = self.sessions_table_name
-#                 print("SESSIONS_TABLE_NAME set successfully: ", self.sessions_table_name)
-#
-#             if not reset and self.api_keys_secrets_arn in os.environ:
-#                 print(f"Using existing API keys secrets ARN: {self.api_keys_secrets_arn}")
-#                 self.api_keys_secrets_arn = os.environ[self.api_keys_secrets_arn]
-#             else:
-#                 self.api_keys_secrets_arn = input("API keys secrets ARN: ")
-#                 os.environ["API_KEYS_SECRETS_ARN"] = self.api_keys_secrets_arn
-#                 print("API_KEYS_SECRETS_ARN set successfully: ", self.api_keys_secrets_arn)
-#
-#             if not reset and self.sagemaker_rag_models_endpoint in os.environ:
-#                 print(f"Using existing SageMaker RAG models endpoint: {self.sagemaker_rag_models_endpoint}")
-#                 self.sagemaker_rag_models_endpoint = os.environ[self.sagemaker_rag_models_endpoint]
-#             else:
-#                 self.sagemaker_rag_models_endpoint = input("SageMaker RAG models endpoint: ")
-#                 os.environ["SAGEMAKER_RAG_MODELS_ENDPOINT"] = self.sagemaker_rag_models_endpoint
-#                 print("SAGEMAKER_RAG_MODELS_ENDPOINT set successfully: ", self.sagemaker_rag_models_endpoint)
-#         except Exception as e:
-#             print("AWS environment setting failed: ", str(e))
-
 class AWSEnvironmentEnsurer:
     # 환경 변수 매핑 정의
     ENV_MAPPINGS = {
