@@ -97,20 +97,20 @@ export class RealtimeResolvers extends Construct {
           ...props.shared.defaultEnvironmentVariables,
           GRAPHQL_ENDPOINT: props.api.graphqlUrl,
           COGNITO_USER_POOL_ID: props.userPool.userPoolId,
-          DEPLOYMENT_TIME: Date.now().toString(),
+          VERSION_ID: Date.now().toString(),
         },
         vpc: props.shared.vpc,
       }
     );
 
-    // const outgoingMessageHandlerVersion = new lambda.Version(
-    //   this,
-    //   "OutgoingMessageHandlerVersion",
-    //   {
-    //     lambda: outgoingMessageHandler,
-    //     removalPolicy: cdk.RemovalPolicy.DESTROY,
-    //   }
-    // );
+    const outgoingMessageHandlerVersion = new lambda.Version(
+      this,
+      `OutgoingMessageHandlerVersion-${Date.now()}`,
+      {
+        lambda: outgoingMessageHandler,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      }
+    );
     // const outgoingMessageHandlerVersion = outgoingMessageHandler.add('$LATEST');
 
     const outgoingMessageHandlerAlias = new Alias(
@@ -118,7 +118,8 @@ export class RealtimeResolvers extends Construct {
       "OutgoingMessageHandlerAlias",
       {
         aliasName: "Prod",
-        version: outgoingMessageHandler.currentVersion,
+        // version: outgoingMessageHandler.currentVersion,
+        version: outgoingMessageHandlerVersion,
         provisionedConcurrentExecutions: 5,
       }
     );
