@@ -9,6 +9,7 @@ import {
   Tracing,
   Runtime,
 } from "aws-cdk-lib/aws-lambda";
+import * as lambda from "aws-cdk-lib/aws-lambda";
 import { SqsEventSource } from "aws-cdk-lib/aws-lambda-event-sources";
 import { Construct } from "constructs";
 import { Shared } from "../shared";
@@ -19,6 +20,7 @@ import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import * as path from "path";
 import { IKey } from "aws-cdk-lib/aws-kms";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+
 
 interface RealtimeResolversProps {
   readonly queue: IQueue;
@@ -99,12 +101,22 @@ export class RealtimeResolvers extends Construct {
         vpc: props.shared.vpc,
       }
     );
+
+    const outgoingMessageHandlerVersion = new lambda.Version(
+      this,
+      "OutgoingMessageHandlerVersion",
+      {
+        lambda: outgoingMessageHandler,
+        removalPolicy: cdk.RemovalPolicy.RETAIN,
+      }
+    );
+
     const outgoingMessageHandlerAlias = new Alias(
       this,
       "OutgoingMessageHandlerAlias",
       {
         aliasName: "Prod",
-        version: outgoingMessageHandler.currentVersion,
+        version: outgoingMessageHandlerVersion,
         provisionedConcurrentExecutions: 5,
       }
     );

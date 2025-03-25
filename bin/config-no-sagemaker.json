@@ -78,5 +78,10 @@
     ],
     "crossEncoderModels": [
     ]
+  },
+  "sagemakerNotebook": {
+    "enabled": false,
+    "instanceType": "ml.g5.2xlarge",
+    "volumeSize": 50
   }
 }
