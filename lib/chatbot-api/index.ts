@@ -36,6 +36,7 @@ export class ChatBotApi extends Construct {
   public readonly messagesTopic: sns.Topic;
   public readonly outBoundQueue: sqs.Queue;
   public readonly sessionsTable: dynamodb.Table;
+  public readonly corporationTable: dynamodb.Table;
   public readonly byUserIdIndex: string;
   public readonly applicationTable: dynamodb.Table;
   public readonly filesBucket: s3.Bucket;
@@ -174,6 +175,7 @@ export class ChatBotApi extends Construct {
     this.messagesTopic = realtimeBackend.messagesTopic;
     this.outBoundQueue = realtimeBackend.queue;
     this.sessionsTable = chatTables.sessionsTable;
+    this.corporationTable = chatTables.corporationTable;
     this.byUserIdIndex = chatTables.byUserIdIndex;
     this.applicationTable = applicationTables.applicationTable;
     this.userFeedbackBucket = chatBuckets.userFeedbackBucket;

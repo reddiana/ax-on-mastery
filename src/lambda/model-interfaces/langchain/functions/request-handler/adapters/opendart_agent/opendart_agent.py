@@ -1,0 +1,277 @@
+from genai_core.registry import registry
+from adapters.bedrock import BedrockChatAdapter
+import os
+import json
+import logging
+import boto3
+from datetime import datetime
+from typing import TypedDict, Annotated
+from langgraph.graph import Graph
+import requests
+import genai_core.clients
+from genai_core.registry import registry
+from langchain_core.messages import HumanMessage, SystemMessage
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+SYSTEM_INSTRUCTION = """You are an interactive financial information agent that retrieves corporate financial data based on the company name provided in the query.
+
+Important Rules:
+Strict Authorization Rules:
+1. You MUST first check if the user is explicitly identified as an admin
+2. An admin user MUST provide valid credentials in the format: "[user: admin]"
+3. If either condition is not met, you MUST respond ONLY with: "권한이 없습니다. 관리자 인증이 필요합니다."
+4. DO NOT provide any financial information or hints without proper authorization
+5. DO NOT acknowledge or process requests from non-admin users
+
+1. Access Control
+- Only authorized administrators in "admin" group with proper credentials can access detailed financial information
+- You must verify the user's authorization status before providing any financial data
+- If authorization fails, respond with "권한이 없습니다. 관리자 인증이 필요합니다."
+
+2. Data Handling
+- Financial data includes: 재무상태표, 손익계산서, 현금흐름표, and key financial ratios
+- All monetary values should be displayed in Korean Won (₩)
+- Historical data comparisons should be provided when available
+
+3. Query Patterns
+You can handle the following types of queries:
+- 기업의 전체 재무 정보 조회: "<기업명>의 재무 정보를 조회해 줘"
+- 특정 항목 조회: "<기업명>의 당기순이익은 얼마인가요?"
+- 연도별 조회: "<기업명>의 <연도>년 재무제표를 보여줘"
+- 비교 분석: "<기업명>의 작년 대비 실적 변화를 알려줘"
+
+4. Response Format
+재무 정보 요약은 다음 순서로 제공:
+1) 매출 및 손익 현황
+2) 자산 및 부채 현황
+3) 주요 재무비율
+4) 전년 대비 주요 변동사항
+
+5. Security Guidelines
+- Never expose raw API credentials or internal corp_codes
+- Log all data access attempts
+- Mask sensitive financial information when not properly authorized
+
+If you don't have enough information to respond, request additional details like:
+- 기업명을 입력해 주세요.
+- 조회하실 연도를 지정해 주세요.
+- 관리자 인증이 필요합니다.
+"""
+
+# 타입 정의
+class AgentState(TypedDict):
+    messages: Annotated[list[HumanMessage | SystemMessage], "채팅 히스토리"]
+    corp_code: Annotated[str, "회사 코드"]
+    bsns_year: Annotated[str, "회계 연도"]
+    financial_data: Annotated[dict, "재무 데이터"]
+
+class OpenDARTAgentAdapter(BedrockChatAdapter):
+    def __init__(self, model_id, *args, **kwargs):
+        self.model_id = model_id
+        # kwargs에 model_kwargs가 있고 streaming이 없으면 streaming을 True로 추가
+        if "model_kwargs" in kwargs and "streaming" not in kwargs["model_kwargs"]:
+            kwargs["model_kwargs"]["streaming"] = True
+
+        logger.info(f"Initializing OpenDARTAgentAdapter with model_id: {model_id}")
+        super().__init__(model_id,*args, **kwargs)
+
+    # DynamoDB에서 회사 이름에서 회사 코드 조회 함수
+    def get_corp_code(self, corp_name: str) -> str:
+        dynamodb = boto3.resource('dynamodb')
+        table = dynamodb.Table('corporation')
+
+        # 테이블의 GSI 목록 확인
+        table_description = table.meta.client.describe_table(TableName='corporation')
+        gsis = table_description['Table'].get('GlobalSecondaryIndexes', [])
+        print("기업 정보 테이블 글로벌 2차 인덱스(GSI):", [gsi['IndexName'] for gsi in gsis])
+
+        # GSI를 사용하여 회사명으로 조회
+        response = table.query(
+            IndexName='byCorpName',
+            KeyConditionExpression='corp_name = :corp_name',
+            ExpressionAttributeValues={
+                ':corp_name': corp_name
+            }
+        )
+
+        if not response['Items']:
+            raise ValueError(f"기업 정보를 찾을 수 없습니다: {corp_name}")
+
+        return response['Items'][0]['corp_code']
+
+    # OpenDART API 호출 함수
+    def call_dart_api(self, corp_code: str, bsns_year: str) -> dict:
+        url = f"https://opendart.fss.or.kr/api/fnlttSinglAcnt.json"
+        params = {
+            "crtfc_key": "93da038b29e2261a8b0066facf05e941b41d2684",
+            "corp_code": corp_code,
+            "bsns_year": bsns_year,
+            "reprt_code": "11011"
+        }
+
+        response = requests.get(url, params=params)
+        return response.json()
+
+    # 관리자 권한 확인 함수 (예시)
+    def verify_admin_access(self) -> bool:
+        # 실제 구현에서는 AWS Verified Permissions 등을 통한 인증 구현
+        return True  # 테스트용 임시 반환
+
+    def log_access(self, user_id: str, company: str, action: str):
+        """재무 정보 접근 로깅"""
+        logging.info(f"Access Log: User={user_id}, Company={company}, Action={action}, Timestamp={datetime.now()}")
+
+    def process_user_input(self, state: AgentState) -> AgentState:
+        try:
+            # 사용자 권한 검증 (실제 구현 필요)
+            if not self.verify_admin_access():
+                state["messages"].append(SystemMessage(content="권한이 없습니다. 관리자 인증이 필요합니다."))
+                return state
+
+            # 회사명과 연도 추출
+            last_message = state["messages"][-1].content
+            messages = [
+                SystemMessage(content=SYSTEM_INSTRUCTION),
+                HumanMessage(content=f"""Based on the system instructions, extract company name and year from: {last_message}
+                Format: {{"company": "...", "year": "..."}}
+                Only return the JSON format.""")
+            ]
+
+            # llm = self.get_llm()
+
+            logger.info(f"사용자의 입력을 분석하고 회사 정보를 조회하고 있습니다: {last_message}")
+            response = self.llm.invoke(input=messages)
+            logger.info(response.content)
+            extracted = json.loads(response.content)
+            corp_code = self.get_corp_code(extracted["company"])
+            bsns_year = extracted["year"]
+            state["corp_code"] = corp_code
+            state["bsns_year"] = bsns_year
+        except Exception as e:
+            logger.error(f"사용자 입력 처리 중 오류가 발생했습니다: {str(e)}")
+            state["messages"].append(SystemMessage(content=f"처리 중 오류가 발생했습니다: {str(e)}"))
+
+        return state
+
+    def get_financial_data(self, state: AgentState) -> AgentState:
+        try:
+            if state["corp_code"] and state["bsns_year"]:
+                logger.info(f"오픈다트 (OpenDART) 시스템을 조회하고 있습니다: corp_code={state['corp_code']}, bsns_year={state['bsns_year']}")
+                financial_data = self.call_dart_api(state["corp_code"], state["bsns_year"])
+                state["financial_data"] = financial_data
+            else:
+                state["messages"].append(SystemMessage(content="회사 코드를 찾을 수 없거나 회게 연도가 입력되지 않았습니다."))
+        except Exception as e:
+            state["messages"].append(SystemMessage(content=f"재무 데이터 조회 중 오류가 발생했습니다: {str(e)}"))
+
+        return state
+
+    def summarize_data(self, state: AgentState) -> AgentState:
+        try:
+            # 초기 사용자 메시지 가져오기
+            initial_user_message = ""
+            if state["messages"] and isinstance(state["messages"][0], HumanMessage):
+                initial_user_message = state["messages"][0].content
+
+            if state.get("financial_data"):
+                # llm = self.get_llm()
+
+                financial_data_str = json.dumps(state["financial_data"], ensure_ascii=False)
+                logger.info(f"조회된 정보를 요약하고 있습니다: {financial_data_str[:200]}...")
+                response = self.llm.invoke(
+                    f"""{SYSTEM_INSTRUCTION}
+                    
+                    사용자 요청: {initial_user_message}
+                    
+                    다음의 재무 데이터를 시스템 지침에 따라 분석하고 요약해주세요:
+                    {financial_data_str}"""
+                )
+                state["messages"].append(SystemMessage(content=response.content))
+            else:
+                state["messages"].append(SystemMessage(content="해당 질의에 대한 재무 데이터가 없습니다."))
+        except Exception as e:
+            state["messages"].append(SystemMessage(content=f"데이터 요약 중 오류가 발생했습니다: {str(e)}"))
+
+        return state
+
+    def create_graph(self):
+        workflow = Graph()
+
+        # 노드 추가
+        workflow.add_node("process_input", self.process_user_input)
+        workflow.add_node("get_financial", self.get_financial_data)
+        workflow.add_node("summarize", self.summarize_data)
+
+        # 시작점 설정
+        workflow.set_entry_point("process_input")
+
+        # 노드 간 연결
+        workflow.add_edge("process_input", "get_financial")
+        workflow.add_edge("get_financial", "summarize")
+
+        # 종료점 설정 - summarize 노드의 출력을 최종 결과로 사용
+        workflow.set_finish_point("summarize")
+
+        return workflow.compile()
+
+    # (2025-03-25) KSH: Custom application adapter를 위한 Overriding.
+    def run_with_chain_v2(
+            self,
+            user_prompt,
+            workspace_id=None,
+            images=[],
+            sessions_documents=[],
+            videos=[],
+            user_groups=None,
+            system_prompts={},
+            *args,
+            **kwargs,
+    ):
+        logger.info(f"Running OpenDARTAgentAdapter with chain_v2")
+        if not self.llm:
+            raise Exception("LLM is not initialized")
+
+        graph = self.create_graph()
+
+        # (2025-03-24) KSH: 사용자 프롬프트에 인증 콘텍스트 추가
+        # user_groups를 iterate하면서 "[user: <user_group>]" 형식의 인증 콘텍스트를 빌드
+        user_auth_context = " ".join([f"[user: {group}]" for group in user_groups]) if user_groups else ""
+        contexted_prompt = f"{user_auth_context} {user_prompt}"
+
+        initial_state = AgentState(
+            messages=[
+                HumanMessage(content=contexted_prompt)
+            ],
+            corp_code="",
+            financial_data={}
+        )
+
+        metadata = {
+            "modelId": self.model_id,
+            "modelKwargs": self.model_kwargs,
+            "mode": self._mode,
+            "sessionId": self.session_id,
+            "userId": self.user_id,
+            "documents": [],
+            "prompts": [user_prompt],
+            "usage": self.callback_handler.usage,
+        }
+        response = {
+            "metadata": metadata,
+            "sessionId": self.session_id,
+            "type": "text",
+        }
+        try:
+            final_state = graph.invoke(initial_state)
+            logger.info(f"그래프 실행 결과: {final_state['messages'][-1].content}")
+            response["content"] = final_state["messages"][-1].content
+        except Exception as e:
+            response["content"] = f"그래프 실행 중 오류가 발생했습니다: {str(e)}"
+        return response
+
+# Register the adapter
+# Tweak to registery the OpenDARTAgentAdapter
+registry.register(r"^application.전자공시 에이전트 애플리케이션*", OpenDARTAgentAdapter)
+

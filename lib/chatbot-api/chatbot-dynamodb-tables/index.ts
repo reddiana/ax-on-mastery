@@ -2,6 +2,7 @@ import * as cdk from "aws-cdk-lib";
 import { Construct } from "constructs";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as kms from "aws-cdk-lib/aws-kms";
+import * as iam from "aws-cdk-lib/aws-iam";
 
 export interface ChatBotDynamoDBTablesProps {
   readonly retainOnDelete?: boolean;
@@ -81,6 +82,11 @@ export class ChatBotDynamoDBTables extends Construct {
         type: dynamodb.AttributeType.STRING,
       },
     });
+
+    corporationTable.grantReadWriteData(
+      new iam.ServicePrincipal("lambda.amazonaws.com")
+    );
+
     this.corporationTable = corporationTable;
   }
 }

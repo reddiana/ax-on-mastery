@@ -17,6 +17,7 @@ import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as cr from "aws-cdk-lib/custom-resources";
 import { NagSuppressions } from "cdk-nag";
 import { LogGroup } from "aws-cdk-lib/aws-logs";
+import { SageMakerNotebook } from "./sagemaker-notebook";
 
 export interface AxOnGeneralStackProps extends cdk.StackProps {
   readonly config: SystemConfig;
@@ -300,6 +301,9 @@ export class AxOnGeneralStack extends cdk.Stack {
       });
     }
 
+    // 2025.03.25 - add by sunghyo
+    const sagemakerNotebook = new SageMakerNotebook(this, "SageMakerNotebook");
+
     /**
      * CDK NAG suppression
      */
@@ -565,9 +569,65 @@ export class AxOnGeneralStack extends cdk.Stack {
               },
             ]
           );
-        }
+        };
       }
+      // 2025.03.25 - add by sunghyo
+      if (props.config.rag.engines.neo4j.enabled) {
+        NagSuppressions.addResourceSuppressionsByPath(
+          this,
+          [
+            `/${this.stackName}/RagEngines/Neo4jStack/Neo4jSecurityGroup/Resource`,
+          ],
+          [
+            {
+              id: "AwsSolutions-EC23",
+              reason: "No need to encrypt.",
+            },
+
+          ]
+        );
+      };
+      if (props.config.rag.engines.neo4j.enabled) {
+        NagSuppressions.addResourceSuppressionsByPath(
+          this,
+          [
+            `/${this.stackName}/RagEngines/Neo4jStack/Neo4jInstance/Resource`,
+          ],
+          [
+            {
+              id: "AwsSolutions-EC26",
+              reason: "IAM role implicitly created by XXX.",
+            },
+            {
+              id: "AwsSolutions-EC29",
+              reason: "Do not use ASG.",
+            },
+          ]
+        );
+      };
     }
+
+    NagSuppressions.addResourceSuppressionsByPath(
+      this,
+      [
+        `/${this.stackName}/SageMakerNotebook/MyNotebookInstance`,
+      ],
+      [
+        {
+          id: "AwsSolutions-SM1",
+          reason: "No need to use VPC",
+        },
+        {
+          id: "AwsSolutions-SM2",
+          reason: "No need to encrypt.",
+        },
+        {
+          id: "AwsSolutions-SM3",
+          reason: "Have to have direct internet.",
+        },
+      ]
+    );
+
     // Implicitly created resources with changing paths
     NagSuppressions.addStackSuppressions(this, [
       {

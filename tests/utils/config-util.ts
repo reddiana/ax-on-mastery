@@ -40,6 +40,9 @@ export function getTestConfig(): SystemConfig {
         knowledgeBase: {
           enabled: false,
         },
+        neo4j:{
+          enabled: true
+        }
       },
       embeddingsModels: [
         {

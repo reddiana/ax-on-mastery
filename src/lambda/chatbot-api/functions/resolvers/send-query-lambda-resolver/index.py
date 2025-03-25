@@ -127,6 +127,9 @@ def handler(event, context: LambdaContext):
                 "sessionId": request["data"]["sessionId"],
                 "workspaceId": workspaceId,
                 "modelKwargs": modelKwargs,
+                # (2025-03-23) KSH: 어플리케이션 정보를 다운스트림으로 전달하여 에이전트, GraphRAG 등에서 활용할 수 있도록 함
+                "applicationId": application_id,
+                "applicationName": application_item.get("Name") or "",
             },
         }
     else:

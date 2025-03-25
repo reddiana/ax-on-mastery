@@ -3,6 +3,7 @@ import json
 import uuid
 from datetime import datetime
 from genai_core.registry import registry
+from custom_app_core.registry import registry as custom_app_adapter_registry
 from aws_lambda_powertools import Logger, Tracer
 from aws_lambda_powertools.utilities import parameters
 from aws_lambda_powertools.utilities.batch import BatchProcessor, EventType
@@ -11,6 +12,7 @@ from aws_lambda_powertools.utilities.data_classes.sqs_event import SQSRecord
 from aws_lambda_powertools.utilities.typing import LambdaContext
 
 import adapters  # noqa: F401 Needed to register the adapters
+import custom_app_adapters  # noqa: F401 Needed to register the custom app adapters
 from genai_core.utils.websocket import send_to_client
 from genai_core.types import ChatbotAction
 from genai_core.workspaces import get_workspace
@@ -96,6 +98,8 @@ def handle_run(record):
     videos = data.get("videos", [])
     system_prompts = record.get("systemPrompts", {})
     advanced_rag = False
+    application_id = data.get("applicationId", None)
+    application_name = data.get("applicationName", None)
     if workspace_id:
         workspace = get_workspace(workspace_id)
         if workspace:
@@ -103,7 +107,20 @@ def handle_run(record):
     if not session_id:
         session_id = str(uuid.uuid4())
 
-    adapter = registry.get_adapter(f"{provider}.{model_id}")
+    if application_id:
+        logger.info(f"Application ID: {application_id}")
+    if application_name:
+        logger.info(f"Application Name: {application_name}")
+
+    adapter = None
+    if application_id and application_name:
+        try:
+            adapter = registry.get_adapter(f"application.{application_name}")
+        except Exception as e:
+            logger.info(f"Application adapter for {application_name} not found and fallback to model adapter: {str(e)}")
+
+    if not adapter:
+        adapter = registry.get_adapter(f"{provider}.{model_id}")
 
     adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
         user_id, session_id, *args, **kwargs
@@ -128,8 +145,7 @@ def handle_run(record):
         advanced_rag=advanced_rag,
     )
 
-    logger.debug(response)
-
+    logger.info(f"Model adapter response: {response}")
     send_to_client(
         {
             "type": "text",
