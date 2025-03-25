@@ -1,6 +1,10 @@
 FROM public.ecr.aws/docker/library/python:3.10-alpine
 
 WORKDIR /app
+
+# Install system dependencies for python-magic
+RUN apk add --no-cache file-dev libmagic
+
 COPY web-crawler-batch-job/requirements.txt requirements.txt
 RUN pip install -r requirements.txt 
 
