@@ -97,26 +97,28 @@ export class RealtimeResolvers extends Construct {
           ...props.shared.defaultEnvironmentVariables,
           GRAPHQL_ENDPOINT: props.api.graphqlUrl,
           COGNITO_USER_POOL_ID: props.userPool.userPoolId,
+          DEPLOYMENT_TIME: Date.now().toString(),
         },
         vpc: props.shared.vpc,
       }
     );
 
-    const outgoingMessageHandlerVersion = new lambda.Version(
-      this,
-      "OutgoingMessageHandlerVersion",
-      {
-        lambda: outgoingMessageHandler,
-        removalPolicy: cdk.RemovalPolicy.DESTROY,
-      }
-    );
+    // const outgoingMessageHandlerVersion = new lambda.Version(
+    //   this,
+    //   "OutgoingMessageHandlerVersion",
+    //   {
+    //     lambda: outgoingMessageHandler,
+    //     removalPolicy: cdk.RemovalPolicy.DESTROY,
+    //   }
+    // );
+    // const outgoingMessageHandlerVersion = outgoingMessageHandler.add('$LATEST');
 
     const outgoingMessageHandlerAlias = new Alias(
       this,
       "OutgoingMessageHandlerAlias",
       {
         aliasName: "Prod",
-        version: outgoingMessageHandlerVersion,
+        version: outgoingMessageHandler.currentVersion,
         provisionedConcurrentExecutions: 5,
       }
     );
