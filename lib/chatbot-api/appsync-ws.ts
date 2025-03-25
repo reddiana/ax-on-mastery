@@ -68,9 +68,17 @@ export class RealtimeResolvers extends Construct {
       layers: [props.shared.powerToolsLayer],
       vpc: props.shared.vpc,
     });
+    const sendQueryLambdaResolverVersion = new lambda.Version(
+      this,
+      `SendQueryLambdaResolverVersion-${Date.now()}`,
+      {
+        lambda: resolverFunction,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      }
+    );
     const resolverFunctionAlias = new Alias(this, "ResolverFunctionAlias", {
       aliasName: "Prod",
-      version: resolverFunction.currentVersion,
+      version: sendQueryLambdaResolverVersion,
       provisionedConcurrentExecutions: 5,
     });
 
