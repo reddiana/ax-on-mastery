@@ -102,7 +102,7 @@ def split_content(workspace: dict, document: dict, content: str):
 
         # DAY4_LAB2 메타데이터 활용 강의에서 청크 증강 실습으로 사용하는 코드
         augmented_chunks = [
-            augment_chunk(chunk, document, index, len(text_data))
+            augment_chunk(chunk, document)
             for index, chunk in enumerate(text_data)
         ]
 
@@ -130,15 +130,12 @@ def store_chunks_on_s3(
 # DAY4_LAB2 메타데이터 활용 강의에서 청크 증강 실습으로 사용하는 코드
 def augment_chunk(
     chunk: str,
-    document: dict,
-    chunk_index: int,
-    total_chunks: int
+    document: dict
 ) -> str:
     metadata = {
         # 아래 부분을 추가하여 메타데이터 활용 강의에서 청크 증강 실습으로 사용하는 코드
-        "filename": document.get("title", ""),
-        "created_at": document.get("created_at", ""),
-        "chunk_info": f"chunk {chunk_index + 1}/{total_chunks}"
+        "filename": document.get("title", "")
+        # "created_at": document.get("created_at", "")
     }
     
     # 메타데이터 텍스트 생성
