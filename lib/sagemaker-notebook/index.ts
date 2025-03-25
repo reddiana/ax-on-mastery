@@ -1,6 +1,7 @@
 import { Construct } from 'constructs';
 import * as sagemaker from 'aws-cdk-lib/aws-sagemaker';
 import * as iam from 'aws-cdk-lib/aws-iam';
+import { NagSuppressions } from "cdk-nag";
 
 export interface SageMakerNotebookProps {
   notebookInstanceName?: string;
@@ -30,5 +31,12 @@ export class SageMakerNotebook extends Construct {
       directInternetAccess: 'Enabled',
       rootAccess: 'Enabled',
     });
+
+    NagSuppressions.addResourceSuppressions(sagemakerRole, [
+      {
+        id: "AwsSolutions-IAM4",
+        reason: "AWS Managed policies required for service functionality",
+      },
+    ]);
   }
 }

@@ -77,7 +77,7 @@ def main():
 
 
 def add_chunks(workspace: dict, document: dict, content: str):
-    chunks = genai_core.chunks.split_content(workspace, content)
+    chunks = genai_core.chunks.split_content(workspace, document, content)
 
     genai_core.chunks.add_chunks(
         workspace=workspace,
