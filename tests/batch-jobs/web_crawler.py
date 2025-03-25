@@ -164,8 +164,10 @@ def perform_crawl_website(
 
 if __name__ == "__main__":
     perform_crawl_website(
-        workspace_id="7dec5354-c4b6-4b89-a032-c568d62d6b2b",
-        website_url="https://spot.wooribank.com/pot/Dream?withyou=CQFNT0034",
+        workspace_id="dc51d520-b5fd-4ea2-a1a7-83d63974eb84",
+        # website_url="https://spot.wooribank.com/pot/Dream?withyou=CQFNT0034",
+        # octet-stream 형태 pdf url
+        website_url="https://spot.wooribank.com/pot/pib/dream/termsGuide/download.jsp?PLM_BIZ_DSCD=01&PLM_ANX_SAVE_FILE_NM=PLM_P010002556_DF003_20250325101355000350.pdf&PLM_PDCD=P010002556&PLM_PAPS_CD=DF003&PLM_BIZ_DSCD=01&VIEW_SUM=6&VIEW_SUM=6&PLM_ATFL_NM=%E3%80%8CCJ%20PAY%20%EC%9A%B0%EB%A6%AC%20%ED%86%B5%EC%9E%A5%E3%80%8D%20%ED%8A%B9%EC%95%BD",
         follow_links=True,
         limit=10,
         contents_types=["text/html", "application/pdf"]
