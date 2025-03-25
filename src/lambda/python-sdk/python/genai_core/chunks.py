@@ -85,20 +85,28 @@ def add_chunks(
     )
 
 
-def split_content(workspace: dict, content: str):
+def split_content(workspace: dict, document: dict, content: str):
     chunking_strategy = workspace["chunking_strategy"]
     chunk_size = workspace["chunk_size"]
     chunk_overlap = workspace["chunk_overlap"]
 
     if chunking_strategy == "recursive":
         text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=chunk_size, chunk_overlap=chunk_overlap, length_function=len
+            chunk_size=chunk_size, 
+            chunk_overlap=chunk_overlap, 
+            length_function=len
         )
 
         text_data = text_splitter.split_text(content)
         text_data = [text.replace("\x00", "\uFFFD") for text in text_data]
 
-        return text_data
+        # DAY4_LAB2 메타데이터 활용 강의에서 청크 증강 실습으로 사용하는 코드
+        augmented_chunks = [
+            augment_chunk(chunk, document, index, len(text_data))
+            for index, chunk in enumerate(text_data)
+        ]
+
+        return augmented_chunks
 
     raise CommonError("Chunking strategy not supported")
 
@@ -118,3 +126,23 @@ def store_chunks_on_s3(
             )
 
         s3.Object(PROCESSING_BUCKET_NAME, path).put(Body=chunk)
+
+# DAY4_LAB2 메타데이터 활용 강의에서 청크 증강 실습으로 사용하는 코드
+def augment_chunk(
+    chunk: str,
+    document: dict,
+    chunk_index: int,
+    total_chunks: int
+) -> str:
+    metadata = {
+        # 아래 부분을 추가하여 메타데이터 활용 강의에서 청크 증강 실습으로 사용하는 코드
+        "filename": document.get("title", ""),
+        "created_at": document.get("created_at", ""),
+        "chunk_info": f"chunk {chunk_index + 1}/{total_chunks}"
+    }
+    
+    # 메타데이터 텍스트 생성
+    metadata_text = " | ".join([f"{k}: {v}" for k, v in metadata.items() if v])
+    
+    # 청크 증강
+    return f"{metadata_text}\n\n{chunk}"
