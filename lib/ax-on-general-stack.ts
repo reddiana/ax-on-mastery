@@ -302,7 +302,12 @@ export class AxOnGeneralStack extends cdk.Stack {
     }
 
     // 2025.03.25 - add by sunghyo
-    const sagemakerNotebook = new SageMakerNotebook(this, "SageMakerNotebook");
+    if (props.config.sagemakerNotebook?.enabled) {
+      new SageMakerNotebook(this, "SageMakerNotebook", {
+        instanceType: props.config.sagemakerNotebook?.instanceType,
+        volumeSizeInGb: props.config.sagemakerNotebook?.volumeSizeInGb,
+      });
+    }
 
     /**
      * CDK NAG suppression
@@ -569,7 +574,7 @@ export class AxOnGeneralStack extends cdk.Stack {
               },
             ]
           );
-        };
+        }
       }
       // 2025.03.25 - add by sunghyo
       if (props.config.rag.engines.neo4j.enabled) {
@@ -583,16 +588,13 @@ export class AxOnGeneralStack extends cdk.Stack {
               id: "AwsSolutions-EC23",
               reason: "No need to encrypt.",
             },
-
           ]
         );
-      };
+      }
       if (props.config.rag.engines.neo4j.enabled) {
         NagSuppressions.addResourceSuppressionsByPath(
           this,
-          [
-            `/${this.stackName}/RagEngines/Neo4jStack/Neo4jInstance/Resource`,
-          ],
+          [`/${this.stackName}/RagEngines/Neo4jStack/Neo4jInstance/Resource`],
           [
             {
               id: "AwsSolutions-EC26",
@@ -604,14 +606,12 @@ export class AxOnGeneralStack extends cdk.Stack {
             },
           ]
         );
-      };
+      }
     }
 
     NagSuppressions.addResourceSuppressionsByPath(
       this,
-      [
-        `/${this.stackName}/SageMakerNotebook/MyNotebookInstance`,
-      ],
+      [`/${this.stackName}/SageMakerNotebook/MyNotebookInstance`],
       [
         {
           id: "AwsSolutions-SM1",

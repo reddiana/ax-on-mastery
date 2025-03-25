@@ -103,5 +103,10 @@
         "default": false
       }
     ]
+  },
+  "sagemaker-notebook": {
+    "enabled": false,
+    "instanceType": "ml.g5.2xlarge",
+    "volumeSize": 50
   }
 }

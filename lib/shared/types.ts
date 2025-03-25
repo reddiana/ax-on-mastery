@@ -181,6 +181,11 @@ export interface SystemConfig {
     enabled?: boolean;
     architectureReviewPromptTemplate?: string;
   };
+  sagemakerNotebook?: {
+    enabled?: boolean;
+    instanceType?: string;
+    volumeSizeInGb?: number;
+  };
 }
 
 export interface SageMakerLLMEndpoint {
