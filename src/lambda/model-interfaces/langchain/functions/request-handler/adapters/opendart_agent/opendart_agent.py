@@ -70,6 +70,10 @@ class AgentState(TypedDict):
 class OpenDARTAgentAdapter(BedrockChatAdapter):
     def __init__(self, model_id, *args, **kwargs):
         self.model_id = model_id
+        # kwargs에 model_kwargs가 있고 streaming이 없으면 streaming을 True로 추가
+        if "model_kwargs" in kwargs and "streaming" not in kwargs["model_kwargs"]:
+            kwargs["model_kwargs"]["streaming"] = True
+
         logger.info(f"Initializing OpenDARTAgentAdapter with model_id: {model_id}")
         super().__init__(model_id,*args, **kwargs)
 

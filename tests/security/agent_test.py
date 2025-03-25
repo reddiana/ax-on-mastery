@@ -67,52 +67,7 @@ def handle_run(detail):
     if application_name:
         logger.info(f"Application Name: {application_name}")
 
-    # custom_app_adapter = None
-    # if application_id and application_name:
-    #     custom_app_adapter = custom_app_adapter_registry.get_adapter(f"application.{application_name}")
-    #
-    # if not custom_app_adapter:
-    #     adapter = registry.get_adapter(f"{provider}.{model_id}")
-    #
-    #     adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
-    #         user_id, session_id, *args, **kwargs
-    #     )
-    #
-    #     model = adapter(
-    #         model_id=model_id,
-    #         mode=mode,
-    #         session_id=session_id,
-    #         user_id=user_id,
-    #         model_kwargs=data.get("modelKwargs", {}))
-    #
-    #     response = model.run(
-    #         prompt=prompt,
-    #         workspace_id=workspace_id,
-    #         user_groups=user_groups,
-    #         images=images,
-    #         documents=documents,
-    #         videos=videos,
-    #         system_prompts=system_prompts,
-    #         advanced_rag=advanced_rag,
-    #     )
-    #
-    #     logger.debug(f"Model adapter response: {response}")
-    #
-    #     return response
-    # else:
-    #     logger.info(f"Custom app adapter called for: {application_name}")
-    #     custom_app_adapter_runner = custom_app_adapter(
-    #         user_id=user_id,
-    #         user_groups=user_groups,
-    #         disable_streaming=False,
-    #         model_kwargs=data.get("modelKwargs", {})
-    #     )
-    #     response = custom_app_adapter_runner.run(prompt)
-    #     logger.info(f"Custom application adapter response: {response}")
-    #     print(response)
-
     adapter = None
-
     if application_id and application_name:
         try:
             adapter = registry.get_adapter(f"application.{application_name}")
