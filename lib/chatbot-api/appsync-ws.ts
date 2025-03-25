@@ -62,6 +62,7 @@ export class RealtimeResolvers extends Construct {
         ...props.shared.defaultEnvironmentVariables,
         SNS_TOPIC_ARN: props.topic.topicArn,
         APPLICATIONS_TABLE_NAME: props.applicationTable.tableName,
+        VERSION_ID: Date.now().toString(),
       },
       logRetention: props.logRetention,
       loggingFormat: LoggingFormat.JSON,
