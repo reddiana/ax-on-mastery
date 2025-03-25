@@ -356,7 +356,7 @@ class ModelAdapter:
             chain, retriever, collector = self.create_retrieval_chain_with_options(
                 workspace_id,
                 self.llm,
-                self.get_llm({"streaming": False}),
+                self.get_llm(),
                 system_prompts,
                 advanced_rag=kwargs.get("advanced_rag", False),
                 num_query_expansions=kwargs.get("num_query_expansions", 3),
@@ -385,7 +385,9 @@ class ModelAdapter:
                     and self.model_kwargs.get("streaming", False)
             ):
                 answer = ""
+                ###########################################
                 # 스트리밍 호출
+                ###########################################
                 for chunk in conversation.stream(
                         input={"input": user_prompt}, config=config
                 ):
@@ -397,7 +399,9 @@ class ModelAdapter:
                             if "text" in c:
                                 answer = answer + c.get("text")
             else:
+                ###########################################
                 # 일반 호출
+                ###########################################
                 response = conversation.invoke(
                     input={"input": user_prompt}, config=config
                 )
@@ -546,6 +550,9 @@ class ModelAdapter:
                 }
             return response
 
+        ################################
+        # 대화 체인 호출
+        ################################
         conversation = ConversationChain(
             llm=self.llm,
             prompt=self.get_prompt(custom_prompt=system_prompts.get("systemPrompt")),

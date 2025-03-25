@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 here = os.path.dirname(__file__)
@@ -66,49 +67,45 @@ def handle_run(detail):
     if application_name:
         logger.info(f"Application Name: {application_name}")
 
-    custom_app_adapter = None
+    adapter = None
     if application_id and application_name:
-        custom_app_adapter = custom_app_adapter_registry.get_adapter(f"application.{application_name}")
+        try:
+            adapter = registry.get_adapter(f"application.{application_name}")
+        except Exception as e:
+            logger.info(f"Application adapter for {application_name} not found and fallback to model adapter: {str(e)}")
 
-    if not custom_app_adapter:
+    if not adapter:
         adapter = registry.get_adapter(f"{provider}.{model_id}")
 
-        adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
-            user_id, session_id, *args, **kwargs
-        )
+    adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
+        user_id, session_id, *args, **kwargs
+    )
 
-        model = adapter(
-            model_id=model_id,
-            mode=mode,
-            session_id=session_id,
-            user_id=user_id,
-            model_kwargs=data.get("modelKwargs", {}))
+    model = adapter(
+        model_id="anthropic.claude-3-5-sonnet-20241022-v2:0",
+        mode=mode,
+        session_id=session_id,
+        user_id=user_id,
+        model_kwargs=data.get("modelKwargs", {}),
+    )
 
-        response = model.run(
-            prompt=prompt,
-            workspace_id=workspace_id,
-            user_groups=user_groups,
-            images=images,
-            documents=documents,
-            videos=videos,
-            system_prompts=system_prompts,
-            advanced_rag=advanced_rag,
-        )
+    response = model.run(
+        prompt=prompt,
+        workspace_id=workspace_id,
+        user_groups=user_groups,
+        images=images,
+        documents=documents,
+        videos=videos,
+        system_prompts=system_prompts,
+        advanced_rag=advanced_rag,
+    )
 
-        logger.debug(f"Model adapter response: {response}")
+    logger.info(f"Model adapter response: {response}")
+    content = response.get("content").replace('\\n', '\n')
+    print(f"\n{content}")
+    # print(json.loads('"{}"'.format(content)))
 
-        return response
-    else:
-        logger.info(f"Custom app adapter called for: {application_name}")
-        custom_app_adapter_runner = custom_app_adapter(
-            user_id=user_id,
-            user_groups=user_groups,
-            disable_streaming=False,
-            model_kwargs=data.get("modelKwargs", {})
-        )
-        response = custom_app_adapter_runner.run(prompt)
-        logger.info(f"Custom application adapter response: {response}")
-        print(response)
+    return response
 
 def perform_agent(query, workspace_id):
     advanced_rag = False
@@ -150,5 +147,5 @@ def perform_agent(query, workspace_id):
 
 if __name__ == '__main__':
     # 에이전트 테스트
-    perform_agent("안녕하세요.", None)
-    # perform_agent("우리은행의 2024년 재무 정보를 조회해 주세요.", None)
+    # perform_agent("안녕하세요.", None)
+    perform_agent("우리은행의 2024년 재무 정보를 조회해 주세요.", None)

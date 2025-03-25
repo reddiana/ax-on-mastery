@@ -129,7 +129,6 @@ def log_access(user_id: str, company: str, action: str):
     """재무 정보 접근 로깅"""
     logging.info(f"Access Log: User={user_id}, Company={company}, Action={action}, Timestamp={datetime.now()}")
 
-# LLM 노드 함수
 def process_user_input(state: AgentState) -> AgentState:
     try:
         llm = get_bedrock_client()
