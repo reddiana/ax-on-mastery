@@ -9,6 +9,7 @@ import {
   Tracing,
   Runtime,
 } from "aws-cdk-lib/aws-lambda";
+import * as lambda from "aws-cdk-lib/aws-lambda";
 import { SqsEventSource } from "aws-cdk-lib/aws-lambda-event-sources";
 import { Construct } from "constructs";
 import { Shared } from "../shared";
@@ -19,6 +20,7 @@ import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import * as path from "path";
 import { IKey } from "aws-cdk-lib/aws-kms";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+
 
 interface RealtimeResolversProps {
   readonly queue: IQueue;
@@ -60,15 +62,24 @@ export class RealtimeResolvers extends Construct {
         ...props.shared.defaultEnvironmentVariables,
         SNS_TOPIC_ARN: props.topic.topicArn,
         APPLICATIONS_TABLE_NAME: props.applicationTable.tableName,
+        VERSION_ID: Date.now().toString(),
       },
       logRetention: props.logRetention,
       loggingFormat: LoggingFormat.JSON,
       layers: [props.shared.powerToolsLayer],
       vpc: props.shared.vpc,
     });
+    const sendQueryLambdaResolverVersion = new lambda.Version(
+      this,
+      `SendQueryLambdaResolverVersion-${Date.now()}`,
+      {
+        lambda: resolverFunction,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      }
+    );
     const resolverFunctionAlias = new Alias(this, "ResolverFunctionAlias", {
       aliasName: "Prod",
-      version: resolverFunction.currentVersion,
+      version: sendQueryLambdaResolverVersion,
       provisionedConcurrentExecutions: 5,
     });
 
@@ -95,16 +106,29 @@ export class RealtimeResolvers extends Construct {
           ...props.shared.defaultEnvironmentVariables,
           GRAPHQL_ENDPOINT: props.api.graphqlUrl,
           COGNITO_USER_POOL_ID: props.userPool.userPoolId,
+          VERSION_ID: Date.now().toString(),
         },
         vpc: props.shared.vpc,
       }
     );
+
+    const outgoingMessageHandlerVersion = new lambda.Version(
+      this,
+      `OutgoingMessageHandlerVersion-${Date.now()}`,
+      {
+        lambda: outgoingMessageHandler,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      }
+    );
+    // const outgoingMessageHandlerVersion = outgoingMessageHandler.add('$LATEST');
+
     const outgoingMessageHandlerAlias = new Alias(
       this,
       "OutgoingMessageHandlerAlias",
       {
         aliasName: "Prod",
-        version: outgoingMessageHandler.currentVersion,
+        // version: outgoingMessageHandler.currentVersion,
+        version: outgoingMessageHandlerVersion,
         provisionedConcurrentExecutions: 5,
       }
     );
