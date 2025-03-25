@@ -44,6 +44,9 @@ export function getConfig(): SystemConfig {
         knowledgeBase: {
           enabled: false,
         },
+        neo4j: {
+          enabled: false,
+        }
       },
       embeddingsModels: [
         {

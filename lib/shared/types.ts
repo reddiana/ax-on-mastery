@@ -169,6 +169,9 @@ export interface SystemConfig {
           roleArn?: string;
         }[];
       };
+      neo4j:{
+        enabled: boolean;
+      }
     };
     embeddingsModels: ModelConfig[];
     crossEncodingEnabled: boolean;

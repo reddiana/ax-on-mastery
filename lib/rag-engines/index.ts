@@ -11,6 +11,7 @@ import { OpenSearchVector } from "./opensearch-vector";
 import { RagDynamoDBTables } from "./rag-dynamodb-tables";
 import { SageMakerRagModels } from "./sagemaker-rag-models";
 import { Workspaces } from "./workspaces";
+import { Neo4j } from "./neo4j";
 
 export interface RagEnginesProps {
   readonly config: SystemConfig;
@@ -75,6 +76,12 @@ export class RagEngines extends Construct {
         ragDynamoDBTables: tables,
       });
     }
+    // 2025.03.25 -add by sunghyo
+    let graphRag: Neo4j | null = null;
+    if (props.config.rag.engines.neo4j.enabled) {
+      graphRag = new Neo4j(this, "Neo4jStack");
+    }
+
 
     const dataImport = new DataImport(this, "DataImport", {
       shared: props.shared,

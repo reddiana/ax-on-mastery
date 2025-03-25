@@ -1,24 +1,22 @@
-// CDK Stack: Neo4j EC2 Deployment (Converted from CloudFormation)
-import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
 import * as ec2 from 'aws-cdk-lib/aws-ec2';
 import * as iam from 'aws-cdk-lib/aws-iam';
 import * as ssm from 'aws-cdk-lib/aws-ssm';
 
-export class Neo4jStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
-    super(scope, id, props);
+export interface Neo4jProps {
+  allowedIp: string;
+}
 
-    // Parameters
-    const instanceType = new cdk.CfnParameter(this, 'InstanceType', {
-      type: 'String',
-      default: 't3.xlarge',
-      description: 'EC2 instance type'
-    });
+export class Neo4j extends Construct {
+  public readonly instance: ec2.Instance;
+
+  constructor(scope: Construct, id: string, props?: Neo4jProps) {
+    super(scope, id);
+
+    const instanceType = 't3.xlarge';
 
     const amiId = ssm.StringParameter.valueForTypedStringParameterV2(this, '/aws/service/canonical/ubuntu/server/22.04/stable/current/amd64/hvm/ebs-gp2/ami-id');
 
-    // VPC
     const vpc = new ec2.Vpc(this, 'Neo4jVPC', {
       cidr: '10.0.0.0/16',
       maxAzs: 1,
@@ -33,13 +31,18 @@ export class Neo4jStack extends cdk.Stack {
 
     const subnet = vpc.publicSubnets[0];
 
+    // VPC Flow Log 설정 추가
+    new ec2.FlowLog(this, 'Neo4jVpcFlowLog', {
+      resourceType: ec2.FlowLogResourceType.fromVpc(vpc),
+      destination: ec2.FlowLogDestination.toCloudWatchLogs(),
+    });
+
     // Security Group
     const securityGroup = new ec2.SecurityGroup(this, 'Neo4jSecurityGroup', {
       vpc,
       description: 'Security Group for EC2 Instance',
       allowAllOutbound: true
     });
-    securityGroup.addIngressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(22), 'Allow SSH access from any IP');
     securityGroup.addIngressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(7474), 'Allow Neo4j Web UI access from any IP');
     securityGroup.addIngressRule(ec2.Peer.anyIpv4(), ec2.Port.tcp(7687), 'Allow Neo4j Bolt protocol access from any IP');
 
@@ -84,21 +87,21 @@ export class Neo4jStack extends cdk.Stack {
     );
 
     // EC2 Instance
-    const instance = new ec2.Instance(this, 'Neo4jInstance', {
-      instanceType: new ec2.InstanceType(instanceType.valueAsString),
-      machineImage: ec2.MachineImage.genericLinux({ 'ap-northeast-2': amiId }), // Update region if needed
+    this.instance = new ec2.Instance(this, 'Neo4jInstance', {
+      instanceType: new ec2.InstanceType(instanceType),
+      machineImage: ec2.MachineImage.genericLinux({ 'ap-northeast-2': amiId }),
       vpc,
       role,
       securityGroup,
       vpcSubnets: { subnets: [subnet] },
       userData,
+      blockDevices: [{
+        deviceName: '/dev/sda1',
+        volume: ec2.BlockDeviceVolume.ebs(100)  
+      }],
+      detailedMonitoring: true,  // 상세 모니터링 활성화
     });
-
-    instance.instance.addPropertyOverride('IamInstanceProfile', instanceProfile.ref);
-
-    new cdk.CfnOutput(this, 'EC2PublicIP', {
-      value: instance.instancePublicIp,
-      description: 'Public IP address of the EC2 instance'
-    });
+    
+    this.instance.instance.addPropertyOverride('IamInstanceProfile', instanceProfile.ref);
   }
 }
