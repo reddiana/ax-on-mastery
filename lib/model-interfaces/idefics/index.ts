@@ -68,6 +68,7 @@ export class IdeficsInterface extends Construct {
           MESSAGES_TOPIC_ARN: props.messagesTopic.topicArn,
           CHATBOT_FILES_BUCKET_NAME: props.chatbotFilesBucket.bucketName,
           CHATBOT_FILES_PRIVATE_API: api?.url ?? "",
+          VERSION_ID: Date.now().toString(),
         },
       }
     );
@@ -79,12 +80,22 @@ export class IdeficsInterface extends Construct {
         })
       );
     }
+
+    const multiModalInterfaceRequestHandlerVersion = new lambda.Version(
+      this,
+      `MultiModalInterfaceRequestHandlerVersion-${Date.now()}`,
+      {
+        lambda: requestHandler,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      }
+    );
     const requestHandlerAlias = new lambda.Alias(
       this,
       "MultiModalInterfaceRequestHandlerAlias",
       {
         aliasName: "PROD",
-        version: requestHandler.currentVersion,
+        // version: requestHandler.currentVersion,
+        version: multiModalInterfaceRequestHandlerVersion,
         provisionedConcurrentExecutions: 5,
       }
     );

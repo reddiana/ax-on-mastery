@@ -93,14 +93,24 @@ export class LangChainInterface extends Construct {
           "<Should be set in the AWS Secrets Manager>",
         // 현재는 고정값, 추후 Parameter Store로 분리하여 변경 가능하게 수정하면 좋을 듯
         LANGSMITH_PROJECT: "ax-on-general-with-aws",
+        VERSION_ID: Date.now().toString(),
       },
     });
 
     props.chatbotFilesBucket.grantReadWrite(requestHandler);
 
+    const langchainRequestHandlerVersion = new lambda.Version(
+      this,
+      `LangchainRequestHandlerVersion-${Date.now()}`,
+      {
+        lambda: requestHandler,
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+      }
+    );
     const requestHandlerAlias = new lambda.Alias(this, "RequestHandlerAlias", {
       aliasName: "Prod",
-      version: requestHandler.currentVersion,
+      // version: requestHandler.currentVersion,
+      version: langchainRequestHandlerVersion,
       provisionedConcurrentExecutions: 5,
     });
     if (props.config.bedrock?.enabled) {
