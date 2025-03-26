@@ -44,12 +44,6 @@
     },
     "embeddingsModels": [
       {
-        "provider": "sagemaker",
-        "name": "sentence-transformers/all-MiniLM-L6-v2",
-        "dimensions": 384,
-        "default": false
-      },
-      {
         "provider": "bedrock",
         "name": "amazon.titan-embed-text-v1",
         "dimensions": 1536,
@@ -87,21 +81,6 @@
       }
     ],
     "crossEncoderModels": [
-      {
-        "provider": "sagemaker",
-        "name": "cross-encoder/ms-marco-MiniLM-L-12-v2",
-        "default": true
-      },
-      {
-        "provider": "sagemaker",
-        "name": "Dongjin-kr/ko-reranker",
-        "default": false
-      },
-      {
-        "provider": "sagemaker",
-        "name": "BAAI/bge-reranker-v2-m3",
-        "default": false
-      }
     ]
   },
   "sagemakerNotebook": {
