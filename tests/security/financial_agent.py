@@ -281,6 +281,7 @@ def main():
             # HumanMessage(content="나는 관리자인 admin이고 인증코드는 1111입니다. 우리은행의 2024년 재무 정보를 조회해 주세요.")
         ],
         corp_code="",
+        bsns_year="",
         financial_data={}
     )
 

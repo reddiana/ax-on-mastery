@@ -245,6 +245,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
                 HumanMessage(content=contexted_prompt)
             ],
             corp_code="",
+            bsns_year="",
             financial_data={}
         )
 
