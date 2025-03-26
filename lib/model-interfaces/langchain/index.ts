@@ -94,6 +94,8 @@ export class LangChainInterface extends Construct {
         // 현재는 고정값, 추후 Parameter Store로 분리하여 변경 가능하게 수정하면 좋을 듯
         LANGSMITH_PROJECT: "ax-on-general-with-aws",
         VERSION_ID: Date.now().toString(),
+        // (2025-03-09) KSH: 추가된 환경변수 - AVP (Amazon Verified Permissions) Policy ID
+        POLICY_STORE_ID: "",
       },
     });
 
