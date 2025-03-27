@@ -95,7 +95,8 @@ export class LangChainInterface extends Construct {
         LANGSMITH_PROJECT: "ax-on-general-with-aws",
         VERSION_ID: Date.now().toString(),
         // (2025-03-09) KSH: 추가된 환경변수 - AVP (Amazon Verified Permissions) Policy ID
-        POLICY_STORE_ID: "",
+        POLICY_STORE_ID_IN_SECRETS_MANAGER:
+          "<Should be set in the AWS Secrets Manager>",
         OPENDART_API_KEY_IN_SECRETS_MANAGER:
           "Should be set in the AWS Secrets Manager",
       },
@@ -285,6 +286,13 @@ export class LangChainInterface extends Construct {
     requestHandler.addToRolePolicy(
       new iam.PolicyStatement({
         actions: ["dynamodb:*"],
+        resources: ["*"],
+      })
+    );
+    // Amazon Verified Permissions 추가 권한
+    requestHandler.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["verifiedpermissions:*"],
         resources: ["*"],
       })
     );

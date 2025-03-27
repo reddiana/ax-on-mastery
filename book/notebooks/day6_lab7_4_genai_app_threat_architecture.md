@@ -33,9 +33,9 @@
 
 그럼 단계별로 진행해 보겠습니다.
 
-### **`1.1. 기업 정보 입력`**
+### **`1.1. 기업 정보 입력 및 Open DART API 키 설정`**
 
-프로젝트 루트에서 아래 명령어를 입력하여 기업 정보를 입력합니다.
+1. 프로젝트 루트에서 아래 명령어를 입력하여 기업 정보를 입력합니다.
 
 > 📌**(참고)**<br>
 > AWS 인증 정보가 정확하지 않으며 아래 명령이 실패합니다.
@@ -49,6 +49,16 @@ python corporation_loader.py
 
 ![기업 정보 입력 결과](./images/day6-lab7-load-corporate-info-table-result.png)
 
+2. `AWS 콘솔` > `AWS Secrets Manager`로 이동하여 `Open DART API` 키를 설정합니다.
+   * `보안 암호` > `SharedApiKeysSecretXXXX`로 시작하는 보안 암호를 선택합니다.
+     * ![보안 암호 선택](./images/day6-lab7-select-shared-api-key-secret.png)
+   * `보안 암호값 검색` 버튼을 클릭합니다.
+     * ![보안 암호값 검색](./images/day6-lab7-get-secret-value.png)
+   * `편집` 버튼을 누른 후 표시되는 화면에서 다음 값을 입력합니다.
+     * ![보안 암호값 편집](./images/day6-lab7-edit-secret-value.png)
+     * `OPENDART_API_KEY`: `Open DART API 키` (강사가 제시하는 값을 입력하십시요.)
+     * ![Open DART API 키 입력](./images/day6-lab7-set-opendart-api-key.png)
+   * ![보안 암호값 저장](./images/day6-lab7-save-secret-value.png)
 
 ### **`1.2. 애플리케이션 생성`**
 

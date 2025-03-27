@@ -389,9 +389,9 @@ class QuestionAnswerGenerator:
         advanced_rag = workspace.get("advanced_rag", False)
 
         # Acquire User ID from environment variable.
-        user_id = os.environ.get("AXOG_USER_ID")
+        user_id = os.environ.get("AXOM_USER_ID")
         if not user_id:
-            raise Exception("AXOG_USER_ID required to access to RAG system.")
+            raise Exception("AXOM_USER_ID required to access to RAG system.")
         user_groups = ["admin"]
         # Should be single turn.
         session_id = str(uuid.uuid4())

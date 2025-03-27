@@ -100,7 +100,7 @@ def perform_rag(query, workspace_id):
         "modelInterface": "langchain",
         "direction": "IN",
         "timestamp": str(int(datetime.now().timestamp())),  # 현재 시간의 타임스탬프
-        "userId": "74d83dec-0011-7030-d1cb-dbe541127889",
+        "userId": os.environ.get("AXOM_USER_ID", ""),
         "userGroups": ["admin"],
         "data": {
             "modelName": "anthropic.claude-3-5-sonnet-20241022-v2:0",
