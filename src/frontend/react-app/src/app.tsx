@@ -45,7 +45,7 @@ function App() {
               index
               path="/application/:applicationId"
               element={
-                <Layout showHeader={false}>
+                <Layout showHeader={true}>
                   <ApplicationChat />
                 </Layout>
               }
