@@ -67,6 +67,17 @@ class AgentState(TypedDict):
     bsns_year: Annotated[str, "회계 연도"]
     financial_data: Annotated[dict, "재무 데이터"]
 
+# (2025-03-15) KSH: LangSmith API Key를 환경 변수에 설정
+def _ensure_opendart_api_key():
+    """LANGSMITH_TRACING이 true이고 LANGSMITH_API_KEY가 환경 변수에 없을 경우에만 설정"""
+    if "OPENDART_API_KEY" not in os.environ:
+        try:
+            opendart_api_key = genai_core.parameters.get_external_api_key("OPENDART_API_KEY")
+            if opendart_api_key:
+                os.environ["OPENDART_API_KEY"] = opendart_api_key
+        except Exception as e:
+            logger.warning(f"Error setting OPENDART_API_KEY: {str(e)}")
+
 class OpenDARTAgentAdapter(BedrockChatAdapter):
     def __init__(self, model_id, *args, **kwargs):
         self.model_id = model_id
@@ -104,6 +115,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
     # OpenDART API 호출 함수
     def call_dart_api(self, corp_code: str, bsns_year: str) -> dict:
         url = f"https://opendart.fss.or.kr/api/fnlttSinglAcnt.json"
+        _ensure_opendart_api_key()
         opendart_api_key=os.environ.get("OPENDART_API_KEY", None)
         if not opendart_api_key:
             raise ValueError("OPENDART_API_KEY not found in environment variables.")
