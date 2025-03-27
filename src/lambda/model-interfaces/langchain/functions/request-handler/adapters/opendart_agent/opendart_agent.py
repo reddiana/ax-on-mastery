@@ -265,10 +265,15 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
             "type": "text",
         }
         try:
+            # OPENDART_API_KEY가 Secrets Manager에 저장되어 있어야 함
+            opendart_api_key = genai_core.parameters.get_external_api_key("OPENDART_API_KEY")
+            if not opendart_api_key:
+                raise ValueError("OPENDART_API_KEY가 설정되지 않았습니다 (AWS Secrets Manager).")
             final_state = graph.invoke(initial_state)
             logger.info(f"그래프 실행 결과: {final_state['messages'][-1].content}")
             response["content"] = final_state["messages"][-1].content
         except Exception as e:
+            logger.error(f"그래프 실행 중 오류가 발생했습니다: {str(e)}")
             response["content"] = f"그래프 실행 중 오류가 발생했습니다: {str(e)}"
         return response
 
