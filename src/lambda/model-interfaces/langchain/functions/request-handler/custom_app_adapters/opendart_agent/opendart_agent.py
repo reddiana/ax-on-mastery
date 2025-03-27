@@ -1,5 +1,6 @@
 from custom_app_core.registry import registry
 from custom_app_adapters.base import AppAdapter
+import os
 import json
 import logging
 import boto3
@@ -109,8 +110,11 @@ def get_corp_code(corp_name: str) -> str:
 # OpenDART API 호출 함수
 def call_dart_api(corp_code: str, bsns_year: str) -> dict:
     url = f"https://opendart.fss.or.kr/api/fnlttSinglAcnt.json"
+    opendart_api_key=os.environ.get("OPENDART_API_KEY", None)
+    if not opendart_api_key:
+        raise ValueError("OPENDART_API_KEY not found in environment variables.")
     params = {
-        "crtfc_key": "93da038b29e2261a8b0066facf05e941b41d2684",
+        "crtfc_key": opendart_api_key,
         "corp_code": corp_code,
         "bsns_year": bsns_year,
         "reprt_code": "11011"
