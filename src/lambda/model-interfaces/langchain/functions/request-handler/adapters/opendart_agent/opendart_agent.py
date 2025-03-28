@@ -11,6 +11,7 @@ import requests
 import genai_core.clients
 from genai_core.registry import registry
 from langchain_core.messages import HumanMessage, SystemMessage
+from .avp import is_authorized
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
@@ -65,7 +66,19 @@ class AgentState(TypedDict):
     messages: Annotated[list[HumanMessage | SystemMessage], "채팅 히스토리"]
     corp_code: Annotated[str, "회사 코드"]
     bsns_year: Annotated[str, "회계 연도"]
+    user_gropus: Annotated[list[str], "사용자 그룹"]
     financial_data: Annotated[dict, "재무 데이터"]
+
+# (2025-03-27) KSH: OpenDART API Key를 환경 변수에 설정
+def _ensure_opendart_api_key():
+    """OPENDART_API_KEY 환경 변수에 없을 경우에만 설정"""
+    if "OPENDART_API_KEY" not in os.environ:
+        try:
+            opendart_api_key = genai_core.parameters.get_external_api_key("OPENDART_API_KEY")
+            if opendart_api_key:
+                os.environ["OPENDART_API_KEY"] = opendart_api_key
+        except Exception as e:
+            logger.warning(f"Error setting OPENDART_API_KEY: {str(e)}")
 
 class OpenDARTAgentAdapter(BedrockChatAdapter):
     def __init__(self, model_id, *args, **kwargs):
@@ -104,8 +117,12 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
     # OpenDART API 호출 함수
     def call_dart_api(self, corp_code: str, bsns_year: str) -> dict:
         url = f"https://opendart.fss.or.kr/api/fnlttSinglAcnt.json"
+        _ensure_opendart_api_key()
+        opendart_api_key=os.environ.get("OPENDART_API_KEY", None)
+        if not opendart_api_key:
+            raise ValueError("OPENDART_API_KEY not found in environment variables or secrets manager.")
         params = {
-            "crtfc_key": "93da038b29e2261a8b0066facf05e941b41d2684",
+            "crtfc_key": opendart_api_key,
             "corp_code": corp_code,
             "bsns_year": bsns_year,
             "reprt_code": "11011"
@@ -114,10 +131,14 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
         response = requests.get(url, params=params)
         return response.json()
 
-    # 관리자 권한 확인 함수 (예시)
-    def verify_admin_access(self) -> bool:
-        # 실제 구현에서는 AWS Verified Permissions 등을 통한 인증 구현
-        return True  # 테스트용 임시 반환
+    """Amazon Verified Permissions와 같은 권한 부여 레이어 서비스를 이용하여 추가적으로 권한을 확인한다."""
+    def check_authorization(self, user_groups, corporate) -> bool:
+        authorized = True
+        for user_group in user_groups:
+            authorized = authorized and is_authorized(self.user_id, user_group, corporate)
+            if authorized:
+                break
+        return authorized
 
     def log_access(self, user_id: str, company: str, action: str):
         """재무 정보 접근 로깅"""
@@ -125,11 +146,6 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
 
     def process_user_input(self, state: AgentState) -> AgentState:
         try:
-            # 사용자 권한 검증 (실제 구현 필요)
-            if not self.verify_admin_access():
-                state["messages"].append(SystemMessage(content="권한이 없습니다. 관리자 인증이 필요합니다."))
-                return state
-
             # 회사명과 연도 추출
             last_message = state["messages"][-1].content
             messages = [
@@ -145,8 +161,18 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
             response = self.llm.invoke(input=messages)
             logger.info(response.content)
             extracted = json.loads(response.content)
+            if not extracted.get("company") or not extracted.get("year"):
+                state["messages"].append(SystemMessage(content="권한이 없거나 회사명 또는 연도를 데이터베이스에서 조회할 수 없습니다."))
+                return state
             corp_code = self.get_corp_code(extracted["company"])
             bsns_year = extracted["year"]
+
+            # 아래 코드는 세분화된 회사 코드별로도 권한을 제어하는 경우 LLM 호출 이후에 위치
+            # 만약 전체 회사에 대한 권한만을 제어하는 경우 LLM 호출 이전에 위치 가능
+            if not self.check_authorization(user_groups=state.get("user_groups", []), corporate=corp_code):
+                state["messages"].append(SystemMessage(content="권한이 없습니다. 관리자 인증이 필요합니다."))
+                return state
+
             state["corp_code"] = corp_code
             state["bsns_year"] = bsns_year
         except Exception as e:
@@ -190,7 +216,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
                 )
                 state["messages"].append(SystemMessage(content=response.content))
             else:
-                state["messages"].append(SystemMessage(content="해당 질의에 대한 재무 데이터가 없습니다."))
+                state["messages"].append(SystemMessage(content="권한이 없거나 해당 질의에 대한 재무 데이터가 조회되지 않았습니다."))
         except Exception as e:
             state["messages"].append(SystemMessage(content=f"데이터 요약 중 오류가 발생했습니다: {str(e)}"))
 
@@ -246,6 +272,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
             ],
             corp_code="",
             bsns_year="",
+            user_groups=user_groups,
             financial_data={}
         )
 
@@ -265,10 +292,15 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
             "type": "text",
         }
         try:
+            # OPENDART_API_KEY가 Secrets Manager에 저장되어 있어야 함
+            opendart_api_key = genai_core.parameters.get_external_api_key("OPENDART_API_KEY")
+            if not opendart_api_key:
+                raise ValueError("OPENDART_API_KEY가 설정되지 않았습니다 (AWS Secrets Manager).")
             final_state = graph.invoke(initial_state)
             logger.info(f"그래프 실행 결과: {final_state['messages'][-1].content}")
             response["content"] = final_state["messages"][-1].content
         except Exception as e:
+            logger.error(f"그래프 실행 중 오류가 발생했습니다: {str(e)}")
             response["content"] = f"그래프 실행 중 오류가 발생했습니다: {str(e)}"
         return response
 
