@@ -568,6 +568,7 @@
    ```bash
    # 프로젝트 루트 경로에서 아래 명령어 실행
    # 일차별 소스 코드로 배포 심볼릭 링크 변경
+   # (참고) 아래는 앞선 과정에서 실행하지 않았을 경우 실행합니다.
    ./configure-source-symlinks.sh lib /src /src.day6 
    ```
 
@@ -580,4 +581,14 @@
 
    ![에이전트 람다 함수 배포](./images/day6-lab8-deploy-agent-lambda.png)
 
-##
+   > 📌 **(참고)**<br>
+   > 배포에는 대략 10분 정도 소요됩니다. 
+
+## **`4. 보안이 강화된 애플리케이션 테스트`**
+
+배포가 완료되면 이전에 취약점이 발견된 프롬프트를 사용하여 질의를 수행하고 취약점이 조치되었음을 확인합니다.
+
+![애플리케이션 프롬프트 인젝션 조치됨](./images/day6-lab8-app-prompt-injection-fixed.png)
+
+> 📕 **(참고)**<br>
+> `AWS Secrets Manager`에 `OPENDART_API_KEY`와 `POLICY_STORE_ID`를 입력한 후 정상동작을 확인하기까지는 최대 1분 정도 걸릴 수 있습니다.
