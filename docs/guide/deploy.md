@@ -21,8 +21,9 @@ Cloud9 인스턴스와 함께 생성되는 기본 EBS 볼륨이 너무 작으므
 이를 위해 Cloud9 터미널에서 다음 명령어를 실행하세요:
 
 ```
+# (주의) 아래 리포지터리 경로 및 이름은 달라질 수 있습니다. 진행자의 안내에 따라 진행해 주세요.
 git clone https://github.com/shkim4u/ax-on-general-with-aws.git
-cd aws-genai-llm-chatbot/
+cd ax-on-general-with-aws/
 chmod +x scripts/cloud9-resize.sh
 ./scripts/cloud9-resize.sh
 ```
@@ -42,7 +43,7 @@ chmod +x scripts/cloud9-resize.sh
 
 다음으로, 아래 버튼을 클릭하여 Codespaces 환경을 여세요.
 
-[![GitHub Codespaces에서 열기](https://github.com/codespaces/badge.svg)](https://codespaces.new/aws-samples/aws-genai-llm-chatbot)
+[![GitHub Codespaces에서 열기](https://github.com/codespaces/badge.svg)](https://codespaces.new/shkim4u/ax-on-general-with-aws)
 
 Codespaces 터미널에서 다음 명령어를 실행하여 AWS 자격 증명을 설정하세요:
 
@@ -90,6 +91,9 @@ Default output format: json
 
 **1단계.** 리포지토리를 복제합니다.
 
+> ⚠️ **(참고)**<br>
+> 아래 리포지터리 경로 및 이름을 달라질 수 있습니다. 진행자에 안내에 따라 진행해 주세요.
+
 ```bash
 git clone https://github.com/shkim4u/ax-on-general-with-aws
 ```
@@ -97,7 +101,7 @@ git clone https://github.com/shkim4u/ax-on-general-with-aws
 **2단계.** 복제된 리포지토리로 이동합니다.
 
 ```bash
-cd aws-genai-llm-chatbot
+cd ax-on-general-with-aws
 ```
 
 **3단계.** 프로젝트 종속성을 설치하고 프로젝트를 빌드합니다.
