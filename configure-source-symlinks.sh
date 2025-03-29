@@ -66,3 +66,18 @@ done
 
 # 원래 디렉토리로 복귀
 popd >/dev/null
+
+# src 존재 여부 및 타입에 따른 처리
+if [ -L "src" ]; then
+    # 심볼릭 링크인 경우
+    unlink "src"
+    ln -s "$REPLACEMENT_PATTERN" "src"
+    echo "Recreated symlink: src -> $REPLACEMENT_PATTERN"
+elif [ -d "src" ]; then
+    # 디렉토리인 경우 (개발 환경)
+    echo "src exists as directory - skipping symlink creation"
+elif [ ! -e "src" ]; then
+    # 존재하지 않는 경우
+    ln -s "$REPLACEMENT_PATTERN" "src"
+    echo "Created new symlink: src -> $REPLACEMENT_PATTERN"
+fi

@@ -434,7 +434,7 @@ lib/**/*.js
 !jest.config.js
 *.d.ts
 !lib/user-interface/react-app/src/vite-env.d.ts
-!src/frontend/react-app/src/vite-env.d.ts
+!src*/frontend/react-app/src/vite-env.d.ts
 node_modules
 
 aws-exports.json
