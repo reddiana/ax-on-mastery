@@ -1,0 +1,14 @@
+{
+  "enableFullFeatures": false,
+  "enablePlayground": true,
+  "enableMultichatPlayground": true,
+  "enableSessions": false,
+  "enableModels": false,
+  "enableDashboard": false,
+  "enableSemanticSearch": false,
+  "enableWorkspaces": false,
+  "enableEmbeddings": false,
+  "enableCrossEncoders": false,
+  "enableEngines": false,
+  "enableApplications": false
+}

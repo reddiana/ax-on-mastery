@@ -1,0 +1,118 @@
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --app-color-scheme: light;
+  color-scheme: var(--app-color-scheme);
+}
+
+html,
+body,
+#root,
+div[data-amplify-authenticator],
+div[data-amplify-theme] {
+  height: 100%;
+}
+
+body {
+  background-color: #ffffff;
+  overflow-y: scroll;
+}
+
+body.awsui-dark-mode {
+  background-color: #0e1b2a;
+}
+
+.matrix-table {
+  border: 1px solid #d6d6d6;
+  border-radius: 2px;
+  border-collapse: collapse;
+  font-size: 1.1rem;
+
+  th {
+    border: 1px solid #d6d6d6;
+  }
+
+  td {
+    border: 1px solid #d6d6d6;
+    padding: 10px;
+  }
+}
+
+.awsui-dark-mode {
+  .matrix-table {
+    border: 1px solid rgb(95, 107, 122);
+
+    th {
+      border: 1px solid rgb(95, 107, 122);
+    }
+
+    td {
+      border: 1px solid rgb(95, 107, 122);
+      padding: 12px;
+    }
+  }
+
+  // (2025-02-22) 김상현: 다크모드에서 가독성 증진
+  // 채팅 메시지 스타일
+  [class*="message-area"][class*="chat-bubble-type-incoming"]:not(#\9) {
+    color: rgb(0, 0, 0);
+  }
+  //[data-testid^="chat-message-incoming"],   // 데이터 속성 사용
+  [class*="chat-bubble-type-incoming"] {    // 클래스 부분 매칭
+    color: rgb(0, 0, 0);
+
+    // 아이콘 버튼 스타일
+    [data-testid="thumbs-up"],
+    [data-testid="thumbs-down"],
+    [data-testid="copy"] {
+      svg {
+        path {
+          stroke: rgb(0, 0, 0) !important;
+        }
+      }
+    }
+
+    // 선택적 버튼 스타일
+    /*
+    button[class*="button"][class*="variant-icon"] {
+      background-color: rgba(255, 255, 255, 0.1) !important;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.2) !important;
+      }
+    }
+    */
+  }
+}
+
+.jsonContainer {
+  font-family: "Open Sans", sans-serif;
+  font-size: 1em;
+  background-color: #0e1b2ac3;
+}
+
+.jsonStrings {
+  color: rgb(74, 234, 167);
+
+}
+
+.jsonNumbers {
+  color: rgb(255, 223, 60);
+}
+
+.jsonBool {
+  color: rgb(252, 178, 250);
+  font-weight: 600;
+}
+
+.jsonNull {
+  color:rgb(74, 205, 234);
+  font-weight: 600;
+}
+
+// (2025-03-09) 김상현: 다크모드에서 "Metadata" 텍스트 색상 변경
+.metadata-custom-header-text-dark-mode {
+  color: #ff00ff;
+}
