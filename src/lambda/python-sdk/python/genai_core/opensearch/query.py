@@ -15,6 +15,19 @@ def apply_rrf(records: List[dict], weight: float = 1.0, k: int = 60):
         rrf_scores[chunk_id] = score
     return rrf_scores
 
+def _log_records(records: List[dict], source: str):
+    for record in records:
+        logger.info(
+            f"{source} - workspace_id: {record['workspace_id']}, "
+            f"document_id: {record['document_id']}, "
+            f"title: {record['title']}, "
+            f"sources: {record['sources']}, "
+            f"chunk_id: {record['chunk_id']}, "
+            f"score: {record.get('score')}, "
+            f"vector_search_score: {record.get('vector_search_score')}, "
+            f"keyword_search_score: {record.get('keyword_search_score')}"
+        )
+
 def query_workspace_open_search(
     workspace_id: str,
     workspace: dict,
@@ -57,12 +70,17 @@ def query_workspace_open_search(
     items = []
     # (2025-03-29) 하이브리드 검색 로직 고도화 (RRF 적용) (Day 4)
     if hybrid_search:
+        logger.info("Applying hybrid search using RRF")
         keyword_search_records = keyword_query(
             client, index_name, query, keyword_search_limit
         )
         keyword_search_records = _convert_records(
             "keyword_search", keyword_search_records
         )
+
+        # vector_search_records와 keyword_searc_records의 workspace_id, documents_id, title,  sources, chunk_id, score (None일 수 있음)을 로깅
+        _log_records(vector_search_records, "Vector Search Records")
+        _log_records(vector_search_records, "Keyword Search Records")
 
         vector_rrf = apply_rrf(vector_search_records, weight=0.6)
         keyword_rrf = apply_rrf(keyword_search_records, weight=0.4)
@@ -91,7 +109,25 @@ def query_workspace_open_search(
         items = list(all_records_map.values())
         items = sorted(items, key=lambda x: x["score"], reverse=True)
     else:
-        items = vector_search_records
+        # items = vector_search_records
+        # vector-only 검색 시 중복 제거 수행
+        all_records_map = {}
+        for rec in vector_search_records:
+            cid = rec["chunk_id"]
+            if cid not in all_records_map:
+                all_records_map[cid] = rec.copy()
+                all_records_map[cid]["score"] = 0.0
+            else:
+                existing_sources = set(all_records_map[cid]["sources"])
+                existing_sources.update(rec["sources"])
+                all_records_map[cid]["sources"] = sorted(list(existing_sources))
+                if rec["vector_search_score"] is not None:
+                    all_records_map[cid]["vector_search_score"] = rec["vector_search_score"]
+            # RRF 없으므로 vector score를 기본 score로 설정
+            all_records_map[cid]["score"] = rec.get("vector_search_score", 0.0)
+
+        items = list(all_records_map.values())
+        items = sorted(items, key=lambda x: x["score"], reverse=True)
 
     if cross_encoder_model_name is not None:
         # (KSH) 도전 과제 후보 1: Cross-encoder를 사용한 reranking
@@ -104,9 +140,12 @@ def query_workspace_open_search(
             raise genai_core.types.CommonError("Cross encoder model not found")
 
         # 여기부터 구현해 주세요!
+        # 1. 변수 "source_dict" Dictionary 타입으로 선언
         score_dict = dict({})
+
+        # 2. items의 원소 갯수가 0보다 크면 passages 리스트에
         if len(items) > 0:
-            passages = [record["content"] for record in unique_items]
+            passages = [record["content"] for record in items]
             passage_scores = genai_core.cross_encoder.rank_passages(
                 cross_encoder_model, query, passages
             )
@@ -124,11 +163,11 @@ def query_workspace_open_search(
             record["score"] = score_dict[record["chunk_id"]]
 
     if full_response:
-        unique_items = items[:limit]
+        items = items[:limit]
         ret_value = {
             "engine": "opensearch",
             "supported_languages": languages,
-            "items": unique_items,
+            "items": items,
             "vector_search_metric": "l2",
             "vector_search_items": vector_search_records,
             "keyword_search_items": keyword_search_records,

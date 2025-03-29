@@ -133,5 +133,17 @@ if __name__ == '__main__':
     # workspace_id = "7dec5354-c4b6-4b89-a032-c568d62d6b2b"   # 은행상품-v1
     # perform_rag("장병들을 위한 상품을 소개해 주세요.", workspace_id)
 
-    # 하이브리드 On, 크로스인코더 Off, 고급 RAG Off,
+    # 하이브리드 Off, 크로스인코더 Off, 고급 RAG Off
+    perform_rag("장병들을 위한 상품을 소개해 주세요.", "6fbeacfe-a252-4521-8928-638821d41549")
+
+    # 하이브리드 On, 크로스인코더 Off, 고급 RAG Off
     perform_rag("장병들을 위한 상품을 소개해 주세요.", "451363e9-ff84-4e68-86d7-13a40c35c06f")
+
+    # 하이브리드 On, 크로스인코더 On, 고급 RAG Off
+    perform_rag("장병들을 위한 상품을 소개해 주세요.", "a4dc14f4-d48e-4ad6-815f-c7167fe84fb9")
+
+    # 하이브리드 On, 크로스인코더 On, 고급 RAG On
+    perform_rag("장병들을 위한 상품을 소개해 주세요.", "e52babf4-9879-449b-8688-d0adede05ffb")
+
+    # 하이브리드 On, 크로스인코더 On, 고급 RAG On, 커스텀 로더
+    perform_rag("장병들을 위한 상품을 소개해 주세요.", "a94d0180-8de5-441c-a937-50f27f3ab56a")

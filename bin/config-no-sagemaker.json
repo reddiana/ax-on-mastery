@@ -49,7 +49,7 @@
         "provider": "bedrock",
         "name": "amazon.titan-embed-text-v2:0",
         "dimensions": 1024,
-        "default": false
+        "default": true
       },
       {
         "provider": "bedrock",
@@ -67,7 +67,7 @@
         "provider": "bedrock",
         "name": "cohere.embed-multilingual-v3",
         "dimensions": 1024,
-        "default": true
+        "default": false
       },
       {
         "provider": "openai",
