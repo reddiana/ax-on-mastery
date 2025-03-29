@@ -114,7 +114,7 @@
     "embeddings": "Embeddings",
     "cross-encoders": "Cross Encoders",
     "engines": "Engines",
-    "documentations": "Documentations (TBD)",
+    "documentations": "Documentations",
     "admin": "Admin",
     "applications": "Artifact Applications"
   },

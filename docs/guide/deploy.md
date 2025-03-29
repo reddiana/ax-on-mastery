@@ -110,51 +110,34 @@ cd ax-on-general-with-aws
 npm ci && npm run build
 ```
 
-**4단계.** (선택사항) 단위 테스트를 실행합니다
-
-```bash
-npm run test && pip install -r pytest_requirements.txt && pytest tests
-```
-
-**5단계.** (선택 사항) 완료되면 필요한 기능을 설정하기 위해 구성 명령어를 실행합니다:
-
-```bash
-npm run config
-```
-
-다음과 같은 솔루션의 다양한 측면을 구성하라는 메시지가 표시됩니다:
-
-- 활성화할 LLM 또는 MLM ([활성화된](https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html) Bedrock 제공 모든 모델과 SageMaker 호스팅 Idefics, FalconLite, Mistral 등 지원)
-- RAG 시스템 설정: 엔진 선택 (예: Aurora w/ pgvector, OpenSearch, Kendra)
-- 임베딩 선택
-- 웹사이트와 백엔드의 접근성을 VPC로 제한 (비공개 챗봇)
-- 기존 Amazon Kendra 인덱스를 RAG 소스로 추가
-
-완료되면 구성을 생성하거나 업데이트하기 위해 'Y'로 답하세요.
-
-![sample](./assets/magic-config-sample.gif "CLI sample")
-
-구성이 `bin/config.json`에 저장됩니다. 필요한 경우 `npm run config` 명령어를 다시 실행하여 `config.json`을 업데이트할 수 있습니다.
-
-**6단계.** (선택사항) 대상 계정과 리전에서 AWS CDK 부트스트랩을 실행합니다.
+**4단계.** (선택사항) 대상 계정과 리전에서 AWS CDK 부트스트랩을 실행합니다.
 
 > **참고**: 이 계정과 리전 조합에서 AWS CDK를 처음 사용하는 경우 필요합니다. ([CDK 부트스트래핑에 대한 자세한 정보](https://docs.aws.amazon.com/cdk/latest/guide/cli.html#cli-bootstrap)).
 
+우선 AWS 크리덴셜이 설정되어 있는지 확인합니다.
+
 ```bash
-npm run cdk bootstrap aws://{targetAccountId}/{targetRegion}
+aws sts get-caller-identity
+```
+
+```bash
+export AWS_DEFAULT_REGION=ap-northeast-2 AWS_REGION=ap-northeast-2
+export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+npm run cdk bootstrap aws://{targetAccountId}/ap-northeast-2
 ```
 
 이제 다음 명령어로 배포할 수 있습니다:
 
 ```bash
-npx cdk deploy --require-approval never
+#npx cdk deploy --require-approval never
+npm run deploy
 ```
 
 > **참고**: 이 단계의 소요 시간은 배포하는 구성요소에 따라 크게 달라질 수 있습니다.
 
 선택한 리전의 [CloudFormation 콘솔](https://console.aws.amazon.com/cloudformation/home)에서 CDK 배포 진행 상황을 확인할 수 있습니다.
 
-**7단계.** 배포가 완료되면 `User Interface`, `User Pool`, 그리고 [3P 모델 제공자](#3p-모델-제공자)와 상호작용하려는 경우 3P 모델 제공자에 접근하기 위한 `API_KEYS`를 저장할 `Secret`을 기록해 두세요.
+**5단계.** 배포가 완료되면 `User Interface`, `User Pool`, 그리고 [3P 모델 제공자](#3p-모델-제공자)와 상호작용하려는 경우 3P 모델 제공자에 접근하기 위한 `API_KEYS`를 저장할 `Secret`을 기록해 두세요.
 
 ```bash
 ...
@@ -165,15 +148,15 @@ AxOnGeneralStack.ApiKeysSecretNameXXXX = ApiKeysSecretName-xxxxxx
 ...
 ```
 
-**8단계.** 위의 출력에서 생성된 **Cognito User Pool** 링크를 엽니다. 예: `https://xxxxx.console.aws.amazon.com/cognito/v2/idp/user-pools/xxxxx_XXXXX/users?region=xxxxx`
+**6단계.** 위의 출력에서 생성된 **Cognito User Pool** 링크를 엽니다. 예: `https://xxxxx.console.aws.amazon.com/cognito/v2/idp/user-pools/xxxxx_XXXXX/users?region=xxxxx`
 
-**9단계.** 웹 인터페이스 로그인에 사용할 사용자를 추가합니다.
+**7단계.** 웹 인터페이스 로그인에 사용할 사용자를 추가합니다.
 
-**10단계.** 위의 출력에서 `User Interface` URL을 엽니다. 예: `dxxxxxxxxxxxxx.cloudfront.net`
+**8단계.** 위의 출력에서 `User Interface` URL을 엽니다. 예: `dxxxxxxxxxxxxx.cloudfront.net`
 
-**11단계.** **8단계**에서 생성한 사용자로 로그인하고 지시사항을 따릅니다.
+**9단계.** **8단계**에서 생성한 사용자로 로그인하고 지시사항을 따릅니다.
 
-**12단계.** (선택사항) 통합 테스트 실행
+**10단계.** (선택사항) 통합 테스트 실행
 테스트는 Cognito 사용자를 생성하기 때문에 AWS 계정에 대한 인증이 필요합니다. 또한 테스트는 Bedrock에서 활성화해야 하는 `anthropic.claude-instant-v1` (Claude Instant), `anthropic.claude-3-haiku-20240307-v1:0` (Claude 3 Haiku) 및 `amazon.titan-embed-text-v1` (Titan Embeddings G1 - Text)를 사용합니다.
 
 테스트를 실행하려면 (위 단계에서 사용한 URL로 교체):
@@ -230,7 +213,8 @@ REACT_APP_URL=https://dxxxxxxxxxxxxx.cloudfront.net pytest integtests/user_inter
 **중요:** 이러한 변경을 한 후에는 솔루션을 재배포하는 것이 필요합닏다:
 
 ```bash
-npx cdk deploy --require-approval never
+#npx cdk deploy --require-approval never
+npm run deploy
 ```
 
 ## 정리
