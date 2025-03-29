@@ -130,8 +130,6 @@ def query_workspace_open_search(
         items = sorted(items, key=lambda x: x["score"], reverse=True)
 
     if cross_encoder_model_name is not None:
-        # (KSH) 도전 과제 후보 1: Cross-encoder를 사용한 reranking
-        # 이 블록을 비워두고 Re-ranking을 구현해보세요.
         cross_encoder_model = genai_core.cross_encoder.get_cross_encoder_model(
             cross_encoder_model_provider, cross_encoder_model_name
         )
@@ -139,23 +137,40 @@ def query_workspace_open_search(
         if cross_encoder_model is None:
             raise genai_core.types.CommonError("Cross encoder model not found")
 
+        # (KSH) 심화 과제 1: Cross-encoder를 사용한 reranking
         # 여기부터 구현해 주세요!
         # 1. 변수 "source_dict" Dictionary 타입으로 선언
         score_dict = dict({})
 
-        # 2. items의 원소 갯수가 0보다 크면 passages 리스트에
         if len(items) > 0:
+            # 2. items의 원소 갯수가 0보다 크면 items의 각 항목의 "content" 요소에서 passages 리스트를 생성
             passages = [record["content"] for record in items]
+            # 3. Cross-encoder 모델을 호출하고 호출되어 반환되는 스코어 리스트를 passage_scores 리스트에 할당
             passage_scores = genai_core.cross_encoder.rank_passages(
                 cross_encoder_model, query, passages
             )
 
+            # 4. items를 순회하면서 위에서 얻은 passage_scores를 각 항목에 score로 추가
+            # 또한 크로스인코더가 계산한 스코어를 다른 검색 결과들에도 일관되게 적용하기 위한 참조 사전에도 저장
             for i in range(len(items)):
                 score = passage_scores[i]
                 items[i]["score"] = score
                 score_dict[items[i]["chunk_id"]] = score
+        # 5. items를 score를 기준으로 내림차순 정렬
         items = sorted(items, key=lambda x: x["score"], reverse=True)
         # 여기까지 구현해 주세요!
+
+        # 아래 로그를 CloudWatch Log에 남겨서 정상 동작을 확인
+        # items의 각 항목에 대해 "chunk_id", "score"를 로그로 남김
+        for record in items:
+            logger.info(
+                f"[5일차 심화과제 1 실행 증적] 전역 아이템 스코어 - Chunk ID: {record['chunk_id']}, Score: {record['score']}"
+            )
+        # score_dict의 각 항목에 대해 "chunk_id", "score"를 로그로 남김
+        for record in score_dict:
+            logger.info(
+                f"[5일차 심화과제 1 실행 증적] 검색 결과별 스코어 전파 사전 - Chunk ID: {record}, Score: {score_dict[record]}"
+            )
 
         for record in vector_search_records:
             record["score"] = score_dict[record["chunk_id"]]
