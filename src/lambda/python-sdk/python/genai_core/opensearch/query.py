@@ -7,6 +7,13 @@ from genai_core.types import CommonError, Task
 
 logger = Logger()
 
+def apply_rrf(records: List[dict], weight: float = 1.0, k: int = 60):
+    rrf_scores = {}
+    for rank, rec in enumerate(records):
+        chunk_id = rec["chunk_id"]
+        score = weight * (1 / (k + rank))
+        rrf_scores[chunk_id] = score
+    return rrf_scores
 
 def query_workspace_open_search(
     workspace_id: str,
@@ -41,54 +48,50 @@ def query_workspace_open_search(
         selected_model, [query], Task.RETRIEVE
     )[0]
 
-    items = []
-
     client = get_open_search_client()
     vector_search_records = vector_query(
         client, index_name, query_embeddings, vector_search_limit
     )
     vector_search_records = _convert_records("vector_search", vector_search_records)
-    items.extend(vector_search_records)
-
+    keyword_search_records = []
+    items = []
+    # (2025-03-29) 하이브리드 검색 로직 고도화 (RRF 적용) (Day 4)
     if hybrid_search:
         keyword_search_records = keyword_query(
             client, index_name, query, keyword_search_limit
         )
-
         keyword_search_records = _convert_records(
             "keyword_search", keyword_search_records
         )
-        items.extend(keyword_search_records)
 
-    unique_items = dict({})
-    for item in items:
-        chunk_id = item["chunk_id"]
+        vector_rrf = apply_rrf(vector_search_records, weight=0.6)
+        keyword_rrf = apply_rrf(keyword_search_records, weight=0.4)
 
-        if chunk_id not in unique_items:
-            unique_items[chunk_id] = item
-        else:
-            current = unique_items[chunk_id]
-            for source in item["sources"]:
-                if source not in current["sources"]:
-                    current["sources"].append(source)
-            current["sources"] = sorted(current["sources"])
+        all_records_map = {}
+        for rec in vector_search_records + keyword_search_records:
+            cid = rec["chunk_id"]
+            if cid not in all_records_map:
+                all_records_map[cid] = rec.copy()
+                all_records_map[cid]["score"] = 0.0
+            # 각 RRF 점수를 더한다.
+            if cid in vector_rrf:
+                all_records_map[cid]["score"] += vector_rrf[cid]
+            if cid in keyword_rrf:
+                all_records_map[cid]["score"] += keyword_rrf[cid]
 
-            for source in current["sources"]:
-                if source not in item["sources"]:
-                    item["sources"].append(source)
-            item["sources"] = sorted(item["sources"])
+            existing_sources = set(all_records_map[cid]["sources"])
+            existing_sources.update(rec["sources"])
+            all_records_map[cid]["sources"] = sorted(list(existing_sources))
 
-            if current["vector_search_score"] is None:
-                current["vector_search_score"] = item["vector_search_score"]
-            if current["keyword_search_score"] is None:
-                current["keyword_search_score"] = item["keyword_search_score"]
-
-            if item["vector_search_score"] is None:
-                item["vector_search_score"] = current["vector_search_score"]
-            if item["keyword_search_score"] is None:
-                item["keyword_search_score"] = current["keyword_search_score"]
-
-    unique_items = list(unique_items.values())
+            # Vector/Keyword 스코어 보존.
+            if rec["vector_search_score"] is not None:
+                all_records_map[cid]["vector_search_score"] = rec["vector_search_score"]
+            if rec["keyword_search_score"] is not None:
+                all_records_map[cid]["keyword_search_score"] = rec["keyword_search_score"]
+        items = list(all_records_map.values())
+        items = sorted(items, key=lambda x: x["score"], reverse=True)
+    else:
+        items = vector_search_records
 
     if cross_encoder_model_name is not None:
         # (KSH) 도전 과제 후보 1: Cross-encoder를 사용한 reranking
@@ -102,17 +105,17 @@ def query_workspace_open_search(
 
         # 여기부터 구현해 주세요!
         score_dict = dict({})
-        if len(unique_items) > 0:
+        if len(items) > 0:
             passages = [record["content"] for record in unique_items]
             passage_scores = genai_core.cross_encoder.rank_passages(
                 cross_encoder_model, query, passages
             )
 
-            for i in range(len(unique_items)):
+            for i in range(len(items)):
                 score = passage_scores[i]
-                unique_items[i]["score"] = score
-                score_dict[unique_items[i]["chunk_id"]] = score
-        unique_items = sorted(unique_items, key=lambda x: x["score"], reverse=True)
+                items[i]["score"] = score
+                score_dict[items[i]["chunk_id"]] = score
+        items = sorted(items, key=lambda x: x["score"], reverse=True)
         # 여기까지 구현해 주세요!
 
         for record in vector_search_records:
@@ -121,7 +124,7 @@ def query_workspace_open_search(
             record["score"] = score_dict[record["chunk_id"]]
 
     if full_response:
-        unique_items = unique_items[:limit]
+        unique_items = items[:limit]
         ret_value = {
             "engine": "opensearch",
             "supported_languages": languages,
@@ -131,30 +134,43 @@ def query_workspace_open_search(
             "keyword_search_items": keyword_search_records,
         }
     else:
+        ###################################################################################
+        # 검색 결과의 품질과 다양성을 모두 고려한 정교한 결과 처리 로직 구현
+        # 1. 품질 관리: threshold를 통한 품질 필터링
+        # 2. 중복 제거: chunk_id 기반 중복 제거
+        # 3. 부족한 결과 보충: vector_search_score 기준으로 추가 항목 보충
+        # 4. 품질 보장: vector_search_score > 0.5인 항목만 추가
+        ###################################################################################
+        # 1. Cross Encoder 모델이 있는 경우
         if cross_encoder_model_name is not None:
-            # (KSH) 도전 과제 후보 2: Cross-encoder를 사용한 reranking, 그리고 threshold를 사용한 필터링
+            # threshold보다 높은 점수의 항목만 필터링
             ret_items = list(
-                filter(lambda val: val["score"] > threshold, unique_items)
+                filter(lambda val: val["score"] > threshold, items)
             )[:limit]
         else:
-            ret_items = unique_items[:limit]
+            # Cross Encoder가 없으면 단순히 limit만큼 잘라서 반환
+            ret_items = items[:limit]
 
-        if len(ret_items) < limit and len(unique_items) > len(ret_items):
-            unique_items = list(
+        # 2. 결과가 부족한 경우 추가 처리
+        if len(ret_items) < limit and len(items) > len(ret_items):
+            # 이미 선택된 chunk_id를 제외한 나머지 항목들 필터링
+            items = list(
                 filter(
                     lambda record: record["chunk_id"]
                     not in [r["chunk_id"] for r in ret_items],
-                    unique_items,
+                    items,
                 )
             )
-            unique_items = sorted(
-                unique_items, key=lambda x: x["vector_search_score"] or -1, reverse=True
+            # vector_search_score 기준으로 정렬
+            items = sorted(
+                items, key=lambda x: x["vector_search_score"] or -1, reverse=True
             )
+            # (중요) vector_search_score가 0.5보다 높은 항목들만 추가
             ret_items = ret_items + (
                 list(
                     filter(
                         lambda val: (val["vector_search_score"] or -1) > 0.5,
-                        unique_items,
+                        items,
                     )
                 )[: (limit - len(ret_items))]
             )
