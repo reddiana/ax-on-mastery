@@ -30,6 +30,7 @@ import ApplicationChat from "./pages/application/application";
 import Layout from "./layout";
 import { UserContext } from "./common/user-context";
 import { UserRole } from "./common/types";
+import { featureFlags } from "./config/features";
 
 function App() {
   const appContext = useContext(AppContext);
@@ -237,7 +238,6 @@ function App() {
                   </Route>
                 </>
               )}
-
             <Route
               path="*"
               element={
