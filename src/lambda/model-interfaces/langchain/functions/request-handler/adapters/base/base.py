@@ -288,6 +288,9 @@ class ModelAdapter:
             query_expansion_model = kwargs.get('query_expansion_model', "gpt-4o-mini")
             query_expander = QueryExpander(model=query_expansion_model)
 
+            # KSH: 심화 과제 2번
+            # 아래 코드는 쿼리 확장 모델을 사용하여 쿼리를 확장하는 체인입니다.
+            # 체인 구성을 완성해 주세요.
             retrieval_chain = (
                     RunnableMap({
                         "expanded_queries": lambda x: query_expander.run(
@@ -351,8 +354,6 @@ class ModelAdapter:
         collector = None
 
         if workspace_id:
-            # (2025-03-18) KSH: 도전 과제 3번
-            # 쿼리 확장 기능 추가
             chain, retriever, collector = self.create_retrieval_chain_with_options(
                 workspace_id,
                 self.llm,
