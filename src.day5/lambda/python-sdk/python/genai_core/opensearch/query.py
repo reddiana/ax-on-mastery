@@ -1,0 +1,300 @@
+import genai_core.embeddings
+import genai_core.cross_encoder
+from typing import List
+from .client import get_open_search_client
+from aws_lambda_powertools import Logger
+from genai_core.types import CommonError, Task
+
+logger = Logger()
+
+def apply_rrf(records: List[dict], weight: float = 1.0, k: int = 60):
+    rrf_scores = {}
+    for rank, rec in enumerate(records):
+        chunk_id = rec["chunk_id"]
+        score = weight * (1 / (k + rank))
+        rrf_scores[chunk_id] = score
+    return rrf_scores
+
+def _log_records(records: List[dict], source: str):
+    for record in records:
+        logger.info(
+            f"{source} - workspace_id: {record['workspace_id']}, "
+            f"document_id: {record['document_id']}, "
+            f"title: {record['title']}, "
+            f"sources: {record['sources']}, "
+            f"chunk_id: {record['chunk_id']}, "
+            f"score: {record.get('score')}, "
+            f"vector_search_score: {record.get('vector_search_score')}, "
+            f"keyword_search_score: {record.get('keyword_search_score')}"
+        )
+
+def query_workspace_open_search(
+    workspace_id: str,
+    workspace: dict,
+    query: str,
+    limit: int,
+    full_response: bool,
+    threshold: float = 0.0,
+):
+    index_name = workspace_id.replace("-", "")
+
+    embeddings_model_provider = workspace["embeddings_model_provider"]
+    embeddings_model_name = workspace["embeddings_model_name"]
+    cross_encoder_model_provider = workspace["cross_encoder_model_provider"]
+    cross_encoder_model_name = workspace["cross_encoder_model_name"]
+    hybrid_search = workspace["hybrid_search"]
+    languages = workspace["languages"]
+    vector_search_limit = 25
+    keyword_search_limit = 25
+
+    vector_search_records = []
+    keyword_search_records = []
+
+    selected_model = genai_core.embeddings.get_embeddings_model(
+        embeddings_model_provider, embeddings_model_name
+    )
+
+    if selected_model is None:
+        raise CommonError("Embeddings model not found")
+
+    query_embeddings = genai_core.embeddings.generate_embeddings(
+        selected_model, [query], Task.RETRIEVE
+    )[0]
+
+    client = get_open_search_client()
+    vector_search_records = vector_query(
+        client, index_name, query_embeddings, vector_search_limit
+    )
+    vector_search_records = _convert_records("vector_search", vector_search_records)
+    keyword_search_records = []
+    items = []
+    # (2025-03-29) 하이브리드 검색 로직 고도화 (RRF 적용) (Day 4)
+    if hybrid_search:
+        logger.info("Applying hybrid search using RRF")
+        keyword_search_records = keyword_query(
+            client, index_name, query, keyword_search_limit
+        )
+        keyword_search_records = _convert_records(
+            "keyword_search", keyword_search_records
+        )
+
+        # vector_search_records와 keyword_searc_records의 workspace_id, documents_id, title,  sources, chunk_id, score (None일 수 있음)을 로깅
+        _log_records(vector_search_records, "Vector Search Records")
+        _log_records(vector_search_records, "Keyword Search Records")
+
+        vector_rrf = apply_rrf(vector_search_records, weight=0.6)
+        keyword_rrf = apply_rrf(keyword_search_records, weight=0.4)
+
+        all_records_map = {}
+        for rec in vector_search_records + keyword_search_records:
+            cid = rec["chunk_id"]
+            if cid not in all_records_map:
+                all_records_map[cid] = rec.copy()
+                all_records_map[cid]["score"] = 0.0
+            # 각 RRF 점수를 더한다.
+            if cid in vector_rrf:
+                all_records_map[cid]["score"] += vector_rrf[cid]
+            if cid in keyword_rrf:
+                all_records_map[cid]["score"] += keyword_rrf[cid]
+
+            existing_sources = set(all_records_map[cid]["sources"])
+            existing_sources.update(rec["sources"])
+            all_records_map[cid]["sources"] = sorted(list(existing_sources))
+
+            # Vector/Keyword 스코어 보존.
+            if rec["vector_search_score"] is not None:
+                all_records_map[cid]["vector_search_score"] = rec["vector_search_score"]
+            if rec["keyword_search_score"] is not None:
+                all_records_map[cid]["keyword_search_score"] = rec["keyword_search_score"]
+        items = list(all_records_map.values())
+        items = sorted(items, key=lambda x: x["score"], reverse=True)
+    else:
+        # items = vector_search_records
+        # vector-only 검색 시 중복 제거 수행
+        all_records_map = {}
+        for rec in vector_search_records:
+            cid = rec["chunk_id"]
+            if cid not in all_records_map:
+                all_records_map[cid] = rec.copy()
+                all_records_map[cid]["score"] = 0.0
+            else:
+                existing_sources = set(all_records_map[cid]["sources"])
+                existing_sources.update(rec["sources"])
+                all_records_map[cid]["sources"] = sorted(list(existing_sources))
+                if rec["vector_search_score"] is not None:
+                    all_records_map[cid]["vector_search_score"] = rec["vector_search_score"]
+            # RRF 없으므로 vector score를 기본 score로 설정
+            all_records_map[cid]["score"] = rec.get("vector_search_score", 0.0)
+
+        items = list(all_records_map.values())
+        items = sorted(items, key=lambda x: x["score"], reverse=True)
+
+    if cross_encoder_model_name is not None:
+        cross_encoder_model = genai_core.cross_encoder.get_cross_encoder_model(
+            cross_encoder_model_provider, cross_encoder_model_name
+        )
+
+        if cross_encoder_model is None:
+            raise genai_core.types.CommonError("Cross encoder model not found")
+
+        # (KSH) 심화 과제 1: Cross-encoder를 사용한 reranking
+        # 여기부터 구현해 주세요!
+        # 1. 변수 "source_dict" Dictionary 타입으로 선언
+        score_dict = dict({})
+
+        if len(items) > 0:
+            # 2. items의 원소 갯수가 0보다 크면 items의 각 항목의 "content" 요소에서 passages 리스트를 생성
+            passages = [record["content"] for record in items]
+            # 3. Cross-encoder 모델을 호출하고 호출되어 반환되는 스코어 리스트를 passage_scores 리스트에 할당
+            passage_scores = genai_core.cross_encoder.rank_passages(
+                cross_encoder_model, query, passages
+            )
+
+            # 4. items를 순회하면서 위에서 얻은 passage_scores를 각 항목에 score로 추가
+            # 또한 크로스인코더가 계산한 스코어를 다른 검색 결과들에도 일관되게 적용하기 위한 참조 사전에도 저장
+            for i in range(len(items)):
+                score = passage_scores[i]
+                items[i]["score"] = score
+                score_dict[items[i]["chunk_id"]] = score
+        # 5. items를 score를 기준으로 내림차순 정렬
+        items = sorted(items, key=lambda x: x["score"], reverse=True)
+        # 여기까지 구현해 주세요!
+
+        # 아래 로그를 CloudWatch Log에 남겨서 정상 동작을 확인
+        # items의 각 항목에 대해 "chunk_id", "score"를 로그로 남김
+        for record in items:
+            logger.info(
+                f"[5일차 심화과제 1 실행 증적] 전역 아이템 스코어 - Chunk ID: {record['chunk_id']}, Score: {record['score']}"
+            )
+        # score_dict의 각 항목에 대해 "chunk_id", "score"를 로그로 남김
+        for record in score_dict:
+            logger.info(
+                f"[5일차 심화과제 1 실행 증적] 검색 결과별 스코어 전파 사전 - Chunk ID: {record}, Score: {score_dict[record]}"
+            )
+
+        for record in vector_search_records:
+            record["score"] = score_dict[record["chunk_id"]]
+        for record in keyword_search_records:
+            record["score"] = score_dict[record["chunk_id"]]
+
+    if full_response:
+        items = items[:limit]
+        ret_value = {
+            "engine": "opensearch",
+            "supported_languages": languages,
+            "items": items,
+            "vector_search_metric": "l2",
+            "vector_search_items": vector_search_records,
+            "keyword_search_items": keyword_search_records,
+        }
+    else:
+        ###################################################################################
+        # 검색 결과의 품질과 다양성을 모두 고려한 정교한 결과 처리 로직 구현
+        # 1. 품질 관리: threshold를 통한 품질 필터링
+        # 2. 중복 제거: chunk_id 기반 중복 제거
+        # 3. 부족한 결과 보충: vector_search_score 기준으로 추가 항목 보충
+        # 4. 품질 보장: vector_search_score > 0.5인 항목만 추가
+        ###################################################################################
+        # 1. Cross Encoder 모델이 있는 경우
+        if cross_encoder_model_name is not None:
+            # threshold보다 높은 점수의 항목만 필터링
+            ret_items = list(
+                filter(lambda val: val["score"] > threshold, items)
+            )[:limit]
+        else:
+            # Cross Encoder가 없으면 단순히 limit만큼 잘라서 반환
+            ret_items = items[:limit]
+
+        # 2. 결과가 부족한 경우 추가 처리
+        if len(ret_items) < limit and len(items) > len(ret_items):
+            # 이미 선택된 chunk_id를 제외한 나머지 항목들 필터링
+            items = list(
+                filter(
+                    lambda record: record["chunk_id"]
+                    not in [r["chunk_id"] for r in ret_items],
+                    items,
+                )
+            )
+            # vector_search_score 기준으로 정렬
+            items = sorted(
+                items, key=lambda x: x["vector_search_score"] or -1, reverse=True
+            )
+            # (중요) vector_search_score가 0.5보다 높은 항목들만 추가
+            ret_items = ret_items + (
+                list(
+                    filter(
+                        lambda val: (val["vector_search_score"] or -1) > 0.5,
+                        items,
+                    )
+                )[: (limit - len(ret_items))]
+            )
+
+        ret_value = {
+            "engine": "opensearch",
+            "supported_languages": languages,
+            "items": ret_items,
+        }
+
+    logger.debug(ret_value)
+
+    return ret_value
+
+
+def _convert_records(source: str, records: List[dict]):
+    converted_records = []
+
+    for record in records:
+        current = record["_source"]
+        current_score = record["_score"]
+
+        converted = {
+            "chunk_id": current.get("chunk_id"),
+            "workspace_id": current.get("workspace_id"),
+            "document_id": current.get("document_id"),
+            "document_sub_id": current.get("document_sub_id"),
+            "document_type": current.get("document_type"),
+            "document_sub_type": current.get("document_sub_type"),
+            "path": current.get("path"),
+            "language": current.get("language"),
+            "title": current.get("title"),
+            "content": current.get("content"),
+            "content_complement": current.get("content_complement"),
+            "metadata": current.get("metadata"),
+            "sources": [source],
+            "score": None,
+        }
+
+        if source == "vector_search":
+            converted["vector_search_score"] = current_score
+            converted["keyword_search_score"] = None
+        elif source == "keyword_search":
+            converted["keyword_search_score"] = current_score
+            converted["vector_search_score"] = None
+        else:
+            raise CommonError("Unknown source")
+
+        converted_records.append(converted)
+
+    return converted_records
+
+
+def vector_query(client, index_name: str, vector: List[float], size: int = 25):
+    query = {"query": {"knn": {"content_embeddings": {"vector": vector, "k": 5}}}}
+
+    response = client.search(index=index_name, body=query, size=size)
+
+    ret_value = response["hits"]["hits"]
+    ret_value = ret_value if ret_value is not None else []
+
+    return ret_value
+
+
+def keyword_query(client, index_name: str, text: str, size: int = 25):
+    query = {"query": {"match": {"content": text}}}
+
+    response = client.search(index=index_name, body=query, size=size)
+
+    ret_value = response["hits"]["hits"]
+    ret_value = ret_value if ret_value is not None else []
+
+    return ret_value

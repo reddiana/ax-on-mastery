@@ -1,0 +1,157 @@
+from aws_lambda_powertools import Logger
+import genai_core.semantic_search
+from genai_core.langchain.query_transformation import QueryExpander
+from typing import List
+from langchain.callbacks.manager import CallbackManagerForRetrieverRun
+from langchain.schema import BaseRetriever, Document
+from langchain.load import dumps, loads
+
+logger = Logger()
+
+def flatten_and_dedup_docs(documents: list[list]):
+    # 중첩 리스트를 평탄화
+    flattened_docs = [doc for sublist in documents for doc in sublist]
+    print(f"FLATTENED DOCS: {len(flattened_docs)}")
+
+    # chunk_id를 키로 사용하여 딕셔너리 생성 (자동으로 중복 제거)
+    deduped_dict = {
+        doc.metadata.get('chunk_id'): doc
+        for doc in flattened_docs
+        if doc.metadata.get('chunk_id')
+    }
+    print(f"DEDUPED DOCS: {len(deduped_dict.values())}")
+
+    # 딕셔너리의 값들을 리스트로 변환
+    return list(deduped_dict.values())
+
+
+class WorkspaceRetriever(BaseRetriever):
+    workspace_id: str
+    documents_found: List[Document] = []
+
+    def get_last_search_documents(self) -> List[Document]:
+        return self.documents_found
+
+    def _get_relevant_documents(
+        self, query: str, *, run_manager: CallbackManagerForRetrieverRun
+    ) -> List[Document]:
+        logger.debug("SearchRequest", query=query)
+        result = genai_core.semantic_search.semantic_search(
+            self.workspace_id, query, limit=3, full_response=False
+        )
+
+        self.documents_found = [
+            self._get_document(item) for item in result.get("items", [])
+        ]
+        return self.documents_found
+
+    def _get_document(self, item):
+        content = item["content"]
+        content_complement = item.get("content_complement")
+
+        page_content = content
+        if content_complement:
+            page_content = content_complement
+
+        metadata = {
+            "chunk_id": item["chunk_id"],
+            "workspace_id": item["workspace_id"],
+            "document_id": item["document_id"],
+            "document_sub_id": item["document_sub_id"],
+            "document_type": item["document_type"],
+            "document_sub_type": item["document_sub_type"],
+            "path": item["path"],
+            "title": item["title"],
+            "score": item["score"],
+        }
+
+        return Document(page_content=page_content, metadata=metadata)
+
+class SearchResultCollector:
+    def __init__(self, retriever):
+        self.retriever = retriever
+        self.all_documents = []
+
+    def collect_documents(self, query_results):
+        """검색 결과를 수집하고 저장"""
+        if isinstance(query_results, list):
+            self.all_documents.extend(query_results)
+        else:
+            self.all_documents.append(query_results)
+        return query_results
+
+    def get_all_documents(self):
+        """수집된 모든 문서 반환"""
+        # return list(set(self.all_documents))  # 중복 제거
+        return self.all_documents
+
+"""
+쿼리 확장 기능을 독자적으로 수행하는 WorkspaceRetriever.
+현재는 사용되지 않습니다.
+"""
+class QueryExpandedWorkspaceRetriever(WorkspaceRetriever):
+    # 부모 클래스(WorkspaceRetriever)의 필드들 => Be pydantic!!!
+    workspace_id: str
+    documents_found: List[Document] = []
+
+    # 자식 클래스의 새로운 필드들
+    query_expander: QueryExpander
+    num_expansions: int = 3
+    last_expanded_queries: List[str] = []
+
+    def __init__(self, workspace_id: str, query_expander: QueryExpander, num_expansions: int = 3):
+        # super().__init__(workspace_id=workspace_id)
+        # self.query_expander = query_expander
+        # self.num_expansions = num_expansions
+        # self.last_expanded_queries = []
+        # Pydantic 모델 초기화를 위한 딕셔너리 생성
+        init_data = {
+            "workspace_id": workspace_id,
+            "query_expander": query_expander,
+            "num_expansions": num_expansions,
+            "documents_found": [],
+            "last_expanded_queries": []
+        }
+        super().__init__(**init_data)
+
+    def _get_relevant_documents(
+            self, query: str, *, run_manager: CallbackManagerForRetrieverRun
+    ) -> List[Document]:
+        # 원본 쿼리를 확장
+        expanded_queries = self.query_expander.run(query, number=self.num_expansions)
+        self.last_expanded_queries = expanded_queries
+
+        logger.debug("Expanded queries",
+                     original_query=query,
+                     expanded_queries=expanded_queries)
+
+        # 각 확장된 쿼리에 대해 검색 수행
+        all_documents = []
+        for expanded_query in expanded_queries:
+            result = genai_core.semantic_search.semantic_search(
+                self.workspace_id,
+                expanded_query,
+                limit=3,
+                full_response=False
+            )
+
+            documents = [self._get_document(item) for item in result.get("items", [])]
+            all_documents.append(documents)
+
+        # 결과 문서들을 중복 제거하여 병합
+        flattened_docs = [doc for sublist in all_documents for doc in sublist]
+        unique_docs = []
+        seen_chunk_ids = set()
+
+        for doc in flattened_docs:
+            chunk_id = doc.metadata["chunk_id"]
+            if chunk_id not in seen_chunk_ids:
+                seen_chunk_ids.add(chunk_id)
+                unique_docs.append(doc)
+
+        self.documents_found = unique_docs
+        return self.documents_found
+
+    def get_last_expanded_queries(self) -> List[str]:
+        """마지막으로 확장된 쿼리들을 반환합니다."""
+        return self.last_expanded_queries

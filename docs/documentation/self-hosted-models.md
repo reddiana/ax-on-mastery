@@ -9,7 +9,7 @@
 
 [lib/models/index.ts](https://github.com/shkim4u/ax-on-general-with-aws/blob/main/lib/models/index.ts) 파일에서 Llama2 13B 채팅, Mistral 8x7B 또는 IDEFICS와 같은 여러 모델을 배포하는 방법을 보여주는 예시를 볼 수 있습니다.
 
-이러한 구성을 사용하여 모델을 배포하는 방법을 보여주는 추가 샘플은 관련 [샘플 저장소](https://github.com/aws-samples/generative-ai-cdk-constructs-samples)를 참조할 수 있습니다.
+이러한 구성을 사용하여 모델을 배포하는 방법을 보여주는 추가 샘플은 관련 [샘플 저장소](https://github.com/shkim4u/generative-ai-cdk-constructs-samples)를 참조할 수 있습니다.
 
 ### 사용자 정의 추론 코드
 

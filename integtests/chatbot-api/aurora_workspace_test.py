@@ -63,7 +63,7 @@ def test_add_rss(client: AppSyncClient):
         input={
             "workspaceId": pytest.workspace.get("id"),
             "title": "INTEG_TEST_AURORA_TITLE",
-            "address": "https://github.com/aws-samples/aws-genai-llm-chatbot/"
+            "address": "https://github.com/shkim4u/ax-on-general-with-aws/"
             + "releases.atom",
             "contentTypes": ["text/html"],
             "followLinks": True,
@@ -74,7 +74,7 @@ def test_add_rss(client: AppSyncClient):
         input={
             "workspaceId": pytest.workspace_no_re_rank.get("id"),
             "title": "INTEG_TEST_AURORA_TITLE",
-            "address": "https://github.com/aws-samples/aws-genai-llm-chatbot/"
+            "address": "https://github.com/shkim4u/ax-on-general-with-aws/"
             + "releases.atom",
             "contentTypes": ["text/html"],
             "followLinks": True,
@@ -141,10 +141,10 @@ def test_search_document(client: AppSyncClient):
             # Should return one of the proejct release page.
             assert result.get("items")[0].get("score") > 2
             assert (
-                "https://github.com/aws-samples/aws-genai-llm-chatbot/releases"
+                "https://github.com/shkim4u/ax-on-general-with-aws/releases"
                 in result.get("items")[0].get("path")
             )
-            assert "aws-samples/aws-genai-llm-chatbot" in result.get("items")[0].get(
+            assert "shkim4u/ax-on-general-with-aws" in result.get("items")[0].get(
                 "content"
             )
             assert "website" in result.get("items")[0].get("documentType")

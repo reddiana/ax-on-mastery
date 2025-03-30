@@ -10,6 +10,7 @@ import { useTranslatedConstants } from "../common/constants";
 import { useTranslation } from "react-i18next";
 import { UserContext } from "../common/user-context";
 import { UserRole } from "../common/types";
+import { featureFlags } from "../config/features.tsx";
 
 export default function NavigationPanel() {
   const appContext = useContext(AppContext);
@@ -35,22 +36,30 @@ export default function NavigationPanel() {
           type: "section",
           text: `${t('navigation-panel.chatbot')}`,
           items: [
-            { type: "link", text: `${t('navigation-panel.playground')}`, href: "/chatbot/playground" },
+            ...((featureFlags.enableFullFeatures || featureFlags.enablePlayground) ? [
+            {
+              type: "link",
+              text: `${t('navigation-panel.playground')}`,
+              href: "/chatbot/playground"
+            }] as SideNavigationProps.Item[] : []),
+            ...((featureFlags.enableFullFeatures || featureFlags.enableMultichatPlayground) ? [
             {
               type: "link",
               text: `${t('navigation-panel.multichat-playground')}`,
               href: "/chatbot/multichat",
-            },
+            }] as SideNavigationProps.Item[] : []),
+            ...((featureFlags.enableFullFeatures || featureFlags.enableSessions) ? [
             {
               type: "link",
               text: `${t('navigation-panel.sessions')}`,
               href: "/chatbot/sessions",
-            },
+            }] as SideNavigationProps.Item[] : []),
+            ...((featureFlags.enableFullFeatures || featureFlags.enableModels) ? [
             {
               type: "link",
               text: `${t('navigation-panel.models')}`,
               href: "/chatbot/models",
-            },
+            }] as SideNavigationProps.Item[] : []),
           ],
         },
       ];
@@ -58,7 +67,7 @@ export default function NavigationPanel() {
 
       if (appContext?.config.rag_enabled) {
         const crossEncodersItems: SideNavigationProps.Item[] = appContext?.config
-          .cross_encoders_enabled
+          .cross_encoders_enabled && (featureFlags.enableFullFeatures || featureFlags.enableCrossEncoders)
           ? [
             {
               type: "link",
@@ -72,20 +81,37 @@ export default function NavigationPanel() {
           type: "section",
           text: `${t('navigation-panel.rag')}`,
           items: [
-            { type: "link", text: `${t('navigation-panel.dashboard')}`, href: "/rag" },
+            ...((featureFlags.enableFullFeatures || featureFlags.enableDashboard) ? [
+            {
+              type: "link",
+              text: `${t('navigation-panel.dashboard')}`,
+              href: "/rag"
+            }] as SideNavigationProps.Item[] : []),
+            ...((featureFlags.enableFullFeatures || featureFlags.enableSemanticSearch) ? [
             {
               type: "link",
               text: `${t('navigation-panel.semantic-search')}`,
               href: "/rag/semantic-search",
-            },
-            { type: "link", text: `${t('navigation-panel.workspaces')}`, href: "/rag/workspaces" },
+            }] as SideNavigationProps.Item[] : []),
+            ...((featureFlags.enableFullFeatures || featureFlags.enableWorkspaces) ? [
+            {
+              type: "link",
+              text: `${t('navigation-panel.workspaces')}`,
+              href: "/rag/workspaces"
+            }] as SideNavigationProps.Item[] : []),
+            ...((featureFlags.enableFullFeatures || featureFlags.enableEmbeddings) ? [
             {
               type: "link",
               text: `${t('navigation-panel.embeddings')}`,
               href: "/rag/embeddings",
-            },
+            }] as SideNavigationProps.Item[] : []),
             ...crossEncodersItems,
-            { type: "link", text: `${t('navigation-panel.engines')}`, href: "/rag/engines" },
+            ...((featureFlags.enableFullFeatures || featureFlags.enableEngines) ? [
+            {
+              type: "link",
+              text: `${t('navigation-panel.engines')}`,
+              href: "/rag/engines"
+            }] as SideNavigationProps.Item[] : []),
           ],
         });
       }
@@ -96,11 +122,12 @@ export default function NavigationPanel() {
         type: "section",
         text: t("navigation-panel.admin"),
         items: [
+          ...((featureFlags.enableFullFeatures || featureFlags.enableApplications) ? [
           {
             type: "link",
             text: t("navigation-panel.applications"),
             href: "/admin/applications",
-          },
+          }] as SideNavigationProps.Item[] : []),
         ],
       });
 
