@@ -67,4 +67,4 @@ if __name__ == "__main__":
     perform_ragas(workspace_id="6fbeacfe-a252-4521-8928-638821d41549")
 
     # # 은행상품-v5-하이브리드검색-재순위화-쿼리확장-커스텀로더: 시맨틱 검색 On, 하이브리드 검색 On, 크로스인코더 On, 고급 RAG On, 커스텀 로더 On
-    # perform_ragas(workspace_id="a94d0180-8de5-441c-a937-50f27f3ab56a")
+    perform_ragas(workspace_id="a94d0180-8de5-441c-a937-50f27f3ab56a")
