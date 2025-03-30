@@ -2,6 +2,8 @@
 
 complete -C '/usr/local/bin/aws_completer' aws
 export AWS_REGION=ap-northeast-2
+export AWS_DEFAULT_REGION=ap-northeast-2
+export AWS_BEDROCK_REGION=us-west-2
 
 parse_git_branch_and_status() {
     local branch=$(git branch 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/\1/')
