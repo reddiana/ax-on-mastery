@@ -7,6 +7,8 @@ BASHRC_CONTENT='
 # AWS CLI 자동완성 설정
 complete -C '\''/usr/local/bin/aws_completer'\'' aws
 export AWS_REGION=ap-northeast-2
+export AWS_DEFAULT_REGION=ap-northeast-2
+export AWS_BEDROCK_REGION=us-west-2
 
 # Git 브랜치와 상태를 표시하는 함수
 parse_git_branch_and_status() {
