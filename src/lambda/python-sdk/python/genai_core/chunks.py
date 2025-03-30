@@ -89,6 +89,7 @@ def split_content(workspace: dict, document: dict, content: str):
     chunking_strategy = workspace["chunking_strategy"]
     chunk_size = workspace["chunk_size"]
     chunk_overlap = workspace["chunk_overlap"]
+    use_custom_loaders = workspace.get("use_custom_loaders", False)  # custom loader 옵션 확인
 
     if chunking_strategy == "recursive":
         text_splitter = RecursiveCharacterTextSplitter(
@@ -100,13 +101,15 @@ def split_content(workspace: dict, document: dict, content: str):
         text_data = text_splitter.split_text(content)
         text_data = [text.replace("\x00", "\uFFFD") for text in text_data]
 
-        # DAY4_LAB2 메타데이터 활용 강의에서 청크 증강 실습으로 사용하는 코드
-        augmented_chunks = [
-            augment_chunk(chunk, document)
-            for index, chunk in enumerate(text_data)
-        ]
-
-        return augmented_chunks
+        # custom loader가 활성화된 경우에만 chunk augmentation 적용
+        if use_custom_loaders:
+            augmented_chunks = [
+                augment_chunk(chunk, document)
+                for index, chunk in enumerate(text_data)
+            ]
+            return augmented_chunks
+        
+        return text_data
 
     raise CommonError("Chunking strategy not supported")
 
