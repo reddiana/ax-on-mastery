@@ -46,6 +46,7 @@ commands:
           eval \"$(pyenv virtualenv-init -)\"
           pyenv install 3.11.11
           pyenv virtualenv 3.11.11 .venv
+          pyenv global 3.11.11
           pyenv activate .venv
           pip install ipykernel \"jupyterlab>=3,<4\"
           python -m ipykernel install --user --name .venv --display-name \".venv\"
