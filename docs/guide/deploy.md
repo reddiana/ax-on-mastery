@@ -123,7 +123,7 @@ aws sts get-caller-identity
 ```bash
 export AWS_DEFAULT_REGION=ap-northeast-2 AWS_REGION=ap-northeast-2
 export AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-npm run cdk bootstrap aws://{targetAccountId}/ap-northeast-2
+npm run cdk bootstrap aws://${AWS_ACCOUNT_ID}/ap-northeast-2
 ```
 
 이제 다음 명령어로 배포할 수 있습니다:
