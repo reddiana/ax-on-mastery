@@ -29,4 +29,6 @@ pyenv local .venv
 pip install ipykernel "jupyterlab>=3,<4"
 python -m ipykernel install --user --name .venv --display-name ".venv"
 
+./configure-bash-v2.sh
+
 echo "✅ Python 3.11 + pyenv + Jupyter 환경 구성 완료"

@@ -19,11 +19,6 @@ components:
     volume:
       size: 16Gi
 
-attributes:
-  editor:
-    plugins:
-      - ms-python.python
-
 commands:
   - id: setup-env
     exec:
