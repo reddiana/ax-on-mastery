@@ -50,6 +50,8 @@ if [ -z "$OPENAI_API_KEY" ]; then
     echo "OpenAI 모델을 활용하기 위하여 다음과 같이 환경 변수를 설정하세요."
     echo "export OPENAI_API_KEY=sk-proj-XXXXXXXX"
 fi
+
+alias vi=vim
 '
 
 # bashrc 파일 백업

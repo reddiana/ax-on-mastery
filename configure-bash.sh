@@ -28,12 +28,6 @@ parse_git_branch_and_status() {
     fi
 }
 
-# parse_venv() {
-#     if [ -n "$VIRTUAL_ENV" ]; then
-#         echo "($(basename $VIRTUAL_ENV))"
-#     fi
-# }
-
 # pyenv 설정
 export PYENV_ROOT="$HOME/.pyenv"
 [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
@@ -42,8 +36,6 @@ export PYENV_ROOT="$HOME/.pyenv"
 eval "$(pyenv init -)"
 eval "$(pyenv virtualenv-init -)"
 
-
-# export PS1='\[\033[01;35m\]$(parse_venv)\[\033[00m\]\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[33m\]$(parse_git_branch_and_status)\[\033[00m\]\$ '
 export PS1='\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\w\[\033[33m\]$(parse_git_branch_and_status)\[\033[00m\]\$ '
 
 # OPENAI_API_KEY 설정할 것을 표시

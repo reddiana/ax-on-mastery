@@ -20,11 +20,44 @@ components:
       size: 16Gi
 
 commands:
-  - id: setup-env
+  - id: erase-old-python-alias
     exec:
       component: aws-runtime
-      commandLine: bash ./setup.sh
-      workingDir: /projects/${PROJECT_SOURCE}
+      commandLine: "sed -i '/alias python=/d' ~/.bashrc && sed -i '/alias pip=/d' ~/.bashrc"
+  - id: packages-update
+    exec:
+      component: aws-runtime
+      commandLine: sudo yum update -y
+  - id: packages-install
+    exec:
+      component: aws-runtime
+      commandLine: "sudo yum install -y gcc zlib-devel bzip2 bzip2-devel patch readline-devel sqlite sqlite-devel openssl-devel tk-devel"
+  - id: pyenv
+    exec:
+      component: aws-runtime
+      commandLine: "rm -rf /home/mde-user/.pyenv && curl -fsSL https://pyenv.run | bash"
+  - id: setup-python
+    exec:
+      component: aws-runtime
+      commandLine: >
+        bash -c "
+          export PATH=/home/mde-user/.pyenv/bin:$PATH
+          eval \"$(pyenv init -)\"
+          eval \"$(pyenv virtualenv-init -)\"
+          pyenv install 3.11.11
+          pyenv virtualenv 3.11.11 .venv
+          pyenv activate .venv
+          pip install ipykernel \"jupyterlab>=3,<4\"
+          python -m ipykernel install --user --name .venv --display-name \".venv\"
+          cd ax-on-general-with-aws && ./configure-bash-v2.sh
+          pyenv local .venv
+          echo '✅ Python & Jupyter 설치 완료'
+        "
+      workingDir: /projects
 events:
   postStart:
-    - setup-env
+    - erase-old-python-alias
+    - packages-update
+    - packages-install
+    - pyenv
+    - setup-python
