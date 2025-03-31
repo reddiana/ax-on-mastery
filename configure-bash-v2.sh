@@ -52,6 +52,7 @@ if [ -z "$OPENAI_API_KEY" ]; then
 fi
 
 alias vi=vim
+unalias python pip
 '
 
 # bashrc 파일 백업
