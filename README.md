@@ -1,6 +1,6 @@
 # `삼성 SDS AX on Mastery`
 
-![삼성SDS의 GenAI 상품 및 서비스 소개](./book/images/introduction/GenAI-Product-Service-Introduction.png)
+![삼성SDS의 GenAI 상품 및 서비스 소개](./book/images/introduction/Samsung-SDS-AI-Logo.png)
 
 삼성SDS는 생성형 AI 기술을 활용하여 기업의 업무 생산성을 향상시키는 하이퍼오토메이션 혁신에 나서고 있습니다.
 
