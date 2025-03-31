@@ -23,8 +23,41 @@ commands:
   - id: setup-env
     exec:
       component: aws-runtime
-      commandLine: bash ./setup.sh
-      workingDir: /projects/${PROJECT_SOURCE}
+      commandLine: |
+        # 기존 alias 제거
+        echo ">>> Removing aliases"
+        sed -i '/alias python=/d' ~/.bashrc
+        sed -i '/alias pip=/d' ~/.bashrc
+
+        # 필수 패키지 설치
+        echo "Installing system packages..."
+        dnf update -y
+        dnf install -y gcc make patch git curl wget bzip2 tar zlib-devel bzip2-devel readline-devel sqlite sqlite-devel openssl-devel tk-devel libffi-devel xz-devel unzip
+
+        # pyenv 설치
+        echo "Installing pyenv..."
+        curl -fsSL https://pyenv.run | bash
+
+        # pyenv 초기화
+        echo "Initializing pyenv..."
+        export PATH="/root/.pyenv/bin:$PATH"
+        eval "$(pyenv init -)"
+        eval "$(pyenv virtualenv-init -)"
+
+        # Python 3.11 및 가상환경 설치
+        echo "Installing Python 3.11 and virtual environment..."
+        pyenv install 3.11.11
+        pyenv virtualenv 3.11.11 .venv
+        pyenv activate .venv
+        pyenv local .venv
+
+        # JupyterLab 및 커널 설정
+        echo "Setting JupyterLab and kernel..."
+        pip install ipykernel "jupyterlab>=3,<4"
+        python -m ipykernel install --user --name .venv --display-name ".venv"
+
+        echo "✅ Dev Environment is ready."
+      workingDir: /projects
 events:
   postStart:
     - setup-env
