@@ -49,8 +49,11 @@ commands:
           pyenv activate .venv
           pip install ipykernel \"jupyterlab>=3,<4\"
           python -m ipykernel install --user --name .venv --display-name \".venv\"
+          cd ax-on-general-with-aws && ./configure-bash-v2.sh
+          pyenv local .venv
           echo '✅ Python & Jupyter 설치 완료'
         "
+      workingDir: /projects
 events:
   postStart:
     - erase-old-python-alias
