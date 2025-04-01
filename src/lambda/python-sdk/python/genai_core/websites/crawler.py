@@ -70,7 +70,7 @@ def crawl_urls(
         )
 
         # 콘텐츠를 청크로 분할 후 추가
-        chunks = genai_core.chunks.split_content(workspace, content)
+        chunks = genai_core.chunks.split_content(workspace, document, content)
         genai_core.chunks.add_chunks(
             replace=False,
             workspace=workspace,
