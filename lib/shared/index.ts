@@ -256,6 +256,10 @@ export class Shared extends Construct {
     const configParameter = new ssm.StringParameter(this, "Config", {
       stringValue: JSON.stringify(props.config),
     });
+    new cdk.CfnOutput(this, "ConfigParameterName", {
+      key: "SharedConfigParameterName",
+      value: configParameter.parameterName,
+    });
 
     //https://docs.powertools.aws.dev/lambda/python/3.2.0/
     const pythonVersion = pythonRuntime.name.replace(".", "");
@@ -300,6 +304,10 @@ export class Shared extends Construct {
       encryptionKey: this.kmsKey,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
       secretObjectValue: {},
+    });
+    new cdk.CfnOutput(this, "ApiKeySecret", {
+      key: "ApiKeySecretsArn",
+      value: apiKeysSecret.secretArn,
     });
 
     this.vpc = vpc;

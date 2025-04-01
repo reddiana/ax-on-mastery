@@ -183,6 +183,7 @@ export class PublicWebsite extends Construct {
     // Outputs
     // ###################################################
     new cdk.CfnOutput(this, "UserInterfaceDomainName", {
+      key: "UserInterfaceDomainName",
       value: `https://${distribution.distributionDomainName}`,
     });
 

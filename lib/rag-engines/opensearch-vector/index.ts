@@ -87,7 +87,7 @@ export class OpenSearchVector extends Construct {
             ...(props.config.rag.engines.opensearch.allowFromPublic
               ? {}
               : { SourceVPCEs: [cfnVpcEndpoint.attrId] }),
-          }
+          },
         ]).replace(/(\r\n|\n|\r)/gm, ""),
       }
     );
@@ -135,17 +135,13 @@ export class OpenSearchVector extends Construct {
                 Permission: ["aoss:*"],
               },
             ],
-            Principal: [
-              `arn:aws:iam::${Stack.of(this).account}:root`
-            ],
+            Principal: [`arn:aws:iam::${Stack.of(this).account}:root`],
           },
         ]).replace(/(\r\n|\n|\r)/gm, ""),
       }
     );
 
-    cfnDataAccessPolicy.node.addDependency(
-      cfnEncryptionSecurityPolicy
-    );
+    cfnDataAccessPolicy.node.addDependency(cfnEncryptionSecurityPolicy);
 
     // Force recreation if a key is set because
     // the encryption policy needs to be set before creation
@@ -157,6 +153,10 @@ export class OpenSearchVector extends Construct {
         type: "VECTORSEARCH",
       }
     );
+    new cdk.CfnOutput(this, "OpenSearchCollectionEndpoint", {
+      key: "OpenSearchCollectionEndpoint",
+      value: cfnCollection.attrCollectionEndpoint,
+    });
 
     if (props.config.retainOnDelete) {
       cfnCollection.applyRemovalPolicy(
@@ -243,9 +243,7 @@ export class OpenSearchVector extends Construct {
                 Permission: ["aoss:*"],
               },
             ],
-            Principal: [
-              `arn:aws:iam::${Stack.of(this).account}:root`
-            ],
+            Principal: [`arn:aws:iam::${Stack.of(this).account}:root`],
           },
         ]).replace(/(\r\n|\n|\r)/gm, ""),
       }
@@ -265,8 +263,12 @@ export class OpenSearchVector extends Construct {
       }
     );
 
-    cfnCollectionAdditional.node.addDependency(cfnNetworkSecurityPolicyAdditional);
-    cfnCollectionAdditional.node.addDependency(cfnEncryptionSecurityPolicyAdditional);
+    cfnCollectionAdditional.node.addDependency(
+      cfnNetworkSecurityPolicyAdditional
+    );
+    cfnCollectionAdditional.node.addDependency(
+      cfnEncryptionSecurityPolicyAdditional
+    );
     cfnCollectionAdditional.node.addDependency(cfnDataAccessPolicyAdditional);
 
     if (props.config.retainOnDelete) {

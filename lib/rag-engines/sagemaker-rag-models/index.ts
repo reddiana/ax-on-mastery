@@ -49,6 +49,10 @@ export class SageMakerRagModels extends Construct {
           instanceType: "ml.g4dn.xlarge",
         },
       });
+      new cdk.CfnOutput(this, "SageMakerRagModels", {
+        key: "SageMakerRagModelsEndpoint",
+        value: model.endpoint.attrEndpointName,
+      });
 
       this.model = model;
     }

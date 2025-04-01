@@ -118,6 +118,10 @@ export class DataImport extends Construct {
         },
       ],
     });
+    new cdk.CfnOutput(this, "DataImportUploadBucketName", {
+      key: "DataImportUploadBucketName",
+      value: uploadBucket.bucketName,
+    });
 
     const processingLogsBucket = new s3.Bucket(this, "ProcessingLogsBucket", {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
@@ -145,6 +149,10 @@ export class DataImport extends Construct {
         : s3.BucketEncryption.S3_MANAGED,
       encryptionKey: props.shared.kmsKey,
       versioned: true,
+    });
+    new cdk.CfnOutput(this, "DataImportProcessingBucketName", {
+      key: "DataImportProcessingBucketName",
+      value: processingBucket.bucketName,
     });
 
     uploadBucket.addEventNotification(

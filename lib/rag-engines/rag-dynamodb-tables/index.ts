@@ -41,6 +41,11 @@ export class RagDynamoDBTables extends Construct {
           : cdk.RemovalPolicy.DESTROY,
     });
 
+    new cdk.CfnOutput(this, "WorkspacesTableName", {
+      key: "WorkspacesTableName",
+      value: workspacesTable.tableName,
+    });
+
     workspacesTable.addGlobalSecondaryIndex({
       indexName: this.workspacesByObjectTypeIndexName,
       partitionKey: {
@@ -72,6 +77,10 @@ export class RagDynamoDBTables extends Construct {
         props.retainOnDelete === true
           ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
           : cdk.RemovalPolicy.DESTROY,
+    });
+    new cdk.CfnOutput(this, "DocumentsTableName", {
+      key: "DocumentsTableName",
+      value: documentsTable.tableName,
     });
 
     documentsTable.addGlobalSecondaryIndex({

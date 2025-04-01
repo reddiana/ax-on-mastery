@@ -39,6 +39,10 @@ export class ChatBotDynamoDBTables extends Construct {
           : cdk.RemovalPolicy.DESTROY,
       pointInTimeRecovery: true,
     });
+    new cdk.CfnOutput(this, "SessionsTableName", {
+      key: "SessionsTableName",
+      value: sessionsTable.tableName,
+    });
 
     sessionsTable.addGlobalSecondaryIndex({
       indexName: this.byUserIdIndex,
