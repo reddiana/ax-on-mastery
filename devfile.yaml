@@ -20,39 +20,45 @@ components:
       size: 16Gi
 
 commands:
-  - id: erase-old-python-alias
-    exec:
-      component: aws-runtime
-      commandLine: "sed -i '/alias python=/d' ~/.bashrc && sed -i '/alias pip=/d' ~/.bashrc"
-  - id: packages-update
-    exec:
-      component: aws-runtime
-      commandLine: sudo yum update -y
-  - id: packages-install
-    exec:
-      component: aws-runtime
-      commandLine: "sudo yum install -y gcc zlib-devel bzip2 bzip2-devel patch readline-devel sqlite sqlite-devel openssl-devel tk-devel"
-  - id: pyenv
-    exec:
-      component: aws-runtime
-      commandLine: "rm -rf /home/mde-user/.pyenv && curl -fsSL https://pyenv.run | bash"
-  - id: setup-python
+  - id: setup-environment
     exec:
       component: aws-runtime
       commandLine: >
         bash -c "
+          # Check if environment is already set up
+          if [ -f ~/.environment_setup_complete ]; then
+            echo '✅ Environment already set up. Skipping initialization...'
+            exit 0
+          fi
+        
+          cd ax-on-general-with-aws
+
+          # Remove old Python aliases
+          sed -i '/alias python=/d' ~/.bashrc && sed -i '/alias pip=/d' ~/.bashrc
+
+          # Update and install packages
+          sudo yum update -y
+          sudo yum install -y gcc zlib-devel bzip2 bzip2-devel patch readline-devel sqlite sqlite-devel openssl-devel tk-devel
+
+          # Install pyenv
+          rm -rf /home/mde-user/.pyenv && curl -fsSL https://pyenv.run | bash
+
+          # Setup Python environment
           export PATH=/home/mde-user/.pyenv/bin:$PATH
           eval \"$(pyenv init -)\"
           eval \"$(pyenv virtualenv-init -)\"
           pyenv install 3.11.11
-          pyenv virtualenv 3.11.11 .venv
           pyenv global 3.11.11
+          pyenv virtualenv 3.11.11 .venv
           pyenv activate .venv
           pip install ipykernel \"jupyterlab>=3,<4\"
           python -m ipykernel install --user --name .venv --display-name \".venv\"
-          cd ax-on-general-with-aws && ./configure-bash-v2.sh
+          ./configure-bash-v2.sh
           pyenv local .venv
           unalias python pip || true
+
+          # Create flag file to indicate setup is complete
+          touch ~/.environment_setup_complete
           echo '✅ Python & Jupyter 설치 완료'
         "
       workingDir: /projects
