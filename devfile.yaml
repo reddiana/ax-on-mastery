@@ -64,8 +64,4 @@ commands:
       workingDir: /projects
 events:
   postStart:
-    - erase-old-python-alias
-    - packages-update
-    - packages-install
-    - pyenv
-    - setup-python
+    - setup-environment
