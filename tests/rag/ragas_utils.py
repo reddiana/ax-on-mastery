@@ -6,13 +6,20 @@ warnings.filterwarnings('ignore',
                         message='.*langchain.*',
                         category=DeprecationWarning)
 warnings.filterwarnings('ignore', message='Importing chat models from langchain is deprecated.')
+
+import os
+import sys
+here = os.path.dirname(__file__)
+sys.path.append(here + "/../../src/lambda/python-sdk/python")
+sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
+sys.path.append(here + "/../../book/notebooks")
+
 import boto3
 from botocore.config import Config
 from genai_core.documents import DOCUMENTS_BY_COMPOUND_KEY_INDEX_NAME
 from genai_core.types import CommonError
 from ragas.dataset_schema import EvaluationResult
-import os
-import sys
+
 from datetime import datetime
 import traceback
 import uuid
@@ -52,11 +59,6 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.graphics.charts.barcharts import VerticalBarChart
 from reportlab.graphics.shapes import Drawing, String
-
-here = os.path.dirname(__file__)
-sys.path.append(here + "/../../src/lambda/python-sdk/python")
-sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
-sys.path.append(here + "/../../book/notebooks")
 
 WORKSPACES_TABLE_NAME = os.environ.get("WORKSPACES_TABLE_NAME")
 DOCUMENTS_TABLE_NAME = os.environ.get("DOCUMENTS_TABLE_NAME")
