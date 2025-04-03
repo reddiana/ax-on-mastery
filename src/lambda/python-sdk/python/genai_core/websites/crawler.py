@@ -55,7 +55,7 @@ def crawl_urls(
 
         try:
             # URL 파싱
-            content, local_links, _ = parse_url(current_url, content_types)
+            content, local_links, _ = parse_url(current_url, content_types, use_custom_loaders)
         except Exception as e:
             print(e)
             print(f"Failed to parse url: {current_url}")
