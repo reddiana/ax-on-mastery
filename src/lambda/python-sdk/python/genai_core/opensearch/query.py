@@ -72,7 +72,7 @@ def query_workspace_open_search(
     if hybrid_search:
         logger.info("Applying hybrid search using RRF")
         keyword_search_records = keyword_query(
-            client, index_name, query, keyword_search_limit
+            client, index_name, query, keyword_search_limit, languages
         )
         keyword_search_records = _convert_records(
             "keyword_search", keyword_search_records
@@ -289,8 +289,29 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25):
     return ret_value
 
 
-def keyword_query(client, index_name: str, text: str, size: int = 25):
-    query = {"query": {"match": {"content": text}}}
+def keyword_query(client, index_name: str, text: str, size: int = 25, languages: List[str] = None):
+    # query = {"query": {"match": {"content": text}}}
+    if languages and "korean" in languages:
+        # (2025-04-03) 한국어 형태소 분석기 추가
+        query = {
+            "query": {
+                "match": {
+                    "content": {
+                        "query": text,
+                        "analyzer": "nori"
+                    }
+                }
+            }
+        }
+    else:
+        query = {
+            "query": {
+                "match": {
+                    "content": text
+                }
+            }
+        }
+
 
     response = client.search(index=index_name, body=query, size=size)
 
