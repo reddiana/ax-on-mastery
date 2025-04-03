@@ -1,4 +1,4 @@
-# ***`생성형 AI 애플리케이션에 책임감을 부여하기`***
+# 생성형 AI 애플리케이션에 책임감을 부여하기
 
 <!--iframe width="560" height="315" src="https://youtu.be/srQxO_o9KgM" frameborder="0" allowfullscreen></iframe-->
 

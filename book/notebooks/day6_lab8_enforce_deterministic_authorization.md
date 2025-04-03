@@ -1,4 +1,4 @@
-# ***`Day 6 (Lab 8): 결정적인 (Deterministic) 권한 제어 추가하기`***
+# Day 6 (Lab 8): 결정적인 (Deterministic) 권한 제어 추가하기
 
 ## 🎯 **학습 목표**
 1. 추가 인증 레이어(`Amazon Verified Permissions`) 취지 이해

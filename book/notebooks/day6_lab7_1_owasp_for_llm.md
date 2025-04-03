@@ -1,4 +1,4 @@
-# ***```Day 6 (Lab 7): OWASP Top 10 for LLM 소개```***
+# Day 6 (Lab 7): OWASP Top 10 for LLM 소개
 
 ![OWASP Top 10 for LLM](./images/day6-lab7-OWASP-Top-10-for-LLM.png)
 
