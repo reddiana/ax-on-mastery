@@ -9,7 +9,7 @@ logger = Logger()
 
 def apply_rrf(records: List[dict], weight: float = 1.0, k: int = 60):
     rrf_scores = {}
-    for rank, rec in enumerate(records):
+    for rank, rec in enumerate(records, start=1):
         chunk_id = rec["chunk_id"]
         score = weight * (1 / (k + rank))
         rrf_scores[chunk_id] = score
