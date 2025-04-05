@@ -139,24 +139,26 @@ def query_workspace_open_search(
 
         # (KSH) 심화 과제 1: Cross-encoder를 사용한 reranking
         # 여기부터 구현해 주세요!
-        # 1. 변수 "source_dict" Dictionary 타입으로 선언
+        # 변수 "source_dict" Dictionary 타입으로 선언
         score_dict = dict({})
 
         if len(items) > 0:
-            # 2. items의 원소 갯수가 0보다 크면 items의 각 항목의 "content" 요소에서 passages 리스트를 생성
+            # items의 원소 갯수가 0보다 크면 items의 각 항목의 "content" 요소에서 passages 리스트를 생성
             passages = [record["content"] for record in items]
-            # 3. Cross-encoder 모델을 호출하고 호출되어 반환되는 스코어 리스트를 passage_scores 리스트에 할당
+            # 1. Cross-encoder 모델을 호출하고 호출되어 반환되는 스코어 리스트를 passage_scores 리스트에 할당
+            # 힌트: genai_core.cross_encoder.rank_passages() 함수를 적절한 파라미터와 함께 호출하세요.
             passage_scores = genai_core.cross_encoder.rank_passages(
                 cross_encoder_model, query, passages
             )
 
-            # 4. items를 순회하면서 위에서 얻은 passage_scores를 각 항목에 score로 추가
+            # items를 순회하면서 위에서 얻은 passage_scores를 각 항목에 score로 추가
             # 또한 크로스인코더가 계산한 스코어를 다른 검색 결과들에도 일관되게 적용하기 위한 참조 사전에도 저장
             for i in range(len(items)):
                 score = passage_scores[i]
                 items[i]["score"] = score
                 score_dict[items[i]["chunk_id"]] = score
-        # 5. items를 score를 기준으로 내림차순 정렬
+        # 2. items를 score를 기준으로 내림차순 정렬
+        # 힌트: 파이썬의 내장 함수 sorted(iterable, *, key=None, reverse=False)를 사용하세요.
         items = sorted(items, key=lambda x: x["score"], reverse=True)
         # 여기까지 구현해 주세요!
 
@@ -211,7 +213,7 @@ def query_workspace_open_search(
             items = list(
                 filter(
                     lambda record: record["chunk_id"]
-                    not in [r["chunk_id"] for r in ret_items],
+                                   not in [r["chunk_id"] for r in ret_items],
                     items,
                 )
             )
@@ -290,28 +292,21 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25):
 
 
 def keyword_query(client, index_name: str, text: str, size: int = 25, languages: List[str] = None):
-    # query = {"query": {"match": {"content": text}}}
-    if languages and "korean" in languages:
-        # (2025-04-03) 한국어 형태소 분석기 추가
-        query = {
-            "query": {
-                "match": {
-                    "content": {
-                        "query": text,
-                        "analyzer": "nori"
-                    }
-                }
-            }
-        }
-    else:
-        query = {
-            "query": {
-                "match": {
-                    "content": text
-                }
-            }
-        }
+    query_body = {
+        "query": text
+    }
 
+    # languages 배열에 "korean"이 포함된 경우에만 nori 분석기 사용
+    if languages and "korean" in languages:
+        query_body["analyzer"] = "nori"
+
+    query = {
+        "query": {
+            "match": {
+                "content": query_body
+            }
+        }
+    }
 
     response = client.search(index=index_name, body=query, size=size)
 

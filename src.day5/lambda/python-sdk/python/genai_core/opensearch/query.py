@@ -9,7 +9,7 @@ logger = Logger()
 
 def apply_rrf(records: List[dict], weight: float = 1.0, k: int = 60):
     rrf_scores = {}
-    for rank, rec in enumerate(records):
+    for rank, rec in enumerate(records, start=1):
         chunk_id = rec["chunk_id"]
         score = weight * (1 / (k + rank))
         rrf_scores[chunk_id] = score
@@ -29,12 +29,12 @@ def _log_records(records: List[dict], source: str):
         )
 
 def query_workspace_open_search(
-        workspace_id: str,
-        workspace: dict,
-        query: str,
-        limit: int,
-        full_response: bool,
-        threshold: float = 0.0,
+    workspace_id: str,
+    workspace: dict,
+    query: str,
+    limit: int,
+    full_response: bool,
+    threshold: float = 0.0,
 ):
     index_name = workspace_id.replace("-", "")
 
@@ -72,7 +72,7 @@ def query_workspace_open_search(
     if hybrid_search:
         logger.info("Applying hybrid search using RRF")
         keyword_search_records = keyword_query(
-            client, index_name, query, keyword_search_limit
+            client, index_name, query, keyword_search_limit, languages
         )
         keyword_search_records = _convert_records(
             "keyword_search", keyword_search_records
@@ -140,7 +140,7 @@ def query_workspace_open_search(
         # (KSH) 심화 과제 1: Cross-encoder를 사용한 reranking
         # 여기부터 구현해 주세요!
         # 변수 "source_dict" Dictionary 타입으로 선언
-        score_dict = ...
+        score_dict = dict({})
 
         if len(items) > 0:
             # items의 원소 갯수가 0보다 크면 items의 각 항목의 "content" 요소에서 passages 리스트를 생성
@@ -289,8 +289,22 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25):
     return ret_value
 
 
-def keyword_query(client, index_name: str, text: str, size: int = 25):
-    query = {"query": {"match": {"content": text}}}
+def keyword_query(client, index_name: str, text: str, size: int = 25, languages: List[str] = None):
+    query_body = {
+        "query": text
+    }
+
+    # languages 배열에 "korean"이 포함된 경우에만 nori 분석기 사용
+    if languages and "korean" in languages:
+        query_body["analyzer"] = "nori"
+
+    query = {
+        "query": {
+            "match": {
+                "content": query_body
+            }
+        }
+    }
 
     response = client.search(index=index_name, body=query, size=size)
 
