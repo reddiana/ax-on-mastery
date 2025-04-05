@@ -76,6 +76,7 @@ jobs:
       - name: Backend
         if: matrix.aws_account == env.TARGET_AWS_ACCOUNT || env.TARGET_AWS_ACCOUNT == 'all'
         run: |
+          export current_source_target=$(readlink -n src) && ./configure-source-symlinks.sh lib ${current_source_target} src.final 
           npm ci
           npm run build
           npx cdk deploy --require-approval never
