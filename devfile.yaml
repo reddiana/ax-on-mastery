@@ -31,7 +31,7 @@ commands:
             exit 0
           fi
         
-          cd ax-on-general-with-aws
+          cd ax-on-mastery
 
           # Remove old Python aliases
           sed -i '/alias python=/d' ~/.bashrc && sed -i '/alias pip=/d' ~/.bashrc
