@@ -3,7 +3,7 @@
 set -e
 
 # Get the user interface website domain name with CloudFormation name"AxOnGeneralStack".
-WEBSITE_URL=$(aws cloudformation describe-stacks --stack-name AxOnGeneralStack --query "Stacks[0].Outputs[?starts_with(OutputKey, 'UserInterfacePublicWebsiteUserInterfaceDomainName')].OutputValue" --output text) || exit
+WEBSITE_URL=$(aws cloudformation describe-stacks --stack-name AxOnGeneralStack --query "Stacks[0].Outputs[?starts_with(OutputKey, 'UserInterfaceDomainName')].OutputValue" --output text) || exit
 echo "Website URL for aws-exports.json: $WEBSITE_URL/aws-exports.json"
 
 # Download the file and save it to the specified directory, overwriting if it exists.
