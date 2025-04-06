@@ -1,4 +1,4 @@
-# ***Day 6 (Lab 7): (LLM01) 프롬프트 주입 (Prompt Injection)***
+# Day 6 (Lab 7): (LLM01) 프롬프트 주입 (Prompt Injection)
 
 ![OWASP Top 10 for LLM - LLM01](./images/day6-lab7-LLM01.png)
 

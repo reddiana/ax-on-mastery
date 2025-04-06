@@ -1,4 +1,4 @@
-# ***Day 6 (Lab 7): (LLM06) 민감 정보 유출 (Sensitive Information Disclosure)***
+# Day 6 (Lab 7): (LLM06) 민감 정보 유출 (Sensitive Information Disclosure)
 
 ![OWASP Top 10 for LLM - LLM06](./images/day6-lab7-LLM06.png)
 
@@ -20,5 +20,5 @@
 
 ## 방지 및 대응 전략
 
-- 강력한 인증 메커니즘을 구현하고 솔티드 해싱 (Salted Hashing) 알고리즘을 사용하여 자격 증명을 안전하게 저장합니다. 세션 하이재킹을 방지하려면 안전한 세션 관리 방식을 채택하세요.
+- 강력한 인증 메커니즘을 적용하고 자격 증명을 안전하게 저장합니다. 세션 하이재킹을 방지하려면 안전한 세션 관리 방식을 채택하세요.
 - 엄격한 접근 통제 조치를 시행하여 사용자에게 최소한의 필수 권한만 부여합니다 (최소 권한의 원칙).
