@@ -11,7 +11,7 @@
 - **카테고리:** LLM 동적 실행 구조
 - **정의:**
   에이전트는 툴(도구)을 사용해 목적 지향적인 작업을 수행하는 LLM 기반 실행 단위로, 유저 명령에 따라 외부 API, 계산기, 검색 시스템 등을 호출할 수 있습니다.
-- **관련 링크:** [https://python.langchain.com/docs/introduction/](https://python.langchain.com/docs/introduction/)
+- **관련 링크:** [https://www.promptingguide.ai/research/llm-agents](https://www.promptingguide.ai/research/llm-agents)
 
 ### Amazon Verified Permissions (결정적 권한 제어 서비스)
 - **영문 용어:** Amazon Verified Permissions
@@ -277,4 +277,3 @@
   단어를 고차원 벡터로 표현하여 단어 간 의미적 관계를 수치화하고, 유사도 계산 및 NLP 모델에서 활용 가능한 형태로 변환하는 알고리즘입니다.
 
 - **관련 링크:** [Word2Vec - Gensim](https://radimrehurek.com/gensim/models/word2vec.html)
-
