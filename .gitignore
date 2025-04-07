@@ -536,6 +536,8 @@ terragrunt-debug.tfvars.json
 # Some experimentation in notebooks folder.
 /book/notebooks/prompt-engineering-papers/
 book/notebooks/vector_store
+book/notebooks/data/img
+book/notebooks/data/jsonl
 
 **/chain_visualization*
 
