@@ -41,7 +41,7 @@ class QueryExpansionCallbackHandler(BaseCallbackHandler):
         print(f"\n❌ 오류 발생: {str(error)}")
 
 class QueryExpander:
-    def __init__(self, prompt: Optional[str] = None, model: str = "gpt-4o-mini", append_original_query: bool = False):
+    def __init__(self, prompt: Optional[str] = None, model: str = "gpt-4o-mini", append_original_query: bool = True):
         self.model = model
         self.append_original_query = append_original_query
 
@@ -104,10 +104,16 @@ class QueryExpander:
 
         try:
             # 체인 실행
-            result = self.chain.invoke({
+            expanded_queries = self.chain.invoke({
                 "query": query,
                 "number": number
             })
+
+            # append_original_query가 True인 경우 원본 쿼리를 결과 리스트의 첫 번째로 추가
+            if self.append_original_query:
+                result = [query] + [q for q in expanded_queries if q and q.strip()]
+            else:
+                result = [q for q in expanded_queries if q and q.strip()]
 
             # 실행 완료 콜백
             self.callback_handler.on_chain_end(outputs=result)
