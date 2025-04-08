@@ -15,7 +15,6 @@ import dotenv
 dotenv.load_dotenv()
 
 from genai_core.registry import registry
-from custom_app_core.registry import registry as custom_app_adapter_registry
 from genai_core.workspaces import get_workspace
 from aws_lambda_powertools import Logger
 import adapters  # (중요) noqa: F401 Needed to register the adapters

@@ -282,8 +282,6 @@ export class Shared extends Construct {
 
     this.sharedCode = new SharedAssetBundler(this, "genai-core", [
       path.join(__dirname, "layers", "python-sdk", "python", "genai_core"),
-      // (2025-03-25) KSH: 커스텀 애플리케이션 어댑터 레이어 추가
-      path.join(__dirname, "layers", "python-sdk", "python", "custom_app_core"),
     ]);
 
     const xOriginVerifySecret = new secretsmanager.Secret(
