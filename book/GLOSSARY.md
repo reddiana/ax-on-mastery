@@ -13,13 +13,6 @@
   에이전트는 툴(도구)을 사용해 목적 지향적인 작업을 수행하는 LLM 기반 실행 단위로, 유저 명령에 따라 외부 API, 계산기, 검색 시스템 등을 호출할 수 있습니다.
 - **관련 링크:** [https://www.promptingguide.ai/research/llm-agents](https://www.promptingguide.ai/research/llm-agents)
 
-### Amazon Verified Permissions (결정적 권한 제어 서비스)
-- **영문 용어:** Amazon Verified Permissions
-- **카테고리:** 세분화 권한 관리
-- **정의:**
-  Amazon에서 제공하는 확장 가능한 권한 관리 서비스로, Cedar 정책 언어를 기반으로 사용자의 역할 및 속성에 따라 액세스를 결정적으로 제어할 수 있도록 해줍니다.
-- **관련 링크:** [https://aws.amazon.com/verified-permissions/](https://aws.amazon.com/verified-permissions/)
-
 ### AutoRAG (자동화된 RAG 최적화 도구)
 - **영문 용어:** AutoRAG
 - **카테고리:** RAG 최적화 도구
