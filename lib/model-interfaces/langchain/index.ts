@@ -116,7 +116,7 @@ export class LangChainInterface extends Construct {
       aliasName: "Prod",
       // version: requestHandler.currentVersion,
       version: langchainRequestHandlerVersion,
-      provisionedConcurrentExecutions: 5,
+      provisionedConcurrentExecutions: 2,
     });
     if (props.config.bedrock?.enabled) {
       requestHandler.addToRolePolicy(

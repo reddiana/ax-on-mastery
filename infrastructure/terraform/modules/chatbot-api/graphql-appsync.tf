@@ -261,7 +261,7 @@ resource "aws_lambda_provisioned_concurrency_config" "graphql_api_handler_lambda
   count = 0
   function_name                     = aws_lambda_function.graphql_api_handler.function_name
   qualifier                          = aws_lambda_alias.graphql_api_handler_lambda_alias.name
-  provisioned_concurrent_executions  = 5
+  provisioned_concurrent_executions  = 2
   depends_on = [aws_lambda_alias.graphql_api_handler_lambda_alias]
 }
 

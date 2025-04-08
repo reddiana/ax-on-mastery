@@ -75,7 +75,7 @@ locals {
     fileexists("C:/Windows")
     ? replace("${path.module}/.axog", "/", "\\") # Windows
     : "${path.module}/.axog"                     # Linux/MacOS
-  )  
+  )
   project_hash = substr(sha256(path.module), 0, 8)
   langchain_interface_lambda_tmp_dir  = "${abspath(local.tmp_dir)}/terraform-lambda-${local.project_hash}/langchain-interface"
   langchain_interface_lambda_code_dir_suffix = "request-handler"
@@ -175,7 +175,7 @@ resource "aws_lambda_provisioned_concurrency_config" "langchain_interface_lambda
   count                             = 0
   function_name                     = aws_lambda_function.langchain_interface.function_name
   qualifier                         = aws_lambda_alias.langchain_interface_lambda_alias.name
-  provisioned_concurrent_executions = 5
+  provisioned_concurrent_executions = 2
 }
 
 # Dead Letter Queue (DLQ) 생성

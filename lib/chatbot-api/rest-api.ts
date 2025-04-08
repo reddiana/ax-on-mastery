@@ -151,7 +151,7 @@ export class ApiResolvers extends Construct {
         aliasName: "Prod",
         // version: appSyncLambdaResolver.currentVersion,
         version: graphQLAPIHandlerVersion,
-        provisionedConcurrentExecutions: 5,
+        provisionedConcurrentExecutions: 2,
       }
     );
 

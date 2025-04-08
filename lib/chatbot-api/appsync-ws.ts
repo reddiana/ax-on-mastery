@@ -80,7 +80,7 @@ export class RealtimeResolvers extends Construct {
     const resolverFunctionAlias = new Alias(this, "ResolverFunctionAlias", {
       aliasName: "Prod",
       version: sendQueryLambdaResolverVersion,
-      provisionedConcurrentExecutions: 5,
+      provisionedConcurrentExecutions: 2,
     });
 
     const outgoingMessageHandler = new NodejsFunction(
@@ -129,7 +129,7 @@ export class RealtimeResolvers extends Construct {
         aliasName: "Prod",
         // version: outgoingMessageHandler.currentVersion,
         version: outgoingMessageHandlerVersion,
-        provisionedConcurrentExecutions: 5,
+        provisionedConcurrentExecutions: 2,
       }
     );
     outgoingMessageHandlerAlias.addEventSource(

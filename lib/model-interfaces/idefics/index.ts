@@ -96,7 +96,7 @@ export class IdeficsInterface extends Construct {
         aliasName: "PROD",
         // version: requestHandler.currentVersion,
         version: multiModalInterfaceRequestHandlerVersion,
-        provisionedConcurrentExecutions: 5,
+        provisionedConcurrentExecutions: 2,
       }
     );
 
