@@ -365,9 +365,9 @@ class QuestionAnswerGenerator:
 
             datasets = []
             excluded_datasets = []  # 제외된 데이터 셋을 저장할 리스트
-            # (핵심 부분) 각 질문에 대한 답변, 벡터 스토어로부터 조회된 콘텍스트 문서, 기준 답변 (Reference 혹은 Ground Truth라고 부름)를 생성합니다.
+            # (핵심 부분) 각 질문에 대한 답변, 벡터 스토어로부터 조회된 컨텍스트 문서, 기준 답변 (Reference 혹은 Ground Truth라고 부름)를 생성합니다.
             # 1. 질문에 대한 답변: 사용자가 RAG 시스템에 대해 응답을 요청하는 LLM이 생성한 답변, 여기서는 Amazon Bedrock Claude 3.5 Sonnet V2 사용
-            # 2. 벡터 스토어 콘텍스트 문서: Workspace ID에 설정된 벡터 스토어 (주로 오픈서치)로부터 조회된 콘텍스트 문서, 1과 함께 반환됨
+            # 2. 벡터 스토어 컨텍스트 문서: Workspace ID에 설정된 벡터 스토어 (주로 오픈서치)로부터 조회된 컨텍스트 문서, 1과 함께 반환됨
             # 3. 기준 답변: 기준 답변은 편향을 제거하기 위하여 1.의 실제 답변을 하는 모델과는 다른 모델을 사용 (여기서는 기본적으로 gpt-4o-mini 사용)
             for q in questions:
                 # Validate q.
@@ -394,7 +394,7 @@ class QuestionAnswerGenerator:
                     "user_input": q["question"],
                     "response": rag_response.get('content', ""),    # "reference"로 폴백을 할까?
                     "reference": reference,
-                    "source_contexts": [doc.page_content],          # 소스 콘텍스트
+                    "source_contexts": [doc.page_content],          # 소스 컨텍스트
                     # "retrieved_contexts": [doc.get('page_content') for docs in rag_response.metdata.documents],
                     "retrieved_contexts": [doc['page_content'] for doc in rag_response.get("metadata").get("documents")],
                     "document_id": doc.metadata.get('document_id', ''),
@@ -773,7 +773,7 @@ class DocumentEvaluator:
             "faithfulness": "응답이 검색된 문서 컨텍스트에 기반하고 있는 정도",
             "answer_relevancy": "응답이 질문과 얼마나 연관성이 있는지에 대한 지표",
             "context_recall": "응답에 필요한 정보가 문서 컨텍스트에 얼마나 포함되어 있는지 측정",
-            "context_precision": "문서 콘텍스트에 포함된 정보 중 응답에 실제로 사용된 정보의 비율",
+            "context_precision": "문서 컨텍스트에 포함된 정보 중 응답에 실제로 사용된 정보의 비율",
             "answer_correctness": "응답이 기준 정답과 얼마나 일치하는지 측정"
         }
 

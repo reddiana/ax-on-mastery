@@ -261,8 +261,8 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
 
         graph = self.create_graph()
 
-        # (2025-03-24) KSH: 사용자 프롬프트에 인증 콘텍스트 추가
-        # user_groups를 iterate하면서 "[user: <user_group>]" 형식의 인증 콘텍스트를 빌드
+        # (2025-03-24) KSH: 사용자 프롬프트에 인증 컨텍스트 추가
+        # user_groups를 iterate하면서 "[user: <user_group>]" 형식의 인증 컨텍스트를 빌드
         user_auth_context = " ".join([f"[user: {group}]" for group in user_groups]) if user_groups else ""
         contexted_prompt = f"{user_auth_context} {user_prompt}"
 

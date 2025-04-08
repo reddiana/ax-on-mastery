@@ -73,7 +73,7 @@
 
 2. `Amazon Verified Permissions` > 왼쪽 메뉴에서 `Schema` > `Create schema` 버튼을 클릭합니다. `JSON mode`를 선택하고 아래 내용을 복사하여 붙여넣으십시오.
 
-   ![정책 스토어 스키아 생성](./images/day6-lab8-create-policy-store-schema-1.png)
+   ![정책 스토어 스키마 생성](./images/day6-lab8-create-policy-store-schema-1.png)
    
    ```json
    {
@@ -435,7 +435,7 @@
                financial_data = self.call_dart_api(state["corp_code"], state["bsns_year"])
                state["financial_data"] = financial_data
             else:
-               state["messages"].append(SystemMessage(content="회사 코드를 찾을 수 없거나 회게 연도가 입력되지 않았습니다."))
+               state["messages"].append(SystemMessage(content="회사 코드를 찾을 수 없거나 회계 연도가 입력되지 않았습니다."))
          except Exception as e:
             state["messages"].append(SystemMessage(content=f"재무 데이터 조회 중 오류가 발생했습니다: {str(e)}"))
    
@@ -508,8 +508,8 @@
    
          graph = self.create_graph()
    
-         # (2025-03-24) KSH: 사용자 프롬프트에 인증 콘텍스트 추가
-         # user_groups를 iterate하면서 "[user: <user_group>]" 형식의 인증 콘텍스트를 빌드
+         # (2025-03-24) KSH: 사용자 프롬프트에 인증 컨텍스트 추가
+         # user_groups를 iterate하면서 "[user: <user_group>]" 형식의 인증 컨텍스트를 빌드
          user_auth_context = " ".join([f"[user: {group}]" for group in user_groups]) if user_groups else ""
          contexted_prompt = f"{user_auth_context} {user_prompt}"
    
