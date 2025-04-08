@@ -293,17 +293,13 @@ class ModelAdapter:
             # 체인 구성을 완성해 주세요.
             retrieval_chain = (
                     RunnableMap({
-                        "expanded_queries": lambda x: query_expander.run(
-                            x["input"],
-                            num_query_expansions
-                        ),
-                        "chat_history": lambda x: x.get("chat_history", [])  # chat_history가 없을 경우 빈 리스트 반환
+                        "expanded_queries": ...,
+                        "chat_history": ...
                     })
-                    # | debug_input
-                    | RunnableLambda(format_for_history_aware_retriever)
+                    | ...
                     | history_aware_retriever.map()
                     | flatten_and_dedup_docs
-                    | RunnableLambda(collect_search_results)
+                    | ...
             )
 
             # 확장된 쿼리에 의한 LLM 결과의 관련성을 검사하는 체인을 구성할 수도 있으나,

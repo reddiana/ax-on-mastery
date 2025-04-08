@@ -147,9 +147,7 @@ def query_workspace_open_search(
             passages = [record["content"] for record in items]
             # 1. Cross-encoder 모델을 호출하고 호출되어 반환되는 스코어 리스트를 passage_scores 리스트에 할당
             # 힌트: genai_core.cross_encoder.rank_passages() 함수를 적절한 파라미터와 함께 호출하세요.
-            passage_scores = genai_core.cross_encoder.rank_passages(
-                cross_encoder_model, query, passages
-            )
+            passage_scores = ...
 
             # items를 순회하면서 위에서 얻은 passage_scores를 각 항목에 score로 추가
             # 또한 크로스인코더가 계산한 스코어를 다른 검색 결과들에도 일관되게 적용하기 위한 참조 사전에도 저장
@@ -159,7 +157,7 @@ def query_workspace_open_search(
                 score_dict[items[i]["chunk_id"]] = score
         # 2. items를 score를 기준으로 내림차순 정렬
         # 힌트: 파이썬의 내장 함수 sorted(iterable, *, key=None, reverse=False)를 사용하세요.
-        items = sorted(items, key=lambda x: x["score"], reverse=True)
+        items = ...
         # 여기까지 구현해 주세요!
 
         # 아래 로그를 CloudWatch Log에 남겨서 정상 동작을 확인
