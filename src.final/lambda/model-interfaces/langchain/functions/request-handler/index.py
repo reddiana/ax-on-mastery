@@ -12,7 +12,6 @@ from aws_lambda_powertools.utilities.data_classes.sqs_event import SQSRecord
 from aws_lambda_powertools.utilities.typing import LambdaContext
 
 import adapters  # noqa: F401 Needed to register the adapters
-import custom_app_adapters  # noqa: F401 Needed to register the custom app adapters
 from genai_core.utils.websocket import send_to_client
 from genai_core.types import ChatbotAction
 from genai_core.workspaces import get_workspace
