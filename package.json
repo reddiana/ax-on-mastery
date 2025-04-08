@@ -10,7 +10,7 @@
     "deploy": "npx cdk deploy --require-approval never",
     "deploy-no-rollback": "npx cdk deploy --no-rollback --require-approval never",
     "diff": "npx cdk diff",
-    "destroy": "npx cdk destroy --require-approval never",
+    "destroy": "npx cdk destroy --force",
     "hotswap": "cdk deploy --hotswap",
     "watch": "cdk watch",
     "test": "jest",
