@@ -586,6 +586,15 @@
             "content-types-label": "Enabled Content Types",
             "content-types-description": "Content Types to Enable for crawling"
           }
+        },
+        "dialog": {
+          "delete": {
+            "header": "Delete Workspace",
+            "message": "Permanently delete workspace ",
+            "warning-undo-impossible": "You can't undo this action.",
+            "workspace-id": "Workspace Id",
+            "proceeding-with-this-action": "Proceeding with this action will delete the workspace with all its content."
+          }
         }
       },
       "embeddings": {

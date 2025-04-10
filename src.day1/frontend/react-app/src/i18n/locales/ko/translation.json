@@ -586,6 +586,15 @@
             "content-types-label": "수집할 콘텐츠 유형",
             "content-types-description": "크롤링을 허용할 콘텐츠 유형"
           }
+        },
+        "dialog": {
+          "delete": {
+            "header": "워크스페이스 삭제",
+            "message": "정말로 이 워크스페이스를 삭제하시겠습니까 - ",
+            "warning-undo-impossible": "이 작업은 되돌릴 수 없습니다.",
+            "workspace-id": "워크스페이스 ID",
+            "proceeding-with-this-action": "계속 진행하면 워크스페이스 및 포함된 데이터가 삭제됩니다."
+          }
         }
       },
       "embeddings": {
