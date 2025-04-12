@@ -135,8 +135,9 @@ export class PublicWebsite extends Construct {
           ),
           domainNames: [props.config.domain],
         }),
-
-      priceClass: cf.PriceClass.PRICE_CLASS_ALL,
+      // (2025-04-13) KSH: 비용 효율화 및 배포 시간 단축을 위한 PriceClass 설정
+      // priceClass: cf.PriceClass.PRICE_CLASS_ALL,
+      priceClass: cf.PriceClass.PRICE_CLASS_200,
       httpVersion: cf.HttpVersion.HTTP2_AND_3,
       minimumProtocolVersion: cf.SecurityPolicyProtocol.TLS_V1_2_2021,
       enableLogging: true,
