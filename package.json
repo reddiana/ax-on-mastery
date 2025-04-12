@@ -11,7 +11,7 @@
     "deploy": "npx cdk deploy --require-approval never",
     "deploy-no-rollback": "npx cdk deploy --no-rollback --require-approval never",
     "init": "npm ci && npm run bootstrap",
-    "deploy-all": "npm ci && npm run build",
+    "deploy-all": "npm ci && npm run build && npm run deploy",
     "diff": "npx cdk diff",
     "destroy": "npx cdk destroy --force",
     "hotswap": "cdk deploy --hotswap",
