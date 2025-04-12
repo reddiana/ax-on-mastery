@@ -78,7 +78,7 @@ def query_workspace_open_search(
             "keyword_search", keyword_search_records
         )
 
-        # vector_search_records와 keyword_searc_records의 workspace_id, documents_id, title,  sources, chunk_id, score (None일 수 있음)을 로깅
+        # vector_search_records와 keyword_search_records의 workspace_id, documents_id, title,  sources, chunk_id, score (None일 수 있음)을 로깅
         _log_records(vector_search_records, "Vector Search Records")
         _log_records(vector_search_records, "Keyword Search Records")
 
