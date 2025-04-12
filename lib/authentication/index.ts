@@ -34,12 +34,22 @@ export class Authentication extends Construct {
       },
       mfa: cognito.Mfa.OPTIONAL,
       accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
-      advancedSecurityMode: cognito.AdvancedSecurityMode.ENFORCED,
+      // (2025-04-12) 입과자 계정은 Cognito Plus Plan이 지원되지 않을 수도 있음
+      // advancedSecurityMode: cognito.AdvancedSecurityMode.ENFORCED,
+      advancedSecurityMode: cognito.AdvancedSecurityMode.OFF,
       removalPolicy:
         config.retainOnDelete === true
           ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
           : cdk.RemovalPolicy.DESTROY,
     });
+
+    // 위에서 cognito.AdvancedSecurityMode.ENFORCED -> cognito.AdvancedSecurityMode.OFF로 변경되면서 발생하는 Cfn Nagging 오류를 무시하기 위한 suppression
+    NagSuppressions.addResourceSuppressions(userPool, [
+      {
+        id: 'AwsSolutions-COG3',
+        reason: 'Advanced security features are not required for this development environment'
+      }
+    ]);
 
     new cognito.CfnUserPoolGroup(this, "AdminGroup", {
       userPoolId: userPool.userPoolId,
