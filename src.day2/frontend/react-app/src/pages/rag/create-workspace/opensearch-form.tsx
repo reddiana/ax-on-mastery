@@ -118,8 +118,11 @@ function OpenSearchFooter(props: {
           submitting={props.submitting}
           // disabled={!props.crossEncodingEnabled || noEncodingSelected}
           disabled={noEncodingSelected && false}
+          // disabled={false}
           errors={props.errors}
-          checked={props.data.hybridSearch && props.crossEncodingEnabled}
+          // (2025-04-13) KSH: 하이브리드 검색과 크로스인코더 옵션 분리
+          // checked={props.data.hybridSearch && props.crossEncodingEnabled}
+          checked={props.data.hybridSearch}
           onChange={props.onChange}
         />
         <ChunkSelectorField
