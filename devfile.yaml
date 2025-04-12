@@ -40,6 +40,11 @@ commands:
           sudo yum update -y
           sudo yum install -y gcc zlib-devel bzip2 bzip2-devel patch readline-devel sqlite sqlite-devel openssl-devel tk-devel
 
+          # Update CDK
+          sudo npm install -g aws-cdk
+        
+          # (TODO) Upgrade node 18 to 20
+
           # Install pyenv
           rm -rf /home/mde-user/.pyenv && curl -fsSL https://pyenv.run | bash
 
