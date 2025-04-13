@@ -22,7 +22,7 @@ Cloud9 인스턴스와 함께 생성되는 기본 EBS 볼륨이 너무 작으므
 
 ```
 # (주의) 아래 리포지터리 경로 및 이름은 달라질 수 있습니다. 진행자의 안내에 따라 진행해 주세요.
-git clone https://github.com/shkim4u/ax-on-general-with-aws.git
+git clone https://github.com/AXonMastery/ax-on-mastery.git
 cd ax-on-general-with-aws/
 chmod +x scripts/cloud9-resize.sh
 ./scripts/cloud9-resize.sh
@@ -43,7 +43,7 @@ chmod +x scripts/cloud9-resize.sh
 
 다음으로, 아래 버튼을 클릭하여 Codespaces 환경을 여세요.
 
-[![GitHub Codespaces에서 열기](https://github.com/codespaces/badge.svg)](https://codespaces.new/shkim4u/ax-on-general-with-aws)
+[![GitHub Codespaces에서 열기](https://github.com/codespaces/badge.svg)](https://codespaces.new/AXonMastery/ax-on-mastery)
 
 Codespaces 터미널에서 다음 명령어를 실행하여 AWS 자격 증명을 설정하세요:
 
@@ -95,7 +95,7 @@ Default output format: json
 > 아래 리포지터리 경로 및 이름을 달라질 수 있습니다. 진행자에 안내에 따라 진행해 주세요.
 
 ```bash
-git clone https://github.com/shkim4u/ax-on-general-with-aws
+git clone https://github.com/AXonMastery/ax-on-mastery
 ```
 
 **2단계.** 복제된 리포지토리로 이동합니다.
@@ -177,7 +177,7 @@ REACT_APP_URL=https://dxxxxxxxxxxxxx.cloudfront.net pytest integtests/user_inter
 
 ## 사용자 인터페이스 로컬 실행
 
-사용자 인터페이스를 변경하여 실험하려면 인터페이스를 로컬에서 실행할 수 있습니다. [`lib/user-interface/react-app`](https://github.com/shkim4u/ax-on-general-with-aws/blob/main/lib/user-interface/react-app/README.md) 폴더의 README 파일에서 지침을 참조하세요.
+사용자 인터페이스를 변경하여 실험하려면 인터페이스를 로컬에서 실행할 수 있습니다. [`lib/user-interface/react-app`](https://github.com/AXonMastery/ax-on-mastery/blob/main/lib/user-interface/react-app/README.md) 폴더의 README 파일에서 지침을 참조하세요.
 
 ## 영어가 아닌 인덱스로 Kendra 사용
 

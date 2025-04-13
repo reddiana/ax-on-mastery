@@ -7,19 +7,19 @@
 
 이러한 구성들은 [Generative AI CDK Constructs](https://github.com/awslabs/generative-ai-cdk-constructs) 라이브러리를 통해 별도로 사용할 수 있습니다.
 
-[lib/models/index.ts](https://github.com/shkim4u/ax-on-general-with-aws/blob/main/lib/models/index.ts) 파일에서 Llama2 13B 채팅, Mistral 8x7B 또는 IDEFICS와 같은 여러 모델을 배포하는 방법을 보여주는 예시를 볼 수 있습니다.
+[lib/models/index.ts](https://github.com/AXonMastery/ax-on-mastery/blob/main/lib/models/index.ts) 파일에서 Llama2 13B 채팅, Mistral 8x7B 또는 IDEFICS와 같은 여러 모델을 배포하는 방법을 보여주는 예시를 볼 수 있습니다.
 
-이러한 구성을 사용하여 모델을 배포하는 방법을 보여주는 추가 샘플은 관련 [샘플 저장소](https://github.com/shkim4u/generative-ai-cdk-constructs-samples)를 참조할 수 있습니다.
+이러한 구성을 사용하여 모델을 배포하는 방법을 보여주는 추가 샘플은 관련 [샘플 저장소](https://github.com/AXonMastery/generative-ai-cdk-constructs-samples)를 참조할 수 있습니다.
 
 ### 사용자 정의 추론 코드
 
 위의 옵션들이 선호되지만, 더 넓은 호환성을 위해 이 샘플은 사용자 정의 추론 코드를 사용하여 HuggingFace LLM Inference 컨테이너가 지원하지 않는 Hugging Face의 다른 모든 모델의 배포도 보여줍니다. 이 프로세스는 AWS CodeBuild에 의해 구동됩니다.
 
-이러한 종류의 배포를 위해서는 PyTorch/Transformers 버전, Python 버전 등에 기반하여 [AWS Deep Learning Containers 목록](https://github.com/aws/deep-learning-containers/blob/master/available_images.md)에서 모델에 적합한 컨테이너를 선택해야 합니다. 이 구성을 사용하는 방법에 대한 예시는 [여기](https://github.com/shkim4u/ax-on-general-with-aws/tree/main/lib/rag-engines/sagemaker-rag-models)에서 확인할 수 있습니다.
+이러한 종류의 배포를 위해서는 PyTorch/Transformers 버전, Python 버전 등에 기반하여 [AWS Deep Learning Containers 목록](https://github.com/aws/deep-learning-containers/blob/master/available_images.md)에서 모델에 적합한 컨테이너를 선택해야 합니다. 이 구성을 사용하는 방법에 대한 예시는 [여기](https://github.com/AXonMastery/ax-on-mastery/tree/main/lib/rag-engines/sagemaker-rag-models)에서 확인할 수 있습니다.
 
 ### 어댑터
 
-이 샘플은 여러 모델을 위한 [어댑터](https://github.com/shkim4u/ax-on-general-with-aws/tree/main/lib/model-interfaces/langchain/functions/request-handler/adapters)를 기본적으로 제공합니다. 배포하려는 모델에 사용 가능한 기존 어댑터가 없을 수 있으므로, 직접 개발해야 할 수 있습니다. [이 문서](https://github.com/shkim4u/ax-on-general-with-aws/tree/main/lib/model-interfaces/langchain)는 자체 어댑터를 만드는 단계를 제공합니다.
+이 샘플은 여러 모델을 위한 [어댑터](https://github.com/AXonMastery/ax-on-mastery/tree/main/lib/model-interfaces/langchain/functions/request-handler/adapters)를 기본적으로 제공합니다. 배포하려는 모델에 사용 가능한 기존 어댑터가 없을 수 있으므로, 직접 개발해야 할 수 있습니다. [이 문서](https://github.com/AXonMastery/ax-on-mastery/tree/main/lib/model-interfaces/langchain)는 자체 어댑터를 만드는 단계를 제공합니다.
 
 ### 주의사항
 

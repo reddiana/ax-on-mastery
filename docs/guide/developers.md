@@ -42,4 +42,4 @@ GitHub는 [저장소 포크하기](https://help.github.com/articles/fork-a-repo/
 
 ## 라이센싱
 
-프로젝트의 라이센싱에 대해서는 [LICENSE](https://github.com/shkim4u/ax-on-general-with-aws/blob/main/LICENSE) 파일을 참조하시기 바랍니다. 귀하의 기여에 대한 라이센싱 확인을 요청할 것입니다.
+프로젝트의 라이센싱에 대해서는 [LICENSE](https://github.com/AXonMastery/ax-on-mastery/blob/main/LICENSE) 파일을 참조하시기 바랍니다. 귀하의 기여에 대한 라이센싱 확인을 요청할 것입니다.

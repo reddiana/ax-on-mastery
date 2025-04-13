@@ -92,7 +92,7 @@ export default function GlobalHeader() {
           {
             type: "button",
             text: "GitHub",
-            href: "https://github.com/shkim4u/ax-on-general-with-aws",
+            href: "https://github.com/AXonMastery/ax-on-mastery",
             external: true,
             externalIconAriaLabel: " (opens in a new tab)",
           },

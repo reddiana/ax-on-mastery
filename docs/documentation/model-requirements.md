@@ -35,15 +35,15 @@ secrets manager에 생성하는 시크릿은 HF 토큰 자체만 포함하는 �
 
 AI21 Labs, Cohere, OpenAI 등과 같은 외부 공급자와 API를 통해 상호작용할 수도 있습니다.
 
-공급자는 [Model Interface](https://github.com/shkim4u/ax-on-general-with-aws/blob/main/lib/model-interfaces/langchain/functions/request-handler/index.py)에서 지원되어야 하며, 공급자의 포괄적인 목록은 [사용 가능한 langchain 통합](https://python.langchain.com/docs/integrations/llms/)을 참조하세요.
+공급자는 [Model Interface](https://github.com/AXonMastery/ax-on-mastery/blob/main/lib/model-interfaces/langchain/functions/request-handler/index.py)에서 지원되어야 하며, 공급자의 포괄적인 목록은 [사용 가능한 langchain 통합](https://python.langchain.com/docs/integrations/llms/)을 참조하세요.
 
-일반적으로 3P 모델과 통합하려면 `API_KEY`가 필요합니다. 이를 위해 [Model Interface](https://github.com/shkim4u/ax-on-general-with-aws/blob/main/lib/model-interfaces/langchain/index.ts)는 [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/)에 초기에 빈 JSON `{}`인 시크릿을 배포하며, 여기에 하나 이상의 공급자에 대한 API 키를 추가할 수 있습니다.
+일반적으로 3P 모델과 통합하려면 `API_KEY`가 필요합니다. 이를 위해 [Model Interface](https://github.com/AXonMastery/ax-on-mastery/blob/main/lib/model-interfaces/langchain/index.ts)는 [AWS Secrets Manager](https://aws.amazon.com/secrets-manager/)에 초기에 빈 JSON `{}`인 시크릿을 배포하며, 여기에 하나 이상의 공급자에 대한 API 키를 추가할 수 있습니다.
 
 이러한 키는 런타임에 Lambda 함수 환경 변수에 주입되며, AWS Lambda 콘솔에서는 표시되지 않습니다.
 
 예를 들어, AI21 Labs, OpenAI 및 Cohere 엔드포인트와 상호작용하려면:
 
-- Secrets Manager에서 [Model Interface Keys Secret](https://github.com/shkim4u/ax-on-general-with-aws/blob/main/lib/model-interfaces/langchain/index.ts#L38)을 엽니다. 스택 출력에서도 시크릿 이름을 찾을 수 있습니다.
+- Secrets Manager에서 [Model Interface Keys Secret](https://github.com/AXonMastery/ax-on-mastery/blob/main/lib/model-interfaces/langchain/index.ts#L38)을 엽니다. 스택 출력에서도 시크릿 이름을 찾을 수 있습니다.
 - JSON에 키를 추가하여 시크릿을 업데이트합니다
 
 ```json

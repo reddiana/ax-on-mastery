@@ -24,7 +24,7 @@ TRUST_POLICY=$(cat <<EOF
                     "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
                 },
                 "StringLike": {
-                    "token.actions.githubusercontent.com:sub": "repo:shkim4u/*:*"
+                    "token.actions.githubusercontent.com:sub": "repo:AXonMastery/*:*"
                 }
             }
         }

@@ -10,7 +10,7 @@ hero:
       link: /guide/deploy
     - theme: alt
       text: GitHub에서 보기
-      link: https://github.com/shkim4u/ax-on-general-with-aws
+      link: https://github.com/AXonMastery/ax-on-mastery
 features:
   - title: 모듈형, 포괄적이며 즉시 사용 가능
     details: 이 솔루션은 다양한 대규모 언어 모델과 멀티모달 언어 모델, 설정 및 프롬프트를 자신의 AWS 계정에서 실험할 수 있도록 즉시 사용 가능한 코드를 제공합니다.

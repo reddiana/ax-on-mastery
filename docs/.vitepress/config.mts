@@ -11,7 +11,7 @@ export default defineConfig({
       provider: 'local'
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/shkim4u/ax-on-general-with-aws' }
+      { icon: 'github', link: 'https://github.com/AXonMastery/ax-on-mastery' }
     ],
     nav: [
       { text: 'Home', link: '/' },
