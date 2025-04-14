@@ -201,15 +201,19 @@ export class UserInterface extends Construct {
       },
     });
 
-    const userInterfaceDeployment = new s3deploy.BucketDeployment(this, "UserInterfaceDeployment", {
-      prune: false,
-      memoryLimit: 1024,
-      sources: [asset, exportsAsset],
-      destinationBucket: websiteBucket,
-      distribution: props.config.privateWebsite
-        ? undefined
-        : this.cloudFrontDistribution,
-    });
+    const userInterfaceDeployment = new s3deploy.BucketDeployment(
+      this,
+      "UserInterfaceDeployment",
+      {
+        prune: false,
+        memoryLimit: 1024,
+        sources: [asset, exportsAsset],
+        destinationBucket: websiteBucket,
+        distribution: props.config.privateWebsite
+          ? undefined
+          : this.cloudFrontDistribution,
+      }
+    );
 
     // (2025-03-13) KSH: CDK 전환 완료
     /**
