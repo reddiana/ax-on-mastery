@@ -201,7 +201,7 @@ export class UserInterface extends Construct {
       },
     });
 
-    userInterfaceDeployment = new s3deploy.BucketDeployment(this, "UserInterfaceDeployment", {
+    const userInterfaceDeployment = new s3deploy.BucketDeployment(this, "UserInterfaceDeployment", {
       prune: false,
       memoryLimit: 1024,
       sources: [asset, exportsAsset],
