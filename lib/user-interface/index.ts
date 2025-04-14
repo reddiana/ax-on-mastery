@@ -201,7 +201,7 @@ export class UserInterface extends Construct {
       },
     });
 
-    new s3deploy.BucketDeployment(this, "UserInterfaceDeployment", {
+    userInterfaceDeployment = new s3deploy.BucketDeployment(this, "UserInterfaceDeployment", {
       prune: false,
       memoryLimit: 1024,
       sources: [asset, exportsAsset],
@@ -221,5 +221,13 @@ export class UserInterface extends Construct {
         reason: "Bucket is the server access logs bucket for websiteBucket.",
       },
     ]);
+
+    NagSuppressions.addResourceSuppressions(userInterfaceDeployment, [
+      {
+        id: "AwsSolutions-UserInterface-Deployment",
+        reason: "User interface deployment for S3 bucket.",
+      },
+    ]);
+
   }
 }

@@ -312,18 +312,18 @@ export class AxOnGeneralStack extends cdk.Stack {
     /**
      * CDK NAG suppression
      */
-    NagSuppressions.addResourceSuppressionsByPath(
-      this,
-      [
-        `/${this.stackName}/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Resource`,
-      ],
-      [
-        {
-          id: "AwsSolutions-L1",
-          reason: "Lambda function created implicitly by CDK.",
-        },
-      ]
-    );
+    // NagSuppressions.addResourceSuppressionsByPath(
+    //   this,
+    //   [
+    //     `/${this.stackName}/Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Resource`,
+    //   ],
+    //   [
+    //     {
+    //       id: "AwsSolutions-L1",
+    //       reason: "Lambda function created implicitly by CDK.",
+    //     },
+    //   ]
+    // );
     NagSuppressions.addResourceSuppressionsByPath(
       this,
       [
