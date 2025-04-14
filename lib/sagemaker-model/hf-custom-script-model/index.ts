@@ -87,6 +87,7 @@ export class HuggingFaceCustomScriptModel extends Construct {
     // Upload build code to S3
     new s3deploy.BucketDeployment(this, "Script", {
       sources: [s3deploy.Source.asset(path.join(__dirname, "./build-script"))],
+      memoryLimit: 1024,
       retainOnDelete: false,
       destinationBucket: buildBucket,
       destinationKeyPrefix: "build-script",
@@ -97,6 +98,7 @@ export class HuggingFaceCustomScriptModel extends Construct {
     if (codeFolder) {
       deployment = new s3deploy.BucketDeployment(this, "ModelCode", {
         sources: [s3deploy.Source.asset(codeFolder)],
+        memoryLimit: 1024,
         retainOnDelete: false,
         destinationBucket: buildBucket,
         destinationKeyPrefix: "model-code",

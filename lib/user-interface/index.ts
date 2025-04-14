@@ -203,6 +203,7 @@ export class UserInterface extends Construct {
 
     new s3deploy.BucketDeployment(this, "UserInterfaceDeployment", {
       prune: false,
+      memoryLimit: 1024,
       sources: [asset, exportsAsset],
       destinationBucket: websiteBucket,
       distribution: props.config.privateWebsite
