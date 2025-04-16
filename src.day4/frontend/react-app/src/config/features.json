@@ -1,5 +1,5 @@
 {
-  "enableFullFeatures": false,
+  "enableFullFeatures": true,
   "enablePlayground": true,
   "enableMultichatPlayground": true,
   "enableSessions": true,
@@ -9,6 +9,6 @@
   "enableWorkspaces": true,
   "enableEmbeddings": true,
   "enableCrossEncoders": true,
-  "enableEngines": false,
-  "enableApplications": false
+  "enableEngines": true,
+  "enableApplications": true
 }
