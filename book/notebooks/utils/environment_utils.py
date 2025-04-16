@@ -165,7 +165,7 @@ class WorkspaceIdEnsurer:
 
     def ensure_workspace_id(self, reset=False):
         try:
-            if not reset and "WORKSPACE_ID" in os.environ:
+            if not reset and "WORKSPACE_ID" in os.environ and os.environ["WORKSPACE_ID"].strip():
                 print(f"Using existing workspace ID: {os.environ['WORKSPACE_ID']}")
                 self.workspace_id = os.environ['WORKSPACE_ID']
                 return self.workspace_id

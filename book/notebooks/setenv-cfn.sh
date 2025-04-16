@@ -33,7 +33,7 @@ export LANGSMITH_PROJECT="ax-on-mastery"
 export AXOM_USER_ID="<Set as needed>"
 export OPENAI_API_KEY="<Set as needed>"
 export LANGSMITH_API_KEY="<Set as needed>"
-export WORKSPACE_ID="<Set as needed>"
+export WORKSPACE_ID=""
 
 # envsubst를 사용하여 .env 파일 생성
 envsubst < .env.subst > .env

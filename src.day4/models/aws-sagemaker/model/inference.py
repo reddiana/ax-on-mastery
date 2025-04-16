@@ -142,7 +142,7 @@ def predict_fn(input_object, config, context=None):
             )
             features = features.to(device)
 
-            # (2025-03-22) KSH 수정 전: Raw Score (마이너스 값 포함)를 Softmax 정규
+            # (2025-03-22) KSH 수정 전: Raw Score (마이너스 값 포함)를 Softmax 정규화
             # scores = current_model(**features).logits.cpu().numpy()
             # ret_value = list(
             #     map(
@@ -151,13 +151,16 @@ def predict_fn(input_object, config, context=None):
             #     )
             # )
 
-            # (2025-03-22) KSH 수정 후: Raw Score (마이너스 값 포함)를 Softmax 정규
+            # (2025-03-22) KSH 수정 후: Raw Score (마이너스 값 포함)를 Softmax 정규화
             logits = current_model(**features).logits.cpu().numpy()
 
             # Dongjin-kr/ko-reranker 모델이면 softmax로 정규화
             if current_model_id == "ko-reranker":
-                scores = F.softmax(torch.tensor(logits), dim=0).numpy()
-                ret_value = scores[:, -1].tolist()  # 마지막 차원을 score로 사용
+                # scores = F.softmax(torch.tensor(logits), dim=0).numpy()
+                # ret_value = scores[:, -1].tolist()  # 마지막 차원을 score로 사용
+                # GPU에서 계산 후 CPU로 이동
+                scores = F.softmax(torch.tensor(logits, device=device), dim=0)
+                ret_value = scores.detach().cpu().numpy()[:, -1].tolist()
             else:
                 # 일반적인 경우
                 ret_value = list(
