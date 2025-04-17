@@ -157,7 +157,7 @@ def query_workspace_open_search(
                 score_dict[items[i]["chunk_id"]] = score
         # 2. items를 score를 기준으로 내림차순 정렬
         # 힌트: 파이썬의 내장 함수 sorted(iterable, *, key=None, reverse=False)를 사용하세요.
-        items = ...
+        items = sorted(items, key=lambda x: x["score"], reverse=True)
         # 여기까지 구현해 주세요!
 
         # 아래 로그를 CloudWatch Log에 남겨서 정상 동작을 확인

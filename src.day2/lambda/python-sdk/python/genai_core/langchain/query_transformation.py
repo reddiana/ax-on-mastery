@@ -90,6 +90,7 @@ class QueryExpander:
                 | self.llm
                 | StrOutputParser()
                 | (lambda x: x.split("\n"))
+                | (lambda x: [item.strip().strip('"').strip("'") for item in x])
         )
         # .with_config(callbacks=[self.callback_handler]))  # 체인 전체에 콜백 적용
 
@@ -111,9 +112,9 @@ class QueryExpander:
 
             # append_original_query가 True인 경우 원본 쿼리를 결과 리스트의 첫 번째로 추가
             if self.append_original_query:
-                result = [query] + [q for q in expanded_queries if q and q.strip()]
+                result = [query] + [q for q in expanded_queries if q and q.strip().strip('"').strip("'")]
             else:
-                result = [q for q in expanded_queries if q and q.strip()]
+                result = [q for q in expanded_queries if q and q.strip().strip('"').strip("'")]
 
             # 실행 완료 콜백
             self.callback_handler.on_chain_end(outputs=result)
