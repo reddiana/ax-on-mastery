@@ -39,7 +39,7 @@ def perform_ragas(workspace_id: str):
         reference_model_kwargs={
             "temperature": 0.3,
             "max_tokens": 2048,
-            "model": "gpt-4o-mini",
+            "model": "gpt-4o",
             "max_retries": 3
         },
         max_workers=3

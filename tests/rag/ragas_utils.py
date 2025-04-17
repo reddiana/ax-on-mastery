@@ -214,7 +214,7 @@ class QuestionAnswerGenerator:
         self.reference_model_kwargs = reference_model_kwargs or {
             "temperature": 0.3,
             "max_tokens": 2048,
-            "model": "gpt-4o-mini",
+            "model": "gpt-4o",
             "max_retries": 3
         }
         self.reference_llm = ChatOpenAI(**self.reference_model_kwargs)
@@ -368,7 +368,7 @@ class QuestionAnswerGenerator:
             # (핵심 부분) 각 질문에 대한 답변, 벡터 스토어로부터 조회된 컨텍스트 문서, 기준 답변 (Reference 혹은 Ground Truth라고 부름)를 생성합니다.
             # 1. 질문에 대한 답변: 사용자가 RAG 시스템에 대해 응답을 요청하는 LLM이 생성한 답변, 여기서는 Amazon Bedrock Claude 3.5 Sonnet V2 사용
             # 2. 벡터 스토어 컨텍스트 문서: Workspace ID에 설정된 벡터 스토어 (주로 오픈서치)로부터 조회된 컨텍스트 문서, 1과 함께 반환됨
-            # 3. 기준 답변: 기준 답변은 편향을 제거하기 위하여 1.의 실제 답변을 하는 모델과는 다른 모델을 사용 (여기서는 기본적으로 gpt-4o-mini 사용)
+            # 3. 기준 답변: 기준 답변은 편향을 제거하기 위하여 1.의 실제 답변을 하는 모델과는 다른 모델을 사용 (여기서는 기본적으로 gpt-4o 사용)
             for q in questions:
                 # Validate q.
                 if not q:
