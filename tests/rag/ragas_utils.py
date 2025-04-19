@@ -182,6 +182,130 @@ def list_documents(
     }
 
 class QuestionAnswerGenerator:
+    # 사정 정의된 데이터 셋
+    PREDEFINED_QUESTSIONS_AND_REFERECES = [
+        {
+            "user_input": "청년들을 위한 상품을 소개해 주세요.",
+            "reference": dedent("""
+제시된 자료에서 청년들을 위한 2가지 금융 상품을 확인할 수 있습니다:
+
+    1. 청년 주택드림 청약통장
+        * 대상: 만 19세~34세 이하의 무주택자
+        * 자격 조건:
+            - 연소득 5천만원 이하인 자
+            - 현역병 등 비과세 소득자
+        * 특징:
+            - 최고금리 연 4.5% (조건 충족 시)
+            - 매월 최대 100만원까지 납입 가능
+            - 자유적립식
+            - 가입기간 최대 10년
+
+    2. 장병내일준비적금
+        * 대상: 현역병(육군·해군·공군·해병대), 상근예비역, 의무경찰 등
+        * 가입조건:
+            - 남은 의무복무기간 1개월 이상
+            - 장병내일준비적금 가입자격 확인서 제출 필요
+        * 특징: 청년 장병들의 전역 후 사회진출 지원을 위한 적금 상품
+
+이 두 상품은 모두 청년층의 자산형성과 미래 준비를 돕기 위해 설계된 특화 상품입니다."""),
+            "source_contexts": [
+                dedent("""
+                    filename: 청년주택드림청약통장_PLM_P010002293_DA001_20241230185846000064.pdf
+                    우리은행 준법감시인 심의필 2024-13187(2024.12.27~2025.12.31)
+                    청년 주택드림 청약통장 상품 설명서
+                    이 설명서는 은행이용자의 상품에 대한 이해를 돕기 위한 참고자료이며, 실제 계약은 예금거래기본약관,
+                    적립식예금약관, 청년 주택드림 청약통장 약관이 적용됩니다. 계약을 신청하는 경우 약관이, 계약을 체결하는
+                    경우 통장 또는 증서 등 계약서류가 교부됩니다.
+                    1 상품 개요 및 특징
+                    ￭ 상 품 명 : 청년 주택드림 청약통장
+                    ￭ 상품특징 : 국민주택을 공급받기 위하여 가입하는 저축. 다만,『주택공급에 관한 규칙』〔별표 2〕(아래
+                    표참조)에 따른 민영주택 청약 예치기준금액을 예치한 경우, 민영주택에 청약할 수 있습니다.
+                    이 저축의 가입자격 및 무주택 조건 등을 충족하는 경우 별도 혜택을 받을 수 있습니다
+                    ￭ 『주택공급에 관한 규칙』〔별표2〕민영주택 청약 예치기준금액 (단위:만원)
+                    구 분
+                    공급받을 수 있는 주택의 전용면적
+                    85㎡ 이하 102㎡ 이하 135㎡ 이하 모든 면적
+                    서울•부산 300 600 1,000 1,500
+                    기타광역시 250 400 700 1,000
+                    기타 시•군 200 300 400 500
+                    2 거래 조건
+                    ☞ 금리 등 아래의 내용은 고객의 이해를 돕기 위하여 약정 전에 제공되는 자료로, 실제 계약 내용은
+                    수령하시는 통장 또는 증서에 표시됩니다.
+                    구 분 내 용
+                    가입자격
+                    □ 만19세 이상 만34세 이하[병적증명서에 의한 병역이행 기간(최대 6년)을 빼고 계산
+                    한 연령이 만 34세 이하인 사람을 포함]의 주택을 소유하지 않은 거주자로서 다음 중
+                    하나에 해당하는 자 (주택의 소유 여부는 주택공급에 관한 규칙 제53조 해석례에 따
+                    른다)
+                    ① 직전 과세기간(직전 과세기간 종합소득금액이 확정되지 않은 경우 전전년도를 포
+                    함한다) 총급여액이 5천만원 이하인 근로소득자로 소득세 신고·납부 이행이 증빙된
+                    자
+                    ② 직전 과세기간(직전 과세기간 종합소득금액이 확정되지 않은 경우 전전년도를 포
+                    함한다) 종합소득금액이 5천만원 이하인 사업·기타소득자로 소득세 신고·납부 이행이 증빙된 자"""),
+                dedent("""
+                    filename: 장병내일준비적금_PLM_P010002283_DA001_20250102075645000328.pdf
+                    중도해지이율
+                    만기해지
+                    ▷ 창구 방문을 통한 만기 해지 가능
+                    방법
+                    ※ 계좌통합관리서비스 이용 시 불필요한 계좌를 정리할 수 있으며, 휴면계좌통합조회서비스 이용시 휴면계좌 현황을 파악할 수 있습니다.
+                    준법감시인 심의필 2024-11949(2024.11.27.~2026.06.30.)
+                    「우리은행 장병내일준비적금」상품설명서
+                    ◈ 이 설명서는 금융소비자의 권익 보호 및 예금상품에 대한 이해 증진을 위하여 「금융소비자
+                    보호에 관한 법률」 및 관련 규정에 의거, 은행의 내부 통제절차를 거쳐 예금상품의 주요
+                    내용을 쉽게 이해할 수 있도록 작성한 자료입니다.
+                    ◈ 설명내용을 제대로 이해하지 못하였음에도 불구하고 설명을 이해했다는 서명을 하거나
+                    녹취기록을 남기시는 경우, 추후 해당 내용과 관련한 권리구제가 어려울 수 있습니다.
+                    ◈ 인터넷뱅킹 등 비대면채널을 통해 가입하거나 통장 미발행 요청 시에는 통장 또는 증서가
+                    교부되지 않습니다.
+                    1 상품 개요 및 특징
+                    ⋅상 품 명 : 「우리은행 장병내일준비적금」
+                    ⋅상품특징 : 청년 장병들의 전역 후 원활한 사회진출을 지원하는 적금
+                    2 거래 조건
+                    ☞ 금리 등 아래의 내용은 고객의 이해를 돕기 위하여 약정 전에 제공되는 자료로 실제 계약
+                    내용은 수령하시는 통장 또는 증서에 따릅니다.
+                    구 분
+                    내 용
+                    가입대상
+                    아래 ①, ② 조건을 모두 충족하는 현역병(육군·해군·공군·해병대), 상근예비역, 의무경찰, 해양의무경찰, 의무소방대원, 사회복무요원, 대체복무요원 (금융회사별 1인 1계좌) ① 이 적금 신규일 기준 남은 의무복무기간이 1개월 이상 ② 「장병내일준비적금 가입자격 확인서」 원본 제출 (단, 비대면 신규 시 온라인 자격검증서비스(주1)로 검증된 '장병내일준비적금 (주1)온라인 자격검증서비스 : 유무선 인터넷 웹사이트 및 스마트폰 어플리케이션 등에서
+                    본인의 금융분산ID(결제원과 각 은행이 기 구축하여 운영하는 시스템으로, 디지털증명서를"""),
+                dedent("""
+                    filename: 청년주택드림청약통장_PLM_P010002293_DA001_20241230185846000064.pdf
+                    취득(생애 최초로 취득한 경우로 한정한다)할 것 나. 주거전용면적이 60제곱미터 이하인 주택으로서 그 취득가격(「부동산
+                    거래신고 등에 관한 법률」제3조에 따라 신고한 가격을 말한다)이 2억원 (수도권은 3억원) 이하일 것
+                    다. 해당 주택의 취득일(제23조제4항제1호 또는 제2호 중 빠른 날을 말한다)
+                    전날까지 1년 이상 해당 주택에 거주했을 것
+                    ※ 주택청약종합저축의 모든 업무내용은 법령인 주택공급에 관한 규칙이 우선적으로 적용됩니다.
+                    상품가입 후 의문사항 또는 불만(민원)이 있을 경우 우리은행 고객센터(1599-0800) 또는 인터넷 홈페이 지(www.wooribank.com)에 문의할 수 있고, 분쟁이 발생한 경우에는 금융감독원(국번 없이 1332) 등에
+                    도움을 요청할 수 있습니다.
+                    우리은행 준법감시인 심의필 2024-13187(2024.12.27~2025.12.31) 『청년 주택드림 청약통장』핵심 상품설명서
+                    기본정보
+                    최고금리
+                    연 4.5%
+                    가입기간 및 무주택조건 충족 시 청년 주택드림 청약 통장 이율 적용, 미적용 시 기본이율(연 3.1%) 적용 - 가입기간 2년 이상으로 총 납입원금 5천만원 한도 - 가입기간 최대 10년 내에서 무주택기간까지 - 상세 요건은 상품설명서 확인 - '24.12.30 세금납부 이전 기준
+                    적립방법
+                    자유적립식
+                    가입대상
+                    만19세~만34세 이하로 다음 중 어느 하나에 해당하는 무주택자 ① 연소득이 5천만원 이하인 자 ② 비과세 소득만 있는 현역병 등 및 현역병 등으로서 복무를 마친자. 단, 군 복무를 마친 자는 직전 과세기간 중 복무한 기간이 1일 이상 반드시 포함되어 있어야 한다.
+                    납입기간
+                    가입일로부터 해지일까지
+                    최저가입금액
+                    2만원
+                    최고가입금액
+                    매월 100만원 이하
+                    일부인출
+                    청약당첨 후 1회 가능 -중도인출 시 약정이자율 적용
+                    예금담보대출
+                    예금 잔액의 95% 범위 내 가능
+                    예금자보호
+                    X
+                    주택도시기금의 조성재원으로 정부가 관리
+                    유의사항"""),
+            ],
+            "document_id": "PREDEFINED_QNAS_DOC_001",
+            "workspace_id": "PREDEFINED_QNAS_WORKSPACE_001"
+        }
+    ]
     def __init__(
             self,
             response_llm_provider: str = "bedrock",
@@ -403,7 +527,7 @@ class QuestionAnswerGenerator:
 
                 # 답변을 찾을 수 없는 경우 처리
                 if reference.strip() == "주어진 문맥에서 답을 찾을 수 없습니다.":
-                    logger.warning(f"Could not find answer for question: '{q['question']}' in document {doc.metadata.get('document_id', '')}")
+                    logger.warning(f"Could not find answer for question and skipping: '{q['question']}' in document {doc.metadata.get('document_id', '')}")
                     excluded_datasets.append(dataset)
                     continue
 
@@ -413,6 +537,7 @@ class QuestionAnswerGenerator:
                 logger.info(f"{'=' * 80}")
                 logger.info(f"# 📄 Document {current_idx}/{total_docs}: Generated {len(datasets)} datasets")
                 logger.info(f"{'=' * 80}\n")
+
             return datasets, excluded_datasets
 
         except Exception as e:
@@ -420,9 +545,9 @@ class QuestionAnswerGenerator:
             logger.error(f"Stack trace:\n{traceback.format_exc()}")
             return []
 
-    def generate_datasets_parallel(self, documents: List[Document],  num_questions: int = 2) -> List[Dict]:
+    def generate_datasets_parallel(self, workspace_id: str, documents: List[Document], num_questions: int = 2) -> List[Dict]:
         """병렬로 여러 문서의 질문-답변 쌍 생성"""
-        all_daatasets = []
+        all_datasets = []
         all_excluded_datasets = []
         total_docs = len(documents)
         with ThreadPoolExecutor(max_workers=self.max_workers) as executor:
@@ -440,18 +565,51 @@ class QuestionAnswerGenerator:
             for future in future_to_doc:
                 try:
                     datasets, excluded_datasets = future.result()
-                    all_daatasets.extend(datasets)
+                    all_datasets.extend(datasets)
                     all_excluded_datasets.extend(excluded_datasets)
                 except Exception as e:
                     doc = future_to_doc[future]
                     logger.error(f"Error processing document {doc.metadata.get('document_id', '')}: {str(e)}")
 
-        if all_daatasets and len(all_daatasets):
-            QuestionAnswerGenerator.print_datasets(all_daatasets)
+        # (2025-04-19) KSH: 사전 지정된 질문 및 기준 답변에 대해 response, retrieved_contexts를 생성하고 설정
+        predefined_datasets = []
+        for predefined_qnas in QuestionAnswerGenerator.PREDEFINED_QUESTSIONS_AND_REFERECES:
+            # Validate q.
+            if not predefined_qnas:
+                logger.warning("Found none or empty one in predefined questions! Continuing to the next one...")
+                continue
+
+            # 재시도 로직이 적용된 답변 응답값 생성
+            rag_response = self._generate_rag_response(
+                workspace_id,
+                predefined_qnas["user_input"]
+            )
+
+            # 기준 답변 복사
+            reference = predefined_qnas["reference"]
+
+            # RAGAS 데이터셋 포맷
+            dataset = {
+                "user_input": predefined_qnas["user_input"],
+                "response": rag_response.get('content', ""),
+                "reference": reference,
+                "source_contexts": predefined_qnas["source_contexts"],
+                "retrieved_contexts": [doc['page_content'] for doc in rag_response.get("metadata").get("documents")],
+                "document_id": predefined_qnas["document_id"],
+                "workspace_id": predefined_qnas["workspace_id"]
+            }
+            logger.info(f"📕 사전정의된 데이터셋 추가 - 질의: {dataset.get('user_input', '')}, 응답: {dataset.get('response', '')}, 기준답변: {dataset.get('reference', '')}")
+            predefined_datasets.append(dataset)
+        
+        all_datasets.extend(predefined_datasets)
+        if all_datasets and len(all_datasets):
+            logger.info("✅ 평가 대상으로 생성된 데이터 셋 (사전 정의 데이터 셋 포함):")
+            QuestionAnswerGenerator.print_datasets(all_datasets)
         if all_excluded_datasets and len(all_excluded_datasets):
+            logger.info("⚠️ 기준 답변 생성 실패로 제외된 데이터 셋:")
             QuestionAnswerGenerator.print_datasets(all_excluded_datasets)
 
-        return all_daatasets
+        return all_datasets
 
     @staticmethod
     def on_llm_new_token(user_id, session_id, *args, **kwargs):
@@ -871,6 +1029,7 @@ class DocumentEvaluator:
             # 질문-답변 쌍 생성
             logger.info(f"Generating {self.num_questions} questions per chunk...")
             evaluation_data = self.qa_generator.generate_datasets_parallel(
+                self.workspace_id,
                 prepared_docs,
                 num_questions=2 if self.use_chunks else 5   # Chunk 사용 시: 2, 문서 전체 사용 시: 5
             )
