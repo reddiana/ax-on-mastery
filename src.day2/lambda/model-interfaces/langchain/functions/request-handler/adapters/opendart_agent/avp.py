@@ -17,7 +17,7 @@ def _ensure_avp_store_id_api_key():
             if policy_store_id:
                 os.environ["POLICY_STORE_ID"] = policy_store_id
         except Exception as e:
-            logger.warning(f"Error setting OPENDART_API_KEY: {str(e)}")
+            logger.warning(f"Error setting POLICY_STORE_ID: {str(e)}")
 
 def is_authorized(user_id: str, role: str, corporate: str) -> bool:
     _ensure_avp_store_id_api_key()
