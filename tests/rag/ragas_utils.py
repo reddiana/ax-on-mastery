@@ -39,7 +39,7 @@ from langchain.schema import SystemMessage
 # from langchain_community.chat_models import ChatOpenAI
 from langchain_openai import ChatOpenAI
 from langchain.docstore.document import Document
-from langchain_aws import ChatBedrock
+from langchain_aws import BedrockEmbeddings, ChatBedrock
 from ragas import evaluate
 from ragas.metrics import faithfulness, answer_relevancy, context_recall, context_precision, answer_correctness
 from typing import List, Dict, Generator
@@ -928,6 +928,7 @@ class DocumentEvaluator:
             use_chunks: 각 문서의 청크에 대해 데이터 셋을 생성할지 여부, False이면 문서 전체에서 질문을 생성
             max_chunks: 질문을 생성할 최대 청크 수, 위 use_chunks = True일 때만 의미가 있음
         """
+        self.bedrock_client = bedrock_client
         self.workspace_id = workspace_id
         self.s3_client = s3_client
         self.bucket_name = PROCESSING_BUCKET_NAME
@@ -935,12 +936,16 @@ class DocumentEvaluator:
         self.num_questions = num_questions
         self.use_chunks = use_chunks
         self.max_chunks = max_chunks    # 위 use_chunks = True일 때만 의미가 있음
+        bedrock_embeddings = BedrockEmbeddings(
+            client=self.bedrock_client,
+            model_id="amazon.titan-embed-text-v2:0"
+        )
         self.metrics = [
             faithfulness,
-            answer_relevancy,
+            answer_relevancy(embeddings=bedrock_embeddings),
             context_recall,
             context_precision,
-            answer_correctness
+            answer_correctness(embeddings=bedrock_embeddings)
         ]
         self.MAX_CHARS = 128 * 1024
 
