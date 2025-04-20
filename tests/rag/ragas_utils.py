@@ -41,7 +41,15 @@ from langchain_openai import ChatOpenAI
 from langchain.docstore.document import Document
 from langchain_aws import BedrockEmbeddings, ChatBedrock
 from ragas import evaluate
-from ragas.metrics import faithfulness, answer_relevancy, context_recall, context_precision, answer_correctness
+from ragas.metrics import (
+	faithfulness,
+    # AnswerRelevancy,
+    answer_relevancy,
+    context_recall,
+    context_precision,
+    # AnswerCorrectness
+    answer_correctness,
+)
 from typing import List, Dict, Generator
 import json
 import logging
@@ -942,10 +950,12 @@ class DocumentEvaluator:
         )
         self.metrics = [
             faithfulness,
-            answer_relevancy(embeddings=bedrock_embeddings),
+            # AnswerRelevancy(embeddings=bedrock_embeddings),
+            answer_relevancy,
             context_recall,
             context_precision,
-            answer_correctness(embeddings=bedrock_embeddings)
+            # AnswerCorrectness(embeddings=bedrock_embeddings)
+            answer_correctness,
         ]
         self.MAX_CHARS = 128 * 1024
 
@@ -1306,7 +1316,11 @@ class DocumentEvaluator:
             logger.info("Performing RAGAS evaluation...")
             results = evaluate(
                 eval_dataset,
-                metrics=self.metrics
+                metrics=self.metrics,
+                embeddings=BedrockEmbeddings(
+                    client=self.bedrock_client,
+                    model_id="amazon.titan-embed-text-v2:0"
+                ),
             )
 
             ##############################
