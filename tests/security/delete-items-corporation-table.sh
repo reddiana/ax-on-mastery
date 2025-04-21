@@ -1,3 +1,5 @@
+#!/bin/bash
+
 aws dynamodb scan \
     --table-name corporation \
     --attributes-to-get "corp_code" \
