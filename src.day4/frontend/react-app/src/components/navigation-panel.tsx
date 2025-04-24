@@ -136,7 +136,7 @@ export default function NavigationPanel() {
         {
           type: "link",
           text: `${t('navigation-panel.documentations')}`,
-          href: "https://github.com/AXonMastery/ax-on-mastery/",
+          href: "https://github.com/shkim4u/ax-on-mastery/",
           external: true,
         }
       );
