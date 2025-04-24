@@ -1,4 +1,4 @@
-import { API } from "aws-amplify";
+import { generateClient } from "aws-amplify/api";
 import { GraphQLQuery, GraphQLResult } from "@aws-amplify/api";
 import { listWorkspaces, getWorkspace } from "../../graphql/queries";
 import {
@@ -18,11 +18,13 @@ import {
   CreateBedrockKBWorkspaceMutation,
 } from "../../API";
 
+const client = generateClient();
+
 export class WorkspacesClient {
   async getWorkspaces(): Promise<
     GraphQLResult<GraphQLQuery<ListWorkspacesQuery>>
   > {
-    const result = await API.graphql<GraphQLQuery<ListWorkspacesQuery>>({
+    const result = await client.graphql<GraphQLQuery<ListWorkspacesQuery>>({
       query: listWorkspaces,
     });
     return result;
@@ -31,7 +33,7 @@ export class WorkspacesClient {
   async getWorkspace(
     workspaceId: string
   ): Promise<GraphQLResult<GraphQLQuery<GetWorkspaceQuery>>> {
-    const result = await API.graphql<GraphQLQuery<GetWorkspaceQuery>>({
+    const result = await client.graphql<GraphQLQuery<GetWorkspaceQuery>>({
       query: getWorkspace,
       variables: {
         workspaceId: workspaceId,
@@ -43,7 +45,7 @@ export class WorkspacesClient {
   async deleteWorkspace(
     workspaceId: string
   ): Promise<GraphQLResult<GraphQLQuery<DeleteWorkspaceMutation>>> {
-    const result = await API.graphql<GraphQLQuery<DeleteWorkspaceMutation>>({
+    const result = await client.graphql<GraphQLQuery<DeleteWorkspaceMutation>>({
       query: deleteWorkspace,
       variables: {
         workspaceId: workspaceId,
@@ -67,7 +69,7 @@ export class WorkspacesClient {
     chunkOverlap: number;
     useCustomLoaders: boolean;
   }): Promise<GraphQLResult<GraphQLQuery<CreateAuroraWorkspaceMutation>>> {
-    const result = API.graphql<GraphQLQuery<CreateAuroraWorkspaceMutation>>({
+    const result = client.graphql<GraphQLQuery<CreateAuroraWorkspaceMutation>>({
       query: createAuroraWorkspace,
       variables: {
         input: { ...params, kind: "aurora" },
@@ -90,7 +92,7 @@ export class WorkspacesClient {
     chunkOverlap: number;
     useCustomLoaders: boolean;
   }): Promise<GraphQLResult<GraphQLQuery<CreateOpenSearchWorkspaceMutation>>> {
-    const result = API.graphql<GraphQLQuery<CreateOpenSearchWorkspaceMutation>>(
+    const result = client.graphql<GraphQLQuery<CreateOpenSearchWorkspaceMutation>>(
       {
         query: createOpenSearchWorkspace,
         variables: {
@@ -106,7 +108,7 @@ export class WorkspacesClient {
     kendraIndexId: string;
     useAllData: boolean;
   }): Promise<GraphQLResult<GraphQLQuery<CreateKendraWorkspaceMutation>>> {
-    const result = API.graphql<GraphQLQuery<CreateKendraWorkspaceMutation>>({
+    const result = client.graphql<GraphQLQuery<CreateKendraWorkspaceMutation>>({
       query: createKendraWorkspace,
       variables: {
         input: { ...params, kind: "kendra" },
@@ -120,7 +122,7 @@ export class WorkspacesClient {
     knowledgeBaseId: string;
     hybridSearch: boolean;
   }): Promise<GraphQLResult<GraphQLQuery<CreateBedrockKBWorkspaceMutation>>> {
-    const result = API.graphql<GraphQLQuery<CreateBedrockKBWorkspaceMutation>>({
+    const result = client.graphql<GraphQLQuery<CreateBedrockKBWorkspaceMutation>>({
       query: createBedrockKBWorkspace,
       variables: {
         input: { ...params, kind: "bedrock_kb" },

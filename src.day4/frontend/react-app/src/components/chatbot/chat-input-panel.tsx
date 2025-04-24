@@ -31,7 +31,7 @@ import { ApiClient } from "../../common/api-client/api-client";
 import { AppContext } from "../../common/app-context";
 import { OptionsHelper } from "../../common/helpers/options-helper";
 import { StorageHelper } from "../../common/helpers/storage-helper";
-import { API } from "aws-amplify";
+import { generateClient } from "aws-amplify/api";
 import { GraphQLSubscription, GraphQLResult } from "@aws-amplify/api";
 import {
   Application,
@@ -100,6 +100,8 @@ const getWorkspaceDefaultOptions = (t: (key: string) => string): SelectProps.Opt
     iconName: "add-plus",
   },
 ];
+
+const client = generateClient();
 
 const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
   const { t } = useTranslation();
@@ -190,19 +192,25 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
       console.log("Subscribing to AppSync");
       const messageTokens: { [key: string]: ChatBotToken[] } = {};
       setReadyState(ReadyState.CONNECTING);
-      const sub = await API.graphql<
+      const sub = await client.graphql<
         GraphQLSubscription<ReceiveMessagesSubscription>
       >({
         query: receiveMessages,
         variables: {
           sessionId: props.session.id,
         },
-        authMode: "AMAZON_COGNITO_USER_POOLS",
+        // Amplify v6에서 사용 가능한 GraphQLAuthMode 값들:
+        // "userPool"(이전의 "AMAZON_COGNITO_USER_POOLS")
+        // "iam"(이전의 "AWS_IAM")
+        // "oidc"(이전의 "OPENID_CONNECT")
+        // "apiKey"(이전의 "API_KEY")
+        // "lambda"(이전의 "AWS_LAMBDA")
+        authMode: "userPool",
       }).subscribe({
-        next: ({ value }) => {
-          const data = value.data!.receiveMessages?.data;
-          if (data !== undefined && data !== null) {
-            const response: ChatBotMessageResponse = JSON.parse(data);
+        next: ({ data }) => {
+          const messageData = data?.receiveMessages?.data;
+          if (messageData !== undefined && messageData !== null) {
+            const response: ChatBotMessageResponse = JSON.parse(messageData);
             console.log("message data", response.data);
             if (response.action === ChatBotAction.Heartbeat) {
               console.log("Heartbeat pong!");
@@ -243,7 +251,7 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
             sessionId: props.session.id,
           },
         };
-        const result = API.graphql({
+        const result = client.graphql({
           query: sendQuery,
           variables: {
             data: JSON.stringify(request),
@@ -585,7 +593,7 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
     props.setMessageHistory(messageHistoryRef.current);
 
     try {
-      await API.graphql({
+      await client.graphql({
         query: sendQuery,
         variables: {
           data: JSON.stringify(request),

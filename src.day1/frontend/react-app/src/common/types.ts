@@ -1,5 +1,19 @@
 import { SelectProps } from "@cloudscape-design/components";
-import { CognitoHostedUIIdentityProvider } from "@aws-amplify/auth";
+// import { CognitoHostedUIIdentityProvider } from "@aws-amplify/auth";
+// import { type AuthProvider } from "@aws-amplify/auth";
+
+// export enum CognitoHostedUIIdentityProvider {
+//   Cognito = 'COGNITO',
+//   Google = 'Google',
+//   Facebook = 'Facebook',
+//   Amazon = 'LoginWithAmazon',
+//   Apple = 'SignInWithApple',
+// }
+
+// provider 타입 정의 업데이트
+// export type SocialProvider = AuthProvider | 'google' | 'facebook' | 'amazon' | 'apple';
+// 사용 가능한 provider 타입을 직접 정의
+export type SocialProvider = 'Google' | 'Facebook' | 'Amazon' | 'Apple';
 
 export interface AppConfig {
   aws_project_region: string;
@@ -11,7 +25,7 @@ export interface AppConfig {
       | {
           auto_redirect: boolean;
           custom: false;
-          name: CognitoHostedUIIdentityProvider;
+          name: SocialProvider;
         };
     oauth?: {
       domain: string;

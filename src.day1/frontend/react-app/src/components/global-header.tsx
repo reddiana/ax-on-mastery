@@ -5,7 +5,8 @@ import {
 import { Mode } from "@cloudscape-design/global-styles";
 import { useEffect, useState } from "react";
 import { StorageHelper } from "../common/helpers/storage-helper";
-import { Auth } from "aws-amplify";
+// import { Auth } from "aws-amplify";
+import { getCurrentUser, signOut } from "aws-amplify/auth";
 import useOnFollow from "../common/hooks/use-on-follow";
 import { useTranslatedConstants } from "../common/constants";
 
@@ -29,17 +30,27 @@ export default function GlobalHeader() {
     window.location.reload();
   };
 
+  // useEffect(() => {
+  //   (async () => {
+  //     const result = await Auth.currentUserInfo();
+
+  //     if (!result || Object.keys(result).length === 0) {
+  //       Auth.signOut();
+  //       return;
+  //     }
+
+  //     const userName = result?.attributes?.email;
+  //     setUserName(userName);
+  //   })();
+  // }, []);
   useEffect(() => {
     (async () => {
-      const result = await Auth.currentUserInfo();
-
-      if (!result || Object.keys(result).length === 0) {
-        Auth.signOut();
-        return;
+      try {
+        const user = await getCurrentUser();
+        setUserName(user?.signInDetails?.loginId ?? null);
+      } catch {
+        await signOut();
       }
-
-      const userName = result?.attributes?.email;
-      setUserName(userName);
     })();
   }, []);
 
@@ -51,13 +62,23 @@ export default function GlobalHeader() {
     }
   };
 
-  const onUserProfileClick = ({
+  // const onUserProfileClick = ({
+  //   detail,
+  // }: {
+  //   detail: ButtonDropdownProps.ItemClickDetails;
+  // }) => {
+  //   if (detail.id === "signout") {
+  //     Auth.signOut();
+  //   }
+  // };
+
+  const onUserProfileClick = async ({
     detail,
   }: {
     detail: ButtonDropdownProps.ItemClickDetails;
   }) => {
     if (detail.id === "signout") {
-      Auth.signOut();
+      await signOut();
     }
   };
 

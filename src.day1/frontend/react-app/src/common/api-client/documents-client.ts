@@ -1,4 +1,4 @@
-import { API } from "aws-amplify";
+import { generateClient } from "aws-amplify/api";
 import { GraphQLQuery, GraphQLResult } from "@aws-amplify/api";
 import {
   getDocument,
@@ -30,12 +30,14 @@ import {
 } from "../../API";
 import { RagDocumentType } from "../types";
 
+const client = generateClient();
+
 export class DocumentsClient {
   async presignedFileUploadPost(
     workspaceId: string,
     fileName: string
   ): Promise<GraphQLResult<GraphQLQuery<GetUploadFileURLQuery>>> {
-    const result = API.graphql<GraphQLQuery<GetUploadFileURLQuery>>({
+    const result = client.graphql<GraphQLQuery<GetUploadFileURLQuery>>({
       query: getUploadFileURL,
       variables: {
         input: {
@@ -52,7 +54,7 @@ export class DocumentsClient {
     documentType: RagDocumentType,
     lastDocumentId?: string
   ): Promise<GraphQLResult<GraphQLQuery<ListDocumentsQuery>>> {
-    const result = API.graphql<GraphQLQuery<ListDocumentsQuery>>({
+    const result = client.graphql<GraphQLQuery<ListDocumentsQuery>>({
       query: listDocuments,
       variables: {
         input: {
@@ -69,7 +71,7 @@ export class DocumentsClient {
     workspaceId: string,
     documentId: string
   ): Promise<GraphQLResult<GraphQLQuery<GetDocumentQuery>>> {
-    const result = API.graphql<GraphQLQuery<GetDocumentQuery>>({
+    const result = client.graphql<GraphQLQuery<GetDocumentQuery>>({
       query: getDocument,
       variables: {
         input: {
@@ -86,7 +88,7 @@ export class DocumentsClient {
     title: string,
     content: string
   ): Promise<GraphQLResult<GraphQLQuery<AddTextDocumentMutation>>> {
-    const result = API.graphql<GraphQLQuery<AddTextDocumentMutation>>({
+    const result = client.graphql<GraphQLQuery<AddTextDocumentMutation>>({
       query: addTextDocument,
       variables: {
         input: {
@@ -104,7 +106,7 @@ export class DocumentsClient {
     question: string,
     answer: string
   ): Promise<GraphQLResult<GraphQLQuery<AddQnADocumentMutation>>> {
-    const result = API.graphql<GraphQLQuery<AddQnADocumentMutation>>({
+    const result = client.graphql<GraphQLQuery<AddQnADocumentMutation>>({
       query: addQnADocument,
       variables: {
         input: {
@@ -125,7 +127,7 @@ export class DocumentsClient {
     limit: number,
     contentTypes: string[]
   ): Promise<GraphQLResult<GraphQLQuery<AddWebsiteMutation>>> {
-    const result = API.graphql<GraphQLQuery<AddWebsiteMutation>>({
+    const result = client.graphql<GraphQLQuery<AddWebsiteMutation>>({
       query: addWebsite,
       variables: {
         input: {
@@ -149,7 +151,7 @@ export class DocumentsClient {
     followLinks: boolean,
     contentTypes: string[]
   ): Promise<GraphQLResult<GraphQLQuery<AddRssFeedMutation>>> {
-    const result = API.graphql<GraphQLQuery<AddRssFeedMutation>>({
+    const result = client.graphql<GraphQLQuery<AddRssFeedMutation>>({
       query: addRssFeed,
       variables: {
         input: {
@@ -170,7 +172,7 @@ export class DocumentsClient {
     feedId: string,
     lastDocumentId?: string
   ): Promise<GraphQLResult<GraphQLQuery<GetRSSPostsQuery>>> {
-    const result = API.graphql<GraphQLQuery<GetRSSPostsQuery>>({
+    const result = client.graphql<GraphQLQuery<GetRSSPostsQuery>>({
       query: getRSSPosts,
       variables: {
         input: {
@@ -189,7 +191,7 @@ export class DocumentsClient {
   ): Promise<
     GraphQLResult<GraphQLQuery<SetDocumentSubscriptionStatusMutation>>
   > {
-    const result = API.graphql<
+    const result = client.graphql<
       GraphQLQuery<SetDocumentSubscriptionStatusMutation>
     >({
       query: setDocumentSubscriptionStatus,
@@ -210,7 +212,7 @@ export class DocumentsClient {
   ): Promise<
     GraphQLResult<GraphQLQuery<SetDocumentSubscriptionStatusMutation>>
   > {
-    const result = API.graphql<
+    const result = client.graphql<
       GraphQLQuery<SetDocumentSubscriptionStatusMutation>
     >({
       query: setDocumentSubscriptionStatus,
@@ -232,7 +234,7 @@ export class DocumentsClient {
     limit: number,
     contentTypes: string[]
   ): Promise<GraphQLResult<GraphQLQuery<UpdateRssFeedMutation>>> {
-    const result = API.graphql<GraphQLQuery<UpdateRssFeedMutation>>({
+    const result = client.graphql<GraphQLQuery<UpdateRssFeedMutation>>({
       query: updateRssFeed,
       variables: {
         input: {
@@ -251,7 +253,7 @@ export class DocumentsClient {
     workspaceId: string,
     documentId: string
   ): Promise<GraphQLResult<GraphQLQuery<DeleteDocumentMutation>>> {
-    const result = API.graphql<GraphQLQuery<DeleteDocumentMutation>>({
+    const result = client.graphql<GraphQLQuery<DeleteDocumentMutation>>({
       query: deleteDocument,
       variables: {
         input: {

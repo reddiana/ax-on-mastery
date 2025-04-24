@@ -1,4 +1,4 @@
-import { API } from "aws-amplify";
+import { generateClient } from "aws-amplify/api";
 import { GraphQLQuery, GraphQLResult } from "@aws-amplify/api";
 import {
   listSessions,
@@ -16,11 +16,13 @@ import {
   GetFileURLQuery,
 } from "../../API";
 
+const client = generateClient();
+
 export class SessionsClient {
   async getFileUploadSignedUrl(
     fileName: string
   ): Promise<GraphQLResult<GraphQLQuery<GetUploadFileURLQuery>>> {
-    const result = API.graphql<GraphQLQuery<GetUploadFileURLQuery>>({
+    const result = client.graphql<GraphQLQuery<GetUploadFileURLQuery>>({
       query: getUploadFileURL,
       variables: {
         input: {
@@ -34,7 +36,7 @@ export class SessionsClient {
   async getFileSignedUrl(
     fileName: string
   ): Promise<GraphQLResult<GraphQLQuery<GetFileURLQuery>>> {
-    const result = API.graphql<GraphQLQuery<GetFileURLQuery>>({
+    const result = client.graphql<GraphQLQuery<GetFileURLQuery>>({
       query: getFileURL,
       variables: {
         fileName,
@@ -44,7 +46,7 @@ export class SessionsClient {
   }
 
   async getSessions(): Promise<GraphQLResult<GraphQLQuery<ListSessionsQuery>>> {
-    const result = await API.graphql<GraphQLQuery<ListSessionsQuery>>({
+    const result = await client.graphql<GraphQLQuery<ListSessionsQuery>>({
       query: listSessions,
     });
     return result;
@@ -53,7 +55,7 @@ export class SessionsClient {
   async getSession(
     sessionId: string
   ): Promise<GraphQLResult<GraphQLQuery<GetSessionQuery>>> {
-    const result = await API.graphql<GraphQLQuery<GetSessionQuery>>({
+    const result = await client.graphql<GraphQLQuery<GetSessionQuery>>({
       query: getSession,
       variables: {
         id: sessionId,
@@ -65,7 +67,7 @@ export class SessionsClient {
   async deleteSession(
     sessionId: string
   ): Promise<GraphQLResult<GraphQLQuery<DeleteSessionMutation>>> {
-    const result = await API.graphql<GraphQLQuery<DeleteSessionMutation>>({
+    const result = await client.graphql<GraphQLQuery<DeleteSessionMutation>>({
       query: deleteSession,
       variables: {
         id: sessionId,
@@ -77,7 +79,7 @@ export class SessionsClient {
   async deleteSessions(): Promise<
     GraphQLResult<GraphQLQuery<DeleteUserSessionsMutation>>
   > {
-    const result = await API.graphql<GraphQLQuery<DeleteUserSessionsMutation>>({
+    const result = await client.graphql<GraphQLQuery<DeleteUserSessionsMutation>>({
       query: deleteUserSessions,
     });
     return result;

@@ -1,4 +1,4 @@
-import { API } from "aws-amplify";
+import { generateClient } from "aws-amplify/api";
 import { GraphQLQuery, GraphQLResult } from "@aws-amplify/api";
 import { listKendraIndexes, isKendraDataSynching } from "../../graphql/queries";
 import { startKendraDataSync } from "../../graphql/mutations";
@@ -8,11 +8,13 @@ import {
   StartKendraDataSyncMutation,
 } from "../../API";
 
+const client = generateClient();
+
 export class KendraClient {
   async getKendraIndexes(): Promise<
     GraphQLResult<GraphQLQuery<ListKendraIndexesQuery>>
   > {
-    const result = await API.graphql<GraphQLQuery<ListKendraIndexesQuery>>({
+    const result = await client.graphql<GraphQLQuery<ListKendraIndexesQuery>>({
       query: listKendraIndexes,
     });
     return result;
@@ -21,7 +23,7 @@ export class KendraClient {
   async startKendraDataSync(
     workspaceId: string
   ): Promise<GraphQLResult<GraphQLQuery<StartKendraDataSyncMutation>>> {
-    const result = await API.graphql<GraphQLQuery<StartKendraDataSyncMutation>>(
+    const result = await client.graphql<GraphQLQuery<StartKendraDataSyncMutation>>(
       {
         query: startKendraDataSync,
         variables: {
@@ -35,7 +37,7 @@ export class KendraClient {
   async kendraIsSyncing(
     workspaceId: string
   ): Promise<GraphQLResult<GraphQLQuery<IsKendraDataSynchingQuery>>> {
-    const result = await API.graphql<GraphQLQuery<IsKendraDataSynchingQuery>>({
+    const result = await client.graphql<GraphQLQuery<IsKendraDataSynchingQuery>>({
       query: isKendraDataSynching,
       variables: {
         workspaceId,

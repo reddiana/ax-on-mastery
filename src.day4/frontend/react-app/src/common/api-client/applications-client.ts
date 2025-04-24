@@ -1,4 +1,4 @@
-import { API } from "aws-amplify";
+import { generateClient } from "aws-amplify/api";
 import { GraphQLQuery, GraphQLResult } from "@aws-amplify/api";
 import { listApplications, getApplication } from "../../graphql/queries";
 import {
@@ -14,11 +14,13 @@ import {
   UpdateApplicationMutation,
 } from "../../API";
 
+const client = generateClient();
+
 export class ApplicationsClient {
   async getApplications(): Promise<
     GraphQLResult<GraphQLQuery<ListApplicationsQuery>>
   > {
-    const result = await API.graphql<GraphQLQuery<ListApplicationsQuery>>({
+    const result = await client.graphql<GraphQLQuery<ListApplicationsQuery>>({
       query: listApplications,
     });
     return result;
@@ -27,7 +29,7 @@ export class ApplicationsClient {
   async getApplication(
     id: string
   ): Promise<GraphQLResult<GraphQLQuery<GetApplicationQuery>>> {
-    const result = await API.graphql<GraphQLQuery<GetApplicationQuery>>({
+    const result = await client.graphql<GraphQLQuery<GetApplicationQuery>>({
       query: getApplication,
       variables: {
         id: id,
@@ -39,7 +41,7 @@ export class ApplicationsClient {
   async deleteApplication(
     id: string
   ): Promise<GraphQLResult<GraphQLQuery<DeleteApplicationMutation>>> {
-    const result = await API.graphql<GraphQLQuery<DeleteApplicationMutation>>({
+    const result = await client.graphql<GraphQLQuery<DeleteApplicationMutation>>({
       query: deleteApplication,
       variables: {
         id: id,
@@ -66,7 +68,7 @@ export class ApplicationsClient {
     topP: number;
     seed: number;
   }): Promise<GraphQLResult<GraphQLQuery<CreateApplicationMutation>>> {
-    const result = API.graphql<GraphQLQuery<CreateApplicationMutation>>({
+    const result = client.graphql<GraphQLQuery<CreateApplicationMutation>>({
       query: createApplication,
       variables: {
         input: { ...params },
@@ -94,7 +96,7 @@ export class ApplicationsClient {
     topP: number;
     seed: number;
   }): Promise<GraphQLResult<GraphQLQuery<UpdateApplicationMutation>>> {
-    const result = API.graphql<GraphQLQuery<UpdateApplicationMutation>>({
+    const result = client.graphql<GraphQLQuery<UpdateApplicationMutation>>({
       query: updateApplication,
       variables: {
         input: { ...params },

@@ -23,7 +23,7 @@ import ChatMessage from "./chat-message";
 import MultiChatInputPanel, { ChatScrollState } from "./multi-chat-input-panel";
 import { ReadyState } from "react-use-websocket";
 import { OptionsHelper } from "../../common/helpers/options-helper";
-import { API } from "aws-amplify";
+import { generateClient } from "aws-amplify/api";
 import { GraphQLSubscription, GraphQLResult } from "@aws-amplify/api";
 import { Model, ReceiveMessagesSubscription, Workspace } from "../../API";
 import {
@@ -99,6 +99,8 @@ const getWorkspaceDefaultOptions = (t: (key: string) => string): SelectProps.Opt
     iconName: "add-plus",
   },
 ];
+
+const client = generateClient();
 
 export default function MultiChat() {
   const { t } = useTranslation();
@@ -246,7 +248,7 @@ export default function MultiChat() {
       ];
 
       setChatSessions([...chatSessions]);
-      const result = API.graphql({
+      const result = client.graphql({
         query: sendQuery,
         variables: {
           data: JSON.stringify(request),
@@ -259,17 +261,17 @@ export default function MultiChat() {
   function subscribe(sessionId: string): ZenObservable.Subscription {
     console.log("Subscribing to AppSync");
     const messageTokens: { [key: string]: ChatBotToken[] } = {};
-    const sub = API.graphql<GraphQLSubscription<ReceiveMessagesSubscription>>({
+    const sub = client.graphql<GraphQLSubscription<ReceiveMessagesSubscription>>({
       query: receiveMessages,
       variables: {
         sessionId: sessionId,
       },
-      authMode: "AMAZON_COGNITO_USER_POOLS",
+      authMode: "userPool",
     }).subscribe({
-      next: ({ value }) => {
-        const data = value.data!.receiveMessages?.data;
-        if (data !== undefined && data !== null) {
-          const response: ChatBotMessageResponse = JSON.parse(data);
+      next: ({ data }) => {
+        const messageData = data?.receiveMessages?.data;
+        if (messageData !== undefined && messageData !== null) {
+          const response: ChatBotMessageResponse = JSON.parse(messageData);
           if (response.action === ChatBotAction.Heartbeat) {
             console.log("Heartbeat pong!");
             return;
@@ -314,7 +316,7 @@ export default function MultiChat() {
         sessionId: session.id,
       },
     };
-    API.graphql({
+    client.graphql({
       query: sendQuery,
       variables: {
         data: JSON.stringify(request),

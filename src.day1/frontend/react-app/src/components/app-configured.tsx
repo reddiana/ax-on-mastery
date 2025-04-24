@@ -9,8 +9,14 @@ import {
   Divider,
   View,
 } from "@aws-amplify/ui-react";
+import {
+  getCurrentUser,
+  fetchAuthSession,
+  signInWithRedirect
+} from "aws-amplify/auth";
+import { Hub } from "aws-amplify/utils";
+import { Amplify } from "aws-amplify";
 import App from "../app";
-import { Amplify, Auth, Hub } from "aws-amplify";
 import { AppConfig } from "../common/types";
 import { AppContext } from "../common/app-context";
 import { Alert, StatusIndicator } from "@cloudscape-design/components";
@@ -31,41 +37,38 @@ export default function AppConfigured() {
   const [userRoles, setUserRoles] = useState(userContextDefault.userRoles);
   const [userEmail, setUserEmail] = useState(userContextDefault.userEmail);
 
-  const updateUserContext = useCallback(
-    (event: string) => {
-      if (event === "signIn" || event === "configured") {
-        if (
-          userRoles == undefined ||
-          userRoles.length == 0 ||
-          userEmail === null
-        ) {
-          Auth.currentAuthenticatedUser()
-            .then((user) => {
-              const userGroups = user.signInUserSession.idToken.payload[
-                "cognito:groups"
-                ] as string[] | undefined;
-              if (userGroups !== undefined) {
-                setUserRoles(userGroups);
-              }
-              if (user.attributes.email !== undefined) {
-                setUserEmail(user.attributes.email);
-              }
-            })
-            .catch(() => {
-              setUserRoles([]);
-            });
+  const updateUserContext = useCallback(async (event: string) => {
+    console.log(`(updateUserContext) event: ${event}`);
+    if (event === "signedIn" || event === "configured") {
+      if (!userRoles?.length || !userEmail) {
+        try {
+          const user = await getCurrentUser();
+          console.log(`User: ${user}`);
+          const session = await fetchAuthSession();
+          const groups = session.tokens?.idToken?.payload["cognito:groups"] as string[] | undefined;
+          console.log(`Groups: ${groups}`);
+
+          if (groups) setUserRoles(groups);
+          if (user?.signInDetails?.loginId) setUserEmail(user.signInDetails.loginId);
+        } catch {
+          setUserRoles([]);
         }
-      } else if (event === "signOut") {
-        setUserRoles([]);
-        setUserEmail("");
       }
-    },
-    [userRoles, userEmail]
-  );
+    } else if (event === "signedOut") {
+      setUserRoles([]);
+      setUserEmail("");
+    }
+  }, [userRoles, userEmail]);
 
   useEffect(() => {
     Hub.listen("auth", (authMessage) => {
+      console.log("Auth Hub Event:", authMessage);
       updateUserContext(authMessage.payload.event);
+    });
+    console.log(`(useEffect) userRoles: ${userRoles}`);
+
+    Hub.listen("core", (coreMessage) => {
+      console.log("[Hub:core] Full Message:", coreMessage);
     });
   }, [updateUserContext]);
 
@@ -74,38 +77,25 @@ export default function AppConfigured() {
       try {
         const result = await fetch("/aws-exports.json");
         const awsExports = await result.json();
-        const currentConfig = Amplify.configure(awsExports) as AppConfig | null;
+        Amplify.configure(awsExports);
 
-        // Extract the query string from the current URL
+        const currentConfig = awsExports as AppConfig;
+
         const queryString = window.location.search;
-
-        // Use URLSearchParams to work with the query string easily
         const urlParams = new URLSearchParams(queryString);
 
         if (
           currentConfig?.config.auth_federated_provider?.auto_redirect &&
-          urlParams.get("loginlocal") != "true"
+          urlParams.get("loginlocal") !== "true"
         ) {
-          let authenticated = false;
           try {
-            const user = await Auth.currentAuthenticatedUser();
-            if (user) {
-              authenticated = true;
-            }
-          } catch (e) {
-            authenticated = false;
-          }
-
-          if (!authenticated) {
-            const federatedProvider =
-              currentConfig.config.auth_federated_provider;
-
-            if (!federatedProvider.custom) {
-              Auth.federatedSignIn({ provider: federatedProvider.name });
-            } else {
-              Auth.federatedSignIn({ customProvider: federatedProvider.name });
-            }
-
+            await getCurrentUser();
+          } catch {
+            const provider = currentConfig.config.auth_federated_provider;
+            const providerParam = provider.custom
+              ? { custom: provider.name }
+              : provider.name;
+            signInWithRedirect({ provider: providerParam });
             return;
           }
         }
@@ -121,15 +111,8 @@ export default function AppConfigured() {
   useEffect(() => {
     const observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
-        if (
-          mutation.type === "attributes" &&
-          mutation.attributeName === "style"
-        ) {
-          const newValue =
-            document.documentElement.style.getPropertyValue(
-              "--app-color-scheme"
-            );
-
+        if (mutation.type === "attributes" && mutation.attributeName === "style") {
+          const newValue = document.documentElement.style.getPropertyValue("--app-color-scheme");
           const mode = newValue === "dark" ? Mode.Dark : Mode.Light;
           if (mode !== theme) {
             setTheme(mode);
@@ -143,44 +126,21 @@ export default function AppConfigured() {
       attributeFilter: ["style"],
     });
 
-    return () => {
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [theme]);
 
   if (!config) {
     if (error) {
       return (
-        <div
-          style={{
-            height: "100%",
-            width: "100%",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center",
-          }}
-        >
+        <div style={{ height: "100%", width: "100%", display: "flex", justifyContent: "center", alignItems: "center" }}>
           <Alert header="Configuration error" type="error">
-            Error loading configuration from "
-            <a href="/aws-exports.json" style={{ fontWeight: "600" }}>
-              /aws-exports.json
-            </a>
-            "
+            Error loading configuration from <a href="/aws-exports.json" style={{ fontWeight: "600" }}>/aws-exports.json</a>
           </Alert>
         </div>
       );
     }
-
     return (
-      <div
-        style={{
-          width: "100%",
-          height: "100%",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
+      <div style={{ height: "100%", width: "100%", display: "flex", justifyContent: "center", alignItems: "center" }}>
         <StatusIndicator type="loading">Loading</StatusIndicator>
       </div>
     );
@@ -188,14 +148,9 @@ export default function AppConfigured() {
 
   return (
     <AppContext.Provider value={config}>
-      <UserContext.Provider
-        value={{ setUserRoles, userRoles, setUserEmail, userEmail }}
-      >
+      <UserContext.Provider value={{ setUserRoles, userRoles, setUserEmail, userEmail }}>
         <ThemeProvider
-          theme={{
-            name: "default-theme",
-            overrides: [defaultDarkModeOverride],
-          }}
+          theme={{ name: "default-theme", overrides: [defaultDarkModeOverride] }}
           colorMode={theme === Mode.Dark ? "dark" : "light"}
         >
           <Authenticator
@@ -205,24 +160,18 @@ export default function AppConfigured() {
                 Header: () => {
                   if (config.config.auth_federated_provider) {
                     const signInWithCustomProvider = () => {
-                      Auth.federatedSignIn({
-                        customProvider:
-                          config.config.auth_federated_provider?.name || "",
-                      });
+                      const provider = config.config.auth_federated_provider;
+                      const providerParam = provider?.custom
+                        ? { custom: provider.name }
+                        : provider?.name;
+                      signInWithRedirect({ provider: providerParam });
                     };
                     return (
-                      <Heading
-                        padding={`${tokens.space.xl} 0 0 ${tokens.space.xl}`}
-                        level={3}
-                      >
+                      <Heading padding={`${tokens.space.xl} 0 0 ${tokens.space.xl}`} level={3}>
                         {CHATBOT_NAME}
                         <View as="div" paddingTop="1rem" paddingBottom="1rem">
-                          <Button
-                            onClick={signInWithCustomProvider}
-                            variation="primary"
-                          >
-                            Sign in with{" "}
-                            {config.config.auth_federated_provider?.name}
+                          <Button onClick={signInWithCustomProvider} variation="primary">
+                            Sign in with {config.config.auth_federated_provider?.name}
                           </Button>
                         </View>
                         <Divider label="OR" />
@@ -230,10 +179,7 @@ export default function AppConfigured() {
                     );
                   } else {
                     return (
-                      <Heading
-                        padding={`${tokens.space.xl} 0 0 ${tokens.space.xl}`}
-                        level={3}
-                      >
+                      <Heading padding={`${tokens.space.xl} 0 0 ${tokens.space.xl}`} level={3}>
                         {CHATBOT_NAME}
                       </Heading>
                     );

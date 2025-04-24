@@ -1,4 +1,4 @@
-import { API } from "aws-amplify";
+import { generateClient } from "aws-amplify/api";
 import { GraphQLQuery, GraphQLResult } from "@aws-amplify/api";
 import {
   listEmbeddingModels,
@@ -6,11 +6,13 @@ import {
 } from "../../graphql/queries";
 import { ListEmbeddingModelsQuery, CalculateEmbeddingsQuery } from "../../API";
 
+const client = generateClient();
+
 export class EmbeddingsClient {
   async getModels(): Promise<
     GraphQLResult<GraphQLQuery<ListEmbeddingModelsQuery>>
   > {
-    const result = await API.graphql<GraphQLQuery<ListEmbeddingModelsQuery>>({
+    const result = await client.graphql<GraphQLQuery<ListEmbeddingModelsQuery>>({
       query: listEmbeddingModels,
     });
     return result;
@@ -22,7 +24,7 @@ export class EmbeddingsClient {
     input: string[],
     task: "retrieve" | "store"
   ): Promise<GraphQLResult<GraphQLQuery<CalculateEmbeddingsQuery>>> {
-    const result = API.graphql<GraphQLQuery<CalculateEmbeddingsQuery>>({
+    const result = client.graphql<GraphQLQuery<CalculateEmbeddingsQuery>>({
       query: calculateEmbeddings,
       variables: {
         input: {

@@ -307,7 +307,7 @@ export default function ChatMessage(props: ChatMessageProps) {
             (props.message.metadata && props.configuration?.showMetadata)) ? (
             <>
               <JsonView
-                shouldInitiallyExpand={(level) => level < 2}
+                // shouldInitiallyExpand={(level) => level < 2}
                 data={JSON.parse(
                   JSON.stringify(props.message.metadata).replace(
                     /\\n/g,
@@ -386,7 +386,7 @@ export default function ChatMessage(props: ChatMessageProps) {
             />
           )}
           <ReactMarkdown
-            className={styles.markdown}
+            // className={styles.markdown}
             remarkPlugins={[remarkGfm]}
             components={{
               pre(props) {
