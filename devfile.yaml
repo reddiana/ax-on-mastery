@@ -46,7 +46,9 @@ commands:
           # (TODO) Upgrade node 18 to 20
 
           # Install pyenv
-          rm -rf /home/mde-user/.pyenv && curl -fsSL https://pyenv.run | bash
+          # rm -rf /home/mde-user/.pyenv && curl -fsSL https://pyenv.run | bash
+          rm -rf /home/mde-user/.pyenv || curl -fsSL https://pyenv.run | bash
+          ls -al ~/.pyenv
 
           # Setup Python environment
           export PATH=/home/mde-user/.pyenv/bin:$PATH
