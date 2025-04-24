@@ -293,10 +293,7 @@ class ModelAdapter:
             # 체인 구성을 완성해 주세요.
             retrieval_chain = (
                     RunnableMap({
-                        "expanded_queries": lambda x: query_expander.run(
-                            x["input"],
-                            num_query_expansions
-                        ),
+                        "expanded_queries": ...,
                         "chat_history": lambda x: x.get("chat_history", [])  # chat_history가 없을 경우 빈 리스트 반환
                     })
                     | RunnableLambda(format_for_history_aware_retriever)
