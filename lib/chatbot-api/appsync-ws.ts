@@ -97,7 +97,7 @@ export class RealtimeResolvers extends Construct {
         layers: [powertoolsLayerJS],
         handler: "index.handler",
         description: "Sends LLM Responses to Appsync",
-        runtime: Runtime.NODEJS_18_X,
+        runtime: Runtime.NODEJS_20_X,
         memorySize: 1024,
         loggingFormat: LoggingFormat.JSON,
         tracing: props.advancedMonitoring ? Tracing.ACTIVE : Tracing.DISABLED,

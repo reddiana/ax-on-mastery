@@ -165,7 +165,7 @@ export class UserInterface extends Construct {
     const asset = s3deploy.Source.asset(appPath, {
       bundling: {
         image: cdk.DockerImage.fromRegistry(
-          "public.ecr.aws/sam/build-nodejs18.x:latest"
+          "public.ecr.aws/sam/build-nodejs20.x:latest"
         ),
         command: [
           "sh",
@@ -187,6 +187,7 @@ export class UserInterface extends Construct {
               };
 
               // Safe because the command is not user provided
+              execSync(`npm install --silent --prefix "${appPath}"`, options); //NOSONAR Needed for the build process.
               execSync(`npm --silent --prefix "${appPath}" ci`, options); //NOSONAR Needed for the build process.
               execSync(`npm --silent --prefix "${appPath}" run build`, options); //NOSONAR
               Utils.copyDirRecursive(buildPath, outputDir);
