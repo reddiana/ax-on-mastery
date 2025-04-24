@@ -546,6 +546,7 @@ book/notebooks/data/jsonl
 nohup.out
 
 src.final
+src.final.zip
 
 jupyter
 ax-on-mastery.zip
