@@ -81,6 +81,11 @@
       }
     ],
     "crossEncoderModels": [
+      {
+        "provider": "sagemaker",
+        "name": "Dongjin-kr/ko-reranker",
+        "default": true
+      }
     ]
   },
   "sagemakerNotebook": {
