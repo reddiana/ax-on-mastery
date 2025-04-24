@@ -85,8 +85,9 @@ elif [ ! -e "src" ]; then
     echo "Created new symlink: src -> $RELATIVE_PATH"
 fi
 
-# 만약 Replacement Pattern이 "src.day4", "src.day5", "src.day6" 이 아니라면 bin/ 폴더의 config-day1.json을 config.jaon으로 복사
-if [[ "$REPLACEMENT_PATTERN" != "src.day4" && "$REPLACEMENT_PATTERN" != "src.day5" && "$REPLACEMENT_PATTERN" != "src.day6" ]]; then
+# 만약 Replacement Pattern이 "src.day4", "src.final" 이 아니라면 bin/ 폴더의 config-day1.json을 config.jaon으로 복사
+# 이는 SageMaker 커스텀 모델을 사용하지 않는 경우에 해당
+if [[ "$REPLACEMENT_PATTERN" != "src.day4" && "$REPLACEMENT_PATTERN" != "src.final" ]]; then
     cp -f bin/config-day1.json bin/config.json
     echo "Copied config-day1.json to config.json"
     echo "Custom SageMaker model is disabled."

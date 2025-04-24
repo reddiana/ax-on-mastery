@@ -7,6 +7,13 @@ from transformers import AutoModel, AutoModelForSequenceClassification, AutoToke
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
+# (2025-04-24) Sanghyoun Kim: Marking the changes to reduec the number of models - Just retain "cross-encoder/Dongjin-kr/ko-reranker"
+# * Sentence transformers models before removing.
+#   - "sentence-transformers/all-MiniLM-L6-v2",
+# * Cross-encoder models before removing.
+#   - "cross-encoder/ms-marco-MiniLM-L-12-v2",
+#   - "Dongjin-kr/ko-reranker",
+# " - BAAI/bge-reranker-v2-m3"
 """
 {
     "type": "embeddings",
@@ -23,16 +30,12 @@ logger.setLevel(logging.INFO)
 
 """
 
-embeddings_models = [
-    "sentence-transformers/all-MiniLM-L6-v2",
-]
+embeddings_models = []
 
 # (2025-02-28) Sanghyoun Kim: Add more cross-encoder models
-# TODO: 강의 준비 시 컨텐츠로 활용할 것
+# (2025-04-24) Sanghyyou Kim: Unnecessary models removed
 cross_encoder_models = [
-    "cross-encoder/ms-marco-MiniLM-L-12-v2",
-    "Dongjin-kr/ko-reranker",
-    "BAAI/bge-reranker-v2-m3"
+    "Dongjin-kr/ko-reranker"
 ]
 
 
