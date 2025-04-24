@@ -27,8 +27,8 @@ else
   fi
 fi
 
-# Get S3 bucket name with name starting with "axongeneralstack-userinterfacewebsitebucket" and tag "aws:cloudformation:stack-name=AxOnGeneralStack".
-export UI_BUCKET_NAME=$(aws s3api list-buckets --query "Buckets[?starts_with(Name, 'axongeneralstack-userinterfacewebsitebucket')].Name | [0]" --output text) || exit
+# Get S3 bucket name with name starting with "axonmasterystack-userinterfacewebsitebucket" and tag "aws:cloudformation:stack-name=AxOnMasteryStack".
+export UI_BUCKET_NAME=$(aws s3api list-buckets --query "Buckets[?starts_with(Name, 'axonmasterystack-userinterfacewebsitebucket')].Name | [0]" --output text) || exit
 echo "Using UI_BUCKET_NAME: $UI_BUCKET_NAME"
 
 # If UI_BUCKET_NAME is empty or None, then exit.

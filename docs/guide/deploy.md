@@ -23,7 +23,7 @@ Cloud9 인스턴스와 함께 생성되는 기본 EBS 볼륨이 너무 작으므
 ```
 # (주의) 아래 리포지터리 경로 및 이름은 달라질 수 있습니다. 진행자의 안내에 따라 진행해 주세요.
 git clone https://github.com/AXonMastery/ax-on-mastery.git
-cd ax-on-general-with-aws/
+cd ax-on-mastery-with-aws/
 chmod +x scripts/cloud9-resize.sh
 ./scripts/cloud9-resize.sh
 ```
@@ -101,7 +101,7 @@ git clone https://github.com/AXonMastery/ax-on-mastery
 **2단계.** 복제된 리포지토리로 이동합니다.
 
 ```bash
-cd ax-on-general-with-aws
+cd ax-on-mastery-with-aws
 ```
 
 **3단계.** 프로젝트 종속성을 설치하고 프로젝트를 빌드합니다.
@@ -142,9 +142,9 @@ npm run deploy
 ```bash
 ...
 Outputs:
-AxOnGeneralStack.UserInterfaceUserInterfaceDomanNameXXXXXXXX = dxxxxxxxxxxxxx.cloudfront.net
-AxOnGeneralStack.AuthenticationUserPoolLinkXXXXX = https://xxxxx.console.aws.amazon.com/cognito/v2/idp/user-pools/xxxxx_XXXXX/users?region=xxxxx
-AxOnGeneralStack.ApiKeysSecretNameXXXX = ApiKeysSecretName-xxxxxx
+AxOnMasteryStack.UserInterfaceUserInterfaceDomanNameXXXXXXXX = dxxxxxxxxxxxxx.cloudfront.net
+AxOnMasteryStack.AuthenticationUserPoolLinkXXXXX = https://xxxxx.console.aws.amazon.com/cognito/v2/idp/user-pools/xxxxx_XXXXX/users?region=xxxxx
+AxOnMasteryStack.ApiKeysSecretNameXXXX = ApiKeysSecretName-xxxxxx
 ...
 ```
 

@@ -19,12 +19,12 @@ terraform {
 remote_state {
   backend = "s3"
   config = {
-    bucket  = "ax-on-general-terraform-state-${get_aws_account_id()}"
+    bucket  = "ax-on-mastery-terraform-state-${get_aws_account_id()}"
     key = "${get_env("DEPLOYEE_AWS_ACCOUNT_ID", get_aws_account_id())}/${path_relative_to_include()}/terraform.tfstate"
     region  = get_env("AWS_REGION", "ap-northeast-2")
     encrypt = true
     bucket_sse_algorithm = "AES256"
-    dynamodb_table = get_env("AXOG_TF_LOCK_TABLE", "ax-on-general-terraform-lock")
+    dynamodb_table = get_env("AXOG_TF_LOCK_TABLE", "ax-on-mastery-terraform-lock")
   }
 }
 

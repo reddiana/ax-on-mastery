@@ -19,12 +19,12 @@ import { NagSuppressions } from "cdk-nag";
 import { LogGroup } from "aws-cdk-lib/aws-logs";
 import { SageMakerNotebook } from "./sagemaker-notebook";
 
-export interface AxOnGeneralStackProps extends cdk.StackProps {
+export interface AxOnMasteryStackProps extends cdk.StackProps {
   readonly config: SystemConfig;
 }
 
-export class AxOnGeneralStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, props: AxOnGeneralStackProps) {
+export class AxOnMasteryStack extends cdk.Stack {
+  constructor(scope: Construct, id: string, props: AxOnMasteryStackProps) {
     super(scope, id, {
       description: "AWS-Samsung SDS AX-on-Mastery (aws-sds-axom-2025-001)",
       ...props,

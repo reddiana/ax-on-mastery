@@ -229,12 +229,12 @@ export DEPLOYER_AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --o
 export DEPLOYEE_AWS_ACCOUNT_ID=${DEPLOYER_AWS_ACCOUNT_ID} && echo "Deployee AWS Account ID: $DEPLOYEE_AWS_ACCOUNT_ID"
 export AWS_REGION="ap-northeast-2" && echo "AWS Regions: $AWS_REGION"
 export AWS_BEDROCK_REGION="us-west-2" && echo "AWS Bedrock Region: $AWS_BEDROCK_REGION"
-export AXOG_TF_LOCK_TABLE=ax-on-general-terraform-lock && echo "Terraform lock table: $AXOG_TF_LOCK_TABLE"
+export AXOG_TF_LOCK_TABLE=ax-on-mastery-terraform-lock && echo "Terraform lock table: $AXOG_TF_LOCK_TABLE"
 ```
 
 ```bash
 # S3 버킷 이름 설정
-export TF_STATE_BUCKET_NAME=ax-on-general-terraform-state-${DEPLOYER_AWS_ACCOUNT_ID} && echo "Terraform state bucket name: $TF_STATE_BUCKET_NAME"
+export TF_STATE_BUCKET_NAME=ax-on-mastery-terraform-state-${DEPLOYER_AWS_ACCOUNT_ID} && echo "Terraform state bucket name: $TF_STATE_BUCKET_NAME"
 
 # S3 버킷 생성 (Terraform 상태 저장소)
 aws s3api create-bucket --bucket ${TF_STATE_BUCKET_NAME} --region ${AWS_REGION} --create-bucket-configuration LocationConstraint=${AWS_REGION}

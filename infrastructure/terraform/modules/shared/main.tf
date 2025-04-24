@@ -343,7 +343,7 @@ locals {
 
 # Lambda Layer를 위한 S3 버킷 생성
 resource "aws_s3_bucket" "common_lambda_layer_bucket" {
-  bucket = "ax-on-general-common-lambda-layer-${data.aws_caller_identity.current.account_id}"
+  bucket = "ax-on-mastery-common-lambda-layer-${data.aws_caller_identity.current.account_id}"
 }
 
 # Python 패키지 설치 및 정리

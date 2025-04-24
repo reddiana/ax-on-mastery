@@ -259,7 +259,7 @@ export default function Welcome() {
             <Container
               media={{
                 content: (
-                  <img src="/images/AX-on-General-System-Architecture.png" alt="placeholder" />
+                  <img src="/images/AX-on-Mastery-System-Architecture.png" alt="placeholder" />
                 ),
                 width: 300,
                 position: "top",

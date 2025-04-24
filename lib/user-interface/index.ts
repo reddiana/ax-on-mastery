@@ -188,7 +188,7 @@ export class UserInterface extends Construct {
 
               // Safe because the command is not user provided
               execSync(`npm install --silent --prefix "${appPath}"`, options); //NOSONAR Needed for the build process.
-              execSync(`npm --silent --prefix "${appPath}" ci`, options); //NOSONAR Needed for the build process.
+              // execSync(`npm --silent --prefix "${appPath}" ci`, options); //NOSONAR Needed for the build process.
               execSync(`npm --silent --prefix "${appPath}" run build`, options); //NOSONAR
               Utils.copyDirRecursive(buildPath, outputDir);
             } catch (e) {

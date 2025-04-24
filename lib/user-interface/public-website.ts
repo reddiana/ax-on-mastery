@@ -207,5 +207,14 @@ export class PublicWebsite extends Construct {
       },
       { id: "AwsSolutions-CFR4", reason: "TLS 1.2 is the default." },
     ]);
+
+    // (2025-04-24) KSH: Suppress the warning for using OAI with S3 bucket
+    // TODO: 궁극적으로 OAC (Origin Access Control)로 변경해야 함
+    NagSuppressions.addResourceSuppressions(distribution, [
+      {
+        id: "AwsSolutions-CFR7",
+        reason: "OAI is used intentionally for backward compatibility.",
+      },
+    ]);
   }
 }

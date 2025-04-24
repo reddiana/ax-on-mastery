@@ -1,7 +1,7 @@
 import * as crypto from "@aws-crypto/sha256-js";
 import { defaultProvider } from "@aws-sdk/credential-provider-node";
-import { SignatureV4 } from "@aws-sdk/signature-v4";
-import { HttpRequest } from "@aws-sdk/protocol-http";
+import { SignatureV4 } from "@smithy/signature-v4";
+import { HttpRequest } from "@smithy/protocol-http";
 
 const { Sha256 } = crypto;
 const AWS_REGION = process.env.AWS_REGION || "eu-west-1";

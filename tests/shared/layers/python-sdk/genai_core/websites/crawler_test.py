@@ -3,7 +3,7 @@ from genai_core.websites.crawler import parse_url
 
 def test_parse_url(mocker):
     reponse = parse_url(
-        "https://github.com/AXonMastery/ax-on-general/releases/tag/v.1.0.0",
+        "https://github.com/AXonMastery/ax-on-mastery/releases/tag/v.1.0.0",
         ["text/html"],
     )
     assert "Release v.1.0.0 " in reponse[0]

@@ -3,7 +3,7 @@
 #!/bin/bash
 
 # AWS CloudFormation 스택에서 값들을 읽어오기
-STACK_NAME="AxOnGeneralStack"
+STACK_NAME="AxOnMasteryStack"
 REGION="ap-northeast-2"
 
 # 환경 변수 설정

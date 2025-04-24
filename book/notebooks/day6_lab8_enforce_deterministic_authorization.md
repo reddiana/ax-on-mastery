@@ -57,7 +57,7 @@
 > **3. `AX on Mastery` 애플리케이션 접속하기**<br>
 > - 터미널에서 아래 명령을 실행하면 `AX on Mastery` 프론트엔드 URL이 표시되고 클릭하여 브라우저로 접속합니다.<br>
 >     ```bash
->     export UI_DOMAIN_NAME=$(aws cloudformation describe-stacks --stack-name AxOnGeneralStack --region ap-northeast-2 --query 'Stacks[0].Outputs[?OutputKey==`UserInterfaceDomainName`].OutputValue' --output text) && echo $UI_DOMAIN_NAME
+>     export UI_DOMAIN_NAME=$(aws cloudformation describe-stacks --stack-name AxOnMasteryStack --region ap-northeast-2 --query 'Stacks[0].Outputs[?OutputKey==`UserInterfaceDomainName`].OutputValue' --output text) && echo $UI_DOMAIN_NAME
 >     ```
 >
 > **4. AWS 콘솔 접속하기**<br>

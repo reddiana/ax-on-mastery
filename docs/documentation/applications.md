@@ -9,7 +9,7 @@
 
 ## Iframe 통합
 1. AWS에 GenAI 챗봇을 배포합니다.
-2. 배포 출력에서 `AxOnGeneralStack.UserInterfaceUserInterfaceDomainName` 값을 복사합니다. `dxxxxxxxxxxxxx.cloudfront.net` 형식을 가집니다.
+2. 배포 출력에서 `AxOnMasteryStack.UserInterfaceUserInterfaceDomainName` 값을 복사합니다. `dxxxxxxxxxxxxx.cloudfront.net` 형식을 가집니다.
 3. UI dxxxxxxxxxxxxx.cloudfront.net을 엽니다.
 4. 애플리케이션을 생성하고 엽니다(URL은 다음 단계에서 사용됩니다).
 5. 애플리케이션 URL을 소스로 하는 Iframe을 생성합니다.

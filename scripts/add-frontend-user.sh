@@ -15,8 +15,8 @@ if [ -z "$USER_EMAIL" ]; then
   exit 1
 fi
 
-# Get Amazon Cognito user pool ID with CloudFormation name "AxOnGeneralStack".
-USER_POOL_ID=$(aws cloudformation describe-stacks --stack-name AxOnGeneralStack --query "Stacks[0].Outputs[?starts_with(OutputKey, 'AuthenticationUserPoolId')].OutputValue" --output text) || exit
+# Get Amazon Cognito user pool ID with CloudFormation name "AxOnMasteryStack".
+USER_POOL_ID=$(aws cloudformation describe-stacks --stack-name AxOnMasteryStack --query "Stacks[0].Outputs[?starts_with(OutputKey, 'AuthenticationUserPoolId')].OutputValue" --output text) || exit
 echo "User Pool ID: $USER_POOL_ID"
 
 # Add a user to the Amazon Cognito user pool.

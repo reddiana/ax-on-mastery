@@ -9,10 +9,10 @@
 # Create the SageMaker model with the updated model
 aws sagemaker create-model \
   --model-name "RagEnginesSageMakerModelMulti6ACCEModel823979BF-v2" \
-  --execution-role-arn "arn:aws:iam::058384207838:role/AxOnGeneralStack-RagEnginesSageMakerModelMulti6ACCE-FXLmkNc4bcmG" \
+  --execution-role-arn "arn:aws:iam::058384207838:role/AxOnMasteryStack-RagEnginesSageMakerModelMulti6ACCE-FXLmkNc4bcmG" \
   --primary-container '{
     "Image": "763104351884.dkr.ecr.ap-northeast-2.amazonaws.com/huggingface-pytorch-inference:2.0.0-transformers4.28.1-gpu-py310-cu118-ubuntu20.04",
-    "ModelDataUrl": "s3://axongeneralstack-ragenginessagemakermodelmulti6acc-daj68yfc7xup/out/model.tar.gz",
+    "ModelDataUrl": "s3://axonmasterystack-ragenginessagemakermodelmulti6acc-daj68yfc7xup/out/model.tar.gz",
     "Environment": {
       "SAGEMAKER_CONTAINER_LOG_LEVEL": "20",
       "SAGEMAKER_REGION": "ap-northeast-2"

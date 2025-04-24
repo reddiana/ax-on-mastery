@@ -56,7 +56,7 @@ npm run dev
 ## Troubleshooting
 아래와 같은 문구와 함께 UI 렌더링이 안 될 경우
 ```text
-The file does not exist at "/Users/sanghyou/Projects/SamsungSDS/training-and-education/ax-on-general-with-aws/lib/user-interface/react-app/node_modules/.vite/deps/chunk-SBLPHS7X.js?v=e3301891" which is in the optimize deps directory. The dependency might be incompatible with the dep optimizer. Try adding it to `optimizeDeps.exclude`.
+The file does not exist at "/Users/sanghyou/Projects/SamsungSDS/training-and-education/ax-on-mastery-with-aws/lib/user-interface/react-app/node_modules/.vite/deps/chunk-SBLPHS7X.js?v=e3301891" which is in the optimize deps directory. The dependency might be incompatible with the dep optimizer. Try adding it to `optimizeDeps.exclude`.
 ```
 
 아래 명령어를 실행하여 해결할 수 있습니다.
