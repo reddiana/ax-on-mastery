@@ -20,31 +20,6 @@ import "@aws-amplify/ui-react/styles.css";
 import { useTranslatedConstants } from "../common/constants";
 import { UserContext, userContextDefault } from "../common/user-context";
 
-// Internationalization - See: https://cloudscape.design/get-started/dev-guides/internationalization/
-// import { I18nProvider } from '@cloudscape-design/components/i18n';
-//
-// // Import all locales
-// import messages from '@cloudscape-design/components/i18n/messages/all.all';
-// import { I18nextProvider } from "react-i18next";
-// import i18n from "../i18n";
-
-// // 언어 컨텍스트 생성
-// const LanguageContext = createContext<{
-//   language: string;
-//   setLanguage: (lang: string) => void;
-// }>({ language: 'ko', setLanguage: () => {} });
-//
-// // 언어 프로바이더 컴포넌트
-// export function LanguageProvider({ children }: { children: React.ReactNode }) {
-//   const [language, setLanguage] = useState(localStorage.getItem('preferredLanguage') || 'ko');
-//
-//   return (
-//     <LanguageContext.Provider value={{ language, setLanguage }}>
-//       {children}
-//     </LanguageContext.Provider>
-//   );
-// }
-
 export default function AppConfigured() {
   const { tokens } = useTheme();
   const [config, setConfig] = useState<AppConfig | null>(null);
