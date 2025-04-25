@@ -363,6 +363,7 @@ def _convert_workspace(workspace: dict):
         "crossEncoderModelName": workspace.get("cross_encoder_model_name"),
         "metric": workspace.get("metric"),
         "index": workspace.get("has_index"),
+        "useCustomLoaders": workspace.get("use_custom_loaders"),
         "advancedRag": workspace.get("advanced_rag"),
         "hybridSearch": workspace.get("hybrid_search"),
         "chunkingStrategy": workspace.get("chunking_strategy"),

@@ -791,6 +791,9 @@
             },
             "advanced-rag": {
               "label": "Advanced RAG"
+            },
+            "custom-loaders": {
+              "label": "Custom Loaders"
             }
           }
         },
