@@ -41,12 +41,14 @@ export class RealtimeResolvers extends Construct {
   constructor(scope: Construct, id: string, props: RealtimeResolversProps) {
     super(scope, id);
 
+    // See: https://docs.powertools.aws.dev/lambda/typescript/latest/getting-started/lambda-layers/#layer-arns
+    //  * ap-northeast-2: arn:aws:lambda:ap-northeast-2:094274105915:layer:AWSLambdaPowertoolsTypeScriptV2:24
     const powertoolsLayerJS = LayerVersion.fromLayerVersionArn(
       this,
       "PowertoolsLayerJS",
       `arn:aws:lambda:${
         cdk.Stack.of(this).region
-      }:094274105915:layer:AWSLambdaPowertoolsTypeScript:22`
+      }:094274105915:layer:AWSLambdaPowertoolsTypeScript:24`
     );
 
     const resolverFunction = new LambdaFunction(this, "lambda-resolver", {

@@ -45,7 +45,7 @@ export class Shared extends Construct {
     this.kmsKeyAlias = props.config.prefix + "genaichatbot-shared-key";
     this.queueKmsKeyAlias =
       props.config.prefix + "genaichatbot-queue-shared-key";
-    const powerToolsLayerVersion = "2";
+    const powerToolsLayerVersion = "7";
 
     this.defaultEnvironmentVariables = {
       POWERTOOLS_DEV: "false",
@@ -261,7 +261,7 @@ export class Shared extends Construct {
       value: configParameter.parameterName,
     });
 
-    //https://docs.powertools.aws.dev/lambda/python/3.2.0/
+    // See: https://docs.powertools.aws.dev/lambda/python/3.11.0/
     const pythonVersion = pythonRuntime.name.replace(".", "");
     const powerToolsArn =
       lambdaArchitecture === lambda.Architecture.X86_64
