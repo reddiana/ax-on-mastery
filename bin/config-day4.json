@@ -44,6 +44,12 @@
     },
     "embeddingsModels": [
       {
+        "provider": "sagemaker",
+        "name": "sentence-transformers/all-MiniLM-L6-v2",
+        "dimensions": 384,
+        "default": false
+      },
+      {
         "provider": "bedrock",
         "name": "amazon.titan-embed-text-v1",
         "dimensions": 1536,

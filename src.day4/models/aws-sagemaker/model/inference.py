@@ -30,7 +30,9 @@ logger.setLevel(logging.INFO)
 
 """
 
-embeddings_models = []
+embeddings_models = [
+    "sentence-transformers/all-MiniLM-L6-v2"
+]
 
 # (2025-02-28) Sanghyoun Kim: Add more cross-encoder models
 # (2025-04-24) Sanghyyou Kim: Unnecessary models removed
