@@ -26,7 +26,7 @@ export interface AxOnMasteryStackProps extends cdk.StackProps {
 export class AxOnMasteryStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: AxOnMasteryStackProps) {
     super(scope, id, {
-      description: "AWS-Samsung SDS AX-on-Mastery (aws-sds-axom-2025-001)",
+      description: "AWS-Samsung SDS AX-on-Mastery (aws-sds-axom-2025-002)",
       ...props,
     });
 
