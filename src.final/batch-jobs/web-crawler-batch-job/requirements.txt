@@ -9,12 +9,13 @@ opensearch-py==2.3.1
 psycopg2-binary==2.9.7
 pgvector==0.2.2
 urllib3<2
-openai==0.28.0
+openai==1.47.0
 beautifulsoup4==4.12.2
-requests==2.32.0
+requests==2.32.2
 attrs==23.1.0
 feedparser==6.0.11
 aws_xray_sdk==2.14.0
 defusedxml==0.7.1
 pdfplumber==0.11.0
 python-magic==0.4.27
+opencv-python-headless==4.9.0.80

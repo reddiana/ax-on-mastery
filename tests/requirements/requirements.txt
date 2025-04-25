@@ -25,4 +25,7 @@ requests-aws4auth==1.2.3
 humanfriendly
 filetype==1.2.0
 python-dotenv
-defusedxml
+defusedxml==0.7.1
+python-magic==0.4.27
+beautifulsoup4==4.12.2
+opencv-python-headless==4.9.0.80
