@@ -791,6 +791,9 @@
             },
             "advanced-rag": {
               "label": "고급 RAG"
+            },
+            "custom-loaders": {
+              "label": "사용자 정의 로더"
             }
           }
         },

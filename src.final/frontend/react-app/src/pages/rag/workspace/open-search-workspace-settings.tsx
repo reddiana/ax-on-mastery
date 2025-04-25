@@ -77,6 +77,10 @@ export default function OpenSearchWorkspaceSettings(
             <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.hybrid-search.label")}</Box>
             <div>{props.workspace.hybridSearch ? "Yes" : "No"}</div>
           </div>
+          <div>
+            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.custom-loaders.label")}</Box>
+            <div>{props.workspace.useCustomLoaders ? "Yes" : "No"}</div>
+          </div>
         </SpaceBetween>
         <SpaceBetween size="l">
           <div>

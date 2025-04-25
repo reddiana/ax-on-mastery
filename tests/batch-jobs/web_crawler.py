@@ -160,6 +160,7 @@ def perform_crawl_website(
         follow_links=follow_links,
         limit=limit,
         content_types=content_types,
+        use_custom_loaders=workspace.get("use_custom_loaders", False)
     )
 
 if __name__ == "__main__":

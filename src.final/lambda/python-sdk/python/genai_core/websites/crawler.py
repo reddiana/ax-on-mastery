@@ -11,6 +11,8 @@ import io
 from typing import List
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
+from genai_core.document_processor.pdf_loader import CustomPDFLoader
+from langchain.docstore.document import Document
 
 
 PROCESSING_BUCKET_NAME = os.environ["PROCESSING_BUCKET_NAME"]
@@ -25,6 +27,7 @@ def crawl_urls(
     follow_links: bool,
     limit: int,
     content_types: List[str],
+    use_custom_loaders: bool = False
 ):
     workspace_id = workspace["workspace_id"]
     document_id = document["document_id"]
@@ -55,7 +58,7 @@ def crawl_urls(
 
         try:
             # URL 파싱
-            content, local_links, _ = parse_url(current_url, content_types)
+            content, local_links, _ = parse_url(current_url, content_types, use_custom_loaders)
         except Exception as e:
             print(e)
             print(f"Failed to parse url: {current_url}")
@@ -115,7 +118,7 @@ def crawl_urls(
     }
 
 
-def parse_url(url: str, content_types_supported: list):
+def parse_url(url: str, content_types_supported: list, use_custom_loaders: bool = False):
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
         + "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36"
@@ -150,7 +153,31 @@ def parse_url(url: str, content_types_supported: list):
         pdf_bytes = response.content
         # 바이트 스트림 생성
         pdf_stream = io.BytesIO(pdf_bytes)
-        # PDF 파일 열기
+
+        if use_custom_loaders:
+            # 커스텀 로더
+            documents = []
+            loader = CustomPDFLoader("", "")
+            print(f"Using custom loader in crawler")
+            with pdfplumber.open(pdf_stream) as pdf:
+                for page_num, page in enumerate(pdf.pages, 1):
+                    # CustomPDFLoader의 _process_page 메서드로 개별 페이지 처리
+                    text_content = loader._process_page(page)
+                    # Langchain Document 객체 생성 후 리스트에 추가
+                    documents.append(Document(
+                        page_content=text_content,
+                        metadata={
+                            "source": f"{url}",
+                            "file_type": "pdf",
+                            "page": page_num,
+                            "total_pages": len(pdf.pages)
+                        }
+                    ))
+                # 텍스트 합치기
+                content = "\n".join(doc.page_content for doc in documents)
+        else:
+            # 기본 로더
+            print(f"Using default loader in crawler")
         with pdfplumber.open(pdf_stream) as pdf:
             content = []
             for page in pdf.pages:
@@ -204,3 +231,6 @@ def _store_content_on_s3(
         PROCESSING_BUCKET_NAME,
         f"{workspace_id}/{document_id}/{document_sub_id}/content.txt",
     ).put(Body=content)
+
+    print(f"Path stored on S3: {PROCESSING_BUCKET_NAME}/{workspace_id}/{document_id}/{document_sub_id}/path.txt")
+    print(f"Content stored on S3: {PROCESSING_BUCKET_NAME}/{workspace_id}/{document_id}/{document_sub_id}/content.txt")
