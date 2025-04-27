@@ -102,7 +102,17 @@ export function getConfig(): SystemConfig {
         {
           provider: "sagemaker",
           name: "cross-encoder/ms-marco-MiniLM-L-12-v2",
+          default: false,
+        },
+        {
+          provider: "sagemaker",
+          name: "Dongjin-kr/ko-reranker",
           default: true,
+        },
+        {
+          provider: "sagemaker",
+          name: "BAAI/bge-reranker-v2-m3",
+          default: false,
         },
       ],
     },
