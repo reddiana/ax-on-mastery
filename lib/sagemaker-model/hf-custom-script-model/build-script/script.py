@@ -4,6 +4,24 @@ import subprocess  # nosec B404
 from pathlib import Path
 
 import boto3
+from huggingface_hub import snapshot_download
+from tenacity import retry, stop_after_attempt, wait_exponential
+import botocore.exceptions
+
+# 허깅페이스 다운로드 재시도 설정
+os.environ['HF_HUB_DOWNLOAD_TIMEOUT'] = '600'  # 600초
+
+@retry(
+    stop=stop_after_attempt(5),
+    wait=wait_exponential(multiplier=1, min=4, max=20)
+)
+def download_model_with_retry(model_id, local_dir, local_dir_use_symlinks):
+    return snapshot_download(
+        model_id,
+        local_dir=local_dir,
+        local_dir_use_symlinks=local_dir_use_symlinks
+    )
+
 
 # 모델 빌드 버킷 작업
 s3_client = boto3.client("s3")
@@ -23,9 +41,6 @@ models_num = len(models_list)
 
 print(f"Using build bucket: {build_bucket}", flush=True)
 print(f"Model IDs: {model_ids}", flush=True)
-
-# s3 = boto3.resource("s3", region_name=region)
-# bucket_obj = s3.Bucket(build_bucket)
 
 # 출력 폴더 초기화
 out_folder = Path("out")
@@ -49,20 +64,51 @@ for model_id in models_list:
         shutil.rmtree(str(model_folder))
     model_folder.mkdir(exist_ok=True)
 
+    print(f"Model folder prepared: {model_folder}", flush=True)
+
     prefix = f"{model_name}/"
-    print(f"Downloading model snapshot from s3://{model_bucket}/{prefix} → {model_folder}", flush=True)
+    found_in_s3 = False
+    # print(f"Downloading model snapshot from s3://{model_bucket}/{prefix} → {model_folder}", flush=True)
 
-    # S3에서 모델 다운로드
-    for obj in model_bucket_obj.objects.filter(Prefix=prefix):
-        if obj.key.endswith("/"):
-            continue
-        relative_path = os.path.relpath(obj.key, prefix)
-        local_path = model_folder / relative_path
-        os.makedirs(local_path.parent, exist_ok=True)
-        print(f"Downloading: s3://{model_bucket}/{obj.key} → {local_path}")
-        model_bucket_obj.download_file(obj.key, str(local_path))
+    try:
+        print(f"Trying to download model from s3://{model_bucket}/{prefix} → {model_folder}", flush=True)
+        objects = list(model_bucket_obj.objects.filter(Prefix=prefix))
+        if objects:
+            for obj in objects:
+                if obj.key.endswith("/"):
+                    continue
+                relative_path = os.path.relpath(obj.key, prefix)
+                local_path = model_folder / relative_path
+                os.makedirs(local_path.parent, exist_ok=True)
+                print(f"Downloading: s3://{model_bucket}/{obj.key} → {local_path}", flush=True)
+                model_bucket_obj.download_file(obj.key, str(local_path))
+            found_in_s3 = True
+            print(f"✅ Model downloaded from S3 into: {model_folder}", flush=True)
+        else:
+            print(f"⚠️ No files found under S3 prefix {prefix}. Will fallback to Hugging Face.", flush=True)
+    except botocore.exceptions.BotoCoreError as e:
+        print(f"⚠️ S3 download failed with error: {e}. Will fallback to Hugging Face.", flush=True)
 
-    print(f"Model snapshot downloaded from S3 to: {model_folder}", flush=True)
+    if not found_in_s3:
+        print(f"Fallback: Downloading model from Hugging Face Hub: {model_id} into {model_folder}", flush=True)
+        download_model_with_retry(
+            model_id,
+            local_dir=str(model_folder),
+            local_dir_use_symlinks=False
+        )
+        print(f"✅ Model downloaded from Hugging Face into: {model_folder}", flush=True)
+
+    # # S3에서 모델 다운로드
+    # for obj in model_bucket_obj.objects.filter(Prefix=prefix):
+    #     if obj.key.endswith("/"):
+    #         continue
+    #     relative_path = os.path.relpath(obj.key, prefix)
+    #     local_path = model_folder / relative_path
+    #     os.makedirs(local_path.parent, exist_ok=True)
+    #     print(f"Downloading: s3://{model_bucket}/{obj.key} → {local_path}")
+    #     model_bucket_obj.download_file(obj.key, str(local_path))
+    #
+    # print(f"Model snapshot downloaded from S3 to: {model_folder}", flush=True)
 
 print(f"Compressing the out folder: {out_folder}", flush=True)
 
