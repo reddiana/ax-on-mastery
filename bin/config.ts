@@ -2,12 +2,20 @@ import { SupportedRegion, SystemConfig } from "../lib/shared/types";
 import { existsSync, readFileSync } from "fs";
 
 export function getConfig(): SystemConfig {
-  if (existsSync("./bin/config.json")) {
+  // WITH_SAGEMAKER 환경변수 확인
+  const withSagemaker = process.env.WITH_SAGEMAKER?.toLowerCase() === "true";
+
+  // 환경변수에 따른 설정 파일 경로 결정
+  const configPath = withSagemaker
+    ? "./bin/config-sagemaker.json"
+    : "./bin/config-no-sagemaker.json";
+
+  if (existsSync(configPath)) {
     return JSON.parse(
-      readFileSync("./bin/config.json").toString("utf8")
+      readFileSync(configPath).toString("utf8")
     ) as SystemConfig;
   }
-  // Default config
+  // Default config - This has SageMaker custom model deployments.
   return {
     prefix: "",
     /* vpc: {
@@ -45,16 +53,16 @@ export function getConfig(): SystemConfig {
           enabled: false,
         },
         neo4j: {
-          enabled: false,
-        }
+          enabled: true,
+        },
       },
       embeddingsModels: [
-        {
-          provider: "sagemaker",
-          name: "intfloat/multilingual-e5-large",
-          dimensions: 1024,
-          default: false,
-        },
+        // {
+        //   provider: "sagemaker",
+        //   name: "intfloat/multilingual-e5-large",
+        //   dimensions: 1024,
+        //   default: false,
+        // },
         {
           provider: "sagemaker",
           name: "sentence-transformers/all-MiniLM-L6-v2",
@@ -99,21 +107,21 @@ export function getConfig(): SystemConfig {
       ],
       crossEncodingEnabled: false,
       crossEncoderModels: [
-        {
-          provider: "sagemaker",
-          name: "cross-encoder/ms-marco-MiniLM-L-12-v2",
-          default: false,
-        },
+        // {
+        //   provider: "sagemaker",
+        //   name: "cross-encoder/ms-marco-MiniLM-L-12-v2",
+        //   default: false,
+        // },
         {
           provider: "sagemaker",
           name: "Dongjin-kr/ko-reranker",
           default: true,
         },
-        {
-          provider: "sagemaker",
-          name: "BAAI/bge-reranker-v2-m3",
-          default: false,
-        },
+        // {
+        //   provider: "sagemaker",
+        //   name: "BAAI/bge-reranker-v2-m3",
+        //   default: false,
+        // },
       ],
     },
   };
