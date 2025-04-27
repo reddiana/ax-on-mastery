@@ -16,6 +16,7 @@ import {
 } from "aws-amplify/auth";
 import { Hub } from "aws-amplify/utils";
 import { Amplify } from "aws-amplify";
+import { I18n } from '@aws-amplify/core';
 import App from "../app";
 import { AppConfig } from "../common/types";
 import { AppContext } from "../common/app-context";
@@ -78,6 +79,57 @@ export default function AppConfigured() {
         const result = await fetch("/aws-exports.json");
         const awsExports = await result.json();
         Amplify.configure(awsExports);
+
+        // I18n 설정
+        const dict = {
+          ko: {
+            'Sign In': '로그인',
+            'Signing in': '로그인 중',
+            'Sign Up': '회원가입',
+            'Sign Out': '로그아웃',
+            'Username': '사용자',
+            'Password': '비밀번호',
+            'Email': '이메일',
+            'Forgot your password?': '비밀번호를 잊으셨나요?',
+            'Reset password': '비밀번호 재설정',
+            'Back to Sign In': '로그인으로 돌아가기',
+            'Enter your Username': '사용자를 입력하세요',
+            'Enter your Password': '암호를 입력하세요',
+            'Enter your username': '사용자를 입력하세요',
+            'Send code': '코드 전송',
+            'Confirm Password': '비밀번호 확인',
+            'Please confirm your Password': '비밀번호를 다시 입력해주세요',
+            'Confirmation Code': '인증 코드',
+            'Enter your code': '인증 코드를 입력하세요',
+            'Submit': '제출',
+            'Verify': '확인',
+            'Verify Contact': '연락처 확인',
+            'Code': '코드',
+            'Confirmation code': '인증 코드',
+            'Lost your code?': '코드를 잃어버리셨나요?',
+            'Resend Code': '코드 재전송',
+            'Create Account': '계정 생성',
+            'Have an account?': '계정이 있으신가요?',
+            'Sign in': '로그인',
+            "Don't have an account?": '계정이 없으신가요?',
+            'Create account': '계정 만들기',
+            'Reset your password': '비밀번호 재설정',
+            'New Password': '새 비밀번호',
+            'Phone Number': '전화번호',
+            'Confirm Sign Up': '가입 확인',
+            'Confirm a Code': '코드 확인',
+            'Reset Your Password': '비밀번호 재설정',
+            'Please enter your email': '이메일을 입력해주세요',
+            'Send Code': '코드 전송',
+            'Invalid verification code provided, please try again.': '잘못된 인증 코드입니다. 다시 시도해주세요.',
+            'User already exists': '이미 존재하는 사용자입니다',
+            'Incorrect username or password': '잘못된 사용자명 또는 비밀번호입니다',
+            'User does not exist': '존재하지 않는 사용자입니다',
+          }
+        };
+
+        I18n.putVocabularies(dict);
+        I18n.setLanguage('ko');
 
         const currentConfig = awsExports as AppConfig;
 
