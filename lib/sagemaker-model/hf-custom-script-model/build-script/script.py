@@ -98,18 +98,6 @@ for model_id in models_list:
         )
         print(f"✅ Model downloaded from Hugging Face into: {model_folder}", flush=True)
 
-    # # S3에서 모델 다운로드
-    # for obj in model_bucket_obj.objects.filter(Prefix=prefix):
-    #     if obj.key.endswith("/"):
-    #         continue
-    #     relative_path = os.path.relpath(obj.key, prefix)
-    #     local_path = model_folder / relative_path
-    #     os.makedirs(local_path.parent, exist_ok=True)
-    #     print(f"Downloading: s3://{model_bucket}/{obj.key} → {local_path}")
-    #     model_bucket_obj.download_file(obj.key, str(local_path))
-    #
-    # print(f"Model snapshot downloaded from S3 to: {model_folder}", flush=True)
-
 print(f"Compressing the out folder: {out_folder}", flush=True)
 
 current_folder = os.getcwd()
