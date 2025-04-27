@@ -37,7 +37,10 @@ export class ChatBotDynamoDBTables extends Construct {
         props.retainOnDelete === true
           ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
           : cdk.RemovalPolicy.DESTROY,
-      pointInTimeRecovery: true,
+      // pointInTimeRecovery: true,
+      pointInTimeRecoverySpecification: {
+        pointInTimeRecoveryEnabled: true
+      }
     });
     new cdk.CfnOutput(this, "SessionsTableName", {
       key: "SessionsTableName",
@@ -66,7 +69,10 @@ export class ChatBotDynamoDBTables extends Construct {
         props.retainOnDelete === true
           ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
           : cdk.RemovalPolicy.DESTROY,
-      pointInTimeRecovery: true,
+      // pointInTimeRecovery: true,
+      pointInTimeRecoverySpecification: {
+        pointInTimeRecoveryEnabled: true
+      }
     });
 
     // 회사명으로 조회하기 위한 GSI

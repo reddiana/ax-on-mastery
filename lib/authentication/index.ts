@@ -36,7 +36,8 @@ export class Authentication extends Construct {
       accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
       // (2025-04-12) 입과자 계정은 Cognito Plus Plan이 지원되지 않을 수도 있음
       // advancedSecurityMode: cognito.AdvancedSecurityMode.ENFORCED,
-      advancedSecurityMode: cognito.AdvancedSecurityMode.OFF,
+      // advancedSecurityMode: cognito.AdvancedSecurityMode.OFF,
+      standardThreatProtectionMode: cognito.StandardThreatProtectionMode.NO_ENFORCEMENT,
       removalPolicy:
         config.retainOnDelete === true
           ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
