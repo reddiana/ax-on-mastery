@@ -38,39 +38,47 @@ export default function AppConfigured() {
   const [userRoles, setUserRoles] = useState(userContextDefault.userRoles);
   const [userEmail, setUserEmail] = useState(userContextDefault.userEmail);
 
-  const updateUserContext = useCallback(async (event: string) => {
+  const updateUserContext = useCallback(async (event?: string) => {
     console.log(`(updateUserContext) event: ${event}`);
-    if (event === "signedIn" || event === "configured") {
-      if (!userRoles?.length || !userEmail) {
-        try {
-          const user = await getCurrentUser();
-          console.log(`User: ${user}`);
-          const session = await fetchAuthSession();
-          const groups = session.tokens?.idToken?.payload["cognito:groups"] as string[] | undefined;
-          console.log(`Groups: ${groups}`);
+    if (event == "signedOut") {
+      setUserRoles([]);
+      setUserEmail("");
+      return;
+    }
 
-          if (groups) setUserRoles(groups);
-          if (user?.signInDetails?.loginId) setUserEmail(user.signInDetails.loginId);
-        } catch {
-          setUserRoles([]);
-        }
-      }
-    } else if (event === "signedOut") {
+    try {
+      const user = await getCurrentUser();
+      console.log("✅ 사용자 로그인 정보: ", user);
+
+      const session = await fetchAuthSession();
+      console.log("✅ 세션 정보: ", session);
+
+      const groups = session.tokens?.idToken?.payload["cognito:groups"] as string[] | undefined;
+      console.log("✅ 그룹 정보: ",  groups);
+      if (groups) setUserRoles(groups);
+      if (user?.signInDetails?.loginId) setUserEmail(user.signInDetails.loginId);
+    } catch (error) {
+      console.log("❌ 로그인된 사용자 없음:", error);
       setUserRoles([]);
       setUserEmail("");
     }
-  }, [userRoles, userEmail]);
+  }, []);
 
   useEffect(() => {
-    Hub.listen("auth", (authMessage) => {
+    // Amplify v6: Auth 모듈이 Lazy loading & on-Demand fetching 사용
+    // 1. 컴포넌트 마운트 시, 바로 사용자 세션 복원 직접 시도
+    updateUserContext();
+
+    // 2. Hub "Auth" 이벤트 구독
+    const unsubscribeAuth = Hub.listen("auth", async (authMessage) => {
       console.log("Auth Hub Event:", authMessage);
       updateUserContext(authMessage.payload.event);
     });
-    console.log(`(useEffect) userRoles: ${userRoles}`);
 
-    Hub.listen("core", (coreMessage) => {
-      console.log("[Hub:core] Full Message:", coreMessage);
-    });
+    return () => {
+      // 3. Hub "Auth" 이벤트 구독 해제
+      unsubscribeAuth();
+    };
   }, [updateUserContext]);
 
   useEffect(() => {
@@ -133,6 +141,7 @@ export default function AppConfigured() {
 
         const currentConfig = awsExports as AppConfig;
 
+        // Federated provider 자동 리다이렉트 처리
         const queryString = window.location.search;
         const urlParams = new URLSearchParams(queryString);
 
