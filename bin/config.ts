@@ -1,9 +1,43 @@
 import { SupportedRegion, SystemConfig } from "../lib/shared/types";
-import { existsSync, readFileSync } from "fs";
+import { existsSync, readFileSync, writeFileSync } from "fs";
+
+const DEPLOYMENT_STATE_FILE = "./deployment-state.json";
+
+interface DeploymentState {
+  withSagemaker: boolean;
+}
 
 export function getConfig(): SystemConfig {
   // WITH_SAGEMAKER 환경변수 확인
   const withSagemaker = process.env.WITH_SAGEMAKER?.toLowerCase() === "true";
+
+  // 이전 배포 상태 확인
+  let previousState: DeploymentState | null = null;
+  if (existsSync(DEPLOYMENT_STATE_FILE)) {
+    previousState = JSON.parse(
+      readFileSync(DEPLOYMENT_STATE_FILE).toString("utf8")
+    ) as DeploymentState;
+  }
+
+  // SageMaker가 이전에 배포되었는데 현재 비활성화하려는 경우 경고
+  if (previousState?.withSagemaker && !withSagemaker) {
+    console.warn(`
+      ⚠️ WARNING: You are attempting to remove SageMaker Custom models that were previously deployed.
+      This action will DELETE all SageMaker endpoints and associated resources.
+      If this is not intended, please set WITH_SAGEMAKER=true environment variable.
+      
+      To proceed with deletion, please confirm this is intentional.
+    `);
+
+    // 프로세스를 중단하고 싶다면 아래 라인 추가
+    // process.exit(1);
+  }
+
+  // 현재 상태 저장
+  writeFileSync(
+    DEPLOYMENT_STATE_FILE,
+    JSON.stringify({ withSagemaker }, null, 2)
+  );
 
   // 환경변수에 따른 설정 파일 경로 결정
   const configPath = withSagemaker

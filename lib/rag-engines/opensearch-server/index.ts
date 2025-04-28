@@ -8,6 +8,7 @@ import { Stack, NestedStack, NestedStackProps } from "aws-cdk-lib";
 import { Shared } from "../../shared";
 import { SystemConfig } from "../../shared/types";
 import { Utils } from "../../shared/utils";
+import { NagSuppressions } from "cdk-nag";
 
 export interface OpenSearchServerProps extends NestedStackProps {
   readonly config: SystemConfig;
@@ -52,6 +53,18 @@ export class OpenSearchServer extends NestedStack {
       }
     );
 
+    NagSuppressions.addResourceSuppressions(
+      secret,
+      [
+        {
+          id: "AwsSolutions-SMG4",
+          reason:
+            "The secret is used to store the master user password for OpenSearch domain.",
+        },
+      ],
+      true
+    );
+
     let domain: opensearch.Domain;
 
     if (allowFromPublic) {
@@ -59,6 +72,10 @@ export class OpenSearchServer extends NestedStack {
         domainName: domainName,
         version: opensearch.EngineVersion.OPENSEARCH_2_17,
         enforceHttps: true,
+        zoneAwareness: {
+          enabled: true,
+          availabilityZoneCount: 2,
+        },
         fineGrainedAccessControl: {
           masterUserName: "master",
           masterUserPassword: secret.secretValueFromJson("password"),
@@ -69,8 +86,8 @@ export class OpenSearchServer extends NestedStack {
           ? cdk.RemovalPolicy.RETAIN
           : cdk.RemovalPolicy.DESTROY,
         capacity: {
-          dataNodes: 2,
-          masterNodes: 3,
+          dataNodes: 1,
+          masterNodes: 1,
         },
         ebs: {
           enabled: true,
@@ -80,13 +97,47 @@ export class OpenSearchServer extends NestedStack {
         accessPolicies: [
           new iam.PolicyStatement({
             actions: ["es:*"],
+            effect: iam.Effect.ALLOW,
             principals: [new iam.AnyPrincipal()],
             resources: [
               `arn:aws:es:${Stack.of(this).region}:${Stack.of(this).account}:domain/${domainName}/*`,
             ],
+            conditions: {
+              IpAddress: {
+                "aws:SourceIp": ["0.0.0.0/0"],
+              },
+            },
           }),
         ],
       });
+
+      NagSuppressions.addResourceSuppressions(
+        domain,
+        [
+          {
+            id: "AwsSolutions-OS1",
+            reason:
+              "The OpenSearch domain is meant to bepublicly accessible.",
+          },
+          {
+            id: "AwsSolutions-OS3",
+            reason:
+              "The OpenSearch domain grants access via for public allowed IPs.",
+          },
+          {
+            id: "AwsSolutions-OS5",
+            reason:
+              "The OpenSearch Service domain does not only grant access via allowlisted IP addresses.",
+          },
+          {
+            id: "AwsSolutions-OS9",
+            reason:
+              "The OpenSearch Service domain does not need to minimally publish SEARCH_SLOW_LOGS and INDEX_SLOW_LOGS to CloudWatch Logs."
+          }
+        ],
+        true
+      );
+
     } else {
       const sg = new ec2.SecurityGroup(this, "OpenSearchSecurityGroup", {
         vpc: props.shared.vpc,
@@ -116,8 +167,8 @@ export class OpenSearchServer extends NestedStack {
           ? cdk.RemovalPolicy.RETAIN
           : cdk.RemovalPolicy.DESTROY,
         capacity: {
-          dataNodes: 2,
-          masterNodes: 3,
+          dataNodes: 1,
+          masterNodes: 1,
         },
         ebs: {
           enabled: true,
@@ -167,5 +218,20 @@ export class OpenSearchServer extends NestedStack {
     this.openSearchDomain = domain;
     this.openSearchDomainEndpoint = domain.domainEndpoint;
     this.masterUserSecret = secret;
+
+    NagSuppressions.addStackSuppressions(this, [
+      {
+        id: "AwsSolutions-IAM4",
+        reason: "Default Lambda roles are using AWS managed policies for basic permissions.",
+      },
+      {
+        id: "AwsSolutions-IAM5",
+        reason: "Wildcard actions for KMS are acceptable for OpenSearch domain encryption management.",
+      },
+      {
+        id: "AwsSolutions-L1",
+        reason: "AWS-managed Lambda resources may not use the latest runtime; acceptable in this case.",
+      },
+    ]);
   }
 }

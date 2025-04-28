@@ -13,6 +13,8 @@ import { RagDynamoDBTables } from "./rag-dynamodb-tables";
 import { SageMakerRagModels } from "./sagemaker-rag-models";
 import { Workspaces } from "./workspaces";
 import { Neo4j } from "./neo4j";
+import { NagSuppressions } from "cdk-nag";
+import * as cdk from "aws-cdk-lib";
 
 export interface RagEnginesProps {
   readonly config: SystemConfig;
