@@ -116,6 +116,8 @@ export class HuggingFaceCustomScriptModel extends Construct {
                 "logs:CreateLogGroup",
                 "logs:CreateLogStream",
                 "logs:PutLogEvents",
+                "s3:ListBucket",
+                "s3:GetObject",
               ],
               resources: ["*"],
             }),
