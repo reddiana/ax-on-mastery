@@ -5,6 +5,24 @@
       "light-mode": "Light Mode",
       "dark-mode": "Dark Mode"
     },
+    "global-header": {
+      "menu": {
+        "profile": {
+          "session-info": "Session Info",
+          "sign-out": "Sign out"
+        }
+      },
+      "modal": {
+        "session-info": {
+          "header": "Session Info",
+          "item-title-user-id": "User ID:",
+          "item-title-groups": "Groups:",
+          "aria-label-copy-user-id": "Copy User ID",
+          "aria-label-copy-group": "Copy Group",
+          "toast-copied": "Copied!"
+        }
+      }
+    },
     "home": {
       "description": "An modular and comprehensive solution to deploy a multi-model and multi-RAG powered chatbot using AWS CDK on AWS.",
       "title": "AI Transformation on General",

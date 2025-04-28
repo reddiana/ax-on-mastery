@@ -46,6 +46,36 @@ export default function AppConfigured() {
       return;
     }
 
+    if (event === "signedIn") {
+      console.log("🔄 signedIn 이벤트 발생 -> 세션 준비 상태 Polling 시작");
+      const maxRetries = 5; // 최대 5회 시도 (대략 2초 정도 대기)
+      let retries = 0;
+      let sessionReady = false;
+
+      while (retries < maxRetries) {
+        try {
+          const session = await fetchAuthSession();
+          if (session.tokens?.idToken) {
+            console.log("✅ 세션 준비 완료 (idToken 감지)");
+            sessionReady = true;
+            break;
+          }
+        } catch (err) {
+          console.warn(`(Polling) fetchAuthSession 실패, retry: ${retries + 1} (${err})`);
+        }
+        retries += 1;
+        await new Promise(resolve => setTimeout(resolve, 400)); // 400ms 간격으로 다시 시도
+      }
+
+      if (!sessionReady) {
+        console.error("❌ 세션 준비 실패. updateUserContext 종료");
+        setUserRoles([]);
+        setUserEmail("");
+        // setIsLoading(false);
+        return;
+      }
+    }
+
     try {
       const user = await getCurrentUser();
       console.log("✅ 사용자 로그인 정보: ", user);
@@ -65,11 +95,12 @@ export default function AppConfigured() {
   }, []);
 
   useEffect(() => {
-    // Amplify v6: Auth 모듈이 Lazy loading & on-Demand fetching 사용
-    // 1. 컴포넌트 마운트 시, 바로 사용자 세션 복원 직접 시도
-    updateUserContext();
+    // // Amplify v6: Auth 모듈이 Lazy loading & on-Demand fetching 사용
+    // // 1. 컴포넌트 마운트 시, 바로 사용자 세션 복원 직접 시도
+    // updateUserContext();
 
     // 2. Hub "Auth" 이벤트 구독
+    // ⚡ Hub "auth" 이벤트 리스너만 설정 (초기 updateUserContext 호출하지 않음)
     const unsubscribeAuth = Hub.listen("auth", async (authMessage) => {
       console.log("Auth Hub Event:", authMessage);
       updateUserContext(authMessage.payload.event);
@@ -86,7 +117,7 @@ export default function AppConfigured() {
       try {
         const result = await fetch("/aws-exports.json");
         const awsExports = await result.json();
-        Amplify.configure(awsExports);
+        Amplify.configure(awsExports); // ✅ Amplify.configure는 여기서만 1번
 
         // I18n 설정
         const dict = {
@@ -162,12 +193,15 @@ export default function AppConfigured() {
         }
 
         setConfig(currentConfig);
+
+        // ✅ Amplify configure 끝나자마자 사용자 세션 복구 시도
+        await updateUserContext();
       } catch (e) {
         console.error(e);
         setError(true);
       }
     })();
-  }, []);
+  }, [updateUserContext]);
 
   useEffect(() => {
     const observer = new MutationObserver((mutations) => {

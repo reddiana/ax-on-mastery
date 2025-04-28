@@ -5,7 +5,7 @@ import {
 import useOnFollow from "../common/hooks/use-on-follow";
 import { useNavigationPanelState } from "../common/hooks/use-navigation-panel-state";
 import { AppContext } from "../common/app-context";
-import { useContext, useState } from "react";
+import { useContext, useMemo } from "react";
 import { useTranslatedConstants } from "../common/constants";
 import { useTranslation } from "react-i18next";
 import { UserContext } from "../common/user-context";
@@ -19,8 +19,10 @@ export default function NavigationPanel() {
   const [navigationPanelState, setNavigationPanelState] =
     useNavigationPanelState();
   const { CHATBOT_NAME } = useTranslatedConstants();
-  const { t } = useTranslation();
-  const [items] = useState<SideNavigationProps.Item[]>(() => {
+  const { t, i18n } = useTranslation();
+
+  // ✅ items를 useMemo로 관리, t 또는 i18n.language가 바뀌면 재계산
+  const items = useMemo<SideNavigationProps.Item[]>(() => {
     const items: SideNavigationProps.Item[] = [];
     if (
       userContext.userRoles.includes(UserRole.ADMIN) ||
@@ -143,7 +145,12 @@ export default function NavigationPanel() {
     }
 
     return items;
-  });
+  }, [
+    t,              // ✅ 언어 변경될 때 다시 계산되도록 t를 의존성에 추가
+    i18n.language,  // ✅ 언어 변경될 때 다시 계산되도록 i18n.language를 의존성에 추가
+    appContext?.config,
+    userContext.userRoles
+  ]);
 
   const onChange = ({
     detail,

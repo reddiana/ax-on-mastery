@@ -1,15 +1,19 @@
 import {
   ButtonDropdownProps,
   TopNavigation,
+  Modal,
+  SpaceBetween,
+  Button,
+  Flashbar,
+  FlashbarProps,
 } from "@cloudscape-design/components";
 import { Mode } from "@cloudscape-design/global-styles";
+// import { Icon } from "@cloudscape-design/components";
 import { useEffect, useState } from "react";
 import { StorageHelper } from "../common/helpers/storage-helper";
-// import { Auth } from "aws-amplify";
-import { getCurrentUser, signOut } from "aws-amplify/auth";
+import { getCurrentUser, fetchAuthSession, signOut } from "aws-amplify/auth";
 import useOnFollow from "../common/hooks/use-on-follow";
 import { useTranslatedConstants } from "../common/constants";
-
 import { useTranslation } from "react-i18next";
 import { LANGUAGES } from "../i18n/languages";
 
@@ -20,29 +24,23 @@ export default function GlobalHeader() {
   const { CHATBOT_NAME } = useTranslatedConstants();
   const { i18n, t } = useTranslation();
 
+  const [sessionModalVisible, setSessionModalVisible] = useState(false);
+  const [sessionInfo, setSessionInfo] = useState<{ userId: string; groups: string[] }>({ userId: "", groups: [] });
+  const [toasts, setToasts] = useState<FlashbarProps.MessageDefinition[]>([]);
+
   const changeLanguage = async (langCode: string) => {
     await i18n.changeLanguage(langCode);
     localStorage.setItem("preferredLanguage", langCode);
+    // 아래 코멘트를 이력을 위해 남겨둠
     // I18next does not seem to support changing the language of the page after it has been initialized.
     // See: https://github.com/i18next/react-i18next/issues/1171#issuecomment-689234418
     // Refresh the page to apply the language change.
     // Workaround: https://stackblitz.com/edit/react-o6hwkc?file=src%2FApp.js
-    window.location.reload();
+
+    // (2025-04-28) KSH: NavigationPanel 콤포넌트에 useMemo 적용 -> 화면 리플레스 필요없음!
+    // window.location.reload();
   };
 
-  // useEffect(() => {
-  //   (async () => {
-  //     const result = await Auth.currentUserInfo();
-
-  //     if (!result || Object.keys(result).length === 0) {
-  //       Auth.signOut();
-  //       return;
-  //     }
-
-  //     const userName = result?.attributes?.email;
-  //     setUserName(userName);
-  //   })();
-  // }, []);
   useEffect(() => {
     (async () => {
       try {
@@ -54,6 +52,28 @@ export default function GlobalHeader() {
     })();
   }, []);
 
+  const copyToClipboard = (text: string, label: string) => {
+    const id = `copy-success-${Date.now()}`;
+    navigator.clipboard.writeText(text).then(() => {
+      console.log(`Copied ${label} to clipboard:`, text);
+      setToasts((prev) => [
+        ...prev,
+        {
+          type: "success",
+          content: `${label} ${t("app.global-header.modal.session-info.toast-copied")}`,
+          id: id,
+          dismissible: true,
+          // dismissAfter: 3000,
+        },
+      ]);
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((item) => item.id !== id));
+      }, 3000);
+    }).catch((err) => {
+      console.error("Failed to copy:", err);
+    });
+  };
+
   const onChangeThemeClick = () => {
     if (theme === Mode.Dark) {
       setTheme(StorageHelper.applyTheme(Mode.Light));
@@ -62,16 +82,6 @@ export default function GlobalHeader() {
     }
   };
 
-  // const onUserProfileClick = ({
-  //   detail,
-  // }: {
-  //   detail: ButtonDropdownProps.ItemClickDetails;
-  // }) => {
-  //   if (detail.id === "signout") {
-  //     Auth.signOut();
-  //   }
-  // };
-
   const onUserProfileClick = async ({
     detail,
   }: {
@@ -79,6 +89,24 @@ export default function GlobalHeader() {
   }) => {
     if (detail.id === "signout") {
       await signOut();
+    } else if (detail.id === "session-info") {
+      try {
+        const user = await getCurrentUser();
+        const session = await fetchAuthSession();
+        const userId = user?.userId ?? "Unknown";
+        const rawGroups = session.tokens?.idToken?.payload["cognito:groups"];
+        let groups: string[] = [];
+        if (Array.isArray(rawGroups)) {
+          groups = rawGroups.filter((item): item is string => typeof item === "string");
+        } else if (typeof rawGroups === "string") {
+          groups = [rawGroups];
+        }
+        setSessionInfo({ userId, groups });
+        setSessionModalVisible(true);
+      } catch (error) {
+        console.error("Failed to fetch session info:", error);
+        window.alert("Unable to fetch session info. Please log in again.");
+      }
     }
   };
 
@@ -124,14 +152,76 @@ export default function GlobalHeader() {
             onItemClick: onUserProfileClick,
             items: [
               {
+                id: "session-info",
+                text: t("app.global-header.menu.profile.session-info"),
+              },
+              {
                 id: "signout",
-                text: "Sign out",
+                text: t("app.global-header.menu.profile.sign-out"),
               },
             ],
             onItemFollow: onFollow,
           },
         ]}
       />
+
+      {/* Flashbar for Toast */}
+      <Flashbar
+        items={toasts.map((toast) => ({
+          ...toast,
+          onDismiss: () => {
+            setToasts((prev) => prev.filter((item) => item.id !== toast.id));
+          },
+        }))}
+      />
+
+      {/* Session Info Modal */}
+      {sessionModalVisible && (
+        <Modal
+          onDismiss={() => setSessionModalVisible(false)}
+          visible={true}
+          header={t("app.global-header.modal.session-info.header")}
+          footer={
+            <SpaceBetween direction="horizontal" size="xs">
+              <Button variant="link" onClick={() => setSessionModalVisible(false)}>
+                Close
+              </Button>
+            </SpaceBetween>
+          }
+        >
+          <div style={{ marginBottom: "1rem" }}>
+            <p><strong>{t("app.global-header.modal.session-info.item-title-user-id")}</strong></p>
+            <div style={{ display: "flex", alignItems: "center", wordBreak: "break-all" }}>
+              <span style={{ flex: 1 }}>{sessionInfo.userId}</span>
+              <Button
+                variant="icon"
+                iconName="copy"
+                onClick={() => copyToClipboard(sessionInfo.userId, "User ID")}
+                ariaLabel={t("app.global-header.modal.aria-label-user-id")}
+              />
+            </div>
+          </div>
+
+          <div>
+            <p><strong>{t("app.global-header.modal.session-info.item-title-groups")}</strong></p>
+            {sessionInfo.groups.length > 0 ? (
+              sessionInfo.groups.map((group) => (
+                <div key={group} style={{ display: "flex", alignItems: "center", wordBreak: "break-word" }}>
+                  <span style={{ flex: 1 }}>{group}</span>
+                  <Button
+                    variant="icon"
+                    iconName="copy"
+                    onClick={() => copyToClipboard(group, `Group (${group})`)}
+                    ariaLabel={t("app.global-header.modal.aria-label-copy-group")}
+                  />
+                </div>
+              ))
+            ) : (
+              <p>(No groups)</p>
+            )}
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
