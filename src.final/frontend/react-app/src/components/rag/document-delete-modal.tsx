@@ -6,6 +6,7 @@ import {
   Alert,
 } from "@cloudscape-design/components";
 import { Document } from "../../API";
+import { useTranslation } from "react-i18next";
 
 export interface DocumentDeleteModalProps {
   visible: boolean;
@@ -15,11 +16,12 @@ export interface DocumentDeleteModalProps {
 }
 
 export default function DocumentDeleteModal(props: DocumentDeleteModalProps) {
+  const { t } = useTranslation();
   return (
     <Modal
       visible={props.visible}
       onDismiss={props.onDiscard}
-      header="Delete Document"
+      header={t("rag.page.workspaces.dialog.delete-document.header")}
       closeAriaLabel="Close dialog"
       footer={
         <Box float="right">
@@ -41,16 +43,15 @@ export default function DocumentDeleteModal(props: DocumentDeleteModalProps) {
       {props.document && (
         <SpaceBetween size="m">
           <Box variant="span">
-            Permanently delete document{" "}
+            {t("rag.page.workspaces.dialog.delete-document.message")}
             <Box variant="span" fontWeight="bold">
               {props.document.title}
             </Box>
-            ? You can't undo this action.
+            ? {t("rag.page.workspaces.dialog.delete-document.warning-undo-impossible")}
           </Box>
-          <Box variant="span">Document Id: {props.document.id}</Box>
+          <Box variant="span">{t("rag.page.workspaces.dialog.delete-document.document-id")}: {props.document.id}</Box>
           <Alert statusIconAriaLabel="Info">
-            Proceeding with this action will delete the document with all its
-            content.
+            {t("rag.page.workspaces.dialog.delete-document.proceeding-with-this-action")}
           </Alert>
         </SpaceBetween>
       )}

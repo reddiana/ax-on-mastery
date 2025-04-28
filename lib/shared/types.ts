@@ -148,6 +148,7 @@ export interface SystemConfig {
       opensearch: {
         enabled: boolean;
         allowFromPublic?: boolean;
+        serverful?: boolean;
       };
       kendra: {
         enabled: boolean;
@@ -169,9 +170,9 @@ export interface SystemConfig {
           roleArn?: string;
         }[];
       };
-      neo4j:{
+      neo4j: {
         enabled: boolean;
-      }
+      };
     };
     embeddingsModels: ModelConfig[];
     crossEncodingEnabled: boolean;

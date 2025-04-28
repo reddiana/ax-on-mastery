@@ -8,6 +8,7 @@ import { AuroraPgVector } from "./aurora-pgvector";
 import { DataImport } from "./data-import";
 import { KendraRetrieval } from "./kendra-retrieval";
 import { OpenSearchVector } from "./opensearch-vector";
+import { OpenSearchServer } from "./opensearch-server";
 import { RagDynamoDBTables } from "./rag-dynamodb-tables";
 import { SageMakerRagModels } from "./sagemaker-rag-models";
 import { Workspaces } from "./workspaces";
@@ -21,6 +22,7 @@ export interface RagEnginesProps {
 export class RagEngines extends Construct {
   public readonly auroraPgVector: AuroraPgVector | null;
   public readonly openSearchVector: OpenSearchVector | null;
+  public readonly openSearchServer: OpenSearchServer | null;
   public readonly kendraRetrieval: KendraRetrieval | null;
   public readonly sageMakerRagModels: SageMakerRagModels | null;
   public readonly uploadBucket: s3.Bucket;
@@ -35,6 +37,7 @@ export class RagEngines extends Construct {
   public readonly deleteWorkspaceWorkflow: sfn.StateMachine;
   public readonly deleteDocumentWorkflow: sfn.StateMachine;
   public readonly dataImport: DataImport;
+  public readonly graphRag: Neo4j | null = null;
 
   constructor(scope: Construct, id: string, props: RagEnginesProps) {
     super(scope, id);
@@ -60,12 +63,20 @@ export class RagEngines extends Construct {
     }
 
     let openSearchVector: OpenSearchVector | null = null;
+    let openSearchServer: OpenSearchServer | null = null;
     if (props.config.rag.engines.opensearch.enabled) {
       openSearchVector = new OpenSearchVector(this, "OpenSearchVector", {
         shared: props.shared,
         config: props.config,
         ragDynamoDBTables: tables,
       });
+
+      if (props.config.rag.engines.opensearch.serverful) {
+        openSearchServer = new OpenSearchServer(this, "OpenSearchServer", {
+          shared: props.shared,
+          config: props.config,
+        });
+      }
     }
 
     let kendraRetrieval: KendraRetrieval | null = null;
@@ -76,12 +87,11 @@ export class RagEngines extends Construct {
         ragDynamoDBTables: tables,
       });
     }
-    // 2025.03.25 -add by sunghyo
+    // 2025.03.25 -add by sunghyon
     let graphRag: Neo4j | null = null;
     if (props.config.rag.engines.neo4j.enabled) {
       graphRag = new Neo4j(this, "Neo4jStack");
     }
-
 
     const dataImport = new DataImport(this, "DataImport", {
       shared: props.shared,
@@ -108,6 +118,7 @@ export class RagEngines extends Construct {
     });
     this.auroraPgVector = auroraPgVector;
     this.openSearchVector = openSearchVector;
+    this.openSearchServer = openSearchServer;
     this.kendraRetrieval = kendraRetrieval;
     this.sageMakerRagModels = sageMakerRagModels;
     this.uploadBucket = dataImport.uploadBucket;
@@ -124,5 +135,6 @@ export class RagEngines extends Construct {
     this.deleteWorkspaceWorkflow = workspaces.deleteWorkspaceWorkflow;
     this.deleteDocumentWorkflow = workspaces.deleteDocumentWorkflow;
     this.dataImport = dataImport;
+    this.graphRag = graphRag;
   }
 }

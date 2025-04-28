@@ -43,6 +43,8 @@ export function getConfig(): SystemConfig {
         },
         opensearch: {
           enabled: false,
+          allowFromPublic: true,
+          serverful: false,
         },
         kendra: {
           enabled: false,

@@ -612,6 +612,13 @@
             "warning-undo-impossible": "You can't undo this action.",
             "workspace-id": "Workspace Id",
             "proceeding-with-this-action": "Proceeding with this action will delete the workspace with all its content."
+          },
+          "delete-document": {
+            "header": "Delete Document",
+            "message": "Permanently delete document ",
+            "warning-undo-impossible": "You can't undo this action.",
+            "document-id": "Document Id",
+            "proceeding-with-this-action": "Proceeding with this action will delete the document with all its content."
           }
         }
       },

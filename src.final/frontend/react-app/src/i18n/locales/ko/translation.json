@@ -612,6 +612,13 @@
             "warning-undo-impossible": "이 작업은 되돌릴 수 없습니다.",
             "workspace-id": "워크스페이스 ID",
             "proceeding-with-this-action": "계속 진행하면 워크스페이스 및 포함된 데이터가 삭제됩니다."
+          },
+          "delete-document": {
+            "header": "문서 삭제",
+            "message": "정말로 이 문서를 삭제하시겠습니다까 - ",
+            "warning-undo-impossible": "이 작업은 되돌릴 수 없습니다.",
+            "document-id": "문서 ID",
+            "proceeding-with-this-action": "계속 진행하면 문서 및 문서의 내용이 삭제됩니다."
           }
         }
       },
