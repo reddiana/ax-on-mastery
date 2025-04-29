@@ -1,6 +1,10 @@
 #!/bin/bash
 
-#!/bin/bash
+# Set input file as the first argument, if not set then default to ".env.sample"
+input_file=${1:-".env.sample"}
+
+# Also set the output file as the second argument, if not set then default to ".env"
+output_file=${2:-".env"}
 
 # AWS CloudFormation 스택에서 값들을 읽어오기
 STACK_NAME="AxOnMasteryStack"
@@ -29,13 +33,8 @@ export LANGSMITH_TRACING="false"
 export LANGSMITH_ENDPOINT="https://api.smith.langchain.com"
 export LANGSMITH_PROJECT="ax-on-mastery"
 
-# 수동 설정이 필요한 값들은 기본값으로 설정
-export AXOM_USER_ID="<Set as needed>"
-export OPENAI_API_KEY="<Set as needed>"
-export LANGSMITH_API_KEY="<Set as needed>"
-export WORKSPACE_ID=""
 
 # envsubst를 사용하여 .env 파일 생성
-envsubst < .env.subst > .env
+envsubst < "${input_file}" > "${output_file}"
 
-echo "Environment variables have been set and .env file has been created."
+echo "Environment variables have been set and ${output_file} file has been created."
