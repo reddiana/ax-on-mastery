@@ -3,7 +3,7 @@ import sys
 import argparse
 
 import dotenv
-dotenv.load_dotenv()
+dotenv.load_dotenv(dotenv_path="../../.env")
 
 here = os.path.dirname(__file__)
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
