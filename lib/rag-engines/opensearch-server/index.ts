@@ -117,8 +117,7 @@ export class OpenSearchServer extends NestedStack {
         [
           {
             id: "AwsSolutions-OS1",
-            reason:
-              "The OpenSearch domain is meant to bepublicly accessible.",
+            reason: "The OpenSearch domain is meant to bepublicly accessible.",
           },
           {
             id: "AwsSolutions-OS3",
@@ -128,7 +127,7 @@ export class OpenSearchServer extends NestedStack {
           {
             id: "AwsSolutions-OS4",
             reason:
-              "The OpenSearch Service domain does not need to use dedicated master nodes for testing purpose."
+              "The OpenSearch Service domain does not need to use dedicated master nodes for testing purpose.",
           },
           {
             id: "AwsSolutions-OS5",
@@ -138,17 +137,16 @@ export class OpenSearchServer extends NestedStack {
           {
             id: "AwsSolutions-OS7",
             reason:
-              "The OpenSearch Service domain does not need to have Zone Awareness enabled for testing purpose."
+              "The OpenSearch Service domain does not need to have Zone Awareness enabled for testing purpose.",
           },
           {
             id: "AwsSolutions-OS9",
             reason:
-              "The OpenSearch Service domain does not need to minimally publish SEARCH_SLOW_LOGS and INDEX_SLOW_LOGS to CloudWatch Logs."
-          }
+              "The OpenSearch Service domain does not need to minimally publish SEARCH_SLOW_LOGS and INDEX_SLOW_LOGS to CloudWatch Logs.",
+          },
         ],
         true
       );
-
     } else {
       const sg = new ec2.SecurityGroup(this, "OpenSearchSecurityGroup", {
         vpc: props.shared.vpc,
@@ -233,15 +231,18 @@ export class OpenSearchServer extends NestedStack {
     NagSuppressions.addStackSuppressions(this, [
       {
         id: "AwsSolutions-IAM4",
-        reason: "Default Lambda roles are using AWS managed policies for basic permissions.",
+        reason:
+          "Default Lambda roles are using AWS managed policies for basic permissions.",
       },
       {
         id: "AwsSolutions-IAM5",
-        reason: "Wildcard actions for KMS are acceptable for OpenSearch domain encryption management.",
+        reason:
+          "Wildcard actions for KMS are acceptable for OpenSearch domain encryption management.",
       },
       {
         id: "AwsSolutions-L1",
-        reason: "AWS-managed Lambda resources may not use the latest runtime; acceptable in this case.",
+        reason:
+          "AWS-managed Lambda resources may not use the latest runtime; acceptable in this case.",
       },
     ]);
   }
