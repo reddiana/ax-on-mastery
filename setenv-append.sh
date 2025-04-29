@@ -23,6 +23,7 @@ export OPEN_SEARCH_COLLECTION_ENDPOINT=$(aws cloudformation describe-stacks --st
 
 # Append each environment variable to the .env file
 {
+  echo ""
   echo "# Environment variables appended by setenv-append.sh"
   echo "AXOM_USER_ID=\"${AXOM_USER_ID}\""
   echo "CONFIG_PARAMETER_NAME=\"${CONFIG_PARAMETER_NAME}\""
@@ -36,6 +37,8 @@ export OPEN_SEARCH_COLLECTION_ENDPOINT=$(aws cloudformation describe-stacks --st
   echo "UPLOAD_BUCKET_NAME=\"${UPLOAD_BUCKET_NAME}\""
   echo "PROCESSING_BUCKET_NAME=\"${PROCESSING_BUCKET_NAME}\""
   echo "OPEN_SEARCH_COLLECTION_ENDPOINT=\"${OPEN_SEARCH_COLLECTION_ENDPOINT}\""
+  echo "# End of environment variables appended by setenv-append.sh"
+  echo ""
 } >> "${input_file}"
 
 echo "Environment variables have been successfully appended to ${input_file}."
