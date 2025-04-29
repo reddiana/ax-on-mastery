@@ -26,7 +26,7 @@
       "opensearch": {
         "enabled": true,
         "allowFromPublic": true,
-        "serverful": false
+        "serverful": true
       },
       "kendra": {
         "enabled": false,

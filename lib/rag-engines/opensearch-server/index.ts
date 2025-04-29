@@ -72,8 +72,9 @@ export class OpenSearchServer extends NestedStack {
         domainName: domainName,
         version: opensearch.EngineVersion.OPENSEARCH_2_17,
         enforceHttps: true,
+        // (2025-04-29) KSH (TODO): 프로덕션 환경에서는 데이터 노드를 2개 이상으로 설정하고 zoneAwareness를 활성화해야 함
         zoneAwareness: {
-          enabled: true,
+          enabled: false,
           availabilityZoneCount: 2,
         },
         fineGrainedAccessControl: {
@@ -87,7 +88,7 @@ export class OpenSearchServer extends NestedStack {
           : cdk.RemovalPolicy.DESTROY,
         capacity: {
           dataNodes: 1,
-          masterNodes: 1,
+          // masterNodes: 1,
         },
         ebs: {
           enabled: true,
@@ -125,9 +126,19 @@ export class OpenSearchServer extends NestedStack {
               "The OpenSearch domain grants access via for public allowed IPs.",
           },
           {
+            id: "AwsSolutions-OS4",
+            reason:
+              "The OpenSearch Service domain does not need to use dedicated master nodes for testing purpose."
+          },
+          {
             id: "AwsSolutions-OS5",
             reason:
               "The OpenSearch Service domain does not only grant access via allowlisted IP addresses.",
+          },
+          {
+            id: "AwsSolutions-OS7",
+            reason:
+              "The OpenSearch Service domain does not need to have Zone Awareness enabled for testing purpose."
           },
           {
             id: "AwsSolutions-OS9",
