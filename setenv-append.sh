@@ -23,6 +23,7 @@ export OPEN_SEARCH_COLLECTION_ENDPOINT=$(aws cloudformation describe-stacks --st
 
 # Append each environment variable to the .env file
 {
+  echo "AXOM_USER_ID=${AXOM_USER_ID}"
   echo "CONFIG_PARAMETER_NAME=${CONFIG_PARAMETER_NAME}"
   echo "WORKSPACES_TABLE_NAME=${WORKSPACES_TABLE_NAME}"
   echo "DOCUMENTS_TABLE_NAME=${DOCUMENTS_TABLE_NAME}"
