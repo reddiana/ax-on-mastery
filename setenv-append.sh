@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Set input file as the first argument, if not set then default to ".env"
-input_file=${1:-".env.sample"}
+input_file=${1:-".env"}
 
 # AWS CloudFormation 스택에서 값들을 읽어오기
 STACK_NAME="AxOnMasteryStack"
