@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Set input file as the first argument, if not set then default to ".env.sample"
-input_file=${1:-".env.sample"}
+input_file=${1:-".env.subst"}
 
 # Also set the output file as the second argument, if not set then default to ".env"
 output_file=${2:-".env"}
