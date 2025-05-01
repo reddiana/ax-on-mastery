@@ -6,8 +6,13 @@ import argparse
 here = os.path.dirname(__file__)
 
 import dotenv
-dotenv.load_dotenv(dotenv_path=here + "../../.env")
-
+# # .env 파일이 이미 로드되어 있는지 확인
+# dotenv_file = dotenv.find_dotenv()
+# if dotenv_file:
+#     print("Already loaded")
+# else:
+dotenv.load_dotenv(dotenv_path=here + "../../.env", override=False)
+    
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
 sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
 sys.path.append(here + "/../../book/notebooks")
