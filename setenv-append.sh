@@ -8,6 +8,7 @@ STACK_NAME="AxOnMasteryStack"
 REGION="ap-northeast-2"
 
 # CloudFormation 스택에서 값들을 읽어와서 환경 변수로 설정
+export AUTHENTICATION_USER_POOL_ID=$(aws cloudformation describe-stacks --stack-name $STACK_NAME --region $REGION --query 'Stacks[0].Outputs[?OutputKey==`AuthenticationUserPoolId`].OutputValue' --output text)
 export AXOM_USER_ID="your_axom_user_id"
 export CONFIG_PARAMETER_NAME=$(aws cloudformation describe-stacks --stack-name $STACK_NAME --region $REGION --query 'Stacks[0].Outputs[?OutputKey==`SharedConfigParameterName`].OutputValue' --output text)
 export WORKSPACES_TABLE_NAME=$(aws cloudformation describe-stacks --stack-name $STACK_NAME --region $REGION --query 'Stacks[0].Outputs[?OutputKey==`WorkspacesTableName`].OutputValue' --output text)
@@ -25,6 +26,7 @@ export OPEN_SEARCH_COLLECTION_ENDPOINT=$(aws cloudformation describe-stacks --st
 {
   echo ""
   echo "# Environment variables appended by setenv-append.sh"
+  echo "AUTHENTICATION_USER_POOL_ID=\"${AUTHENTICATION_USER_POOL_ID}\""
   echo "AXOM_USER_ID=\"${AXOM_USER_ID}\""
   echo "CONFIG_PARAMETER_NAME=\"${CONFIG_PARAMETER_NAME}\""
   echo "WORKSPACES_TABLE_NAME=\"${WORKSPACES_TABLE_NAME}\""

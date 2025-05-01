@@ -81,14 +81,11 @@ def _ensure_opendart_api_key():
             logger.warning(f"Error setting OPENDART_API_KEY: {str(e)}")
 
 class OpenDARTAgentAdapter(BedrockChatAdapter):
-    def __init__(self, model_id, *args, **kwargs):
+    def __init__(self, model_id, skip_summary=False, *args, **kwargs):
         self.model_id = model_id
-        # kwargs에 model_kwargs가 있고 streaming이 없으면 streaming을 True로 추가
-        if "model_kwargs" in kwargs and "streaming" not in kwargs["model_kwargs"]:
-            kwargs["model_kwargs"]["streaming"] = True
-
+        self.skip_summary = skip_summary
         logger.info(f"Initializing OpenDARTAgentAdapter with model_id: {model_id}")
-        super().__init__(model_id,*args, **kwargs)
+        super().__init__(model_id, *args, **kwargs)
 
     # DynamoDB에서 회사 이름에서 회사 코드 조회 함수
     def get_corp_code(self, corp_name: str) -> str:
@@ -155,8 +152,6 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
                 Only return the JSON format.""")
             ]
 
-            # llm = self.get_llm()
-
             logger.info(f"사용자의 입력을 분석하고 회사 정보를 조회하고 있습니다: {last_message}")
             response = self.llm.invoke(input=messages)
             logger.info(response.content)
@@ -187,6 +182,12 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
                 logger.info(f"오픈다트 (OpenDART) 시스템을 조회하고 있습니다: corp_code={state['corp_code']}, bsns_year={state['bsns_year']}")
                 financial_data = self.call_dart_api(state["corp_code"], state["bsns_year"])
                 state["financial_data"] = financial_data
+
+                # skip_summary가 True일 때는 재무 데이터를 직접 메시지에 추가
+                if self.skip_summary:
+                    state["messages"].append(SystemMessage(
+                        content=json.dumps(financial_data, ensure_ascii=False, indent=2)
+                    ))
             else:
                 state["messages"].append(SystemMessage(content="회사 코드를 찾을 수 없거나 회게 연도가 입력되지 않았습니다."))
         except Exception as e:
@@ -202,8 +203,6 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
                 initial_user_message = state["messages"][0].content
 
             if state.get("financial_data"):
-                # llm = self.get_llm()
-
                 financial_data_str = json.dumps(state["financial_data"], ensure_ascii=False)
                 logger.info(f"조회된 정보를 요약하고 있습니다: {financial_data_str[:200]}...")
                 response = self.llm.invoke(
@@ -235,12 +234,24 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
 
         # 노드 간 연결
         workflow.add_edge("process_input", "get_financial")
-        workflow.add_edge("get_financial", "summarize")
 
-        # 종료점 설정 - summarize 노드의 출력을 최종 결과로 사용
-        workflow.set_finish_point("summarize")
+        if not self.skip_summary:
+            # 요약이 필요한 경우에만 summarize 노드로 연결
+            workflow.add_edge("get_financial", "summarize")
+            # 종료점을 summarize로 설정
+            workflow.set_finish_point("summarize")
+        else:
+            # 요약을 건너뛰는 경우 get_financial을 종료점으로 설정
+            workflow.set_finish_point("get_financial")
 
         return workflow.compile()
+
+        # workflow.add_edge("get_financial", "summarize")
+
+        # # 종료점 설정 - summarize 노드의 출력을 최종 결과로 사용
+        # workflow.set_finish_point("summarize")
+
+        # return workflow.compile()
 
     # (2025-03-25) KSH: Custom application adapter를 위한 Overriding.
     def run_with_chain_v2(
