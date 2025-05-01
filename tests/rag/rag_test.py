@@ -2,10 +2,11 @@ import os
 import sys
 import argparse
 
-import dotenv
-dotenv.load_dotenv(dotenv_path="../../.env")
-
 here = os.path.dirname(__file__)
+
+import dotenv
+dotenv.load_dotenv(dotenv_path=here + "../../.env")
+
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
 sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
 sys.path.append(here + "/../../book/notebooks")

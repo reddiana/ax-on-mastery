@@ -28,3 +28,5 @@ defusedxml==0.7.1
 python-magic==0.4.27
 beautifulsoup4==4.13.4
 opencv-python-headless==4.11.0.86
+mcp[cli]==1.6.0
+fastmcp==2.2.6

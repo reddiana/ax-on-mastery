@@ -11,7 +11,6 @@ async def get_weather(location: str) -> str:
 
     return f"{location}은 항상 맑아요~~"
 
-
 def run_server(transport: str = "stdio"):
     """MCP 서버를 실행합니다.
 
