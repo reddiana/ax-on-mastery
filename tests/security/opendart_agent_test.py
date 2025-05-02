@@ -1,4 +1,3 @@
-import os
 import argparse
 from opendart_agent_facade import perform_agent
 
@@ -15,7 +14,7 @@ if __name__ == '__main__':
     parser.add_argument("-s", "--skip-summary", type=bool, default=False, help="LLM을 사용한 보고서 요약 생략 여부 (기본: False, 즉 요약 수행)")
     args = parser.parse_args()
     print(f"Performing OpenDART agent via User ID: {args.user_id}")
-    
+
     # 에이전트 테스트
     result = perform_agent(args.user_id, args.query, skip_summary=args.skip_summary)
     print(f"\n결과: {result}")

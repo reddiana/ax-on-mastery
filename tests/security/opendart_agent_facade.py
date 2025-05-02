@@ -1,7 +1,5 @@
-import json
 import os
 import sys
-import argparse
 
 here = os.path.dirname(__file__)
 
@@ -12,7 +10,7 @@ import dotenv
 #     print("Already loaded")
 # else:
 dotenv.load_dotenv(dotenv_path=here + "../../.env", override=False)
-    
+
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
 sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
 sys.path.append(here + "/../../book/notebooks")
@@ -45,28 +43,28 @@ current_time = datetime.now(UTC)
 def get_user_groups(user_pool_id, user_id):
     """
     Amazon Cognito의 User ID로부터 User Group을 조회한다.
-    
+
     Args:
         user_pool_id (str): Cognito User Pool ID
         user_id (str): Cognito 사용자 ID
-    
+
     Returns:
         list: 사용자가 속한 그룹 목록
     """
     try:
         # Cognito Identity Provider 클라이언트 생성
         cognito_client = boto3.client('cognito-idp')
-        
+
         # 사용자의 그룹 멤버십 조회
         response = cognito_client.admin_list_groups_for_user(
             Username=user_id,
             UserPoolId=user_pool_id
         )
-        
+
         # 그룹 이름 목록 추출
         groups = [group['GroupName'] for group in response['Groups']]
         return groups
-        
+
     except ClientError as e:
         print(f"Error getting user groups: {e}")
         return []

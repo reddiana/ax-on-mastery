@@ -1,10 +1,7 @@
 import os
+import argparse
 from mcp.server.fastmcp import FastMCP
 from opendart_agent_facade import perform_agent
-
-import dotenv
-
-dotenv.load_dotenv(dotenv_path="/projects/ax-on-mastery/.env", override=True)
 
 mcp = FastMCP("전자공시 데이터 검색 (Electronic Disclosure Data Search)")
 
@@ -28,11 +25,23 @@ async def get_financial_data(query_str: str) -> str:
 
 def run_server(transport: str = "stdio"):
     """MCP 서버를 실행합니다.
-
     Args:
-            transport: 통신 방식 ("stdio" 또는 "sse")
+        transport: 통신 방식 ("stdio" 또는 "sse")
     """
     mcp.run(transport=transport)
 
-if __name__ == "__main__":  
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="OpenDART 전자공시 에이전트 MCP 서버")
+    parser.add_argument(
+        "-e",
+        "--env",
+        type=str,
+        default="../../.env",
+        help=".env 파일의 경로 (기본값: ../../.env)",
+    )
+    args = parser.parse_args()
+    print(f"Loading environment variables from {args.env}")
+    from dotenv import load_dotenv
+    load_dotenv(dotenv_path=args.env, override=True)
+
     run_server(transport="sse")
