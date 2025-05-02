@@ -172,7 +172,7 @@ def perform_agent(user_id, query, workspace_id=None, **kwargs):
             "videos": [],
             "workspaceId": workspace_id,
             "modelKwargs": {
-                "streaming": True,
+                "streaming": False,
                 "maxTokens": 4096,
                 "temperature": 0.1,
                 "topP": 0.9,
