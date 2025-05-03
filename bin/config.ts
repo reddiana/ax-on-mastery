@@ -29,8 +29,10 @@ export function getConfig(): SystemConfig {
       To proceed with deletion, please confirm this is intentional.
     `);
 
-    // 프로세스를 중단하고 싶다면 아래 라인 추가
-    // process.exit(1);
+    if (process.env.CONFIRM_WITHOUT_SAGEMAKER !== "true") {
+      console.error("Please set CONFIRM_WITHOUT_SAGEMAKER=true to proceed.");
+      process.exit(1);
+    }
   }
 
   // 현재 상태 저장

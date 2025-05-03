@@ -115,8 +115,8 @@ resource "aws_sagemaker_endpoint_configuration" "custom_endpoint_config" {
     variant_name           = "AllTraffic"
     model_name            = aws_sagemaker_model.custom_model.name
     # (2025-05-03) 크로스인코더 모델의 인스턴스 타입 조정 - 비용 최적화
-    # instance_type         = "ml.g4dn.xlarge"
-    instance_type         = "ml.c5.2xlarge"
+    instance_type         = "ml.g4dn.xlarge"
+    # instance_type         = "ml.c5.2xlarge"
     initial_instance_count = 1
   }
 
