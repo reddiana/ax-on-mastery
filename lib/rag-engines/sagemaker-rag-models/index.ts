@@ -46,7 +46,9 @@ export class SageMakerRagModels extends Construct {
             ...sageMakerCrossEncoderModelIds,
           ],
           codeFolder: path.join(__dirname, "./model"),
-          instanceType: "ml.g4dn.xlarge",
+          // (2025-05-03) 크로스인코더 모델의 인스턴스 타입 조정 - 비용 최적화
+          // instanceType: "ml.g4dn.xlarge",
+          instanceType: "ml.c5.2xlarge",
         },
       });
       new cdk.CfnOutput(this, "SageMakerRagModels", {

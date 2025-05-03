@@ -32,11 +32,28 @@ python opendart_agent_mcp_server.py
 ```
 <img src="../../book/notebooks/images/day6-opendart-mcp-server.png" alt="opendart-mcp-server" />
 
-4. MCP 클라이언트 설정 - `VS Code`
+5. MCP Inspector로 테스트
+
+```bash
+npx @modelcontextprotocol/mcp-inspector
+```
+
+표시되는 `URL`에 접속하여 아래와 같이 `OpenDART 에이전트` MCP 서버에 연결하고 테스트합니다.
+
+<img src="../../book/notebooks/images/day6-mcp-inspector-connect.png" alt="mcp-inspector-connect" />
+
+<img src="../../book/notebooks/images/day6-mcp-inspector-tools-call.png" alt="mcp-inspector-tools-call" />
+
+`Tool Result`를 복사한 후 `Perplexity (https://www.perplexity.ai/)` 등의 LLM 제공 애플리케이션에 붙여넣기하여 결과를 확인합니다.
+
+<img src="../../book/notebooks/images/day6-mcp-inspector-tools-result-with-perplexity.png" alt="mcp-inspector-tools-result-with-perplexity" />
+
+6. MCP 클라이언트 설정 - `VS Code`
 
 앞서 구동된 MCP 서버에 연결하기 위해 `VS Code`에서 MCP 클라이언트를 설정하고 시작합니다.
 
   * `CTRL + SHIFT + P` (MacOS는 `CMD + SHIFT + P`) `Command Palette` > `Preferences: Open Remote Settings (JSON)` 선택
+
     <img src="../../book/notebooks/images/day6-vscode-command-palette.png" alt="command-palette" />
 
   * 아래와 같이 MCP 서버 설정을 추가하고 `Start` 버튼을 눌러 세션을 시작합니다. - (참고) 지금 `Start` 하지 않아도 다음 단계의 `VS Code`의 `Copilot` 채팅 기능에서 해당 MCP 서버의 툴을 호출하면 자동으로 세션이 시작됩니다.
@@ -69,7 +86,7 @@ python opendart_agent_mcp_server.py
     
     <img src="../../book/notebooks/images/day6-vscode-copilot-chat-03.png" alt="copilot-chat" />
 
-5. MCP 클라이언트 설정 - `Cursor AI`
+6. MCP 클라이언트 설정 - `Cursor AI`
 
 유사한 과정을 거쳐 로컬에서 `Cursor AI`를 통하여 리모트의 `OpenDART 에이전트 MCP 서버`에 연결할 수 있습니다.
 
@@ -100,7 +117,7 @@ python opendart_agent_mcp_server.py
 
     <img src="../../book/notebooks/images/day6-cursor-ai-chat-01.png" alt="cursor-ai-chat-01" />
 
-6. (작업 중) MCP 클라이언트 설정 - `Anthropic Claude Destkop`
+7. (작업 중) MCP 클라이언트 설정 - `Anthropic Claude Destkop`
 
 🚨 (참고)
 > `Anthropic Claude Desktop`은 아직 `SSE` MCP 서버를 지원하지 않으므로 이 단계는 현재 작업 중입니다.
