@@ -12,6 +12,10 @@ import * as kms from "aws-cdk-lib/aws-kms";
 import * as logs from "aws-cdk-lib/aws-logs";
 import { Construct } from "constructs";
 import { NagSuppressions } from "cdk-nag";
+import * as applicationautoscaling from 'aws-cdk-lib/aws-applicationautoscaling';
+import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
+import * as events from 'aws-cdk-lib/aws-events';
+import * as targets from 'aws-cdk-lib/aws-events-targets';
 
 import { ContainerImages } from "../container-images";
 import { ImageRepositoryMapping } from "../image-repository-mapping";
@@ -31,6 +35,8 @@ export interface HuggingFaceCustomScriptModelProps {
   retainOnDelete?: boolean;
   logRetention?: number;
   enableEndpointKMSEncryption: boolean;
+  useInferenceComponent?: boolean;
+  inferenceComponentName?: string;
 }
 
 export class HuggingFaceCustomScriptModel extends Construct {
@@ -290,39 +296,277 @@ export class HuggingFaceCustomScriptModel extends Construct {
         securityGroupIds: [vpc.vpcDefaultSecurityGroup],
       }, */
     });
-
     model.node.addDependency(build);
 
-    const endpointConfig = new sagemaker.CfnEndpointConfig(
-      this,
-      "EndpointConfig",
-      {
-        kmsKeyId:
-          props.kmsKey && props.enableEndpointKMSEncryption
-            ? props.kmsKey.keyId
-            : undefined,
+    let endpoint: sagemaker.CfnEndpoint;
+    if (props.inferenceComponentName) {
+      const endpointConfig = new sagemaker.CfnEndpointConfig(this, "EndpointConfig", {
+        endpointConfigName: `inference-component-endpoint-config`,
+        executionRoleArn: executionRole.roleArn,
         productionVariants: [
           {
-            instanceType,
-            initialVariantWeight: 1,
-            initialInstanceCount: 1,
             variantName: "AllTraffic",
-            modelName: model.getAtt("ModelName").toString(),
-            containerStartupHealthCheckTimeoutInSeconds: 900,
+            // modelName: model.getAtt("ModelName").toString(),
+            instanceType: instanceType,
+            initialInstanceCount: 1,
+            modelDataDownloadTimeoutInSeconds: 3600,
+            containerStartupHealthCheckTimeoutInSeconds: 3600,
+            managedInstanceScaling: {
+              status: "ENABLED",
+              minInstanceCount: 0, // Scale to zero 허용
+              maxInstanceCount: 1,
+            },
+            routingConfig: {
+              routingStrategy: "LEAST_OUTSTANDING_REQUESTS"
+            },
+          }
+        ]
+      });
+
+      endpoint = new sagemaker.CfnEndpoint(this, "InferenceComponentEndpoint", {
+        endpointName: "InferenceComponentEndpoint",
+        endpointConfigName: endpointConfig.getAtt("EndpointConfigName").toString()
+      });
+
+      const inferenceComponent = new sagemaker.CfnInferenceComponent(this, "InferenceComponent", {
+        inferenceComponentName: props.inferenceComponentName,
+        endpointName: endpoint.attrEndpointName,
+        variantName: "AllTraffic",
+        specification: {
+          modelName: model.getAtt("ModelName").toString(),
+          computeResourceRequirements: {
+            numberOfAcceleratorDevicesRequired: 1,
+            // numberOfCpuCoresRequired: 2,
+            minMemoryRequiredInMb: 1024,
           },
-        ],
+        },
+        runtimeConfig: {
+          copyCount: 1,
+          desiredCopyCount: 1,
+        },
+      });
+      inferenceComponent.node.addDependency(endpoint);
+
+      const scalableTarget = new applicationautoscaling.ScalableTarget(this, "ScalableTarget", {
+        serviceNamespace: applicationautoscaling.ServiceNamespace.SAGEMAKER,
+        resourceId: `inference-component/${props.inferenceComponentName}`,
+        scalableDimension: "sagemaker:inference-component:DesiredCopyCount",
+        minCapacity: 0, // Scale to zero 허용
+        maxCapacity: 1,
+      });
+      scalableTarget.node.addDependency(inferenceComponent);
+
+      const stepScalingPolicy = new applicationautoscaling.CfnScalingPolicy(this, "StepScalingPolicy", {
+        policyName: "step-scaling-policy",
+        policyType: "StepScaling",
+        serviceNamespace: applicationautoscaling.ServiceNamespace.SAGEMAKER,
+        resourceId: `inference-component/${props.inferenceComponentName}`,
+        scalableDimension: "sagemaker:inference-component:DesiredCopyCount",
+        stepScalingPolicyConfiguration: {
+          adjustmentType: "ChangeInCapacity",
+          metricAggregationType: "Maximum",
+          cooldown: 60,
+          stepAdjustments: [{
+            metricIntervalLowerBound: 0,
+            scalingAdjustment: 1,
+          }],
+        },
+      });
+      stepScalingPolicy.node.addDependency(scalableTarget);
+
+      new applicationautoscaling.CfnScalingPolicy(this, "TargetTrackingPolicy", {
+        policyName: "target-tracking-policy",
+        policyType: "TargetTrackingScaling",
+        serviceNamespace: applicationautoscaling.ServiceNamespace.SAGEMAKER,
+        resourceId: `inference-component/${props.inferenceComponentName}`,
+        scalableDimension: "sagemaker:inference-component:DesiredCopyCount",
+        targetTrackingScalingPolicyConfiguration: {
+          predefinedMetricSpecification: {
+            predefinedMetricType: "SageMakerInferenceComponentInvocationsPerCopy",
+          },
+          targetValue: 1,
+          scaleInCooldown: 300,
+          scaleOutCooldown: 300,
+        },
+      }).node.addDependency(scalableTarget);
+
+      new cloudwatch.CfnAlarm(this, 'StepScalingAlarm', {
+        alarmName: 'sagemaker-scale-out-alarm',
+        alarmDescription: 'Alarm when inference component invoked that has 0 instances',
+        comparisonOperator: 'GreaterThanThreshold',
+        evaluationPeriods: 1,
+        datapointsToAlarm: 1,
+        metricName: 'NoCapacityInvocationFailures',
+        namespace: 'AWS/SageMaker',
+        dimensions: [{
+          name: 'InferenceComponentName',
+          value: props.inferenceComponentName
+        }],
+        statistic: 'Sum',
+        period: 60,
+        threshold: 1,
+        // alarmActions: [stepScalingPolicy.ref]
+        alarmActions: [cdk.Fn.ref(stepScalingPolicy.logicalId)],
+      }).node.addDependency(stepScalingPolicy);
+    } else {
+      const endpointConfig = new sagemaker.CfnEndpointConfig(
+        this,
+        "EndpointConfig",
+        {
+          kmsKeyId:
+            props.kmsKey && props.enableEndpointKMSEncryption
+              ? props.kmsKey.keyId
+              : undefined,
+          productionVariants: [
+            {
+              instanceType,
+              initialVariantWeight: 1,
+              initialInstanceCount: 1,
+              variantName: "AllTraffic",
+              modelName: model.getAtt("ModelName").toString(),
+              containerStartupHealthCheckTimeoutInSeconds: 900,
+            },
+          ],
+        }
+      );
+      endpointConfig.addDependency(model);
+
+      new cdk.CfnOutput(this, "SageMakerRagModelsEndpointConfigOutput", {
+        key: "SageMakerRagModelsEndpointConfigName",
+        value: endpointConfig.attrEndpointConfigName,
+      });
+
+      endpoint = new sagemaker.CfnEndpoint(this, "Endpoint", {
+        endpointConfigName: endpointConfig
+          .getAtt("EndpointConfigName")
+          .toString(),
+      });
+      endpoint.addDependency(endpointConfig);
+
+      //////////////////////////////// 커스텀 모델 엔드포인트 비용 관리 //////////////////////////////////////
+      // Very risky experimental feature! So, just disabled it for now.
+      if (false) {
+        // Lambda 함수 (Endpoint 삭제용)
+        const deleteEndpointFunction = new lambda.Function(this, 'DeleteEndpointFunction', {
+          functionName: 'DeleteSageMakerEndpointFunction',
+          runtime: lambda.Runtime.PYTHON_3_11,
+          handler: 'index.handler',
+          code: lambda.Code.fromInline(`
+  import boto3
+  def handler(event, context):
+      client = boto3.client('sagemaker')
+      endpoint_name = '${endpoint.attrEndpointName}'
+      endpoint_config_name = '${endpointConfig.attrEndpointConfigName}'
+      
+      try:
+          # 먼저 Endpoint 삭제
+          client.delete_endpoint(EndpointName=endpoint_name)
+          print(f"Deleted endpoint: {endpoint_name}")
+          
+          # EndpointConfig 삭제
+          client.delete_endpoint_config(EndpointConfigName=endpoint_config_name)
+          print(f"Deleted endpoint config: {endpoint_config_name}")
+          
+      except Exception as e:
+          print(f"Error: {str(e)}")
+    `),
+          timeout: cdk.Duration.minutes(15),
+          memorySize: 1024,
+        });
+
+        // Lambda 함수 (Endpoint 생성용)
+        const createEndpointFunction = new lambda.Function(this, 'CreateEndpointFunction', {
+          functionName: 'CreateSageMakerEndpointFunction',
+          runtime: lambda.Runtime.PYTHON_3_11,
+          handler: 'index.handler',
+          code: lambda.Code.fromInline(`
+  import boto3
+  def handler(event, context):
+      client = boto3.client('sagemaker')
+      endpoint_config_name = '${endpointConfig.attrEndpointConfigName}'
+      endpoint_name = '${endpoint.attrEndpointName}'
+      model_name = '${model.getAtt('ModelName')}'
+      
+      try:
+          # EndpointConfig 생성
+          response = client.create_endpoint_config(
+              EndpointConfigName=endpoint_config_name,
+              ProductionVariants=[
+                  {
+                      'InstanceType': '${instanceType}',
+                      'InitialVariantWeight': 1,
+                      'InitialInstanceCount': 1,
+                      'VariantName': 'AllTraffic',
+                      'ModelName': model_name,
+                      'ContainerStartupHealthCheckTimeoutInSeconds': 900,
+                  }
+              ]
+          )
+          print(f"Created endpoint config: {endpoint_config_name}")
+          
+          # Endpoint 생성
+          client.create_endpoint(
+              EndpointName=endpoint_name,
+              EndpointConfigName=endpoint_config_name
+          )
+          print(f"Created endpoint: {endpoint_name}")
+          
+      except Exception as e:
+          print(f"Error: {str(e)}")
+    `),
+          timeout: cdk.Duration.minutes(15),
+          memorySize: 1024,
+        });
+
+        // Lambda 함수에 필요한 IAM 권한 추가
+        deleteEndpointFunction.addToRolePolicy(
+          new iam.PolicyStatement({
+            actions: [
+              'sagemaker:DeleteEndpoint',
+              'sagemaker:DeleteEndpointConfig'
+            ],
+            resources: [
+              endpoint.ref,
+              endpointConfig.ref
+            ],
+          })
+        );
+
+        createEndpointFunction.addToRolePolicy(
+          new iam.PolicyStatement({
+            actions: [
+              'sagemaker:CreateEndpoint',
+              'sagemaker:CreateEndpointConfig'
+            ],
+            resources: [
+              "*"
+            ],
+          })
+        );
+
+        // EventBridge 규칙 - 저녁 7시에 엔드포인트 삭제
+        // UTC 10:00 = KST 19:00
+        new events.Rule(this, 'DeleteEndpointRule', {
+          ruleName: 'DeleteSageMakerEndpointRule',
+          schedule: events.Schedule.cron({
+            hour: '10',
+            minute: '0',
+          }),
+          targets: [new targets.LambdaFunction(deleteEndpointFunction)],
+        });
+
+        // EventBridge 규칙 - 오전 8시에 엔드포인트 생성
+        // UTC 23:00 (전날) = KST 08:00
+        new events.Rule(this, 'CreateEndpointRule', {
+          ruleName: 'CreateSageMakerEndpointRule',
+          schedule: events.Schedule.cron({
+            hour: '23',
+            minute: '0',
+          }),
+          targets: [new targets.LambdaFunction(createEndpointFunction)],
+        });
       }
-    );
-
-    endpointConfig.addDependency(model);
-
-    const endpoint = new sagemaker.CfnEndpoint(this, "Endpoint", {
-      endpointConfigName: endpointConfig
-        .getAtt("EndpointConfigName")
-        .toString(),
-    });
-
-    endpoint.addDependency(endpointConfig);
+    }
 
     this.model = model;
     this.endpoint = endpoint;
