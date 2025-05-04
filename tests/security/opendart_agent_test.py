@@ -17,4 +17,13 @@ if __name__ == '__main__':
 
     # 에이전트 테스트
     result = perform_agent(args.user_id, args.query, skip_summary=args.skip_summary)
-    print(f"\n결과: {result}")
+
+    content = result.get("content").replace('\\n', '\n')
+    # Print the content with line breaks.
+    print("\n############## OpenDART 에이전트 Test 결과 ##############")
+    print(f"\n📌 User ID: {args.user_id}")
+    print(f"📌 Query: {args.query}")
+    print(f"📌 Skip Summary: {args.skip_summary}")
+    print(f"\n✅ 결과: \n{content}")
+    print("\n############## OpenDART 에이전트 Test 결과 - 끝 ##############")
+

@@ -13,8 +13,15 @@ from genai_core.registry import registry
 from langchain_core.messages import HumanMessage, SystemMessage
 from .avp import is_authorized
 
-logger = logging.getLogger()
-logger.setLevel(logging.INFO)
+# 로깅 설정
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.StreamHandler()
+    ]
+)
+logger = logging.getLogger("opendart-agent")
 
 SYSTEM_INSTRUCTION = """You are an interactive financial information agent that retrieves corporate financial data based on the company name provided in the query.
 
@@ -95,7 +102,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
         # 테이블의 GSI 목록 확인
         table_description = table.meta.client.describe_table(TableName='corporation')
         gsis = table_description['Table'].get('GlobalSecondaryIndexes', [])
-        print("기업 정보 테이블 글로벌 2차 인덱스(GSI):", [gsi['IndexName'] for gsi in gsis])
+        logger.info(f"기업 정보 테이블 글로벌 2차 인덱스(GSI): {[gsi['IndexName'] for gsi in gsis]}")
 
         # GSI를 사용하여 회사명으로 조회
         response = table.query(

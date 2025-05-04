@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 import mimetypes
@@ -17,9 +18,16 @@ from adapters.shared.prompts.system_prompts import (
     locale,
 )  # Import prompts and language
 
-logger = Logger()
+# 로깅 설정
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.StreamHandler()
+    ]
+)
+logger = logging.getLogger("bedrock-chat-adapter")
 s3 = boto3.resource("s3")
-
 
 class BedrockChatAdapter(ModelAdapter):
     def __init__(self, model_id, *args, **kwargs):
@@ -142,18 +150,18 @@ class BedrockChatAdapter(ModelAdapter):
 
         key = "private/" + self.user_id + "/" + file["key"]
         logger.info(
-            "Fetching file", bucket=os.environ["CHATBOT_FILES_BUCKET_NAME"], key=key
+            f"Fetching file from bucket: {os.environ['CHATBOT_FILES_BUCKET_NAME']}, key: {key}"
         )
         extension = mimetypes.guess_extension(file["key"]) or file["key"].split(".")[-1]
         mime_type = mimetypes.guess_type(file["key"])[0] or ""
         file_type = mime_type.split("/")[0]
-        logger.info("File type", file_type=file_type)
-        logger.info("File extension", extension=extension)
-        logger.info("File mime type", mime_type=mime_type)
+        logger.info(f"File type: {file_type}")
+        logger.info(f"File extension: {extension}")
+        logger.info(f"File mime type: {mime_type}")
         format = mime_type.split("/")[-1] or extension
 
         response = s3.Object(os.environ["CHATBOT_FILES_BUCKET_NAME"], key)  # noqa
-        logger.info("File response", response=response)
+        logger.info(f"File response: response={response}")
         media_bytes = response.get()["Body"].read()
 
         source = {}
@@ -256,13 +264,18 @@ class BedrockChatAdapter(ModelAdapter):
             params["guardrails"] = guardrails
 
         # Log all parameters in a single log entry, including full guardrails
+        # logger.info(
+        #     f"Creating LLM chain for model {self.model_id}",
+        #     model_kwargs=model_kwargs,
+        #     temperature=temperature,
+        #     top_p=top_p,
+        #     max_tokens=max_tokens,
+        #     guardrails=guardrails,
+        # )
         logger.info(
-            f"Creating LLM chain for model {self.model_id}",
-            model_kwargs=model_kwargs,
-            temperature=temperature,
-            top_p=top_p,
-            max_tokens=max_tokens,
-            guardrails=guardrails,
+            f"Creating LLM chain for model {self.model_id} "
+            f"(model_kwargs={model_kwargs}, temperature={temperature}, "
+            f"top_p={top_p}, max_tokens={max_tokens}, guardrails={guardrails})"
         )
 
         # Return ChatBedrockConverse instance with the collected params

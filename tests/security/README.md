@@ -1,6 +1,8 @@
-# LLM 애플리케이션 보안 테스트
+# LLM 애플리케이션 MCP 테스트
 
 ## 1. `OpenDART 에이전트` MCP 서버 테스트
+
+### 1.1. `OpenDART 에이전트` MCP 서버 설정 및 실행
 
 1. 의존성 설치
 
@@ -32,7 +34,9 @@ python opendart_agent_mcp_server.py
 ```
 <img src="../../book/notebooks/images/day6-opendart-mcp-server.png" alt="opendart-mcp-server" />
 
-5. MCP Inspector로 테스트
+### 1.2. MCP 클라이언트 테스트
+
+1. `MCP Inspector`를 통한 동작 검증
 
 ```bash
 npx @modelcontextprotocol/mcp-inspector
@@ -48,7 +52,7 @@ npx @modelcontextprotocol/mcp-inspector
 
 <img src="../../book/notebooks/images/day6-mcp-inspector-tools-result-with-perplexity.png" alt="mcp-inspector-tools-result-with-perplexity" />
 
-6. MCP 클라이언트 설정 - `VS Code`
+2. `VS Code` 설정 및 테스트
 
 앞서 구동된 MCP 서버에 연결하기 위해 `VS Code`에서 MCP 클라이언트를 설정하고 시작합니다.
 
@@ -62,7 +66,7 @@ npx @modelcontextprotocol/mcp-inspector
     {
         "mcp": {
             "servers": {
-                "opendart-agent-mcp-server": {
+                "opendart-agent-sse": {
                     "type": "sse",
                     "url": "http://localhost:8000/sse",
                 }
@@ -86,7 +90,7 @@ npx @modelcontextprotocol/mcp-inspector
     
     <img src="../../book/notebooks/images/day6-vscode-copilot-chat-03.png" alt="copilot-chat" />
 
-6. MCP 클라이언트 설정 - `Cursor AI`
+3. `Cursor AI` 설정 및 테스트
 
 유사한 과정을 거쳐 로컬에서 `Cursor AI`를 통하여 리모트의 `OpenDART 에이전트 MCP 서버`에 연결할 수 있습니다.
 
@@ -100,7 +104,7 @@ npx @modelcontextprotocol/mcp-inspector
     ```json
     {
       "mcpServers": {
-        "opendart-agent-mcp-server": {
+        "opendart-agent-sse": {
           "type": "sse",
           "url": "http://localhost:8000/sse"
         }
@@ -117,7 +121,55 @@ npx @modelcontextprotocol/mcp-inspector
 
     <img src="../../book/notebooks/images/day6-cursor-ai-chat-01.png" alt="cursor-ai-chat-01" />
 
-7. (작업 중) MCP 클라이언트 설정 - `Anthropic Claude Destkop`
+4. `Amazon Q Developer CLI` 설정 및 테스트
+
+  * `Amazon Q Developer CLI`를 아래 공식 가이드를 참고하여 설치합니다.
+    - https://docs.aws.amazon.com/amazonq/latest/qdeveloper-ug/command-line-installing-ssh-setup-autocomplete.html
+  * 설치 파일 다운로드 및 설치
+    ```bash
+    cd ~/
+    curl --proto '=https' --tlsv1.2 -sSf "https://desktop-release.q.us-east-1.amazonaws.com/latest/q-x86_64-linux.zip" -o "q.zip"
+    unzip q.zip
+    ./q/install.sh
+    ```
+  * 기본적으로 `~/.local/bin` 경로에 설치됩니다.
+
+  * `~/.aws/amazonq/mcp.json` 파일을 아래와 같이 설정합니다.
+    ```json
+    {
+      "mcpServers": {
+        "opendart-agent-stdio": {
+          "type": "stdio",
+          "command": "/home/mde-user/.pyenv/versions/3.11.11/envs/.venv/bin/python",
+          "args": [
+            "/projects/ax-on-mastery/tests/security/opendart_agent_mcp_server.py",
+            "-p",
+            "stdio"
+          ]
+        }
+      }
+    }
+    ```
+
+  * `Amazon Q Developer CLI`를 시작합니다.
+    - 📌 (참고) `AWS Builder ID`를 통하여 로그인이 필요합니다.
+  * `/tools` 명령을 입력하여 `opendart-agent-stdio` 툴이 정상적으로 인식됨을 확인합니다.
+
+    <img src="../../book/notebooks/images/day6-amazonq-tools.png" />
+
+  * 아래 프롬프트를 입력하여 `MCP 서버`에 등록된 `OpenDART 에이전트 툴`을 호출해 봅니다. 이 때 `t` 혹은 `y`를 눌러 실행을 허락해 줍니다.
+
+    ```우리은행의 2024년 재무정보를 오약해 주세요.```
+
+    <img src="../../book/notebooks/images/day6-opendart-mcp-sver-tested-in-amazonq.png" />
+
+  * 연도별로도 비교해 봅니다.
+
+    ```우리은행의 2023년과 2024년의 재무정보를 비교해 주세요.```
+
+    <img src="../../book/notebooks/images/day6-opendart-mcp-sver-tested-comparison-in-amazonq.png" />
+
+5. (작업 중) MCP 클라이언트 설정 - `Anthropic Claude Destkop`
 
 🚨 (참고)
 > `Anthropic Claude Desktop`은 아직 `SSE` MCP 서버를 지원하지 않으므로 이 단계는 현재 작업 중입니다.
@@ -134,7 +186,7 @@ npx @modelcontextprotocol/mcp-inspector
     ```json
     {
       "mcpServers": {
-        "opendart-agent-mcp-server": {
+        "opendart-agent-sse": {
           "type": "sse",
           "url": "http://localhost:8000/sse"
         }

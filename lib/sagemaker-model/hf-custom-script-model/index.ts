@@ -459,14 +459,9 @@ export class HuggingFaceCustomScriptModel extends Construct {
       endpoint_config_name = '${endpointConfig.attrEndpointConfigName}'
       
       try:
-          # 먼저 Endpoint 삭제
+          # Endpoint 삭제
           client.delete_endpoint(EndpointName=endpoint_name)
           print(f"Deleted endpoint: {endpoint_name}")
-          
-          # EndpointConfig 삭제
-          client.delete_endpoint_config(EndpointConfigName=endpoint_config_name)
-          print(f"Deleted endpoint config: {endpoint_config_name}")
-          
       except Exception as e:
           print(f"Error: {str(e)}")
     `),
@@ -488,22 +483,6 @@ export class HuggingFaceCustomScriptModel extends Construct {
       model_name = '${model.getAtt('ModelName')}'
       
       try:
-          # EndpointConfig 생성
-          response = client.create_endpoint_config(
-              EndpointConfigName=endpoint_config_name,
-              ProductionVariants=[
-                  {
-                      'InstanceType': '${instanceType}',
-                      'InitialVariantWeight': 1,
-                      'InitialInstanceCount': 1,
-                      'VariantName': 'AllTraffic',
-                      'ModelName': model_name,
-                      'ContainerStartupHealthCheckTimeoutInSeconds': 900,
-                  }
-              ]
-          )
-          print(f"Created endpoint config: {endpoint_config_name}")
-          
           # Endpoint 생성
           client.create_endpoint(
               EndpointName=endpoint_name,
@@ -522,12 +501,10 @@ export class HuggingFaceCustomScriptModel extends Construct {
         deleteEndpointFunction.addToRolePolicy(
           new iam.PolicyStatement({
             actions: [
-              'sagemaker:DeleteEndpoint',
-              'sagemaker:DeleteEndpointConfig'
+              'sagemaker:DeleteEndpoint'
             ],
             resources: [
               endpoint.ref,
-              endpointConfig.ref
             ],
           })
         );
@@ -535,8 +512,7 @@ export class HuggingFaceCustomScriptModel extends Construct {
         createEndpointFunction.addToRolePolicy(
           new iam.PolicyStatement({
             actions: [
-              'sagemaker:CreateEndpoint',
-              'sagemaker:CreateEndpointConfig'
+              'sagemaker:CreateEndpoint'
             ],
             resources: [
               "*"

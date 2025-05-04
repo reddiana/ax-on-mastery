@@ -25,7 +25,20 @@ from genai_core.workspaces import get_workspace
 from aws_lambda_powertools import Logger
 import adapters  # (중요) noqa: F401 Needed to register the adapters
 
-logger = Logger()
+# 로깅 설정
+# (2025-05-05) KSH: 매우 중요!
+# 몇몇 MCP 클라이언트, 특히 Amazon Q Developer CLI에서 표준 출력에 JSON 형식의 로그 데이터가
+# 표시될 경우 JsonRpcError가 발생할 수 있다.
+# 이를 막기 위해 아래와 같이 로깅을 설정한다.
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.StreamHandler()
+    ]
+)
+
+logger = logging.getLogger('opendart-agent-facade')
 logging.getLogger("langchain_core.callbacks.manager").setLevel(logging.ERROR)
 
 from datetime import datetime
@@ -137,11 +150,10 @@ def handle_run(detail):
         advanced_rag=advanced_rag,
     )
 
-    logger.info(f"Model adapter response: {response}")
-    content = response.get("content").replace('\\n', '\n')
-    print(f"\n{content}")
+    logger.debug(f"Model adapter response: {response}")
 
     return response
+
 
 def perform_agent(user_id, query, workspace_id=None, **kwargs):
     # 사용자 그룹 조회
@@ -185,4 +197,5 @@ def perform_agent(user_id, query, workspace_id=None, **kwargs):
     }
     if kwargs.get("skip_summary", False):
         detail["data"]["skipSummary"] = kwargs.get("skip_summary", False)
+
     return handle_run(detail)
