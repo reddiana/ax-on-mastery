@@ -1,18 +1,20 @@
+import tempfile
 from datetime import datetime
 import os
 import argparse
 from mcp.server.fastmcp import FastMCP
-from mcp.server.fastmcp import server
 from opendart_agent_facade import perform_agent
-import json
 import logging
+
+# 임시 디렉토리에 로그 파일 경로 생성
+log_file_path = os.path.join(tempfile.gettempdir(), 'opendart-agent-mcp-server.log')
 
 # 로깅 설정
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
     handlers=[
-        logging.FileHandler('opendart-agent-mcp-server.log'),
+        logging.FileHandler(log_file_path),
         logging.StreamHandler()
     ]
 )
@@ -39,34 +41,21 @@ async def get_financial_data(query_str: str) -> str:
         skip_summary=True
     )
     content = result.get("content")
-    
+
     # Case 1: content가 list라면 그대로 반환
     if isinstance(content, list):
         return content
-    
+
     # Case 2: content가 dict라면 그대로 반환
     if isinstance(content, dict):
         return content
 
-    # Case 3: 혹시 문자열이라면 역직렬화
+    # Case 3: 문자열이라면 역직렬화
     if isinstance(content, str):
         import json
         return json.loads(content.strip().replace('\\n', '\n'))
 
     raise ValueError("perform_agent 결과 형식이 잘못되었습니다.")
-
-    # print('{"test-key": "test-value"}')
-
-    # """Return mock JSON result."""
-    # logger.info(f"Query: {query_str}")
-    # return [
-    #     {
-    #         "corp_name": "삼성전자",
-    #         "bsns_year": "2024",
-    #         "revenue": "23,230,095,000,000",
-    #         "unit": "KRW"
-    #     }
-    # ]
 
 def run_server(transport: str = "stdio"):
     """MCP 서버를 실행합니다.

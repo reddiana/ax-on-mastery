@@ -13,3 +13,7 @@ start-opendart-mcp-server:
 launch-mcp-inspector:
 	@echo "MCP Inspector를 시작합니다."
 	@npx @modelcontextprotocol/inspector
+
+test-opendart-agent:
+	@echo "OpenDART Agent를 테스트합니다."
+	@python tests/security/opendart_agent_test.py

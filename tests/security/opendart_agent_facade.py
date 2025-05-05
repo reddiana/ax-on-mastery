@@ -4,11 +4,6 @@ import sys
 here = os.path.dirname(__file__)
 
 import dotenv
-# # .env 파일이 이미 로드되어 있는지 확인
-# dotenv_file = dotenv.find_dotenv()
-# if dotenv_file:
-#     print("Already loaded")
-# else:
 dotenv.load_dotenv(dotenv_path=here + "../../.env", override=False)
 
 sys.path.append(here + "/../../src/lambda/python-sdk/python")

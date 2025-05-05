@@ -145,7 +145,10 @@ npx @modelcontextprotocol/mcp-inspector
             "/projects/ax-on-mastery/tests/security/opendart_agent_mcp_server.py",
             "-p",
             "stdio"
-          ]
+          ],
+          "env": {
+            "AWS_PROFILE": "default"
+          }
         }
       }
     }
