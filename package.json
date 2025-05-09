@@ -15,7 +15,7 @@
     "deploy-all": "npm ci && npm run build && npm run deploy",
     "deploy-all:with-sagemaker": "export WITH_SAGEMAKER=true && npm ci && npm run build && npm run deploy",
     "diff": "npx cdk diff",
-    "destroy": "npx cdk destroy --force",
+    "destroy": "export WITH_SAGEMAKER=true && npx cdk destroy --force",
     "hotswap": "cdk deploy --hotswap",
     "watch": "cdk watch",
     "test": "jest",
