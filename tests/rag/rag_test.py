@@ -5,7 +5,7 @@ import argparse
 here = os.path.dirname(__file__)
 
 import dotenv
-dotenv.load_dotenv(dotenv_path=here + "../../.env")
+dotenv.load_dotenv(dotenv_path=here + "/../../.env")
 
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
 sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
