@@ -138,10 +138,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
     """Amazon Verified Permissions와 같은 권한 부여 레이어 서비스를 이용하여 추가적으로 권한을 확인한다."""
     def check_authorization(self, user_groups, corporate) -> bool:
         authorized = True
-        for user_group in user_groups:
-            authorized = authorized and is_authorized(self.user_id, user_group, corporate)
-            if authorized:
-                break
+        ...
         return authorized
 
     def log_access(self, user_id: str, company: str, action: str):

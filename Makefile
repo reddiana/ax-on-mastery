@@ -17,3 +17,21 @@ launch-mcp-inspector:
 test-opendart-agent:
 	@echo "OpenDART Agent를 테스트합니다."
 	@python tests/security/opendart_agent_test.py
+
+backup-solutions:
+	@echo "4일차, 6일차의 솔루션 소스를 백업 경로에 복사합니다."
+	@cp -f src.final/lambda/model-interfaces/langchain/functions/request-handler/adapters/base/base.py hidden/src.final/solutions/lambda/model-interfaces/langchain/functions/request-handler/adapters/base/base.py
+	@cp -f src.final/lambda/python-sdk/python/genai_core/opensearch/query.py hidden/src.final/solutions/lambda/python-sdk/python/genai_core/opensearch/query.py
+	@cp -f src.final/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py hidden/src.final/solutions/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py
+
+reset-solutions:
+	@echo "4일차, 6일차의 솔루션 소스를 다시 문제화합니다."
+	@cp -f hidden/src.final/assignments/lambda/model-interfaces/langchain/functions/request-handler/adapters/base/base.py src.final/lambda/model-interfaces/langchain/functions/request-handler/adapters/base/base.py
+	@cp -f hidden/src.final/assignments/lambda/python-sdk/python/genai_core/opensearch/query.py src.final/lambda/python-sdk/python/genai_core/opensearch/query.py
+	@cp -f hidden/src.final/assignments/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py src.final/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py
+
+make-unsolution-patch:
+	@echo "4일차, 6일차의 솔루션 소스를 패치 파일로 만듭니다."
+	@diff -u src.final/lambda/model-interfaces/langchain/functions/request-handler/adapters/base/base.py hidden/src.final/assignments/lambda/model-interfaces/langchain/functions/request-handler/adapters/base/base.py > hidden/src.final/assignments/lambda/model-interfaces/langchain/functions/request-handler/adapters/base/base.patch || true
+	@diff -u src.final/lambda/python-sdk/python/genai_core/opensearch/query.py hidden/src.final/assignments/lambda/python-sdk/python/genai_core/opensearch/query.py > hidden/src.final/assignments/lambda/python-sdk/python/genai_core/opensearch/query.patch || true
+	@diff -u src.final/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py hidden/src.final/assignments/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py > hidden/src.final/assignments/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.patch || true
