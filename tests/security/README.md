@@ -18,7 +18,7 @@ pip install -r tests/requirements.txt
 ```bash
 cd /projects/ax-on-mastery
 
-./setenv-append.sh
+./setenv.sh
 ```
 
 위와 같이 실행하면 아래 그림과 같은 내용이 `.env` 파일에 추가됩니다.
