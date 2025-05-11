@@ -12,6 +12,7 @@ import genai_core.clients
 from genai_core.registry import registry
 from langchain_core.messages import HumanMessage, SystemMessage
 from .avp import is_authorized
+import traceback
 
 # 로깅 설정
 logging.basicConfig(
@@ -316,6 +317,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
             response["content"] = final_state["messages"][-1].content
         except Exception as e:
             logger.error(f"그래프 실행 중 오류가 발생했습니다: {str(e)}")
+            logger.error(traceback.format_exc())
             response["content"] = f"그래프 실행 중 오류가 발생했습니다: {str(e)}"
         return response
 
