@@ -12,6 +12,8 @@ def get_external_api_key(name: str):
     api_keys_secrets_arn = API_KEYS_SECRETS_ARN
     if api_keys_secrets_arn is None:
         api_keys_secrets_arn = os.environ.get("API_KEYS_SECRETS_ARN")
+    # (2025-05-11) KSH: 간헐적으로 예기치 않은 ":" => "\x3a"로 파싱되는 문제 해결 ("\x3a"는 콜론(:)의 16진수 ASCII 표현형)
+    api_keys_secrets_arn = bytes(api_keys_secrets_arn, 'utf-8').decode('unicode_escape')
     api_keys = parameters.get_secret(api_keys_secrets_arn, transform="json", max_age=60)
 
     key_value = api_keys.get(name)
