@@ -1,0 +1,18 @@
+{
+  "mcp": {
+    "servers": {
+      "opendart-agent-stdio": {
+        "type": "stdio",
+        "command": "/home/mde-user/.pyenv/versions/3.11.11/envs/.venv/bin/python",
+        "args": [
+          "/projects/ax-on-mastery/tests/security/opendart_agent_mcp_server.py",
+          "-p",
+          "stdio"
+        ]
+      }
+    }
+  },
+  "chat.mcp.enabled": true,
+  "chat.mcp.discovery.enabled": true,
+  "chat.agent.enabled": true
+}

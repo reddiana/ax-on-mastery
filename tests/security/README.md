@@ -13,6 +13,15 @@ pip install -r tests/requirements.txt
 
 2. (수행하지 않았을 경우) 환경 설정
 
+**(1) `OPENDART_API_KEY` 설정**<br>
+
+`AWS 콘솔` > `Secrets Manager` > `Secrets (보안 암호)` > `SharedApiKeysSecretXXX` > `Secret value (비밀 값)`에서 `OPENDART_API_KEY`를 아래 그림과 같이 설정합니다.
+
+<img src="../../book/notebooks/images/day6-opendart-api-key-secrets-manager.png" alt="opendart-api-key" />
+
+
+**(2) `env` 파일 설정**<br>
+
 프로젝트 루트에 위치한 `.env` 파일에 에이전트 구동에 필요한 환경 변수를 설정합니다.
 
 ```bash
@@ -24,6 +33,25 @@ cd /projects/ax-on-mastery
 위와 같이 실행하면 아래 그림과 같은 내용이 `.env` 파일에 추가됩니다.
 
 <img src="../../book/notebooks/images/day6-env.png" alt="env" />
+
+> 📕 (참고)<br>
+> <br>
+> 위 환경 변수 중 `AXOM_USER_ID`는 `AX on Mastery`의 `User ID`를 의미합니다.<br><br>
+> 아래 그림과 같이 `AX on Mastery`의 웹 화면에서 `User ID`를 확인할 수 있습니다.<br>
+> <br>
+> <img src="../../book/notebooks/images/day6-ui-session-info.png" alt="axom-user-id" /><br>
+> <br>
+> <img src="../../book/notebooks/images/day6-ui-user-id.png" alt="axom-user-id" /><br>
+
+**(3) 기업 정보 적재**<br>
+
+`OpenDART 에이전트`가 기업 이름으로부터 기업 코드를 조회할 수 있도록 기업 코드 정보를 데이터베이스 (`Amazon DynamoDB`)에 적재합니다.
+
+```bash
+cd /projects/ax-on-mastery/tests/security
+
+python corporation_loader.py 
+````
 
 3. `OpenDART 에이전트` MCP 서버 실행
 

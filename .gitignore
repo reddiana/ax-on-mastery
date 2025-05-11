@@ -423,7 +423,7 @@ dist-ssr
 
 test-endpoint
 benchmark-prompts
-misc
+#misc
 deploy-models
 
 cli/*.js
