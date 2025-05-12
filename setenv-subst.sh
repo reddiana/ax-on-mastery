@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 # Set input file as the first argument, if not set then default to ".env.sample"
 input_file=${1:-".env.subst"}
 
@@ -26,6 +28,7 @@ export SAGEMAKER_RAG_MODELS_ENDPOINT=$(aws cloudformation describe-stacks --stac
 export UPLOAD_BUCKET_NAME=$(aws cloudformation describe-stacks --stack-name $STACK_NAME --region $REGION --query 'Stacks[0].Outputs[?OutputKey==`DataImportUploadBucketName`].OutputValue' --output text)
 export PROCESSING_BUCKET_NAME=$(aws cloudformation describe-stacks --stack-name $STACK_NAME --region $REGION --query 'Stacks[0].Outputs[?OutputKey==`DataImportProcessingBucketName`].OutputValue' --output text)
 export OPEN_SEARCH_COLLECTION_ENDPOINT=$(aws cloudformation describe-stacks --stack-name $STACK_NAME --region $REGION --query 'Stacks[0].Outputs[?OutputKey==`OpenSearchCollectionEndpoint`].OutputValue' --output text)
+export USER_INTERFACE_DOMAIN_NAME=$(aws cloudformation describe-stacks --stack-name $STACK_NAME --region $REGION --query 'Stacks[0].Outputs[?OutputKey==`UserInterfaceDomainName`].OutputValue' --output text)
 
 # 상수 값 설정
 export DOCUMENTS_BY_COMPOUND_KEY_INDEX_NAME="by_compound_key_idx"
