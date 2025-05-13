@@ -75,6 +75,10 @@ class AWSEnvironmentEnsurer:
         "workspace_id": {
             "env_var": "WORKSPACE_ID",
             "prompt": "Workspace ID to be used for source data retrieval"
+        },
+        "cohere_api_key": {
+            "env_var": "COHERE_API_KEY",
+            "prompt": "Cohere API key"
         }
     }
 
