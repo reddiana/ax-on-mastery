@@ -1,5 +1,11 @@
+import os
+import sys
+
+here = os.path.dirname(__file__)
+
 import dotenv
-dotenv.load_dotenv()
+dotenv.load_dotenv(dotenv_path=here + "/../../.env")
+
 import warnings
 # 방법 3: 패턴 매칭으로 langchain 관련 경고만 필터링
 warnings.filterwarnings('ignore',
@@ -7,9 +13,6 @@ warnings.filterwarnings('ignore',
                         category=DeprecationWarning)
 warnings.filterwarnings('ignore', message='Importing chat models from langchain is deprecated.')
 
-import os
-import sys
-here = os.path.dirname(__file__)
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
 sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
 sys.path.append(here + "/../../book/notebooks")

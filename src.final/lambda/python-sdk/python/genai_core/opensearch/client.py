@@ -4,8 +4,10 @@ import urllib.parse
 from opensearchpy import OpenSearch, RequestsHttpConnection
 from requests_aws4auth import AWS4Auth
 
-
-OPEN_SEARCH_COLLECTION_ENDPOINT = os.environ.get("OPEN_SEARCH_COLLECTION_ENDPOINT")
+# (2025-05-14) KSH: VS Code 최신 버전에 이해하기 힘든 오류가 있음
+# See: https://github.com/microsoft/vscode-python/issues/25048
+# 하지만 이를 계기로 ASCII 인코딩된 Unicode Escape 문자를 디코딩함.
+OPEN_SEARCH_COLLECTION_ENDPOINT = bytes(os.environ.get("OPEN_SEARCH_COLLECTION_ENDPOINT"), 'utf-8').decode('unicode_escape')
 
 port = 443
 timeout = 300
