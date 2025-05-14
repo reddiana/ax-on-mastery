@@ -74,13 +74,16 @@ def _generate_embeddings_bedrock(model: EmbeddingsModel, input: List[str], task:
     if not bedrock:
         raise CommonError("Bedrock is not enabled.")
 
-    model_provider = model.name.split(".")[0]
-    if model_provider == Provider.AMAZON.value:
-        return _generate_embeddings_amazon(model, input, bedrock)
-    elif model_provider == Provider.COHERE.value:
-        return _generate_embeddings_cohere(model, input, task, bedrock)
-    else:
-        raise CommonError(f'Unknown embeddings provider "{model_provider}"')
+    try:
+        model_provider = model.name.split(".")[0]
+        if model_provider == Provider.AMAZON.value:
+            return _generate_embeddings_amazon(model, input, bedrock)
+        elif model_provider == Provider.COHERE.value:
+            return _generate_embeddings_cohere(model, input, task, bedrock)
+        else:
+            raise CommonError(f'Unknown embeddings provider "{model_provider}"')
+    except bedrock.exceptions.AccessDeniedException:
+        raise CommonError('Access denied in Bedrock. You may not have access to the model.')
 
 
 def _generate_embeddings_amazon(model: EmbeddingsModel, input: List[str], bedrock):

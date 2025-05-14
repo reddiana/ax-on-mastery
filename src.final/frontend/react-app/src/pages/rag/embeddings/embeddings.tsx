@@ -189,8 +189,9 @@ export default function Embeddings() {
         });
       }
     } catch (error) {
-      console.error(Utils.getErrorMessage(error));
-      setGlobalError("Error while calculating embeddings");
+      const errorMessage = Utils.getErrorMessage(error);
+      console.error(errorMessage);
+      setGlobalError(errorMessage);
     }
     console.log(`setting matrices - ${matricesResults.length}`);
     setMetricsMatrices(matricesResults);
