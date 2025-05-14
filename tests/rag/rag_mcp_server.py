@@ -31,12 +31,12 @@ logger = logging.getLogger('rag-mcp-server')
 mcp = FastMCP("CAESAR RAG (Retrieval-Augmented Generation) Question Answering")
 
 @mcp.tool()
-async def query_rag(query: str) -> str:
-		"""RAG 쿼리를 처리하는 함수입니다.
+async def query_rag(query: str) -> list[str]:
+		"""회사의 상품이나 서비스에 관련된 RAG 쿼리를 처리하는 함수입니다.
 		Args:
 				query (str): RAG 쿼리
 		Returns:
-				str: RAG 쿼리 결과
+				list[str]: RAG 쿼리 결과
 		"""
 		logger.info(f"Received query: {query}", extra={
 				"tool_name": "query_rag",
@@ -57,7 +57,9 @@ async def query_rag(query: str) -> str:
 		workspace_retriever = WorkspaceRetriever(workspace_id=workspace_id, search_limit=5)
 		documents = workspace_retriever._get_relevant_documents(query=query, run_manager=None)
 
-		return documents
+		# "page_content" 필드만 추출하여 리스트로 변환
+		results = [doc.page_content for doc in documents]
+		return results
 
 def run_server(transport: str = "stdio"):
 		"""MCP 서버를 실행합니다.

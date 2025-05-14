@@ -9,12 +9,17 @@
 				"stdio"
 			]
 		},
-		"kubernetes": {
-			"command": "npx",
+		"rag-query-stdio": {
+			"type": "stdio",
+			"command": "/home/mde-user/.pyenv/versions/3.11.11/envs/.venv/bin/python",
 			"args": [
-				"-y",
-				"kubernetes-mcp-server@latest"
-			]
+				"/projects/ax-on-mastery/tests/rag/rag_mcp_server.py",
+				"-p",
+				"stdio"
+			],
+			"env": {
+				"WORKSPACE_ID": "0c5980d9-11e4-4dfc-94c1-107e74aa2817"
+			}
 		},
 		"playwright": {
 			"command": "npx",
