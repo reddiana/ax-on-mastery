@@ -28,6 +28,7 @@ def flatten_and_dedup_docs(documents: list[list]):
 class WorkspaceRetriever(BaseRetriever):
     workspace_id: str
     documents_found: List[Document] = []
+    search_limit: int = 3
 
     def get_last_search_documents(self) -> List[Document]:
         return self.documents_found
@@ -37,7 +38,7 @@ class WorkspaceRetriever(BaseRetriever):
     ) -> List[Document]:
         logger.debug("SearchRequest", query=query)
         result = genai_core.semantic_search.semantic_search(
-            self.workspace_id, query, limit=3, full_response=False
+            self.workspace_id, query, limit=self.search_limit, full_response=False
         )
 
         self.documents_found = [
@@ -93,6 +94,7 @@ class QueryExpandedWorkspaceRetriever(WorkspaceRetriever):
     # 부모 클래스(WorkspaceRetriever)의 필드들 => Be pydantic!!!
     workspace_id: str
     documents_found: List[Document] = []
+    search_limit: int = 3
 
     # 자식 클래스의 새로운 필드들
     query_expander: QueryExpander
@@ -131,7 +133,7 @@ class QueryExpandedWorkspaceRetriever(WorkspaceRetriever):
             result = genai_core.semantic_search.semantic_search(
                 self.workspace_id,
                 expanded_query,
-                limit=3,
+                limit=self.search_limit,
                 full_response=False
             )
 
