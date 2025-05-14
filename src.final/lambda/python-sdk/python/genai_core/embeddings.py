@@ -83,7 +83,9 @@ def _generate_embeddings_bedrock(model: EmbeddingsModel, input: List[str], task:
         else:
             raise CommonError(f'Unknown embeddings provider "{model_provider}"')
     except bedrock.exceptions.AccessDeniedException:
-        raise CommonError('Access denied in Bedrock. You may not have access to the model.')
+        model_name = model.name
+        region_name = bedrock.meta.region_name if hasattr(bedrock.meta, 'region_name') else bedrock._client_config.region_name
+        raise CommonError(f'Access denied in Bedrock. You may not have access to model "{model_name}" in region "{region_name}".')
 
 
 def _generate_embeddings_amazon(model: EmbeddingsModel, input: List[str], bedrock):
