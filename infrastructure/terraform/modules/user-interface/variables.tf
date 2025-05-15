@@ -28,7 +28,7 @@ variable "cross_encoder_models" {
   default = [
     {
       provider = "sagemaker"
-      name     = "cross-encoder/ms-marco-MiniLM-L-12-v2"
+      name     = "cross-encoder/ms-marco-MiniLM-L12-v2"
       default  = true
     },
     {

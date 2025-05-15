@@ -56,7 +56,7 @@ def test_access_workspace_manager_role(
                 "name": "INTEG_TEST_OPEN_SEARCH",
                 "embeddingsModelProvider": "bedrock",
                 "embeddingsModelName": "model",
-                "crossEncoderModelName": "cross-encoder/ms-marco-MiniLM-L-12-v2",
+                "crossEncoderModelName": "cross-encoder/ms-marco-MiniLM-L12-v2",
                 "crossEncoderModelProvider": "sagemaker",
                 "languages": ["english"],
                 "index": True,
@@ -135,7 +135,7 @@ def test_access_workspace_manager_role(
 
     ranked_passages = client_workspace_manager.rank_passages(
         input={
-            "model": "cross-encoder/ms-marco-MiniLM-L-12-v2",
+            "model": "cross-encoder/ms-marco-MiniLM-L12-v2",
             "provider": "sagemaker",
             "reference": "What is a cat?",
             "passages": ["A cat is an animal.", "A car is a vehicle."],
@@ -150,7 +150,7 @@ def test_access_workspace_manager_role(
                 "name": "INTEG_TEST_OPEN_SEARCH",
                 "embeddingsModelProvider": "bedrock",
                 "embeddingsModelName": "model",
-                "crossEncoderModelName": "cross-encoder/ms-marco-MiniLM-L-12-v2",
+                "crossEncoderModelName": "cross-encoder/ms-marco-MiniLM-L12-v2",
                 "crossEncoderModelProvider": "sagemaker",
                 "languages": ["english"],
                 "index": True,

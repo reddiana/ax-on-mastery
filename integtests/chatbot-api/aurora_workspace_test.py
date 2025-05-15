@@ -37,7 +37,7 @@ def test_create(client: AppSyncClient, default_embed_model):
     }
     input_with_rerank = input.copy()
     input_with_rerank["name"] = "INTEG_TEST_AURORA"
-    input_with_rerank["crossEncoderModelName"] = "cross-encoder/ms-marco-MiniLM-L-12-v2"
+    input_with_rerank["crossEncoderModelName"] = "cross-encoder/ms-marco-MiniLM-L12-v2"
     input_with_rerank["crossEncoderModelProvider"] = "sagemaker"
     pytest.workspace = client.create_aurora_workspace(input=input_with_rerank)
     pytest.workspace_no_re_rank = client.create_aurora_workspace(input=input)

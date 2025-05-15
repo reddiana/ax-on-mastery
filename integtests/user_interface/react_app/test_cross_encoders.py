@@ -18,7 +18,7 @@ def test_encoder(selenium_driver, cognito_admin_credentials, config):
     page = CrossEncoderPage(selenium_driver)
     layout.navigate_to("/rag/cross-encoders")
     # only supported model at this time
-    page.select_model("cross-encoder/ms-marco-MiniLM-L-12-v2")
+    page.select_model("cross-encoder/ms-marco-MiniLM-L12-v2")
     page.set_query("Paris")
     page.add_passage()
     page.set_passage(1, "France")

@@ -1349,7 +1349,7 @@ async function processCreateOptions(options: any): Promise<void> {
   if (config.rag.enabled && config.rag.deployDefaultSagemakerModels) {
     config.rag.crossEncoderModels[0] = {
       provider: "sagemaker",
-      name: "cross-encoder/ms-marco-MiniLM-L-12-v2",
+      name: "cross-encoder/ms-marco-MiniLM-L12-v2",
       default: true,
     };
     config.rag.embeddingsModels = embeddingModels;

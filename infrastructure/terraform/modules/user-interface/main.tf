@@ -407,7 +407,7 @@ resource "local_file" "aws_exports" {
       # default_embeddings_model     = length(var.embeddings_models) > 0 ? var.default_embeddings_model : null
       default_embeddings_model     = "bedrock::1024::cohere.embed-multilingual-v3"  # Fixed for simplicity.
       # default_cross_encoder_model  = length(var.cross_encoder_models) > 0 ? var.default_cross_encoder_model : null
-      default_cross_encoder_model  = "sagemaker::cross-encoder/ms-marco-MiniLM-L-12-v2" # Fixed for simplicity.
+      default_cross_encoder_model  = "sagemaker::cross-encoder/ms-marco-MiniLM-L12-v2" # Fixed for simplicity.
       privateWebsite               = var.private_website
     }
   })

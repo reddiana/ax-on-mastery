@@ -51,7 +51,7 @@ AWS에서 관리하는 대안으로, 이 프로젝트는 `Mistral-7B-Instruct-v0
 
 RAG가 활성화되면 이 옵션을 활성화하여 재순위 지정 기능과 임베딩 생성을 제공하는 Amazon SageMaker 엔드포인트를 배포할 수 있습니다.
 
-기본 엔드포인트 배포 시 사용 가능한 모델은 [intfloat/multilingual-e5-large](https://huggingface.co/intfloat/multilingual-e5-large), [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), [cross-encoder/ms-marco-MiniLM-L-12-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L-12-v2)입니다. 활성화하는 경우 SageMaker 사용 비용과 [모델 요구사항](../documentation/model-requirements.md)을 고려하세요.
+기본 엔드포인트 배포 시 사용 가능한 모델은 [intfloat/multilingual-e5-large](https://huggingface.co/intfloat/multilingual-e5-large), [sentence-transformers/all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), [cross-encoder/ms-marco-MiniLM-L12-v2](https://huggingface.co/cross-encoder/ms-marco-MiniLM-L12-v2)입니다. 활성화하는 경우 SageMaker 사용 비용과 [모델 요구사항](../documentation/model-requirements.md)을 고려하세요.
 
 이 기본 엔드포인트와 모델 업데이트 방법에 대한 자세한 내용은 [다음 페이지](../documentation/inference-script.md)를 참조하세요.
 

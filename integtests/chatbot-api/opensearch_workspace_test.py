@@ -28,7 +28,7 @@ def test_create(client: AppSyncClient, default_embed_model):
             "name": "INTEG_TEST_OPEN_SEARCH",
             "embeddingsModelProvider": "bedrock",
             "embeddingsModelName": default_embed_model,
-            "crossEncoderModelName": "cross-encoder/ms-marco-MiniLM-L-12-v2",
+            "crossEncoderModelName": "cross-encoder/ms-marco-MiniLM-L12-v2",
             "crossEncoderModelProvider": "sagemaker",
             "languages": ["english"],
             "index": True,

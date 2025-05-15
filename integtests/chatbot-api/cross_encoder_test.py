@@ -8,7 +8,7 @@ def test_ranking(client: AppSyncClient, config):
         pytest.skip("Cross encoders are not enabled")
     result = client.rank_passages(
         {
-            "model": "cross-encoder/ms-marco-MiniLM-L-12-v2",
+            "model": "cross-encoder/ms-marco-MiniLM-L12-v2",
             "provider": "sagemaker",
             "reference": "What is a cat?",
             "passages": ["A cat is an animal.", "A car is a vehicle."],

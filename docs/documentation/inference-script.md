@@ -9,10 +9,10 @@ embeddings_models = [
     "intfloat/multilingual-e5-large",
     "sentence-transformers/all-MiniLM-L6-v2",
 ]
-cross_encoder_models = ["cross-encoder/ms-marco-MiniLM-L-12-v2"]
+cross_encoder_models = ["cross-encoder/ms-marco-MiniLM-L12-v2"]
 
 cross_encoder_models = [
-    "cross-encoder/ms-marco-MiniLM-L-12-v2",
+    "cross-encoder/ms-marco-MiniLM-L12-v2",
     "Dongjin-kr/ko-reranker",
     "BAAI/bge-reranker-v2-m3"
 ]
@@ -31,7 +31,7 @@ API는 JSON 본문 기반입니다:
 ```json
 {
   "type": "cross-encoder",
-  "model": "cross-encoder/ms-marco-MiniLM-L-12-v2",
+  "model": "cross-encoder/ms-marco-MiniLM-L12-v2",
   "input": "나는 베를린을 사랑해",
   "passages": ["나는 파리를 사랑해", "나는 런던을 사랑해"]
 }

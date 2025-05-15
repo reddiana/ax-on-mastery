@@ -11,7 +11,7 @@ logger.setLevel(logging.INFO)
 # * Sentence transformers models before removing.
 #   - "sentence-transformers/all-MiniLM-L6-v2",
 # * Cross-encoder models before removing.
-#   - "cross-encoder/ms-marco-MiniLM-L-12-v2",
+#   - "cross-encoder/ms-marco-MiniLM-L12-v2",
 #   - "Dongjin-kr/ko-reranker",
 # " - BAAI/bge-reranker-v2-m3"
 """
@@ -23,7 +23,7 @@ logger.setLevel(logging.INFO)
 
 {
     "type": "cross-encoder",
-    "model": "cross-encoder/ms-marco-MiniLM-L-12-v2",
+    "model": "cross-encoder/ms-marco-MiniLM-L12-v2",
     "input": "I love Berlin",
     "passages": ["I love Paris", "I love London"]
 }
@@ -37,6 +37,7 @@ embeddings_models = [
 # (2025-02-28) Sanghyoun Kim: Add more cross-encoder models
 # (2025-04-24) Sanghyyou Kim: Unnecessary models removed
 cross_encoder_models = [
+    "cross-encoder/ms-marco-MiniLM-L12-v2",
     "Dongjin-kr/ko-reranker"
 ]
 
