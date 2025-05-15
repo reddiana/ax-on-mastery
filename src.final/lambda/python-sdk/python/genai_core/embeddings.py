@@ -1,14 +1,16 @@
-import os
 import json
-import time
+import os
 import random
-from aws_lambda_powertools import Logger
+import time
+from typing import List, Optional
+
 import botocore
 import numpy as np
-from genai_core.types import EmbeddingsModel, CommonError, Provider, Task
+from aws_lambda_powertools import Logger
+
 import genai_core.clients
 import genai_core.parameters
-from typing import List, Optional
+from genai_core.types import EmbeddingsModel, CommonError, Provider, Task
 
 SAGEMAKER_RAG_MODELS_ENDPOINT = os.environ.get("SAGEMAKER_RAG_MODELS_ENDPOINT")
 logger = Logger()
@@ -62,8 +64,12 @@ def _generate_embeddings_openai(model: EmbeddingsModel, input: List[str]):
     if not openai:
         raise CommonError("OpenAI API is not available. Please set OPENAI_API_KEY.")
 
-    data = openai.embeddings.create(input=input, model=model.name).data
-    ret_value = list(map(lambda x: x.embedding, data))
+    try:
+        response = openai.embeddings.create(input=input, model=model.name)
+    except openai.AuthenticationError as e:
+        raise CommonError(f'Authentication Error in OpenAI. {e.message if hasattr(e, "message") else e}')
+
+    ret_value = list(map(lambda x: x.embedding, response.data))
 
     return ret_value
 
