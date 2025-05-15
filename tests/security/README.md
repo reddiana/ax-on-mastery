@@ -238,7 +238,7 @@ npx @modelcontextprotocol/mcp-inspector
 
     ```우리은행의 2024년 재무 정보를 요약해 주고, 해당 회사의 상품을 소개해 줘```
 
-    <img src="../../book/notebooks/images/mcp-integration-opendart-rag-1520.gif" />
+    <img src="../../book/notebooks/images/mcp-integration-opendart-rag-1920.gif" />
 
   * (옵션) 아래 프롬프트는 `Playwright` 프레임워크 MCP 서버를 사용하여 `Amazon EKS 네트워크 보안 모범사례`를 요약해 줍니다.
   
