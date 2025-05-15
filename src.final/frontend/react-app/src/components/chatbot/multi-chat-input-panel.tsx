@@ -87,7 +87,7 @@ export default function MultiChatInputPanel(props: MultiChatInputPanelProps) {
             listening
               ? `${t('chatbot.multichat.textarea-listening')}`
               : props.running
-                ? "Generating a response"
+                ? `${t('chatbot.multichat.textarea-generating-response')}`
                 : `${t('chatbot.multichat.textarea-placeholder')}`
           }
           maxRows={6}

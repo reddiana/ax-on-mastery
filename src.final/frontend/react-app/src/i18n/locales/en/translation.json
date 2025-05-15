@@ -158,6 +158,7 @@
         "temperature-range": "Temperature must be between 0 and 1.0."
       },
       "textarea-placeholder": "Send a message.",
+      "textarea-generating-response": "Generating a response...",
       "textareaa-describe-image": "Describe the image you want to generate.",
       "textareaa-describe-video": "Describe the video you want to generate.",
       "textarea-listening": "Listening...",
@@ -205,6 +206,7 @@
         "temperature-range": "Temperature must be between 0 and 1.0."
       },
       "textarea-placeholder": "Send a message.",
+      "textarea-generating-response": "Generating a response...",
       "textarea-listening": "Listening...",
       "workspace-placeholder": "No workspace (RAG data source)",
       "create-new-workspace": "Create new workspace",

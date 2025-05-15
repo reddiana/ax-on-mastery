@@ -856,7 +856,7 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
                 listening
                   ? `${t("chatbot.chat.textarea-listening")}`
                   : props.running
-                    ? "Generating a response"
+                    ? `${t("chatbot.chat.textarea-generating-response")}`
                     : `${t("chatbot.chat.textarea-placeholder")}`
               }
               actionButtonAriaLabel="Send"
