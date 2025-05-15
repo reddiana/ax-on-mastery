@@ -79,6 +79,18 @@
         "name": "text-embedding-ada-002",
         "dimensions": 1536,
         "default": false
+      },
+      {
+        "provider": "openai",
+        "name": "text-embedding-3-small",
+        "dimensions": 1536,
+        "default": false
+      },
+      {
+        "provider": "openai",
+        "name": "text-embedding-3-large",
+        "dimensions": 3072,
+        "default": false
       }
     ],
     "crossEncoderModels": [
