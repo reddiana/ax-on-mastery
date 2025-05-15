@@ -53,7 +53,11 @@ cd /projects/ax-on-mastery/tests/security
 python corporation_loader.py 
 ````
 
-3. `OpenDART 에이전트` MCP 서버 실행
+3. `OpenDART 에이전트` MCP 서버 실행 (`SSE` 모드)
+
+> 📕 (참고)<br>
+> <br>
+> 아래는 `SSE (Server-sent Event)` 모드로 실행 시에 해당하는 것으로 `STDIO` 모드를 사용할 시에는 별도로 실행시키지 않아도 됩니다.
 
 ```bash
 cd /projects/ax-on-mastery/tests/security
@@ -159,10 +163,19 @@ npx @modelcontextprotocol/mcp-inspector
     curl --proto '=https' --tlsv1.2 -sSf "https://desktop-release.q.us-east-1.amazonaws.com/latest/q-x86_64-linux.zip" -o "q.zip"
     unzip q.zip
     ./q/install.sh
+
+    # (추가 옵션) Playwright MCP 서버 실행을 위한 Chrome 설치
+    sudo yum install https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm
+    # Graphic 환경일 경우.
+    #sudo yum install xorg-x11-server-Xvfb
     ```
   * 기본적으로 `~/.local/bin` 경로에 설치됩니다.
 
-  * `~/.aws/amazonq/mcp.json` 파일을 아래와 같이 설정합니다.
+  * `~/.aws/amazonq/mcp.json` 파일을 아래와 같이 설정합니다.<br>
+  > 🚨 (주의)<br>
+  > <br>
+  > 아래에서 `rag-query-stdio` MCP 서버가 사용하는 `WORKSPACE_ID`는 유효한 워크스페이스 ID 중 하나를 설정하여야 합니다.
+
     ```json
     {
       "mcpServers": {
@@ -178,6 +191,27 @@ npx @modelcontextprotocol/mcp-inspector
             "AWS_PROFILE": "default"
           }
         }
+      },
+      "rag-query-stdio": {
+        "type": "stdio",
+        "command": "/home/mde-user/.pyenv/versions/3.11.11/envs/.venv/bin/python",
+        "args": [
+          "/projects/ax-on-mastery/tests/rag/rag_mcp_server.py",
+          "-p",
+          "stdio"
+        ],
+        "env": {
+          "WORKSPACE_ID": "0c5980d9-11e4-4dfc-94c1-107e74aa2817"
+        }
+      },
+      "playwright": {
+        "command": "npx",
+        "args": [
+          "@playwright/mcp@latest",
+          "--headless",
+          "--executable-path",
+          "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+        ]
       }
     }
     ```
@@ -188,7 +222,7 @@ npx @modelcontextprotocol/mcp-inspector
 
     <img src="../../book/notebooks/images/day6-amazonq-tools.png" />
 
-  * 아래 프롬프트를 입력하여 `MCP 서버`에 등록된 `OpenDART 에이전트 툴`을 호출해 봅니다. 이 때 `t` 혹은 `y`를 눌러 실행을 허락해 줍니다.
+  * 아래 프롬프트를 입력하여 `MCP 서버`에 등록된 `OpenDART 에이전트 툴`을 호출해 봅니다. 이 때 `t` 혹은 `y`를 눌러 실행을 허락해 줍니다. (혹은 `/tools trustall` 명령으로 전체 툴을 허용할 수도 있습니다.)
 
     ```우리은행의 2024년 재무정보를 오약해 주세요.```
 
@@ -199,6 +233,12 @@ npx @modelcontextprotocol/mcp-inspector
     ```우리은행의 2023년과 2024년의 재무정보를 비교해 주세요.```
 
     <img src="../../book/notebooks/images/day6-opendart-mcp-sver-tested-comparison-in-amazonq.png" />
+
+  * (옵션) 아래 프롬프트는 `Playwright` 프레임워크 MCP 서버를 사용하여 `Amazon EKS 네트워크 보안 모범사례`를 요약해 줍니다.
+  
+    ```다음 URL에 적시된 Amazon EKS 보안 모범 사례를 요약해 주세요. https://docs.aws.amazon.com/eks/latest/best-practices/network-security.html```
+
+    <img src="../../book/notebooks/images/day6-amazon-eks-network-security-in-amazonq.png" />
 
 5. (작업 중) MCP 클라이언트 설정 - `Anthropic Claude Destkop`
 
