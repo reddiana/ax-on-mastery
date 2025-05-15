@@ -66,6 +66,7 @@ import { Utils } from "../../common/utils";
 import FileDialog from "./file-dialog";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from "uuid";
+import i18n from "../../i18n";
 
 export interface ChatInputPanelProps {
   running: boolean;
@@ -908,7 +909,10 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
                       if (item.detail.id === "record") {
                         listening
                           ? SpeechRecognition.stopListening()
-                          : SpeechRecognition.startListening();
+                          : SpeechRecognition.startListening({
+                            continuous: false,
+                            language: i18n.language == 'ko' ? "ko-KR" : "en-US",
+                          });
                       }
                     }}
                   />

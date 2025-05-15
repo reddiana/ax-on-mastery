@@ -10,6 +10,7 @@ import SpeechRecognition, {
   useSpeechRecognition,
 } from "react-speech-recognition";
 import { useTranslation } from "react-i18next";
+import i18n from "../../i18n";
 
 export interface MultiChatInputPanelProps {
   running: boolean;
@@ -111,7 +112,10 @@ export default function MultiChatInputPanel(props: MultiChatInputPanelProps) {
                   if (item.detail.id === "record") {
                     listening
                       ? SpeechRecognition.stopListening()
-                      : SpeechRecognition.startListening();
+                      : SpeechRecognition.startListening({
+                        continuous: false, 
+                        language: i18n.language == "ko" ? "ko-KR" : "en-US",
+                      });
                   }
                 }}
               />
