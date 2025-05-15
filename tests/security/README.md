@@ -224,7 +224,7 @@ npx @modelcontextprotocol/mcp-inspector
 
   * 아래 프롬프트를 입력하여 `MCP 서버`에 등록된 `OpenDART 에이전트 툴`을 호출해 봅니다. 이 때 `t` 혹은 `y`를 눌러 실행을 허락해 줍니다. (혹은 `/tools trustall` 명령으로 전체 툴을 허용할 수도 있습니다.)
 
-    ```우리은행의 2024년 재무정보를 오약해 주세요.```
+    ```우리은행의 2024년 재무정보를 요약해 주세요.```
 
     <img src="../../book/notebooks/images/day6-opendart-mcp-sver-tested-in-amazonq.png" />
 
