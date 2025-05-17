@@ -35,3 +35,14 @@ make-unsolution-patch:
 	@diff -u src.final/lambda/model-interfaces/langchain/functions/request-handler/adapters/base/base.py hidden/src.final/assignments/lambda/model-interfaces/langchain/functions/request-handler/adapters/base/base.py > hidden/src.final/assignments/lambda/model-interfaces/langchain/functions/request-handler/adapters/base/base.patch || true
 	@diff -u src.final/lambda/python-sdk/python/genai_core/opensearch/query.py hidden/src.final/assignments/lambda/python-sdk/python/genai_core/opensearch/query.py > hidden/src.final/assignments/lambda/python-sdk/python/genai_core/opensearch/query.patch || true
 	@diff -u src.final/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py hidden/src.final/assignments/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py > hidden/src.final/assignments/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.patch || true
+
+reset-venv:
+	@echo "가상환경을 초기화합니다."
+	@pyenv deactivate
+	@pyenv uninstall .venv
+	@pyenv virtualenv 3.11.11 .venv
+	@pyenv activate .venv
+	@pip install ipykernel jupyterlab
+	@python -m ipykernel install --user --name .venv --display-name ".venv"
+	@pyenv local .venv
+	@echo "가상환경을 초기화했습니다."
