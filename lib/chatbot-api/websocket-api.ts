@@ -47,6 +47,8 @@ export class RealtimeGraphqlApiBackend extends Construct {
     // Not enabled for now.
     if (props.advancedMonitoring) {
       // https://docs.aws.amazon.com/xray/latest/devguide/xray-services-sns.html#xray-services-sns-configuration
+      // (2025-05-19) KSH: 워크샵 계정에서는 아래 정책 생성 실패하므로 advancedMonitoring 비활성화해야 함.
+      // An error occurred (AccessDeniedException) when calling the PutResourcePolicy operation: User: arn:aws:iam::${AWS_ACCOUNT_ID}:user/admin is not authorized to perform: xray:PutResourcePolicy with an explicit deny in a service control policy.
       const stack = cdk.Stack.of(scope);
       new xray.CfnResourcePolicy(this, "SNSResourcePolicy", {
         policyName: "SNSResourcePolicy",
