@@ -263,7 +263,7 @@ echo $POLICY_ID
 1. 추가 권한 검사 파이썬 모듈 추가
    * ✅ ***(참고)***: 아래는 강사에 의해 미리 파일이 설정되었을 수 있습니다. 강사의 안내에 따라 진행하시면 됩니다.
    * 아래 경로에 `avp.py` 파일을 생성하고 아래 코드를 붙여넣습니다.
-   * `src.day4/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent`
+   * `src.final/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent`
 
    ```python
    import os
@@ -347,11 +347,11 @@ echo $POLICY_ID
    <img src="./images/day6-lab8-add-agent-lambda-avp.png" width="1200" />
 
 2. 에이전트 람다 함수 업데이트
-   * `src.day4/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py`
+   * `src.final/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py`
    * 위 파일을 열고 아래에 제시된 대로 코드를 업데이트합니다.
 
    ```bash
-   code /projects/ax-on-mastery/src.day4/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py
+   code /projects/ax-on-mastery/src.final/lambda/model-interfaces/langchain/functions/request-handler/adapters/opendart_agent/opendart_agent.py
    ```
 
    ✅ ***(참고)***<br>
@@ -395,7 +395,7 @@ echo $POLICY_ID
    # 프로젝트 루트 경로에서 아래 명령어 실행
    # 일차별 소스 코드로 배포 심볼릭 링크 변경
    # (참고) 아래는 앞선 과정에서 실행하지 않았을 경우 실행합니다 (4일차 소스 사용).
-   export current_source_target=$(readlink -n src) && ./configure-source-symlinks.sh lib ${current_source_target} src.day4
+   export current_source_target=$(readlink -n src) && ./configure-source-symlinks.sh lib ${current_source_target} src.final
    ```
 
    <img src="./images/day6-lab8-configure-source-symlinks.png" width="1200" />

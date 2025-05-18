@@ -128,7 +128,8 @@ export class Monitoring extends Construct {
       monitoring.addLargeHeader("Front End").monitorCloudFrontDistribution({
         distribution: props.cloudFrontDistribution,
         alarmFriendlyName: "CloudFront",
-        ...(props.advancedMonitoring
+        // (2025-05-18) KSH: Forcefully disable the 5xx alarm due to the region conflict with "us-east-1".
+        ...((props.advancedMonitoring && false)
           ? {
               addFault5xxRate: {
                 Critical: {
