@@ -2,7 +2,7 @@
   "prefix": "",
   "createCMKs": true,
   "retainOnDelete": false,
-  "advancedMonitoring": false,
+  "advancedMonitoring": true,
   "bedrock": {
     "enabled": true,
     "region": "us-west-2",
