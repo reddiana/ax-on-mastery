@@ -524,7 +524,7 @@
           "title": "title",
           "container": {
             "workspace": {
-              "label": "label"
+              "label": "레이블"
             }
           },
           "tab": {
