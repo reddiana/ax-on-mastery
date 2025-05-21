@@ -50,10 +50,17 @@ cd /projects/ax-on-mastery
 ```bash
 cd /projects/ax-on-mastery/tests/security
 
-python corporation_loader.py 
+python corporation_loader.py
 ````
 
-3. `OpenDART 에이전트` MCP 서버 실행 (`SSE` 모드)
+3. `OpenDART 에이전트` 실행 테스트
+
+```bash
+cd /projects/ax-on-mastery/tests/security
+python opendart_agent_test.py
+```
+
+4. `OpenDART 에이전트` MCP 서버 실행 (`SSE` 모드)
 
 > 📕 (참고)<br>
 > <br>
@@ -274,3 +281,26 @@ npx @modelcontextprotocol/mcp-inspector
     <img src="../../book/notebooks/images/day6-claude-mcp-server.png" alt="claude-mcp-server" />
 
   * `Claude Desktop`을 재실행하고 `OpenDART 에이전트 MCP 서버`의 `Tools`이 식별됨을 확인합니다.
+
+6. MCP 클라이언트 설정 - `n8n (Nodemation)`
+
+* `n8n`은 `Node.js` 기반의 오픈소스 자동화 툴입니다. 아래와 같이 `Docker`를 통해 설치할 수 있습니다.
+  * 참조: https://github.com/n8n-io/n8n<br>
+    ```bash
+    # 최초 실행 시
+    #docker volume create n8n_data
+    
+    docker run -it --rm --name n8n -p 5678:5678 -v n8n_data:/home/node/.n8n --add-host=host.docker.internal:host-gateway docker.n8n.io/n8nio/n8n
+    ```
+
+* `n8n` UI에 접속한 후 아래와 같은 형태로 워크플로우를 생성합니다.<br>
+    <img src="../../book/notebooks/images/n8n-mcp-server-opendart-result.png" alt="n8n-mcp-server-workflow" />
+
+  * `MCP Client` 노드에서는 다음과 같이 설정합니다.
+    * `SSE Endpoint`: `http://host.docker.internal:8000/sse`<br>
+    
+        <img src="../../book/notebooks/images/n8n-mcp-server-for-docker-container.png" alt="n8n-mcp-server" />
+
+    * `OpenAI Chat Model`은 아래와 같이 API 키를 설정하고, 모델은 `gpt-4o`를 선택합니다.
+
+        <img src="../../book/notebooks/images/n8n-openai-api-key.png" alt="n8n-mcp-server-openai-chat-model" />

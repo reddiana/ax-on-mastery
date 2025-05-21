@@ -1,7 +1,7 @@
 #!/bin/bash
 
-AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
-AWS_REGION=$(aws configure get region)
+AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text) && echo "AWS_ACCOUNT_ID: $AWS_ACCOUNT_ID"
+AWS_REGION=$(aws configure get region) && echo "AWS_REGION: $AWS_REGION"
 
 aws xray put-resource-policy --policy-name XRayResourcePolicy \
   --policy-document '{
@@ -29,3 +29,9 @@ aws xray put-resource-policy --policy-name XRayResourcePolicy \
       }
     ]
   }'
+
+# List the resource policies to verify the policy was created.
+aws xray list-resource-policies
+
+# Delete the resource policy if it already exists.
+aws xray delete-resource-policy --policy-name XRayResourcePolicy || true
