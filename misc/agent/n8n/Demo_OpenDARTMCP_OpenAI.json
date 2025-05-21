@@ -1,5 +1,5 @@
 {
-  "name": "Demo: MCP 클라이언트",
+  "name": "Demo-OpenDARTMCP-OpenAI",
   "nodes": [
     {
       "parameters": {
@@ -109,7 +109,7 @@
     "timezone": "Asia/Seoul",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "b4d1bcf9-e025-467d-a62e-5ff4a1390665",
+  "versionId": "525e8e5a-4e3e-4742-b1e9-eff791418f65",
   "meta": {
     "templateId": "self-building-ai-agent",
     "templateCredsSetupCompleted": true,

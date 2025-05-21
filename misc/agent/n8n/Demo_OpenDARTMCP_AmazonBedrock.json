@@ -1,0 +1,115 @@
+{
+  "name": "Demo-OpenDARTMCP-AmazonBedrock",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        80,
+        -100
+      ],
+      "id": "6dcdffe1-2159-4a37-af04-1f49e21f1cdf",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://host.docker.internal:8000/sse"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        320,
+        160
+      ],
+      "id": "b74c80b1-d7eb-4d70-89c5-f5bd6e440b7d",
+      "name": "MCP Client"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c074ee3a-e38e-4437-a640-2ef1693aa7c3",
+      "name": "메시지 입력",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -160,
+        -100
+      ],
+      "webhookId": "c44a19f7-fa02-4495-8341-a9ba6ba1addc"
+    },
+    {
+      "parameters": {
+        "model": "anthropic.claude-3-5-sonnet-20241022-v2:0",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAwsBedrock",
+      "typeVersion": 1,
+      "position": [
+        40,
+        160
+      ],
+      "id": "cdee6729-7399-4475-8ee1-43b4f5f8c4dd",
+      "name": "AWS Bedrock Chat Model",
+      "credentials": {
+        "aws": {
+          "id": "YIoIMSLxcTVKD7xO",
+          "name": "AWS account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "MCP Client": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "메시지 입력": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AWS Bedrock Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Seoul",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "7117145b-ba1c-4de4-a8cb-aa026cc69ef1",
+  "meta": {
+    "templateId": "self-building-ai-agent",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4c1f27bbebc09a6b60a46d030b0579b8ee14dd35a6c57480040c442239466ba7"
+  },
+  "id": "hziI3Vy6nM2cfCPD",
+  "tags": []
+}
