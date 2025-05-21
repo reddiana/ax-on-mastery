@@ -16,19 +16,6 @@
     },
     {
       "parameters": {
-        "sseEndpoint": "http://host.docker.internal:8000/sse"
-      },
-      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
-      "typeVersion": 1,
-      "position": [
-        320,
-        160
-      ],
-      "id": "b74c80b1-d7eb-4d70-89c5-f5bd6e440b7d",
-      "name": "MCP Client"
-    },
-    {
-      "parameters": {
         "options": {}
       },
       "id": "c074ee3a-e38e-4437-a640-2ef1693aa7c3",
@@ -60,21 +47,36 @@
           "name": "AWS account"
         }
       }
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://host.docker.internal:8000/sse"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        280,
+        160
+      ],
+      "id": "b74c80b1-d7eb-4d70-89c5-f5bd6e440b7d",
+      "name": "MCP Client - OpenDART 에이전트"
+    },
+    {
+      "parameters": {
+        "sseEndpoint": "http://host.docker.internal:8001/sse"
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1,
+      "position": [
+        440,
+        120
+      ],
+      "id": "5f955da8-773d-42ab-ba94-e36ef8745177",
+      "name": "MCP Client - RAG 조회"
     }
   ],
   "pinData": {},
   "connections": {
-    "MCP Client": {
-      "ai_tool": [
-        [
-          {
-            "node": "AI Agent",
-            "type": "ai_tool",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "메시지 입력": {
       "main": [
         [
@@ -92,6 +94,28 @@
           {
             "node": "AI Agent",
             "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client - OpenDART 에이전트": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client - RAG 조회": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
             "index": 0
           }
         ]
