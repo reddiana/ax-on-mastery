@@ -73,6 +73,13 @@ python opendart_agent_mcp_server.py
 ```
 <img src="../../book/notebooks/images/day6-opendart-mcp-server.png" alt="opendart-mcp-server" />
 
+5. `RAG 조회` MCP 서버 실행 (`SSE` 모드)
+
+```bash
+cd /projects/ax-on-mastery/tests/rag
+python rag_mcp_server.py -p "sse" -w "<자신의 워크스페이스 ID>"
+````
+
 ### 1.2. MCP 클라이언트 테스트
 
 1. `MCP Inspector`를 통한 동작 검증
