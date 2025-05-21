@@ -28,7 +28,22 @@ logging.basicConfig(
 )
 logger = logging.getLogger('rag-mcp-server')
 
-mcp = FastMCP("CAESAR RAG (Retrieval-Augmented Generation) Question Answering")
+import socket
+
+def find_free_port(start_port=8000, max_tries=100):
+	port = start_port
+	for _ in range(max_tries):
+		with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+			try:
+				s.bind(("", port))
+				return port
+			except OSError:
+				port += 1
+	raise RuntimeError("사용 가능한 포트를 찾을 수 없습니다.")
+
+port = find_free_port()
+
+mcp = FastMCP("CAESAR RAG (Retrieval-Augmented Generation) Question Answering", port=port)
 
 @mcp.tool()
 async def query_rag(query: str) -> list[str]:
@@ -124,7 +139,7 @@ if __name__ == '__main__':
 		for key in sorted(os.environ.keys()):
 				print(f"{key}: {os.environ[key]}")
 		print("############## End of Environment Variables ##############")
-		
+
 		if args.test:
 				# 테스트 모드인 경우, "query_rag" 함수를 직접 호출하여 테스트합니다.
 				test_query = args.query

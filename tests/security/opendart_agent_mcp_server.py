@@ -20,7 +20,22 @@ logging.basicConfig(
 )
 logger = logging.getLogger('opendart-agent-mcp-server')
 
-mcp = FastMCP("전자공시 데이터 검색 (Electronic Disclosure Data Search)")
+import socket
+
+def find_free_port(start_port=8000, max_tries=100):
+    port = start_port
+    for _ in range(max_tries):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            try:
+                s.bind(("", port))
+                return port
+            except OSError:
+                port += 1
+    raise RuntimeError("사용 가능한 포트를 찾을 수 없습니다.")
+
+port = find_free_port()
+
+mcp = FastMCP("전자공시 데이터 검색 (Electronic Disclosure Data Search)", port=port)
 
 @mcp.tool()
 async def get_financial_data(query_str: str) -> str:
