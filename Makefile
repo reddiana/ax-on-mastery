@@ -46,3 +46,13 @@ reset-venv:
 	@python -m ipykernel install --user --name .venv --display-name ".venv"
 	@pyenv local .venv
 	@echo "가상환경을 초기화했습니다."
+
+create-n8n-container-volume:
+	@echo "n8n 컨테이너 볼륨을 생성합니다."
+	@docker volume create n8n_data
+	@echo "n8n 컨테이너 볼륨을 생성했습니다."
+
+run-n8n:
+	@echo "n8n을 실행합니다."
+	@docker run -it --rm --name n8n -p 5678:5678 -v n8n_data:/home/node/.n8n --add-host=host.docker.internal:host-gateway docker.n8n.io/n8nio/n8n
+	@echo "n8n을 실행했습니다."
