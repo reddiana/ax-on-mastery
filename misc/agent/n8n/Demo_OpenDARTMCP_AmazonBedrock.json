@@ -36,7 +36,7 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatAwsBedrock",
       "typeVersion": 1,
       "position": [
-        40,
+        -80,
         160
       ],
       "id": "cdee6729-7399-4475-8ee1-43b4f5f8c4dd",
@@ -73,6 +73,17 @@
       ],
       "id": "5f955da8-773d-42ab-ba94-e36ef8745177",
       "name": "MCP Client - RAG 조회"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        120,
+        160
+      ],
+      "id": "f0363c13-7610-48da-a382-91f7ab28eeea",
+      "name": "Simple Memory"
     }
   ],
   "pinData": {},
@@ -120,6 +131,17 @@
           }
         ]
       ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -128,7 +150,7 @@
     "timezone": "Asia/Seoul",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "7117145b-ba1c-4de4-a8cb-aa026cc69ef1",
+  "versionId": "7c03a95e-74e3-4755-a676-61b20aecc175",
   "meta": {
     "templateId": "self-building-ai-agent",
     "templateCredsSetupCompleted": true,
