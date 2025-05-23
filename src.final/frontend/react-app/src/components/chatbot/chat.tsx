@@ -33,7 +33,7 @@ const Chat = forwardRef((props: { sessionId?: string; applicationId?: string }, 
     () => ({
       streaming: true,
       showMetadata: false,
-      suppressSemanticSearch: false,
+      suppressSemanticSearch: localStorage.getItem('suppressSemanticSearch') === 'true',
       maxTokens: parseInt(localStorage.getItem('maxTokens') || '512', 10), // 로컬 스토리지에서 읽기
       temperature: 0.6,
       topP: 0.9,

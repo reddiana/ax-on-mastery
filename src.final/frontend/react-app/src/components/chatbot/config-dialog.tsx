@@ -77,6 +77,7 @@ export default function ConfigDialog(props: ConfigDialogProps) {
 
     // Local storage에 저장
     localStorage.setItem('maxTokens', data.maxTokens.toString());
+    localStorage.setItem('suppressSemanticSearch', data.suppressSemanticSearch.toString());
 
     props.setVisible(false);
   };

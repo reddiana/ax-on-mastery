@@ -193,6 +193,8 @@
         "streaming-enabled": "Enabled (if model supports)",
         "metadata-label": "Metadata",
         "show-metadata": "Show metadata",
+        "suppress-semantic-search-label": "Semantic search",
+        "suppress-semantic-search": "Suppress semantic search",
         "max-tokens-label": "Max Tokens",
         "max-tokens-description": "This is the maximum number of tokens that the LLM generates. The higher the number, the longer the response. This is strictly related to the target model.",
         "temperature-label": "Temperature",
