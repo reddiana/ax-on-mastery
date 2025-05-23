@@ -8,7 +8,7 @@ from genai_core.bedrock_kb import query_workspace_bedrock_kb
 
 
 def semantic_search(
-    workspace_id: str, query: str, limit: int = 5, full_response: bool = False
+    workspace_id: str, query: str, limit: int = 5, full_response: bool = False, suppress_semantic_search: bool = False
 ):
     workspace = genai_core.workspaces.get_workspace(workspace_id)
 
@@ -25,7 +25,7 @@ def semantic_search(
     elif workspace["engine"] == "opensearch":
         # (2025-03-15) KSH: opensearch를 사용하는 경우, threshold를 추가로 입력
         return query_workspace_open_search(
-            workspace_id, workspace, query, limit, full_response, -1000.0
+            workspace_id, workspace, query, limit, full_response, -1000.0, suppress_semantic_search
         )
     elif workspace["engine"] == "kendra":
         return query_workspace_kendra(

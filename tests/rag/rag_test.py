@@ -92,7 +92,7 @@ def handle_run(detail):
     print(f"워크스페이스 ID: {workspace_id}\n")
     print(f"답변: {response['content']}")
 
-def perform_rag(query, workspace_id):
+def perform_rag(query, workspace_id, suppress_semantic_search=False):
     advanced_rag = False
     if workspace_id:
         workspace = get_workspace(workspace_id)
@@ -113,6 +113,7 @@ def perform_rag(query, workspace_id):
             "documents": [],
             "videos": [],
             "workspaceId": workspace_id,
+            "suppressSemanticSearch": suppress_semantic_search,
             "modelKwargs": {
                 "streaming": True,
                 "maxTokens": 4096,
@@ -138,7 +139,11 @@ if __name__ == '__main__':
                         type=str,
                         required=True,
                         help='워크스페이스 ID')
+    parser.add_argument('-s', '--suppress_semantic_search',
+                        type=bool,
+                        default=False,
+                        help='의미론적 검색 Suppression 여부 (기본값: False)')
 
     args = parser.parse_args()
 
-    perform_rag(args.query, args.workspace_id)
+    perform_rag(args.query, args.workspace_id, args.suppress_semantic_search)

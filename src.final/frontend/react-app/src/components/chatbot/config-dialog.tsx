@@ -26,6 +26,7 @@ export interface ConfigDialogProps {
 interface ChatConfigDialogData {
   streaming: boolean;
   showMetadata: boolean;
+  suppressSemanticSearch: boolean;
   maxTokens: number;
   temperature: number;
   topP: number;
@@ -42,6 +43,7 @@ export default function ConfigDialog(props: ConfigDialogProps) {
       const retValue = {
         streaming: props.configuration.streaming,
         showMetadata: props.configuration.showMetadata,
+        suppressSemanticSearch: props.configuration.suppressSemanticSearch,
         maxTokens: props.configuration.maxTokens,
         temperature: props.configuration.temperature,
         topP: props.configuration.topP,
@@ -132,6 +134,16 @@ export default function ConfigDialog(props: ConfigDialogProps) {
               }
             >
               {t('chatbot.chat.config.show-metadata')}
+            </Toggle>
+          </FormField>
+          <FormField label={t('chatbot.chat.config.suppress-semantic-search-label')} errorText={errors.suppressSemanticSearch}>
+            <Toggle
+              checked={data.suppressSemanticSearch}
+              onChange={({ detail: { checked } }) =>
+                onChange({ suppressSemanticSearch: checked })
+              }
+            >
+              {t('chatbot.chat.config.suppress-semantic-search')}
             </Toggle>
           </FormField>
           {!outputModality && (

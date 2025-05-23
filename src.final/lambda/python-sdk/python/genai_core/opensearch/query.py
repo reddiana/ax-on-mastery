@@ -35,6 +35,7 @@ def query_workspace_open_search(
     limit: int,
     full_response: bool,
     threshold: float = 0.0,
+    suppress_semantic_search: bool = False,
 ):
     index_name = workspace_id.replace("-", "")
 
@@ -50,22 +51,29 @@ def query_workspace_open_search(
     vector_search_records = []
     keyword_search_records = []
 
-    selected_model = genai_core.embeddings.get_embeddings_model(
-        embeddings_model_provider, embeddings_model_name
-    )
-
-    if selected_model is None:
-        raise CommonError("Embeddings model not found")
-
-    query_embeddings = genai_core.embeddings.generate_embeddings(
-        selected_model, [query], Task.RETRIEVE
-    )[0]
-
     client = get_open_search_client()
-    vector_search_records = vector_query(
-        client, index_name, query_embeddings, vector_search_limit
-    )
-    vector_search_records = _convert_records("vector_search", vector_search_records)
+    if not suppress_semantic_search:
+        selected_model = genai_core.embeddings.get_embeddings_model(
+            embeddings_model_provider, embeddings_model_name
+        )
+
+        if selected_model is None:
+            raise CommonError("Embeddings model not found")
+
+        query_embeddings = genai_core.embeddings.generate_embeddings(
+            selected_model, [query], Task.RETRIEVE
+        )[0]
+
+    # client = get_open_search_client()
+        vector_search_records = vector_query(
+            client, index_name, query_embeddings, vector_search_limit
+        )
+
+        vector_search_records = _convert_records("vector_search", vector_search_records)
+    else:
+        # (2025-05-23) KSH: 의미론적 검색 Suppression 로깅
+        logger.info(f"Semantic search suppression is enabled. Skipping vector search for query: {query}")
+
     keyword_search_records = []
     items = []
     # (2025-03-29) 하이브리드 검색 로직 고도화 (RRF 적용) (Day 4)

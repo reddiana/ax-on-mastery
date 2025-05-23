@@ -29,6 +29,7 @@ class WorkspaceRetriever(BaseRetriever):
     workspace_id: str
     documents_found: List[Document] = []
     search_limit: int = 3
+    suppress_semantic_search: bool = False
 
     def get_last_search_documents(self) -> List[Document]:
         return self.documents_found
