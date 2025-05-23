@@ -74,7 +74,7 @@ function createNewSession(): ChatSession {
       videos: [],
       streaming: true,
       showMetadata: false,
-      useSemanticSearch: localStorage.getItem('useSemanticSearch') === 'true',
+      useSemanticSearch: (localStorage.getItem('useSemanticSearch') || 'true') === 'true',
       maxTokens: parseInt(localStorage.getItem("maxTokens") || "512", 10),
       temperature: 0.1,
       topP: 0.9,
