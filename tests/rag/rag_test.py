@@ -48,6 +48,8 @@ def handle_run(detail):
     mode = data["mode"]
     prompt = data["text"]
     workspace_id = data.get("workspaceId", None)
+    # (2025-05-23) KSH: 의미론적 검색 Suppression을 위한 파라미터
+    suppress_semantic_search = data.get("suppressSemanticSearch", False)
     session_id = data.get("sessionId")
     images = data.get("images", [])
     documents = data.get("documents", [])
@@ -82,7 +84,8 @@ def handle_run(detail):
         documents=documents,
         videos=videos,
         system_prompts=system_prompts,
-        advanced_rag=advanced_rag
+        advanced_rag=advanced_rag,
+        suppress_semantic_search=suppress_semantic_search,
     )
 
     # logger.debug(response)

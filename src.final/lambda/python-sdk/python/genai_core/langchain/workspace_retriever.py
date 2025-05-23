@@ -39,7 +39,7 @@ class WorkspaceRetriever(BaseRetriever):
     ) -> List[Document]:
         logger.debug("SearchRequest", query=query)
         result = genai_core.semantic_search.semantic_search(
-            self.workspace_id, query, limit=self.search_limit, full_response=False
+            self.workspace_id, query, limit=self.search_limit, full_response=False, suppress_semantic_search=self.suppress_semantic_search
         )
 
         self.documents_found = [
