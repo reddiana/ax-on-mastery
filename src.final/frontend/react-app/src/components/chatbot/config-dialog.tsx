@@ -26,7 +26,7 @@ export interface ConfigDialogProps {
 interface ChatConfigDialogData {
   streaming: boolean;
   showMetadata: boolean;
-  suppressSemanticSearch: boolean;
+  useSemanticSearch: boolean;
   maxTokens: number;
   temperature: number;
   topP: number;
@@ -43,7 +43,7 @@ export default function ConfigDialog(props: ConfigDialogProps) {
       const retValue = {
         streaming: props.configuration.streaming,
         showMetadata: props.configuration.showMetadata,
-        suppressSemanticSearch: props.configuration.suppressSemanticSearch,
+        useSemanticSearch: props.configuration.useSemanticSearch,
         maxTokens: props.configuration.maxTokens,
         temperature: props.configuration.temperature,
         topP: props.configuration.topP,
@@ -77,7 +77,7 @@ export default function ConfigDialog(props: ConfigDialogProps) {
 
     // Local storage에 저장
     localStorage.setItem('maxTokens', data.maxTokens.toString());
-    localStorage.setItem('suppressSemanticSearch', data.suppressSemanticSearch.toString());
+    localStorage.setItem('useSemanticSearch', data.useSemanticSearch.toString());
 
     props.setVisible(false);
   };
@@ -137,14 +137,14 @@ export default function ConfigDialog(props: ConfigDialogProps) {
               {t('chatbot.chat.config.show-metadata')}
             </Toggle>
           </FormField>
-          <FormField label={t('chatbot.chat.config.suppress-semantic-search-label')} errorText={errors.suppressSemanticSearch}>
+          <FormField label={t('chatbot.chat.config.use-semantic-search-label')} errorText={errors.useSemanticSearch}>
             <Toggle
-              checked={data.suppressSemanticSearch}
+              checked={data.useSemanticSearch}
               onChange={({ detail: { checked } }) =>
-                onChange({ suppressSemanticSearch: checked })
+                onChange({ useSemanticSearch: checked })
               }
             >
-              {t('chatbot.chat.config.suppress-semantic-search')}
+              {t('chatbot.chat.config.use-semantic-search')}
             </Toggle>
           </FormField>
           {!outputModality && (

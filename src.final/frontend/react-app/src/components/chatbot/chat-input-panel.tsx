@@ -536,7 +536,7 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
           provider: provider,
           sessionId: props.session.id,
           workspaceId: state.selectedWorkspace?.value,
-          suppressSemanticSearch: props.configuration.suppressSemanticSearch,
+          useSemanticSearch: props.configuration.useSemanticSearch,
           modelKwargs: {
             streaming: props.configuration.streaming,
             maxTokens: props.configuration.maxTokens,

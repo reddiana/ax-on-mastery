@@ -25,7 +25,7 @@ export interface LLMConfigDialogProps {
 interface LLMConfigDialogData {
   streaming: boolean;
   showMetadata: boolean;
-  suppressSemanticSearch: boolean;
+  useSemanticSearch: boolean;
   maxTokens: number;
   temperature: number;
   topP: number;
@@ -40,7 +40,7 @@ export default function LLMConfigDialog(props: LLMConfigDialogProps) {
       const retValue = {
         streaming: props.session.configuration.streaming,
         showMetadata: props.session.configuration.showMetadata,
-        suppressSemanticSearch: props.session.configuration.suppressSemanticSearch,
+        useSemanticSearch: props.session.configuration.useSemanticSearch,
         maxTokens: props.session.configuration.maxTokens,
         temperature: props.session.configuration.temperature,
         topP: props.session.configuration.topP,
@@ -124,14 +124,14 @@ export default function LLMConfigDialog(props: LLMConfigDialogProps) {
               {t('chatbot.multichat.config.show-metadata')}
             </Toggle>
           </FormField>
-          <FormField label={t('chatbot.multichat.config.suppress-semantic-search-label')} errorText={errors.suppressSemanticSearch}>
+          <FormField label={t('chatbot.multichat.config.use-semantic-search-label')} errorText={errors.useSemanticSearch}>
             <Toggle
-              checked={data.suppressSemanticSearch}
+              checked={data.useSemanticSearch}
               onChange={({ detail: { checked } }) =>
-                onChange({ suppressSemanticSearch: checked })
+                onChange({ useSemanticSearch: checked })
               }
             >
-              {t('chatbot.multichat.config.suppress-semantic-search')}
+              {t('chatbot.multichat.config.use-semantic-search')}
             </Toggle>
           </FormField>
           {!outputModality && (

@@ -29,7 +29,7 @@ class WorkspaceRetriever(BaseRetriever):
     workspace_id: str
     documents_found: List[Document] = []
     search_limit: int = 3
-    suppress_semantic_search: bool = False
+    use_semantic_search: bool = True
 
     def get_last_search_documents(self) -> List[Document]:
         return self.documents_found
@@ -39,7 +39,7 @@ class WorkspaceRetriever(BaseRetriever):
     ) -> List[Document]:
         logger.debug("SearchRequest", query=query)
         result = genai_core.semantic_search.semantic_search(
-            self.workspace_id, query, limit=self.search_limit, full_response=False, suppress_semantic_search=self.suppress_semantic_search
+            self.workspace_id, query, limit=self.search_limit, full_response=False, use_semantic_search=self.use_semantic_search
         )
 
         self.documents_found = [

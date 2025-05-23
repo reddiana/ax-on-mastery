@@ -5,7 +5,7 @@ import { SelectProps } from "@cloudscape-design/components";
 export interface ChatBotConfiguration {
   streaming: boolean;
   showMetadata: boolean;
-  suppressSemanticSearch: boolean;
+  useSemanticSearch: boolean;
   maxTokens: number;
   temperature: number;
   topP: number;
@@ -92,7 +92,7 @@ export interface ChatBotRunRequest {
     text: string;
     mode?: string;
     workspaceId?: string;
-    suppressSemanticSearch?: boolean;
+    useSemanticSearch?: boolean;
     modelKwargs?: Record<string, string | boolean | number>;
   };
   applicationId?: string;

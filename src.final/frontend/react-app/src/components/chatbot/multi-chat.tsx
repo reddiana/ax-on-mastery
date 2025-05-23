@@ -74,7 +74,7 @@ function createNewSession(): ChatSession {
       videos: [],
       streaming: true,
       showMetadata: false,
-      suppressSemanticSearch: localStorage.getItem('suppressSemanticSearch') === 'true',
+      useSemanticSearch: localStorage.getItem('useSemanticSearch') === 'true',
       maxTokens: parseInt(localStorage.getItem("maxTokens") || "512", 10),
       temperature: 0.1,
       topP: 0.9,
@@ -193,7 +193,7 @@ export default function MultiChat() {
 
   const handleSendMessage = (message: string): void => {
     if (!enabled) return;
-    // send message to each chat session
+    // Send message to each chat session
     setEnableAddModels(false);
     chatSessions.forEach((chatSession) => {
       if (chatSession.running) return;
@@ -219,6 +219,7 @@ export default function MultiChat() {
           documents: [],
           videos: [],
           workspaceId: chatSession.workspace?.value,
+          useSemanticSearch: chatSession.configuration.useSemanticSearch,
           modelKwargs: {
             streaming: chatSession.configuration.streaming,
             maxTokens: chatSession.configuration.maxTokens,

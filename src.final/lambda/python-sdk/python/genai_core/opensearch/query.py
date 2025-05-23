@@ -35,7 +35,7 @@ def query_workspace_open_search(
     limit: int,
     full_response: bool,
     threshold: float = 0.0,
-    suppress_semantic_search: bool = False,
+    use_semantic_search: bool = True,
 ):
     index_name = workspace_id.replace("-", "")
 
@@ -52,7 +52,7 @@ def query_workspace_open_search(
     keyword_search_records = []
 
     client = get_open_search_client()
-    if not suppress_semantic_search:
+    if use_semantic_search:
         selected_model = genai_core.embeddings.get_embeddings_model(
             embeddings_model_provider, embeddings_model_name
         )
@@ -71,8 +71,8 @@ def query_workspace_open_search(
 
         vector_search_records = _convert_records("vector_search", vector_search_records)
     else:
-        # (2025-05-23) KSH: 의미론적 검색 Suppression 로깅
-        logger.info(f"Semantic search suppression is enabled. Skipping vector search for query: {query}")
+        # (2025-05-23) KSH: 의미론적 검색 미사용 로깅
+        logger.info(f"Semantic search is explicitly turned off by user. Skipping vector search for query: {query}")
 
     keyword_search_records = []
     items = []

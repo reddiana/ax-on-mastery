@@ -248,7 +248,7 @@ class ModelAdapter:
         advanced_rag = kwargs.get('advanced_rag', False)
 
         # 기본 WorkspaceRetriever 설정
-        base_retriever = WorkspaceRetriever(workspace_id=workspace_id, suppress_semantic_search=kwargs.get("suppress_semantic_search", False))
+        base_retriever = WorkspaceRetriever(workspace_id=workspace_id, use_semantic_search=kwargs.get("use_semantic_search", True))
         history_aware_retriever = create_history_aware_retriever(
             llm_without_streaming,
             base_retriever,
@@ -359,7 +359,7 @@ class ModelAdapter:
                 advanced_rag=kwargs.get("advanced_rag", False),
                 num_query_expansions=kwargs.get("num_query_expansions", 3),
                 query_expansion_model=kwargs.get("query_expansion_model", "gpt-4o-mini"),
-                suppress_semantic_search=kwargs.get("suppress_semantic_search", False),
+                use_semantic_search=kwargs.get("use_semantic_search", True),
             )
         else:
             chain = (
@@ -691,7 +691,7 @@ class ModelAdapter:
                     user_groups,
                     system_prompts=system_prompts,
                     advanced_rag=kwargs.get("advanced_rag", False),
-                    suppress_semantic_search=kwargs.get("suppress_semantic_search", False),
+                    use_semantic_search=kwargs.get("use_semantic_search", True),
                 )
             else:
                 response = self.run_with_chain(
