@@ -824,7 +824,7 @@ class QuestionAnswerGenerator:
             }
             logger.info(f"📕 사전정의된 데이터셋 추가 - 질의: {dataset.get('user_input', '')}, 응답: {dataset.get('response', '')}, 기준답변: {dataset.get('reference', '')}")
             predefined_datasets.append(dataset)
-        
+
         all_datasets.extend(predefined_datasets)
         if all_datasets and len(all_datasets):
             logger.info("✅ 평가 대상으로 생성된 데이터 셋 (사전 정의 데이터 셋 포함):")
@@ -1303,6 +1303,14 @@ class DocumentEvaluator:
                              maxcolwidths=40)
 
             logger.info(f"Evaluation Dataset:\n{table}")
+
+            # 테이블 데이터를 텍스트 파일로 저장
+            txt_filename = filename.replace('.xlsx', '.txt')
+            try:
+                with open(txt_filename, 'w', encoding='utf-8') as f:
+                    f.write(table)
+            except Exception as e:
+                logger.warning(f"Continuing after failing to save dataset to a text file: {txt_filename}. str({e})")
 
             if not evaluation_data:
                 logger.error("No evaluation data generated")
