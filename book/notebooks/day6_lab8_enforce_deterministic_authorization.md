@@ -393,17 +393,8 @@ echo $POLICY_ID
 1. 프로젝트 루트 경로에서 아래 명령어를 실행하여 변경 사항을 배포합니다.
 
    ```bash
-   # 프로젝트 루트 경로에서 아래 명령어 실행
-   # 일차별 소스 코드로 배포 심볼릭 링크 변경
-   # (참고) 아래는 앞선 과정에서 실행하지 않았을 경우 실행합니다 (4일차 소스 사용).
-   export current_source_target=$(readlink -n src) && ./configure-source-symlinks.sh lib ${current_source_target} src.final
-   ```
-
-   <img src="./images/day6-lab8-configure-source-symlinks.png" width="1200" />
-
-   ```bash
    # 배포 실행
-   npm run deploy-all
+   npm run deploy:with-sagemaker
    ```
 
    <img src="./images/day6-lab8-deploy-agent-lambda.png" width="1200" />
@@ -412,6 +403,14 @@ echo $POLICY_ID
    > 배포에는 대략 10분 정도 소요됩니다. 
 
 2. `Secrets Manager`에 `POLICY_STORE_ID`를 설정합니다.
+
+> 📕 (현재 사항 정리) 📕<br>
+> 우리는 이제까지 아래와 같은 것들을 준비하였습니다.
+> <br>
+> 1. LLM의 `비결정적 (Non-deterministic)`인 특성을 극복하기 위한 `결정적 (Dterministic)` 권한 검사 정책 생성 - `Amazon Verified Permissions`
+> 2. 위 1의 권한 검사 정책을 통해 민감한 작업을 수행 시 `결정적` 권한 검사를 수행하도록 추가적인 통제 로직 적용 - `OpenDART 에이전트`
+
+위와 같은 사항이 준비되었지만 이둘이 아직 연결되지 않았습니다. 즉, 위에서 2번의 `OpenDART 에이전트`가 1번의 권한 검사 정책을 사용할 수 있도록 설정할 필요가 있습니다.
 
    * 앞선 과정에서 설정한 환경 변수 `POLICY_STORE_ID`를 터미널에서 확인합니다.
 
@@ -437,3 +436,11 @@ echo $POLICY_ID
 
 > 📕 **(참고)**<br>
 > `AWS Secrets Manager`에 `OPENDART_API_KEY`와 `POLICY_STORE_ID`를 입력한 후 정상동작을 확인하기까지는 최대 1분 정도 걸릴 수 있습니다.
+
+## 5. (옵션) `CloudTrail`을 설정
+
+`Amazon CloudTrails`을 설정하여 권한이 `Allow`되거나 `Deny`되는 증적을 생성할 수 `Amazon CloudWatch`에서도 조회할 수 있습니다.
+
+이 내용이 궁금하시면 강사의 안내를 받아 수행해 봅니다.
+
+<img src="./images/day6-avp-cloudwatch-log.png" width=1200 />
