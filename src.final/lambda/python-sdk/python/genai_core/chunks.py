@@ -10,6 +10,8 @@ from typing import List, Optional
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 PROCESSING_BUCKET_NAME = os.environ.get("PROCESSING_BUCKET_NAME", "")
+# (2025-05-25) KSH: 커스텀 로더 사용 시 청크 증강 여부를 환경 변수로 설정 (기본값: false)
+AUGMENT_CHUNKS = os.environ.get("AUGMENT_CHUNKS", "false").lower() == "true"
 s3 = boto3.resource("s3")
 
 
@@ -102,7 +104,7 @@ def split_content(workspace: dict, document: dict, content: str):
         text_data = [text.replace("\x00", "\uFFFD") for text in text_data]
 
         # custom loader가 활성화된 경우에만 chunk augmentation 적용
-        if use_custom_loaders:
+        if use_custom_loaders and AUGMENT_CHUNKS:
             augmented_chunks = [
                 augment_chunk(chunk, document)
                 for index, chunk in enumerate(text_data)

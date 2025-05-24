@@ -98,6 +98,8 @@ export class WebCrawlerBatchJob extends Construct {
             props.sageMakerRagModelsEndpoint?.attrEndpointName ?? "",
           OPEN_SEARCH_COLLECTION_ENDPOINT:
             props.openSearchVector?.openSearchCollectionEndpoint ?? "",
+          // (2025-05-25) KSH: 커스텀 로더 사용 시 청크 증강 여부 설정 (기본값: false)
+          AUGMENT_CHUNKS: "false",
         },
       }
     );
