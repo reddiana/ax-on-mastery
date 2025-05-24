@@ -154,10 +154,11 @@ aws sts get-caller-identity
 1. 프로젝트 루트에서 아래 명령어를 입력하여 기업 정보를 입력합니다.
 
 > 📌 (참고)<br>
-> AWS 인증 정보가 정확하지 않으며 아래 명령이 실패합니다.
+> AWS 인증 정보가 정확하지 않으면 아래 명령이 실패합니다.
 
 ```bash
-cd tests/security
+cd /projects/ax-on-mastery/tests/security
+pip install -r ../requirements.txt
 python corporation_loader.py
 ```
 
