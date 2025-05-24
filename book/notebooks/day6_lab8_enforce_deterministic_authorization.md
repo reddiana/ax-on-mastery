@@ -39,7 +39,8 @@
 >     ```bash
 >     cd /projects/ax-on-mastery
 >     pip install jupyterlab
->     jupyter lab --notebook-dir="book/notebooks"
+>     #jupyter lab --notebook-dir="book/notebooks"
+>     jupyter lab
 >     ```
 ><br>
 > - 📌 (주의) 위를 실행하면 브라우저에서 가이드 문서를 열 것인지를 묻는 확인창이 표시되는데, "취소 (Cancel)"을 클릭합니다 (운영체제에 따라 표시되는 화면은 다를 수 있습니다).

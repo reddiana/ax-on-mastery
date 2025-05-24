@@ -38,12 +38,14 @@
 > **2. Jupyter Lab 실행하기**<br>
 > - 이번 실습은 주피터 노트북을 사용할 필요가 없으며, 현재 보고 계시는 가이드 문서 (마카다운 포맷), `AX on Mastery` 애플리케이션과 터미널을 사용하여 진행합니다.
 > - 따라서 현재의 가이드 문서를 좀 더 가독성있게 보기 위하여 아래와 같이 실행합니다.<br>
->
->     ```bash
->     cd /projects/ax-on-mastery
->     pip install jupyterlab
->     jupyter lab --notebook-dir="book/notebooks"
->     ```
+
+```bash
+cd /projects/ax-on-mastery
+pip install jupyterlab
+#jupyter lab --notebook-dir="book/notebooks"
+jupyter lab
+```
+
 ><br>
 > - 📌 (주의) 위를 실행하면 브라우저에서 가이드 문서를 열 것인지를 묻는 확인창이 표시되는데, "취소 (Cancel)"을 클릭합니다 (운영체제에 따라 표시되는 화면은 다를 수 있습니다).
 >  <img src="./images/day6-jupyter-lab-vscode-open-cancel.png" width="1024" />
