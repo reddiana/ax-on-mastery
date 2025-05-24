@@ -144,7 +144,7 @@ if __name__ == '__main__':
                         help='워크스페이스 ID')
     parser.add_argument('-s', '--use_semantic_search',
                         type=bool,
-                        default=False,
+                        default=True,
                         help='의미론적 검색 사용 여부 (기본값: True)')
 
     args = parser.parse_args()
