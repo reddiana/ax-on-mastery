@@ -1,3 +1,5 @@
+import os
+os.environ["SUPPRESS_TRACE_BACK"] = "true"
 import warnings
 warnings.filterwarnings('ignore')
 warnings.filterwarnings('ignore',
@@ -5,7 +7,6 @@ warnings.filterwarnings('ignore',
                         category=DeprecationWarning)
 warnings.filterwarnings('ignore', message='Importing chat models from langchain is deprecated.')
 import logging
-import os
 import sys
 import argparse
 from ragas_utils import QuestionAnswerGenerator

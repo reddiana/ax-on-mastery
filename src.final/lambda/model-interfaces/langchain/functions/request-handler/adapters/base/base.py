@@ -1,6 +1,7 @@
 import os
 import re
 from enum import Enum
+import logging
 from aws_lambda_powertools import Logger
 from langchain.callbacks.base import BaseCallbackHandler
 from langchain.chains.conversation.base import ConversationChain
@@ -48,6 +49,13 @@ warnings.filterwarnings("ignore", category=PendingDeprecationWarning)
 
 logger = Logger()
 
+# (2025-05-25) KSH: RAGAS 평가 수행이나 기타 터미널에서 실행 시 예외 트레이스가 실행 창의 가독성을 방해하므로 로깅 설정을 통해 간결하게 출력합니다.
+SUPPRESS_TRACE_BACK = os.getenv("SUPPRESS_TRACE_BACK", "false").lower() == "true"
+if SUPPRESS_TRACE_BACK:
+    logging.basicConfig(
+        format='%(asctime)s - %(name)s - %(levelname)s - %(filename)s:%(lineno)d - %(message)s',
+        level=logging.INFO
+    )
 
 class Mode(Enum):
     CHAIN = "chain"
@@ -412,7 +420,10 @@ class ModelAdapter:
                 else:
                     answer = response.content
         except Exception as e:
-            logger.exception(e)
+            if SUPPRESS_TRACE_BACK:
+                logger.error(f"🚨 Error in run_with_chain_v2 🚨: {e}")
+            else:
+                logger.exception(e)
             raise e
 
         if workspace_id:

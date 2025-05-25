@@ -49,7 +49,7 @@ def handle_run(detail):
     prompt = data["text"]
     workspace_id = data.get("workspaceId", None)
     # (2025-05-23) KSH: 의미론적 검색 사용 설정 위한 파라미터
-    suppress_semantic_search = data.get("useSemanticSearch", True)
+    use_semantic_search = data.get("useSemanticSearch", True)
     session_id = data.get("sessionId")
     images = data.get("images", [])
     documents = data.get("documents", [])
