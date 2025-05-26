@@ -314,7 +314,7 @@ npx @modelcontextprotocol/mcp-inspector
     python opendart_agent_mcp_server.py
     ```
 
-  * (실행하지 않았다면) ``RAG 조회 서버` 실행
+  * (실행하지 않았다면) `RAG 조회 서버` 실행
 
     ```bash
     cd /projects/ax-on-mastery/tests/rag
