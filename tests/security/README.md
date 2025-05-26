@@ -77,6 +77,9 @@ python opendart_agent_mcp_server.py
 
 ```bash
 cd /projects/ax-on-mastery/tests/rag
+# 테스트
+python rag_mcp_server.py -t true -w "<자신의 워크스페이스 ID: (예) 은행상품-v3-하이브리드검색-재순위화 워큿페이스 ID>"
+# RAG MCP 서버 구동
 python rag_mcp_server.py -p "sse" -w "<자신의 워크스페이스 ID>"
 ````
 
@@ -185,25 +188,26 @@ npx @modelcontextprotocol/mcp-inspector
     ```
   * 기본적으로 `~/.local/bin` 경로에 설치됩니다.
 
+  * `q` 명령으로 최초 한번 실행 시키고 `/quit`을 입력하여 바로 종료합니다. 이는 `~/.aws/amazonq/` 경로를 생성하기 위합니다.
+
   * `~/.aws/amazonq/mcp.json` 파일을 아래와 같이 설정합니다.<br>
   > 🚨 (주의)<br>
   > <br>
-  > 아래에서 `rag-query-stdio` MCP 서버가 사용하는 `WORKSPACE_ID`는 유효한 워크스페이스 ID 중 하나를 설정하여야 합니다.
+  > 아래에서 `rag-query-stdio` MCP 서버가 사용하는 `WORKSPACE_ID`는 유효한 워크스페이스 ID 중 하나를 설정하여야 합니다. (예: `은행상품-v3-하이브리드검색-재순위화` 워크스페이스 ID)
 
-    ```json
-    {
-      "mcpServers": {
-        "opendart-agent-stdio": {
-          "type": "stdio",
-          "command": "/home/mde-user/.pyenv/versions/3.11.11/envs/.venv/bin/python",
-          "args": [
-            "/projects/ax-on-mastery/tests/security/opendart_agent_mcp_server.py",
-            "-p",
-            "stdio"
-          ],
-          "env": {
-            "AWS_PROFILE": "default"
-          }
+  ```json
+  {
+    "mcpServers": {
+      "opendart-agent-stdio": {
+        "type": "stdio",
+        "command": "/home/mde-user/.pyenv/versions/3.11.11/envs/.venv/bin/python",
+        "args": [
+          "/projects/ax-on-mastery/tests/security/opendart_agent_mcp_server.py",
+          "-p",
+          "stdio"
+        ],
+        "env": {
+          "AWS_PROFILE": "default"
         }
       },
       "rag-query-stdio": {
@@ -215,7 +219,7 @@ npx @modelcontextprotocol/mcp-inspector
           "stdio"
         ],
         "env": {
-          "WORKSPACE_ID": "0c5980d9-11e4-4dfc-94c1-107e74aa2817"
+          "WORKSPACE_ID": "8dfbc111-8f1f-41a9-b33d-eddf74ee7600"
         }
       },
       "playwright": {
@@ -228,13 +232,16 @@ npx @modelcontextprotocol/mcp-inspector
         ]
       }
     }
-    ```
+  }
+  ```
 
   * `Amazon Q Developer CLI`를 시작합니다.
     - 📌 (참고) `AWS Builder ID`를 통하여 로그인이 필요합니다.
   * `/tools` 명령을 입력하여 `opendart-agent-stdio` 툴이 정상적으로 인식됨을 확인합니다.
 
     <img src="../../book/notebooks/images/day6-amazonq-tools.png" />
+
+  * `/tools trustall` 명령어로 모든 툴을 신뢰하도록 설정하면 이후 과정에서 툴을 사용할 때 신뢰 여부를 묻지 않습니다.
 
   * 아래 프롬프트를 입력하여 `MCP 서버`에 등록된 `OpenDART 에이전트 툴`을 호출해 봅니다. 이 때 `t` 혹은 `y`를 눌러 실행을 허락해 줍니다. (혹은 `/tools trustall` 명령으로 전체 툴을 허용할 수도 있습니다.)
 
@@ -250,7 +257,7 @@ npx @modelcontextprotocol/mcp-inspector
 
   * `OpenDART 에이전트`와 `RAG 소스 질의`를 연결해 봅니다.
 
-    ```우리은행의 2024년 재무 정보를 요약해 주고, 해당 회사의 상품을 소개해 줘```
+    ```우리은행의 2024년 재무 정보를 요약해 주고, 해당 회사의 상품을 소개해 줘.```
 
     <img src="../../book/notebooks/images/mcp-integration-opendart-rag-1920.gif" />
 
@@ -298,6 +305,20 @@ npx @modelcontextprotocol/mcp-inspector
     #docker volume create n8n_data
     
     docker run -it --rm --name n8n -p 5678:5678 -v n8n_data:/home/node/.n8n --add-host=host.docker.internal:host-gateway docker.n8n.io/n8nio/n8n
+    ```
+
+  * (실행하지 않았다면) `OpenDART 에이전트 MCP 서버` 실행
+
+    ```bash
+    cd /projects/ax-on-mastery/tests/security
+    python opendart_agent_mcp_server.py
+    ```
+
+  * (실행하지 않았다면) ``RAG 조회 서버` 실행
+
+    ```bash
+    cd /projects/ax-on-mastery/tests/rag
+    python rag_mcp_server.py -p "sse" -w "<자신의 워크스페이스 ID>"
     ```
 
 * `n8n` UI에 접속한 후 아래와 같은 형태로 워크플로우를 생성합니다.<br>
