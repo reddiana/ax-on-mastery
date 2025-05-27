@@ -357,16 +357,12 @@ echo $POLICY_ID
 
    ✅ ***(참고)***<br>
    ```python
-   ...
-      """Amazon Verified Permissions와 같은 권한 부여 레이어 서비스를 이용하여 추가적으로 권한을 확인한다."""
-      def check_authorization(self, user_groups, corporate) -> bool:
-         authorized = True
-         for user_group in user_groups:
-            authorized = authorized and is_authorized(self.user_id, user_group, corporate)
-            if authorized:
-               break
-         return authorized
-   ...
+        ...
+        """Amazon Verified Permissions와 같은 권한 부여 레이어 서비스를 이용하여 추가적으로 권한을 확인한다."""
+        def check_authorization(self, user_groups, corporate) -> bool:
+            authorized = any(is_authorized(self.user_id, group, corporate) for group in user_groups)
+            return authorized
+        ...
    ```
 
    * 핵심적인 수정 사항은 위 부분이므로 (opendart_agent.py, 135번 근방 라인), 관련된 함수만 수정하면 됩니다. 전체 코드를 보려면 아래 터미널에서 아래 명령을 수행합니다.
@@ -407,7 +403,7 @@ echo $POLICY_ID
 > 📕 (현재 사항 정리) 📕<br>
 > 우리는 이제까지 아래와 같은 것들을 준비하였습니다.
 > <br>
-> 1. LLM의 `비결정적 (Non-deterministic)`인 특성을 극복하기 위한 `결정적 (Dterministic)` 권한 검사 정책 생성 - `Amazon Verified Permissions`
+> 1. LLM의 `비결정적 (Non-deterministic)`인 특성을 극복하기 위한 `결정적 (Deterministic)` 권한 검사 정책 생성 - `Amazon Verified Permissions`
 > 2. 위 1의 권한 검사 정책을 통해 민감한 작업을 수행 시 `결정적` 권한 검사를 수행하도록 추가적인 통제 로직 적용 - `OpenDART 에이전트`
 
 위와 같은 사항이 준비되었지만 이둘이 아직 연결되지 않았습니다. 즉, 위에서 2번의 `OpenDART 에이전트`가 1번의 권한 검사 정책을 사용할 수 있도록 설정할 필요가 있습니다.
