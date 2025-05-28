@@ -554,3 +554,6 @@ ax-on-mastery.zip
 
 deployment-state.json
 .amazonq
+
+scritps/acm/ca.csr
+scripts/acm/cert.pem

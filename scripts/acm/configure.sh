@@ -107,3 +107,7 @@ else
         echo "CA certificate is installed into private CA=[${CA_ARN}]."
     fi
 fi
+
+# ACM 인증서 요청
+CERTIFICATE_ARN=$(aws acm request-certificate --region ${AWS_REGION} --domain-name "*.example.com" --subject-alternative-names "*.api.example.com" --certificate-authority-arn "${CA_ARN}" --tags Key=Environment,Value="Production" --output json | jq -r '.CertificateArn')
+echo "ACM Certificate ARN: ${CERTIFICATE_ARN}"
