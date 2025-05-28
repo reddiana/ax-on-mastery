@@ -3,6 +3,9 @@
   "createCMKs": true,
   "retainOnDelete": false,
   "advancedMonitoring": true,
+  "privateWebsite": false,
+  "certificate": "",
+  "domain": "genai.example.com",
   "bedrock": {
     "enabled": true,
     "region": "us-west-2",

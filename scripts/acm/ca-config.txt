@@ -7,6 +7,6 @@
       "OrganizationalUnit":"Professional Services",
       "State":"Seoul",
       "Locality":"Gangnam-gu",
-      "CommonName":"awsproserve.co.kr"
+      "CommonName":"example.com"
    }
 }
