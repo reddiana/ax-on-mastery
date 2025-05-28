@@ -56,3 +56,9 @@ run-n8n:
 	@echo "n8n을 실행합니다."
 	@docker run -it --rm --name n8n -p 5678:5678 -v n8n_data:/home/node/.n8n --add-host=host.docker.internal:host-gateway docker.n8n.io/n8nio/n8n
 	@echo "n8n을 실행했습니다."
+
+configure-acm:
+	@echo "PCA를 구성합니다."
+	# Execute scripts/acm/configure.sh in the scripts/acm directory
+	@cd scripts/acm && ./configure.sh
+	@echo "PCA 구성을 완료했습니다."

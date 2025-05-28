@@ -3,6 +3,7 @@
   "createCMKs": true,
   "retainOnDelete": false,
   "advancedMonitoring": true,
+  "privateWebsite": false,
   "bedrock": {
     "enabled": true,
     "region": "us-west-2",
