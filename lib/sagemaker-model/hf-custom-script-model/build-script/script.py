@@ -86,7 +86,9 @@ for model_id in models_list:
             print(f"✅ Model downloaded from S3 into: {model_folder}", flush=True)
         else:
             print(f"⚠️ No files found under S3 prefix {prefix}. Will fallback to Hugging Face.", flush=True)
-    except botocore.exceptions.BotoCoreError as e:
+    # except botocore.exceptions.BotoCoreError as e:
+    # except (botocore.exceptions.BotoCoreError, botocore.exceptions.ClientError) as e:
+    except Exception as e:
         print(f"⚠️ S3 download failed with error: {e}. Will fallback to Hugging Face.", flush=True)
 
     if not found_in_s3:

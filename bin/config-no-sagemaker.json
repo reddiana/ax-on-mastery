@@ -4,8 +4,8 @@
   "retainOnDelete": false,
   "advancedMonitoring": true,
   "privateWebsite": false,
-  "certificate": "",
-  "domain": "genai.example.com",
+  "certificate": "<여기에 Private Website를 위한 ACM 인증서 ARN을 입력하세요. make configure-acm 명령어로 생성할 수 있습니다.>",
+  "domain": "<여기에 Private Website 도메인 이름을 입력하세요. 도메인 이름이 S3 버킷 이름과 일치해야 하므로 글로벌 유일한 이름을 선택해 주세요. 예: genai.example.com>",
   "bedrock": {
     "enabled": true,
     "region": "us-west-2",

@@ -54,7 +54,12 @@ export class UserInterface extends Construct {
       removalPolicy: cdk.RemovalPolicy.DESTROY,
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       autoDeleteObjects: true,
+      // (2025-05-28) KSH: Private Website 설정 시 S3 버킷 이름 충돌 회피
+      // => 다시 원복! 도메인 이름이 S3 버킷 이름으로 사용되므로 버킷 이름과 동일하게 사용되어야 하며, 마지막 "." 이후에는 알파벳만 올 수 있음.
       bucketName: props.config.privateWebsite ? props.config.domain : undefined,
+      // bucketName: props.config.privateWebsite
+      //   ? `${props.config.domain}-${cdk.Stack.of(this).account}`
+      //   : undefined,
       websiteIndexDocument: props.config.privateWebsite
         ? "index.html"
         : undefined,

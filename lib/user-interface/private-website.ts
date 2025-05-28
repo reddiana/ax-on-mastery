@@ -76,7 +76,13 @@ export class PrivateWebsite extends Construct {
       },
     });
 
-    if (props.config.vpc?.createVpcEndpoints) {
+    // (2025-05-28) KSH: Fix the dependency due to the fact that VPC Endpoints are created even if config.vpc.createVpcEndpoints is not defined.
+    // if (props.config.vpc?.createVpcEndpoints) {
+    if (
+      (typeof props.config.vpc?.createVpcEndpoints === "undefined" ||
+        props.config.vpc?.createVpcEndpoints === true) &&
+      props.shared.s3vpcEndpoint !== undefined
+    ) {
       vpcEndpoints.node.addDependency(props.shared.s3vpcEndpoint);
     }
 
