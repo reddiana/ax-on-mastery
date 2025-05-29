@@ -32,7 +32,7 @@ const Chat = forwardRef((props: { sessionId?: string; applicationId?: string }, 
   const [configuration, setConfiguration] = useState<ChatBotConfiguration>(
     () => ({
       streaming: true,
-      showMetadata: false,
+      showMetadata: (localStorage.getItem('showMetadata') || 'false') === 'true',
       useSemanticSearch: (localStorage.getItem('useSemanticSearch') || 'true') === 'true',
       maxTokens: parseInt(localStorage.getItem('maxTokens') || '512', 10), // 로컬 스토리지에서 읽기
       temperature: 0.6,

@@ -76,6 +76,7 @@ export default function ConfigDialog(props: ConfigDialogProps) {
     });
 
     // Local storage에 저장
+    localStorage.setItem('showMetadata', data.showMetadata.toString());
     localStorage.setItem('maxTokens', data.maxTokens.toString());
     localStorage.setItem('useSemanticSearch', data.useSemanticSearch.toString());
 
