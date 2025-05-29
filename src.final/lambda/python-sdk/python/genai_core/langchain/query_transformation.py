@@ -82,15 +82,18 @@ class QueryExpander:
         openai = genai_core.clients.get_openai_client()
         if openai:
             # Temperature를 다소 높여서 다양한 결과를 얻도록 설정
+            print(f"✅ OpenAI 모델을 사용하여 쿼리 확장: {model}")
             self.llm = ChatOpenAI(
                 model=model,
                 temperature=0.7,
                 # callbacks=[self.callback_handler]
             )
         else:
+            model = "anthropic.claude-3-5-sonnet-20241022-v2:0"  # Amazon Bedrock 모델
+            print(f"✅ Amazon Bedrock Claude 모델을 사용하여 쿼리 확장: {model}")
             bedrock_client = genai_core.clients.get_bedrock_client()
             self.llm = ChatBedrock(
-                model="anthropic.claude-3-5-sonnet-20241022-v2:0",
+                model=model,
                 client=bedrock_client,
                 model_kwargs={
                     "temperature": 0.7,
