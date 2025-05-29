@@ -557,3 +557,5 @@ deployment-state.json
 
 scritps/acm/ca.csr
 scripts/acm/cert.pem
+
+bin/config.json

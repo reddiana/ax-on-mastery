@@ -1,11 +1,12 @@
 from langchain.prompts import PromptTemplate
+from langchain_aws import ChatBedrock
 from langchain_community.chat_models import ChatOpenAI
 from langchain_core.output_parsers import StrOutputParser
 from langchain.callbacks.base import BaseCallbackHandler
 from langchain.callbacks.manager import CallbackManager
 from typing import Any, Dict, List, Optional
 import time
-
+import genai_core.clients
 
 class QueryExpansionCallbackHandler(BaseCallbackHandler):
     def __init__(self) -> None:
@@ -77,12 +78,26 @@ class QueryExpander:
             input_variables=["query", "number"]
         )
 
-        # Temperature를 다소 높여서 다양한 결과를 얻도록 설정
-        self.llm = ChatOpenAI(
-            model=model,
-            temperature=0.7,
-            # callbacks=[self.callback_handler]
-        )
+        # (2025-05-29) KSH: OPENAI_API_KEY가 설정되어 있지 않으면 Bedrock 모델을 사용하도록 변경
+        openai = genai_core.clients.get_openai_client()
+        if openai:
+            # Temperature를 다소 높여서 다양한 결과를 얻도록 설정
+            self.llm = ChatOpenAI(
+                model=model,
+                temperature=0.7,
+                # callbacks=[self.callback_handler]
+            )
+        else:
+            bedrock_client = genai_core.clients.get_bedrock_client()
+            self.llm = ChatBedrock(
+                model="anthropic.claude-3-5-sonnet-20241022-v2:0",
+                client=bedrock_client,
+                model_kwargs={
+                    "temperature": 0.7,
+                    "top_p": 0.9,
+                    "max_tokens": 4096,
+                }
+            )
 
         # 파이프라인 정의
         self.chain = (

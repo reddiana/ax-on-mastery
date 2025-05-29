@@ -1,5 +1,6 @@
 import { SupportedRegion, SystemConfig } from "../lib/shared/types";
 import { existsSync, readFileSync, writeFileSync } from "fs";
+import { copyFileSync } from "node:fs";
 
 const DEPLOYMENT_STATE_FILE = "./deployment-state.json";
 
@@ -41,10 +42,39 @@ export function getConfig(): SystemConfig {
     JSON.stringify({ withSagemaker }, null, 2)
   );
 
+  // Check if the config file "bin/config.json" exists.
+  if (existsSync("./bin/config.json")) {
+    console.info(
+      "✅ INFO: The config file 'bin/config.json' exists and will be used."
+    );
+  } else {
+    console.warn(
+      "️📌 INFO: The config file 'bin/config.json' does not exists and will be created according to the environment variables WITH_SAGEMAKER."
+    );
+    if (withSagemaker) {
+      console.info(
+        "📌 INFO: The config file 'bin/config-sagemaker.json' will be copied to 'bin/config.json' to be used."
+      );
+      copyFileSync(
+        "./bin/config-sagemaker.json",
+        "./bin/config.json"
+      );
+    } else {
+      console.info(
+        "📌 INFO: The config file 'bin/config-no-sagemaker.json' will be copied to 'bin/config.json' to be used."
+      );
+      copyFileSync(
+        "./bin/config-no-sagemaker.json",
+        "./bin/config.json"
+      );
+    }
+  }
+
   // 환경변수에 따른 설정 파일 경로 결정
-  const configPath = withSagemaker
-    ? "./bin/config-sagemaker.json"
-    : "./bin/config-no-sagemaker.json";
+  // const configPath = withSagemaker
+  //   ? "./bin/config-sagemaker.json"
+  //   : "./bin/config-no-sagemaker.json";
+  const configPath = "./bin/config.json";
 
   if (existsSync(configPath)) {
     return JSON.parse(
