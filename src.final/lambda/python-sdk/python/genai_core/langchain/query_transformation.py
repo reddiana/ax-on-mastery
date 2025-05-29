@@ -89,7 +89,8 @@ class QueryExpander:
                 # callbacks=[self.callback_handler]
             )
         else:
-            model = "anthropic.claude-3-5-sonnet-20241022-v2:0"  # Amazon Bedrock 모델
+            # model = "anthropic.claude-3-5-sonnet-20241022-v2:0"  # Amazon Bedrock 모델
+            model = "anthropic.claude-3-5-haiku-20241022-v1:0"  # Amazon Bedrock 모델
             print(f"✅ Amazon Bedrock Claude 모델을 사용하여 쿼리 확장: {model}")
             bedrock_client = genai_core.clients.get_bedrock_client()
             self.llm = ChatBedrock(
