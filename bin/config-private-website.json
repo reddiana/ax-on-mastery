@@ -1,0 +1,124 @@
+{
+  "prefix": "",
+  "createCMKs": true,
+  "retainOnDelete": false,
+  "advancedMonitoring": true,
+  "privateWebsite": true,
+  "certificate": "<여기에 Private Website를 위한 ACM 인증서 ARN을 입력하세요. make configure-acm 명령어로 생성할 수 있습니다.>",
+  "domain": "<여기에 Private Website 도메인 이름을 입력하세요. 도메인 이름이 S3 버킷 이름과 일치해야 하므로 글로벌 유일한 이름을 선택해 주세요. 예: genai.example.com>",
+  "bedrock": {
+    "enabled": true,
+    "region": "us-west-2",
+    "guardrails": {
+      "enabled": false,
+      "identifier": "odgrm8hyut1q",
+      "version": "DRAFT"
+    }
+  },
+  "llms": {
+    "enableSagemakerModels": false,
+    "sagemaker": [],
+    "huggingfaceApiSecretArn": ""
+  },
+  "rag": {
+    "enabled": true,
+    "deployDefaultSagemakerModels": true,
+    "engines": {
+      "aurora": {
+        "enabled": true
+      },
+      "opensearch": {
+        "enabled": true,
+        "allowFromPublic": true,
+        "serverful": false
+      },
+      "kendra": {
+        "enabled": false,
+        "createIndex": false,
+        "external": [],
+        "enterprise": false
+      },
+      "knowledgeBase": {
+        "enabled": false,
+        "external": []
+      },
+      "neo4j": {
+        "enabled": true,
+        "external": []
+      }
+    },
+    "embeddingsModels": [
+      {
+        "provider": "sagemaker",
+        "name": "sentence-transformers/all-MiniLM-L6-v2",
+        "dimensions": 384,
+        "default": false
+      },
+      {
+        "provider": "bedrock",
+        "name": "amazon.titan-embed-text-v1",
+        "dimensions": 1536,
+        "default": false
+      },
+      {
+        "provider": "bedrock",
+        "name": "amazon.titan-embed-text-v2:0",
+        "dimensions": 1024,
+        "default": true
+      },
+      {
+        "provider": "bedrock",
+        "name": "amazon.titan-embed-image-v1",
+        "dimensions": 1024,
+        "default": false
+      },
+      {
+        "provider": "bedrock",
+        "name": "cohere.embed-english-v3",
+        "dimensions": 1024,
+        "default": false
+      },
+      {
+        "provider": "bedrock",
+        "name": "cohere.embed-multilingual-v3",
+        "dimensions": 1024,
+        "default": false
+      },
+      {
+        "provider": "openai",
+        "name": "text-embedding-ada-002",
+        "dimensions": 1536,
+        "default": false
+      },
+      {
+        "provider": "openai",
+        "name": "text-embedding-3-small",
+        "dimensions": 1536,
+        "default": false
+      },
+      {
+        "provider": "openai",
+        "name": "text-embedding-3-large",
+        "dimensions": 3072,
+        "default": false
+      }
+    ],
+    "crossEncoderModels": [
+      {
+        "provider": "sagemaker",
+        "name": "cross-encoder/ms-marco-MiniLM-L12-v2",
+        "default": false
+      },
+      {
+        "provider": "sagemaker",
+        "name": "Dongjin-kr/ko-reranker",
+        "default": true
+      }
+    ]
+  },
+  "sagemakerNotebook": {
+    "enabled": false,
+    "instanceType": "ml.g5.2xlarge",
+    "volumeSize": 50
+  }
+}
