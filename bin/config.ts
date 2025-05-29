@@ -55,18 +55,12 @@ export function getConfig(): SystemConfig {
       console.info(
         "📌 INFO: The config file 'bin/config-sagemaker.json' will be copied to 'bin/config.json' to be used."
       );
-      copyFileSync(
-        "./bin/config-sagemaker.json",
-        "./bin/config.json"
-      );
+      copyFileSync("./bin/config-sagemaker.json", "./bin/config.json");
     } else {
       console.info(
         "📌 INFO: The config file 'bin/config-no-sagemaker.json' will be copied to 'bin/config.json' to be used."
       );
-      copyFileSync(
-        "./bin/config-no-sagemaker.json",
-        "./bin/config.json"
-      );
+      copyFileSync("./bin/config-no-sagemaker.json", "./bin/config.json");
     }
   }
 
