@@ -65,6 +65,7 @@ class CreateWorkspaceOpenSearchRequest(BaseModel):
     chunkingStrategy: str = SAFE_SHORT_STR_VALIDATION
     chunkSize: int = Field(gt=0)
     chunkOverlap: int = Field(gt=0)
+    breakpointThresholdAmount: float = Field(gt=0)
     useCustomLoaders: bool = False
 
 
@@ -273,14 +274,19 @@ def _create_workspace_open_search(
     if len(request.languages) == 0 or len(request.languages) > 3:
         raise genai_core.types.CommonError("Invalid languages")
 
-    if request.chunkingStrategy not in ["recursive"]:
-        raise genai_core.types.CommonError("Invalid chunking strategy")
+    if request.chunkingStrategy not in ["recursive", "semantic"]:
+        raise genai_core.types.CommonError(f"Invalid chunking strategy: {request.chunkingStrategy}")
 
     if request.chunkSize < 100 or request.chunkSize > 10000:
         raise genai_core.types.CommonError("Invalid chunk size")
 
     if request.chunkOverlap < 0 or request.chunkOverlap >= request.chunkSize:
         raise genai_core.types.CommonError("Invalid chunk overlap")
+
+    if request.breakpointThresholdAmount < 0.0 or request.breakpointThresholdAmount > 100.0:
+        raise genai_core.types.CommonError(
+            f"Invalid breakpoint threshold amount: {request.breakpointThresholdAmount}. Must be between 0.0 and 100.0"
+        )
 
     return _convert_workspace(
         genai_core.workspaces.create_workspace_open_search(
@@ -296,6 +302,7 @@ def _create_workspace_open_search(
             chunking_strategy=request.chunkingStrategy,
             chunk_size=request.chunkSize,
             chunk_overlap=request.chunkOverlap,
+            breakpoint_threshold_amount=request.breakpointThresholdAmount,
             use_custom_loaders=request.useCustomLoaders,
         )
     )
@@ -369,6 +376,7 @@ def _convert_workspace(workspace: dict):
         "chunkingStrategy": workspace.get("chunking_strategy"),
         "chunkSize": workspace.get("chunk_size"),
         "chunkOverlap": workspace.get("chunk_overlap"),
+        "breakpointThresholdAmount": workspace.get("breakpoint_threshold_amount", 0.0),
         "vectors": workspace.get("vectors", 0),
         "documents": workspace.get("documents", 0),
         "aossEngine": workspace.get("aoss_engine"),

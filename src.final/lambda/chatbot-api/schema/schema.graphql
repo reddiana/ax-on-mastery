@@ -44,6 +44,7 @@ input CreateWorkspaceOpenSearchInput {
   chunkingStrategy: String!
   chunkSize: Int!
   chunkOverlap: Int!
+  breakpointThresholdAmount: Float
   useCustomLoaders: Boolean!
 }
 
@@ -343,6 +344,7 @@ type Workspace @aws_cognito_user_pools {
   chunkingStrategy: String
   chunkSize: Int
   chunkOverlap: Int
+  breakpointThresholdAmount: Float
   vectors: Int
   documents: Int
   sizeInBytes: Int

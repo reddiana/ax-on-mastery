@@ -932,10 +932,10 @@ class DocumentEvaluator:
         self.num_questions = num_questions
         self.use_chunks = use_chunks
         self.max_chunks = max_chunks    # 위 use_chunks = True일 때만 의미가 있음
-        bedrock_embeddings = BedrockEmbeddings(
-            client=self.bedrock_client,
-            model_id="amazon.titan-embed-text-v2:0"
-        )
+        # bedrock_embeddings = BedrockEmbeddings(
+        #     client=self.bedrock_client,
+        #     model_id="amazon.titan-embed-text-v2:0"
+        # )
         self.metrics = [
             faithfulness,
             # AnswerRelevancy(embeddings=bedrock_embeddings),

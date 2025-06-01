@@ -26,6 +26,7 @@
     "venv",
     "node_modules",
     "cdk.out",
+    "hidden",
     "src/frontend/react-app",
     "src.day1/frontend/react-app",
     "src.day2/frontend/react-app",

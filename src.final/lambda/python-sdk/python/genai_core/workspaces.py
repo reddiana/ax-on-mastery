@@ -192,6 +192,7 @@ def create_workspace_open_search(
     chunking_strategy: str,
     chunk_size: int,
     chunk_overlap: int,
+    breakpoint_threshold_amount: float,
     use_custom_loaders: bool = False,
 ):
     table = reget_table()
@@ -227,6 +228,7 @@ def create_workspace_open_search(
         "chunking_strategy": chunking_strategy,
         "chunk_size": chunk_size,
         "chunk_overlap": chunk_overlap,
+        "breakpoint_threshold_amount": breakpoint_threshold_amount,
         "use_custom_loaders": use_custom_loaders,
         "documents": 0,
         "vectors": 0,

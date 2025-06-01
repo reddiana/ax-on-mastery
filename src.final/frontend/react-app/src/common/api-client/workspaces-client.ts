@@ -90,6 +90,7 @@ export class WorkspacesClient {
     chunkingStrategy: string;
     chunkSize: number;
     chunkOverlap: number;
+    breakpointThresholdAmount?: number;
     useCustomLoaders: boolean;
   }): Promise<GraphQLResult<GraphQLQuery<CreateOpenSearchWorkspaceMutation>>> {
     const result = client.graphql<GraphQLQuery<CreateOpenSearchWorkspaceMutation>>(

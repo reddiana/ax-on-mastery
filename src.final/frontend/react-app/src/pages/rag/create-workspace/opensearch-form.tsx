@@ -6,7 +6,7 @@ import {
   FormField,
   Input,
   ExpandableSection,
-  Toggle,
+  Toggle, Tiles,
 } from "@cloudscape-design/components";
 import EmbeddingSelector from "./embeddings-selector-field";
 import { CrossEncoderSelectorField } from "./cross-encoder-selector-field";
@@ -16,6 +16,10 @@ import { LanguageSelectorField } from "./language-selector-field";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AdvancedRagField } from "./advanced-rag-field.tsx";
+
+export const DEFAULT_CHUNK_SIZE = 1000;
+export const DEFAULT_CHUNK_OVERLAP = 200;
+export const DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT = 93;
 
 export interface OpenSearchFormProps {
   data: OpenSearchWorkspaceCreateInput;
@@ -29,7 +33,11 @@ export function OpenSearchForm(props: OpenSearchFormProps) {
   const { t } = useTranslation();
   return (
     <Container
-      header={<Header variant="h2">{t("rag.page.create-workspace.form.opensearch.header")}</Header>}
+      header={
+        <Header variant="h2">
+          {t("rag.page.create-workspace.form.opensearch.header")}
+        </Header>
+      }
       footer={
         <OpenSearchFooter
           data={props.data}
@@ -41,9 +49,16 @@ export function OpenSearchForm(props: OpenSearchFormProps) {
       }
     >
       <SpaceBetween size="l">
-        <FormField label={t("rag.page.create-workspace.form.common.workspace-name.label")} errorText={props.errors.name}>
+        <FormField
+          label={t(
+            "rag.page.create-workspace.form.common.workspace-name.label"
+          )}
+          errorText={props.errors.name}
+        >
           <Input
-            placeholder={t("rag.page.create-workspace.form.common.workspace-name.placeholder")}
+            placeholder={t(
+              "rag.page.create-workspace.form.common.workspace-name.placeholder"
+            )}
             disabled={props.submitting}
             value={props.data.name}
             onChange={({ detail: { value } }) =>
@@ -64,8 +79,12 @@ export function OpenSearchForm(props: OpenSearchFormProps) {
           selectedLanguages={props.data.languages}
         />
         <FormField
-          label={t("rag.page.create-workspace.form.common.additional-settings.custom-loaders.label")}
-          description={t("rag.page.create-workspace.form.common.additional-settings.custom-loaders.description")}
+          label={t(
+            "rag.page.create-workspace.form.common.additional-settings.custom-loaders.label"
+          )}
+          description={t(
+            "rag.page.create-workspace.form.common.additional-settings.custom-loaders.description"
+          )}
         >
           <Toggle
             disabled={props.submitting}
@@ -74,7 +93,9 @@ export function OpenSearchForm(props: OpenSearchFormProps) {
               props.onChange({ useCustomLoaders: checked })
             }
           >
-            {t("rag.page.create-workspace.form.common.additional-settings.custom-loaders.toggle")}
+            {t(
+              "rag.page.create-workspace.form.common.additional-settings.custom-loaders.toggle"
+            )}
           </Toggle>
         </FormField>
       </SpaceBetween>
@@ -125,12 +146,68 @@ function OpenSearchFooter(props: {
           checked={props.data.hybridSearch}
           onChange={props.onChange}
         />
-        <ChunkSelectorField
-          submitting={props.submitting}
-          onChange={props.onChange}
-          data={props.data}
-          errors={props.errors}
-        />
+
+        <FormField
+          label={t(
+            "rag.page.create-workspace.form.common.additional-settings.chunking-strategy.label"
+          )}
+          description={t(
+            "rag.page.create-workspace.form.common.additional-settings.chunking-strategy.description"
+          )}
+        >
+          <Tiles
+            items={[
+              {
+                value: "recursive",
+                label: t("rag.page.create-workspace.form.common.additional-settings.chunking-strategy.recursive.label"),
+                description: t("rag.page.create-workspace.form.common.additional-settings.chunking-strategy.recursive.description"),
+              },
+              {
+                value: "semantic",
+                label: t("rag.page.create-workspace.form.common.additional-settings.chunking-strategy.semantic"),
+                description: t("rag.page.create-workspace.form.common.additional-settings.chunking-strategy.semantic.description"),
+              }
+            ]}
+            value={props.data.chunkingStrategy}
+            onChange={(e) => {
+              if (e.detail.value === "recursive") {
+                const chunkSize = ('chunkSize' in props.data) ? props.data.chunkSize : DEFAULT_CHUNK_SIZE
+                const chunkOverlap = ('chunkOverlap' in props.data) ? props.data.chunkOverlap : DEFAULT_CHUNK_OVERLAP
+                console.log(`Recursive chunking strategy selected: Chunk Size=${chunkSize}, Chunk Overlap=${chunkOverlap}`);
+                props.onChange({
+                  chunkingStrategy: "recursive",
+                  chunkSize: chunkSize,
+                  chunkOverlap: chunkOverlap
+                });
+              } else {
+                const breakpointThresholdAmount = ('breakpointThresholdAmount') in props.data ? props.data.breakpointThresholdAmount : DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT;
+                console.log(`Semantic chunking strategy selected: Breakpoint Threshold Amount=${breakpointThresholdAmount}`);
+                props.onChange({
+                  chunkingStrategy: "semantic",
+                  breakpointThresholdAmount: breakpointThresholdAmount
+                });
+              }
+            }}
+          />
+        </FormField>
+
+        {/*<ChunkSelectorField*/}
+        {/*  submitting={props.submitting}*/}
+        {/*  onChange={props.onChange}*/}
+        {/*  data={props.data}*/}
+        {/*  errors={props.errors}*/}
+        {/*/>*/}
+        {props.data.chunkingStrategy === 'recursive' && (
+          <ChunkSelectorField
+            submitting={props.submitting}
+            onChange={props.onChange}
+            data={{
+              chunkSize: props.data.chunkSize,
+              chunkOverlap: props.data.chunkOverlap
+            }}
+            errors={props.errors}
+          />
+        )}
       </SpaceBetween>
     </ExpandableSection>
   );

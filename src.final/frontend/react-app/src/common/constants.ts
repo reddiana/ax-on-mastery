@@ -126,6 +126,7 @@ export const useTranslatedConstants = () => {
     chunkSize: 1000,
     chunkOverlap: 200,
     useCustomLoaders: false,
+    chunkingStrategy: "recursive",
   };
 
   const similarityMetrics = [

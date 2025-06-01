@@ -101,6 +101,24 @@ export default function OpenSearchWorkspaceSettings(
               }
             </div>
           </div>
+          {/*<div>*/}
+          {/*  <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunking-strategy.label")}</Box>*/}
+          {/*  <div>{props.workspace.chunkSize}</div>*/}
+          {/*</div>*/}
+          {/*<div>*/}
+          {/*  <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-size.label")}</Box>*/}
+          {/*  <div>{props.workspace.chunkSize}</div>*/}
+          {/*</div>*/}
+          {/*<div>*/}
+          {/*  <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-overlap.label")}</Box>*/}
+          {/*  <div>{props.workspace.chunkOverlap}</div>*/}
+          {/*</div>*/}
+        </SpaceBetween>
+        <SpaceBetween size="l">
+          <div>
+            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunking-strategy.label")}</Box>
+            <div>{props.workspace.chunkingStrategy}</div>
+          </div>
           <div>
             <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-size.label")}</Box>
             <div>{props.workspace.chunkSize}</div>
@@ -108,6 +126,10 @@ export default function OpenSearchWorkspaceSettings(
           <div>
             <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-overlap.label")}</Box>
             <div>{props.workspace.chunkOverlap}</div>
+          </div>
+          <div>
+            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-breakpointthresholdamount.label")}</Box>
+            <div>{props.workspace.breakpointThresholdAmount}</div>
           </div>
         </SpaceBetween>
       </ColumnLayout>

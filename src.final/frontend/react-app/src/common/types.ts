@@ -1,17 +1,4 @@
 import { SelectProps } from "@cloudscape-design/components";
-// import { CognitoHostedUIIdentityProvider } from "@aws-amplify/auth";
-// import { type AuthProvider } from "@aws-amplify/auth";
-
-// export enum CognitoHostedUIIdentityProvider {
-//   Cognito = 'COGNITO',
-//   Google = 'Google',
-//   Facebook = 'Facebook',
-//   Amazon = 'LoginWithAmazon',
-//   Apple = 'SignInWithApple',
-// }
-
-// provider 타입 정의 업데이트
-// export type SocialProvider = AuthProvider | 'google' | 'facebook' | 'amazon' | 'apple';
 // 사용 가능한 provider 타입을 직접 정의
 export type SocialProvider = 'Google' | 'Facebook' | 'Amazon' | 'Apple';
 
@@ -93,17 +80,41 @@ export interface AuroraWorkspaceCreateInput {
   useCustomLoaders: boolean;
 }
 
-export interface OpenSearchWorkspaceCreateInput {
+// export interface OpenSearchWorkspaceCreateInput {
+//   name: string;
+//   embeddingsModel: SelectProps.Option | null;
+//   languages: readonly SelectProps.Option[];
+//   crossEncoderModel: SelectProps.Option | null;
+//   advancedRag: boolean;
+//   hybridSearch: boolean;
+//   chunkSize: number;
+//   chunkOverlap: number;
+//   useCustomLoaders: boolean;
+// }
+
+export interface BaseWorkspaceInput {
   name: string;
   embeddingsModel: SelectProps.Option | null;
   languages: readonly SelectProps.Option[];
   crossEncoderModel: SelectProps.Option | null;
   advancedRag: boolean;
   hybridSearch: boolean;
-  chunkSize: number;
-  chunkOverlap: number;
   useCustomLoaders: boolean;
 }
+
+export interface RecursiveChunkingStrategy {
+  chunkingStrategy: 'recursive';
+  chunkSize: number;
+  chunkOverlap: number;
+}
+
+export interface SemanticChunkingStrategy {
+  chunkingStrategy: 'semantic';
+  breakpointThresholdAmount: number;
+}
+
+export type OpenSearchWorkspaceCreateInput = BaseWorkspaceInput &
+  (RecursiveChunkingStrategy | SemanticChunkingStrategy);
 
 export interface KendraWorkspaceCreateInput {
   name: string;

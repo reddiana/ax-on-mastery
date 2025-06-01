@@ -1,0 +1,1 @@
+../../src/batch-jobs/file-import-batch-job/requirements.txt

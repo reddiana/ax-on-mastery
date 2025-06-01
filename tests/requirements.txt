@@ -1,5 +1,6 @@
 boto3==1.38.4
 aws-lambda-powertools==3.11.0
+numpy==1.26.4
 langchain==0.3.24
 langchain-community==0.3.23
 langgraph==0.3.34
@@ -30,3 +31,5 @@ beautifulsoup4==4.13.4
 opencv-python-headless==4.11.0.86
 mcp[cli]==1.6.0
 fastmcp==2.2.6
+moto==5.1.5
+chonkie[viz]==1.0.8

@@ -559,3 +559,5 @@ scritps/acm/ca.csr
 scripts/acm/cert.pem
 
 bin/config.json
+
+tests/batch-jobs/outputs/*
