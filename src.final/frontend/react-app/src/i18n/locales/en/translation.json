@@ -731,7 +731,6 @@
                   "label": "Text Splitter",
                   "description": "Document content is divided semantically, allowing for size control of chunks while maintaining the semantic meaning of the document."
                 },
-
                 "label": "Text Splitter",
                 "description": "Chunk size is the character limit of each chunk, which is then vectorized.",
                 "chunk-size": {
@@ -836,7 +835,15 @@
           },
           "additional-settings": {
             "chunking-strategy": {
-              "label": "Chunking strategy"
+              "label": "Chunking strategy",
+              "semantic": {
+                "label": "Semantic",
+                "description": "Semantic chunking divides document content based on meaning. This method allows for size control of chunks while maintaining the semantic context of the document.",
+                "breakpoint-threshold-amount": {
+                  "label": "Breakpoint Threshold Amount (Percentile)",
+                  "description": "Break point threshold amount determines the semantic similarity threshold for chunk splitting. Lower values create more splits, higher values maintain more context (Default: 93)."
+                }
+              }
             },
             "cross-encoder-provider": {
               "label": "Cross-encoder provider"

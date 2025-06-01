@@ -835,7 +835,15 @@
           },
           "additional-settings": {
             "chunking-strategy": {
-              "label": "청크 분할 전략"
+              "label": "청크 분할 전략",
+              "semantic": {
+                "label": "의미 기반 (Semantic)",
+                "description": "문서의 내용을 의미적으로 분할합니다. 이 방법은 문서의 의미를 유지하면서도 청크의 크기를 조절할 수 있습니다.",
+                "breakpoint-threshold-amount": {
+                  "label": "분할 임계값 (백분위)",
+                  "description": "분할 임계값은 청크 분할을 위한 의미적 유사도 기준값입니다. 낮은 값은 더 많은 분할을, 높은 값은 더 많은 문맥을 유지합니다 (기본값: 93)."
+                }
+              }
             },
             "cross-encoder-provider": {
               "label": "크로스 인코더 공급자"

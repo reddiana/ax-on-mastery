@@ -126,7 +126,7 @@ export default function OpenSearchWorkspaceSettings(
           {props.workspace.chunkingStrategy === "semantic" && (
             <>
               <div>
-                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-breakpoint-threshold-amount.label")}</Box>
+                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunking-strategy.semantic.breakpoint-threshold-amount.label")}</Box>
                 {/* If the value is null or 0, then show up as the default value. */}
                 <div>
                   {props.workspace.breakpointThresholdAmount === null ||
