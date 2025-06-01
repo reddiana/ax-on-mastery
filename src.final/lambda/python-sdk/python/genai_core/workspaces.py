@@ -1,6 +1,8 @@
 import os
 import json
 import uuid
+from decimal import Decimal
+
 from aws_lambda_powertools import Logger
 import boto3
 import genai_core.embeddings
@@ -192,7 +194,7 @@ def create_workspace_open_search(
     chunking_strategy: str,
     chunk_size: int,
     chunk_overlap: int,
-    breakpoint_threshold_amount: float,
+    breakpoint_threshold_amount: Decimal,
     use_custom_loaders: bool = False,
 ):
     table = reget_table()

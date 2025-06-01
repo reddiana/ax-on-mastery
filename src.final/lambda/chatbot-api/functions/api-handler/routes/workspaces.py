@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Annotated, List, Optional
 from common.constant import (
     SAFE_SHORT_STR_VALIDATION,
@@ -65,7 +66,7 @@ class CreateWorkspaceOpenSearchRequest(BaseModel):
     chunkingStrategy: str = SAFE_SHORT_STR_VALIDATION
     chunkSize: int = Field(gt=0)
     chunkOverlap: int = Field(gt=0)
-    breakpointThresholdAmount: float = Field(gt=0)
+    breakpointThresholdAmount: Decimal = Field(gt=0)
     useCustomLoaders: bool = False
 
 

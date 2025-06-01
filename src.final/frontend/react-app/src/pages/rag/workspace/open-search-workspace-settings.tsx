@@ -9,6 +9,8 @@ import {
 import { useTranslatedConstants } from "../../../common/constants";
 import { Workspace } from "../../../API";
 import { useTranslation } from "react-i18next";
+import { CHUNKING_STRATEGIES } from "../constants/rag-constants.tsx";
+import { DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT } from "../create-workspace/opensearch-form.tsx";
 
 export interface OpenSearchWorkspaceSettingsProps {
   workspace: Workspace;
@@ -23,7 +25,7 @@ export default function OpenSearchWorkspaceSettings(
     <Container
       header={<Header variant="h2">{t("rag.page.workspace-settings.opensearch.header")}</Header>}
     >
-      <ColumnLayout columns={3} variant="text-grid">
+      <ColumnLayout columns={4} variant="text-grid">
         <SpaceBetween size="l">
           <div>
             <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.workspace-id.label")}</Box>
@@ -101,36 +103,40 @@ export default function OpenSearchWorkspaceSettings(
               }
             </div>
           </div>
-          {/*<div>*/}
-          {/*  <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunking-strategy.label")}</Box>*/}
-          {/*  <div>{props.workspace.chunkSize}</div>*/}
-          {/*</div>*/}
-          {/*<div>*/}
-          {/*  <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-size.label")}</Box>*/}
-          {/*  <div>{props.workspace.chunkSize}</div>*/}
-          {/*</div>*/}
-          {/*<div>*/}
-          {/*  <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-overlap.label")}</Box>*/}
-          {/*  <div>{props.workspace.chunkOverlap}</div>*/}
-          {/*</div>*/}
         </SpaceBetween>
         <SpaceBetween size="l">
           <div>
             <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunking-strategy.label")}</Box>
-            <div>{props.workspace.chunkingStrategy}</div>
+            <div>{CHUNKING_STRATEGIES()[props.workspace.chunkingStrategy ?? "recursive"].text}</div>
           </div>
-          <div>
-            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-size.label")}</Box>
-            <div>{props.workspace.chunkSize}</div>
-          </div>
-          <div>
-            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-overlap.label")}</Box>
-            <div>{props.workspace.chunkOverlap}</div>
-          </div>
-          <div>
-            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-breakpointthresholdamount.label")}</Box>
-            <div>{props.workspace.breakpointThresholdAmount}</div>
-          </div>
+          {/* If "chunkingStrategy = "recursive", then show up chunkSize and chunkOverlap. */}
+          {props.workspace.chunkingStrategy === "recursive" && (
+            <>
+              <div>
+                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-size.label")}</Box>
+                <div>{props.workspace.chunkSize}</div>
+              </div>
+              <div>
+                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-overlap.label")}</Box>
+                <div>{props.workspace.chunkOverlap}</div>
+              </div>
+            </>
+          )}
+          {/* If "chunkingStrategy = "semantic", then show up breakpointThresholdAmount. */}
+          {props.workspace.chunkingStrategy === "semantic" && (
+            <>
+              <div>
+                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-breakpoint-threshold-amount.label")}</Box>
+                {/* If the value is null or 0, then show up as the default value. */}
+                <div>
+                  {props.workspace.breakpointThresholdAmount === null ||
+                  props.workspace.breakpointThresholdAmount === 0
+                    ? t("rag.page.workspace-settings.common.additional-settings.chunk-breakpoint-threshold-amount.default-value")
+                    : DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT}
+                </div>
+              </div>
+            </>
+          )}
         </SpaceBetween>
       </ColumnLayout>
     </Container>
