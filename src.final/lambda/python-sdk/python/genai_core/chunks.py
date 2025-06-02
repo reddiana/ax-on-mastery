@@ -113,7 +113,7 @@ def split_content(workspace: dict, document: dict, content: str):
         )
     # (2025-06-02) KSH: Semantic Chunker 추가
     elif chunking_strategy == "semantic":
-        breakpoint_threshold_amount = workspace.get("breakpoint_threshold_amount", 93.0)
+        breakpoint_threshold_amount = float(workspace.get("breakpoint_threshold_amount", 93.0))
         print(f"Using Semantic Chunker with breakpoint threshold amount: {breakpoint_threshold_amount}")
         langchain_bedrock_embeddings = SemanticChunkerBedrockEmbeddings()
         text_splitter = SemanticChunker(

@@ -104,9 +104,6 @@ def perform_import(file_path, custom_loader):
         with open(output_file_path, "w", encoding="utf-8") as output_file:
             output_file.write(content)
 
-        from langchain_experimental.text_splitter import SemanticChunker
-        langchain_bedrock_embeddings = LangchainBedrockEmbeddings(region=aws_region)
-
         recursive_chunker = RecursiveCharacterTextSplitter(
             chunk_size=1000,
             chunk_overlap=200,
@@ -125,6 +122,8 @@ def perform_import(file_path, custom_loader):
                     print("#" * 100, file=sys.stderr)
                     print(chunk, file=sys.stderr)
 
+        from langchain_experimental.text_splitter import SemanticChunker
+        langchain_bedrock_embeddings = LangchainBedrockEmbeddings(region=aws_region)
         semantic_chunker = SemanticChunker(
             embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
             breakpoint_threshold_amount=93.0,
