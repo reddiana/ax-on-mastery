@@ -9,6 +9,7 @@ langchain-aws==0.2.22
 langchain-community==0.3.23
 langchain-openai==0.3.14
 langchain-text-splitters==0.3.8
+langchain-experimental==0.3.4
 langsmith==0.3.38
 langgraph==0.3.34
 opensearch-py==2.8.0
