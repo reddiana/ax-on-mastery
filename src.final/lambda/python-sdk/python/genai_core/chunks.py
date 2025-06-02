@@ -86,6 +86,18 @@ def add_chunks(
         workspace_id, document_id, added_vectors, replace=replace
     )
 
+from langchain_aws import BedrockEmbeddings
+from langchain_experimental.text_splitters import SemanticChunker
+
+class SemanticChunkerBedrockEmbeddings:
+    def __init__(self, model: str = "amazon.titan-embed-text-v2:0"):
+        super().__init__()
+        self.model = model
+        self.bedrock_client = genai_core.clients.get_bedrock_client()
+        self.bedrock_embeddings = BedrockEmbeddings(
+            client=self.bedrock_client,
+            model_id=model
+        )
 
 def split_content(workspace: dict, document: dict, content: str):
     chunking_strategy = workspace["chunking_strategy"]
@@ -95,26 +107,34 @@ def split_content(workspace: dict, document: dict, content: str):
 
     if chunking_strategy == "recursive":
         text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=chunk_size, 
-            chunk_overlap=chunk_overlap, 
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
             length_function=len
         )
+    # (2025-06-02) KSH: Semantic Chunker 추가
+    elif chunking_strategy == "semantic":
+        breakpoint_threshold_amount = workspace.get("breakpoint_threshold_amount", 93.0)
+        print(f"Using Semantic Chunker with breakpoint threshold amount: {breakpoint_threshold_amount}")
+        langchain_bedrock_embeddings = SemanticChunkerBedrockEmbeddings()
+        text_splitter = SemanticChunker(
+            embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
+            breakpoint_threshold_amount=breakpoint_threshold_amount
+        )
+    else:
+        raise CommonError(f"Chunking strategy not supported: {chunking_strategy}")
 
-        text_data = text_splitter.split_text(content)
-        text_data = [text.replace("\x00", "\uFFFD") for text in text_data]
+    text_data = text_splitter.split_text(content)
+    text_data = [text.replace("\x00", "\uFFFD") for text in text_data]
 
-        # custom loader가 활성화된 경우에만 chunk augmentation 적용
-        if use_custom_loaders and AUGMENT_CHUNKS:
-            augmented_chunks = [
-                augment_chunk(chunk, document)
-                for index, chunk in enumerate(text_data)
-            ]
-            return augmented_chunks
-        
-        return text_data
+    # custom loader가 활성화된 경우에만 chunk augmentation 적용
+    if use_custom_loaders and AUGMENT_CHUNKS:
+        augmented_chunks = [
+            augment_chunk(chunk, document)
+            for index, chunk in enumerate(text_data)
+        ]
+        return augmented_chunks
 
-    raise CommonError("Chunking strategy not supported")
-
+    return text_data
 
 def store_chunks_on_s3(
     workspace_id: str,
@@ -142,9 +162,9 @@ def augment_chunk(
         "filename": document.get("title", "")
         # "created_at": document.get("created_at", "")
     }
-    
+
     # 메타데이터 텍스트 생성
     metadata_text = " | ".join([f"{k}: {v}" for k, v in metadata.items() if v])
-    
+
     # 청크 증강
     return f"{metadata_text}\n\n{chunk}"

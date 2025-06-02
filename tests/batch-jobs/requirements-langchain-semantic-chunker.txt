@@ -1,2 +1,2 @@
-langchain_experimental
-langchain_openai
+langchain-experimental==0.3.4
+langchain-openai==0.3.18

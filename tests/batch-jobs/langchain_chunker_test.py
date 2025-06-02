@@ -3,9 +3,11 @@ import os
 import sys
 from contextlib import redirect_stdout
 
+import genai_core.clients
 from botocore.config import Config
 from langchain_aws import BedrockEmbeddings
 from langchain_community.document_loaders import S3FileLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 here = os.path.dirname(__file__)
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
@@ -19,17 +21,24 @@ class LangchainBedrockEmbeddings:
         super().__init__()
         self.model = model
         self.region = region
-        # Amazon Bedrock 클라이언트
-        # Bedrock의 Cross region inference configuration
-        bedrock_config = Config(
-            region_name = region,
-            retries = dict(
-                max_attempts = 10,
-                mode = 'adaptive'
-            ),
-            max_pool_connections=50
-        )
-        self.bedrock_client = boto3.client('bedrock-runtime', config=bedrock_config)
+
+        # Amazon Bedrock 클라이언트 - Self-defined
+        # bedrock_config = Config(
+        #     region_name = region,
+        #     retries = dict(
+        #         max_attempts = 10,
+        #         mode = 'adaptive'
+        #     ),
+        #     max_pool_connections=50
+        # )
+        # self.bedrock_client = boto3.client('bedrock-runtime', config=bedrock_config)
+        # self.bedrock_embeddings = BedrockEmbeddings(
+        #     client=self.bedrock_client,
+        #     model_id=model
+        # )
+
+        # GenAI Core 이용
+        self.bedrock_client = genai_core.clients.get_bedrock_client()
         self.bedrock_embeddings = BedrockEmbeddings(
             client=self.bedrock_client,
             model_id=model
@@ -97,15 +106,34 @@ def perform_import(file_path, custom_loader):
 
         from langchain_experimental.text_splitter import SemanticChunker
         langchain_bedrock_embeddings = LangchainBedrockEmbeddings(region=aws_region)
+
+        recursive_chunker = RecursiveCharacterTextSplitter(
+            chunk_size=1000,
+            chunk_overlap=200,
+            length_function=len
+        )
+        # File Import Batch main.py와 동일한 함수 사용.
+        text_data = recursive_chunker.split_text(content)
+        text_data = [text.replace("\x00", "\uFFFD") for text in text_data]
+        print(f"(LangChain Recursive Character Text Splitter) 문서 분할 결과: {len(text_data)}개의 청크 생성됨")
+        with open("outputs/langchain-recursive-chunks.txt", "w", encoding="utf-8") as f:
+            with redirect_stdout(f):
+                for i, chunk in enumerate(text_data):
+                    print("#" * 100)
+                    print(chunk)
+                    # 콘솔에도 출력
+                    print("#" * 100, file=sys.stderr)
+                    print(chunk, file=sys.stderr)
+
         semantic_chunker = SemanticChunker(
-            langchain_bedrock_embeddings.bedrock_embeddings,
-            breakpoint_threshold_amount=92.0,
+            embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
+            breakpoint_threshold_amount=93.0,
             # number_of_chunks=3
         )
-
+        # LangChain Semantic Chunker create_documents 함수 사용
         docs = semantic_chunker.create_documents([content])
         print(f"(LangChain Semantic Chunker) 문서 분할 결과: {len(docs)}개의 청크 생성됨")
-        with open("outputs/langchain-chunks.txt", "w", encoding="utf-8") as f:
+        with open("outputs/langchain-semantic-chunks.txt", "w", encoding="utf-8") as f:
             with redirect_stdout(f):
                 for i, doc in enumerate(docs):
                     print("#" * 100)
