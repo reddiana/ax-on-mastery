@@ -468,7 +468,9 @@
           "add-qna": "Q&A 추가",
           "crawl-website": "웹사이트 크롤링",
           "add-rss-subscription": "RSS 구독 추가",
-          "add-data": "데이터 추가"
+          "add-data": "데이터 추가",
+          "choose-files": "파일 선택",
+          "choose-file": "파일 선택"
         },
         "title": "워크스페이스",
         "tab": {

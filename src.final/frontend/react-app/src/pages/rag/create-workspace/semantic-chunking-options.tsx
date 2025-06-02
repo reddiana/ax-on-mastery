@@ -44,8 +44,8 @@ export function SemanticChunkingOptionsField(props: SemanticChunkingOptionsProps
           marginTop: '8px',
           textAlign: 'left'
         }}>
-          Image Source: <a href="https://github.com/FullStackRetrieval-com/RetrievalTutorials/blob/main/tutorials/LevelsOfTextSplitting/5_Levels_Of_Text_Splitting.ipynb" target="_blank" rel="noopener noreferrer">
-          https://github.com/FullStackRetrieval-com/RetrievalTutorials/blob/main/tutorials/LevelsOfTextSplitting/5_Levels_Of_Text_Splitting.ipynb
+          Image Source: <a href="https://python.langchain.com/docs/how_to/semantic-chunker/" target="_blank" rel="noopener noreferrer">
+          https://python.langchain.com/docs/how_to/semantic-chunker/
         </a>
         </div>
       </div>

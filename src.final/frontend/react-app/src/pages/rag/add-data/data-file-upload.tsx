@@ -197,7 +197,7 @@ export default function DataFileUpload(props: DataFileUploadProps) {
                 onChange={({ detail }) => onSetFiles(detail.value)}
                 value={files}
                 i18nStrings={{
-                  uploadButtonText: (e) => (e ? "Choose files" : "Choose file"),
+                  uploadButtonText: (e) => (e ? t("rag.page.workspaces.button.choose-files") : t("rag.page.workspaces.button.choose-file")),
                   dropzoneText: (e) =>
                     e ? "Drop files to upload" : "Drop file to upload",
                   removeFileAriaLabel: (e) => `Remove file ${e + 1}`,

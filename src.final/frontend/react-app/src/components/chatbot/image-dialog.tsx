@@ -23,6 +23,7 @@ import { AppContext } from "../../common/app-context";
 import { ApiClient } from "../../common/api-client/api-client";
 import { FileUploader } from "../../common/file-uploader";
 import { Utils } from "../../common/utils";
+import { useTranslation } from "react-i18next";
 
 export interface FileDialogProps {
   sessionId: string;
@@ -42,6 +43,7 @@ export default function FileDialog(props: FileDialogProps) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [files, setFiles] = useState<File[]>([] as File[]);
+  const { t } = useTranslation();
 
   const { data, onChange, errors, validate } = useForm({
     initialValue: () => {
@@ -217,7 +219,7 @@ export default function FileDialog(props: FileDialogProps) {
               }}
               value={files}
               i18nStrings={{
-                uploadButtonText: (e) => (e ? "Choose files" : "Choose file"),
+                uploadButtonText: (e) => (e ? t("rag.page.workspaces.button.choose-files") : t("rag.page.workspaces.button.choose-file")),
                 dropzoneText: (e) =>
                   e ? "Drop files to upload" : "Drop file to upload",
                 removeFileAriaLabel: (e) => `Remove file ${e + 1}`,

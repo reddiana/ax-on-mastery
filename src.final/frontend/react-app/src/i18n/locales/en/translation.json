@@ -468,7 +468,9 @@
           "add-qna": "Add Q&A",
           "crawl-website": "Crawl website",
           "add-rss-subscription": "Add RSS subscription",
-          "add-data": "Add data"
+          "add-data": "Add data",
+          "choose-files": "Choose files",
+          "choose-file": "Choose file"
         },
         "title": "Workspaces",
         "tab": {
