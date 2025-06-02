@@ -87,7 +87,7 @@ def add_chunks(
     )
 
 from langchain_aws import BedrockEmbeddings
-from langchain_experimental.text_splitters import SemanticChunker
+from langchain_experimental.text_splitter import SemanticChunker
 
 class SemanticChunkerBedrockEmbeddings:
     def __init__(self, model: str = "amazon.titan-embed-text-v2:0"):
