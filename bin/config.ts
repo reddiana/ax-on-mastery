@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "fs";
 import { copyFileSync } from "node:fs";
 
 const DEPLOYMENT_STATE_FILE = "./deployment-state.json";
+const DEFAULT_CONFIG_FILE_PATH = "./bin/config.json";
 
 interface DeploymentState {
   withSagemaker: boolean;
@@ -43,10 +44,32 @@ export function getConfig(): SystemConfig {
   );
 
   // Check if the config file "bin/config.json" exists.
-  if (existsSync("./bin/config.json")) {
+  if (existsSync(DEFAULT_CONFIG_FILE_PATH)) {
     console.info(
-      "✅ INFO: The config file 'bin/config.json' exists and will be used."
+      "✅ INFO: The config file './bin/config.json' exists and will be used."
     );
+
+    if (withSagemaker) {
+      const config = JSON.parse(readFileSync(DEFAULT_CONFIG_FILE_PATH, 'utf8'));
+      // deploySagemakerModels가 false면 true로 설정
+      if (!config.rag.deploySagemakerModels) {
+        console.info(
+          "📌 INFO: The config file './bin/config.json' will be updated to deploy SageMaker models."
+        );
+        config.rag.deploySagemakerModels = true;
+        writeFileSync(DEFAULT_CONFIG_FILE_PATH, JSON.stringify(config, null, 2));
+      }
+    } else {
+      const config = JSON.parse(readFileSync(DEFAULT_CONFIG_FILE_PATH, 'utf8'));
+      // deploySagemakerModels가 true면 false로 설정
+      if (config.rag.deploySagemakerModels) {
+        console.info(
+          "📌 INFO: The config file './bin/config.json' will be updated to NOT deploy SageMaker models."
+        );
+        config.rag.deploySagemakerModels = false;
+        writeFileSync(DEFAULT_CONFIG_FILE_PATH, JSON.stringify(config, null, 2));
+      }
+    }
   } else {
     console.warn(
       "️📌 INFO: The config file 'bin/config.json' does not exists and will be created according to the environment variables WITH_SAGEMAKER."
@@ -55,12 +78,12 @@ export function getConfig(): SystemConfig {
       console.info(
         "📌 INFO: The config file 'bin/config-sagemaker.json' will be copied to 'bin/config.json' to be used."
       );
-      copyFileSync("./bin/config-sagemaker.json", "./bin/config.json");
+      copyFileSync("./bin/config-sagemaker.json", DEFAULT_CONFIG_FILE_PATH);
     } else {
       console.info(
         "📌 INFO: The config file 'bin/config-no-sagemaker.json' will be copied to 'bin/config.json' to be used."
       );
-      copyFileSync("./bin/config-no-sagemaker.json", "./bin/config.json");
+      copyFileSync("./bin/config-no-sagemaker.json", DEFAULT_CONFIG_FILE_PATH);
     }
   }
 
@@ -68,7 +91,7 @@ export function getConfig(): SystemConfig {
   // const configPath = withSagemaker
   //   ? "./bin/config-sagemaker.json"
   //   : "./bin/config-no-sagemaker.json";
-  const configPath = "./bin/config.json";
+  const configPath = DEFAULT_CONFIG_FILE_PATH;
 
   if (existsSync(configPath)) {
     return JSON.parse(

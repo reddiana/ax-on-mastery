@@ -22,7 +22,7 @@
   },
   "rag": {
     "enabled": true,
-    "deployDefaultSagemakerModels": true,
+    "deploySagemakerModels": true,
     "engines": {
       "aurora": {
         "enabled": true

@@ -20,7 +20,7 @@
   },
   "rag": {
     "enabled": true,
-    "deployDefaultSagemakerModels": true,
+    "deploySagemakerModels": false,
     "engines": {
       "aurora": {
         "enabled": true
@@ -46,6 +46,12 @@
       }
     },
     "embeddingsModels": [
+      {
+        "provider": "sagemaker",
+        "name": "sentence-transformers/all-MiniLM-L6-v2",
+        "dimensions": 384,
+        "default": false
+      },
       {
         "provider": "bedrock",
         "name": "amazon.titan-embed-text-v1",
@@ -96,6 +102,16 @@
       }
     ],
     "crossEncoderModels": [
+      {
+        "provider": "sagemaker",
+        "name": "cross-encoder/ms-marco-MiniLM-L12-v2",
+        "default": false
+      },
+      {
+        "provider": "sagemaker",
+        "name": "Dongjin-kr/ko-reranker",
+        "default": true
+      }
     ]
   },
   "sagemakerNotebook": {
