@@ -141,6 +141,7 @@ export interface SystemConfig {
   rag: {
     enabled: boolean;
     deployDefaultSagemakerModels?: boolean;
+    deploySagemakerModels?: boolean;
     engines: {
       aurora: {
         enabled: boolean;

@@ -133,14 +133,19 @@ export class UserInterface extends Construct {
             }
           : undefined,
         rag_enabled: props.config.rag.enabled,
-        cross_encoders_enabled: props.config.rag.crossEncoderModels.length > 0,
-        sagemaker_embeddings_enabled: sagemakerEmbedingModels.length > 0,
+        // (2025-06-04) KSH: SageMaker 모델 배포 여부 통합 플래그 추가
+        cross_encoders_enabled:
+          props.config.rag.deploySagemakerModels &&
+          props.config.rag.crossEncoderModels.length > 0,
+        sagemaker_embeddings_enabled:
+          props.config.rag.deploySagemakerModels &&
+          sagemakerEmbedingModels.length > 0,
         default_embeddings_model:
-          props.config.rag.embeddingsModels.length > 0
+          props.config.rag.deploySagemakerModels && props.config.rag.embeddingsModels.length > 0
             ? Utils.getDefaultEmbeddingsModel(props.config)
             : undefined,
         default_cross_encoder_model:
-          props.config.rag.crossEncoderModels.length > 0
+          props.config.rag.deploySagemakerModels && props.config.rag.crossEncoderModels.length > 0
             ? Utils.getDefaultCrossEncoderModel(props.config)
             : undefined,
         privateWebsite: props.config.privateWebsite ? true : false,

@@ -25,9 +25,10 @@ export class SageMakerRagModels extends Construct {
       .filter((c) => c.provider === "sagemaker")
       .map((c) => c.name);
 
+    // (2025-06-04) KSH: SageMaker 모델 배포 여부 통합 플래그 추가
     if (
-      sageMakerEmbeddingsModelIds?.length > 0 ||
-      sageMakerCrossEncoderModelIds?.length > 0
+      props.config.rag.deploySagemakerModels &&
+      (sageMakerEmbeddingsModelIds?.length > 0 || sageMakerCrossEncoderModelIds?.length > 0)
     ) {
       const model = new SageMakerModel(this, "Model", {
         vpc: props.shared.vpc,
