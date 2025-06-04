@@ -79,6 +79,10 @@ class AWSEnvironmentEnsurer:
         "cohere_api_key": {
             "env_var": "COHERE_API_KEY",
             "prompt": "Cohere API key"
+        },
+        "aws_bedrock_region_name": {
+            "env_var": "AWS_BEDROCK_REGION_NAME",
+            "prompt": "AWS Bedrock region name (e.g., us-west-2)"
         }
     }
 
