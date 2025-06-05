@@ -141,11 +141,13 @@ export class UserInterface extends Construct {
           props.config.rag.deploySagemakerModels &&
           sagemakerEmbedingModels.length > 0,
         default_embeddings_model:
-          props.config.rag.deploySagemakerModels && props.config.rag.embeddingsModels.length > 0
+          props.config.rag.deploySagemakerModels &&
+          props.config.rag.embeddingsModels.length > 0
             ? Utils.getDefaultEmbeddingsModel(props.config)
             : undefined,
         default_cross_encoder_model:
-          props.config.rag.deploySagemakerModels && props.config.rag.crossEncoderModels.length > 0
+          props.config.rag.deploySagemakerModels &&
+          props.config.rag.crossEncoderModels.length > 0
             ? Utils.getDefaultCrossEncoderModel(props.config)
             : undefined,
         privateWebsite: props.config.privateWebsite ? true : false,
@@ -243,6 +245,5 @@ export class UserInterface extends Construct {
         reason: "User interface deployment for S3 bucket.",
       },
     ]);
-
   }
 }

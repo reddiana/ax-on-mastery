@@ -1,7 +1,6 @@
 import * as cdk from "aws-cdk-lib";
 import { Construct } from "constructs";
 import * as path from "path";
-import { Asset } from "aws-cdk-lib/aws-s3-assets";
 import { DeploymentType, SageMakerModel } from "../../sagemaker-model";
 import { Shared } from "../../shared";
 import { SystemConfig } from "../../shared/types";
@@ -28,7 +27,8 @@ export class SageMakerRagModels extends Construct {
     // (2025-06-04) KSH: SageMaker 모델 배포 여부 통합 플래그 추가
     if (
       props.config.rag.deploySagemakerModels &&
-      (sageMakerEmbeddingsModelIds?.length > 0 || sageMakerCrossEncoderModelIds?.length > 0)
+      (sageMakerEmbeddingsModelIds?.length > 0 ||
+        sageMakerCrossEncoderModelIds?.length > 0)
     ) {
       const model = new SageMakerModel(this, "Model", {
         vpc: props.shared.vpc,
