@@ -103,6 +103,10 @@ class SemanticChunkerBedrockEmbeddings:
 
 # (2025-06-07) KSH: LangChain의 SemanticChunker를 상속받아 최대 청크 길이를 설정할 수 있는 커스텀 시맨틱 청크 분할기
 # 현재는 단순한 Stop Words 기반의 문장 분할을 사용하고 있으며, 필요에 따라 더 정교한 문장 분할 로직을 추가할 수 있음.
+
+# (2025-06-07) KSH: 문장 분할을 위한 정규 표현식
+SENTENCE_SPLITTER_REGEX = r"(?<=[.?!])\s+"
+
 class SemanticChunkerWithMaxChunkLength(SemanticChunker):
     def __init__(
             self,
