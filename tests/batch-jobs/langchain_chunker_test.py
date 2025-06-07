@@ -1,12 +1,16 @@
 import argparse
 import os
+import re
 import sys
 from contextlib import redirect_stdout
+from typing import Optional, List
 
 import genai_core.clients
 from botocore.config import Config
 from langchain_aws import BedrockEmbeddings
 from langchain_community.document_loaders import S3FileLoader
+from langchain_core.embeddings import Embeddings
+from langchain_experimental.text_splitter import SemanticChunker, BreakpointThresholdType
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 here = os.path.dirname(__file__)
@@ -15,6 +19,102 @@ sys.path.append(here + "/../../src/lambda/python-sdk/python")
 import boto3
 from moto import mock_aws
 from genai_core.document_processor.pdf_loader import CustomPDFLoader
+
+# (Reserved) 문맥 기반으로 분할 시 임베딩 모델의 최대 토큰 수를 초과하지 않도록 청크를 분할하는 커스텀 시맨틱 청크 분할기
+# (현재는 사용하지 않음, 필요 시 주석 해제)
+# See: https://github.com/langchain-ai/langchain/discussions/18014
+
+# class CustomSemanticChunker(SemanticChunker):
+#     def __init__(self, embeddings, max_tokens=None, **kwargs):
+#         super().__init__(embeddings, **kwargs)
+#         self.max_tokens = max_tokens
+#
+#     def split_text(self, text):
+#         # 기존 분할 방식으로 청크 생성
+#         chunks = super().split_text(text)
+#         # 각 청크의 토큰 수를 체크하여 초과 시 추가 분할
+#         final_chunks = []
+#         for chunk in chunks:
+#             tokens = chunk.split()  # 필요에 따라 tiktoken 등으로 토큰화
+#             while len(tokens) > self.max_tokens:
+#                 final_chunks.append(" ".join(tokens[:self.max_tokens]))
+#                 tokens = tokens[self.max_tokens:]
+#             if tokens:
+#                 final_chunks.append(" ".join(tokens))
+#         return final_chunks
+
+# This regex is the original `split_text` method of the `SemanticChunker` class.
+SENTENCE_SPLITTER_REGEX = r"(?<=[.?!])\s+"
+
+# (2025-06-07) KSH: LangChain의 SemanticChunker를 상속받아 최대 청크 길이를 설정할 수 있는 커스텀 시맨틱 청크 분할기
+# 현재는 단순한 Stop Words 기반의 문장 분할을 사용하고 있으며, 필요에 따라 더 정교한 문장 분할 로직을 추가할 수 있음.
+class SemanticChunkerWithMaxChunkLength(SemanticChunker):
+    def __init__(
+            self,
+            embeddings: Embeddings,
+            add_start_index: bool = False,
+            breakpoint_threshold_type: BreakpointThresholdType = "percentile",
+            breakpoint_threshold_amount: Optional[float] = None,
+            number_of_chunks: Optional[int] = None,
+            max_chunk_length: Optional[int] = None,
+    ):
+        super().__init__(
+            embeddings=embeddings,
+            add_start_index=add_start_index,
+            breakpoint_threshold_type=breakpoint_threshold_type,
+            breakpoint_threshold_amount=breakpoint_threshold_amount,
+            number_of_chunks=number_of_chunks,
+        )
+        self.max_chunk_length = max_chunk_length
+
+    def split_text(
+            self,
+            text: str,
+    ) -> List[str]:
+        chunks = super().split_text(text)
+
+        if not self.max_chunk_length:
+            return chunks
+
+        # Modify chunk creation with max_chunk_length check
+        final_chunks = []
+        for chunk in chunks:
+            if len(chunk) > self.max_chunk_length:
+                final_chunks.extend(self.split_chunk_by_length(chunk))
+            else:
+                final_chunks.append(chunk)
+
+        return final_chunks
+
+    def split_chunk_by_length(self, chunk: str) -> List[str]:
+        # Splitting the chunk into sentences
+        sentences = re.split(SENTENCE_SPLITTER_REGEX, chunk)
+        new_chunks = []
+        current_chunk = []
+
+        # Check no sentence is longer than the max_chunk_length
+        longer_sentence_length = max(len(sentence) for sentence in sentences)
+        if longer_sentence_length > self.max_chunk_length:
+            raise ValueError(
+                f"Got a sentence longer than `max_chunk_length`: {longer_sentence_length}"
+            )
+
+        for sentence in sentences:
+            # Check if adding the next sentence exceeds the max_chunk_length
+            if len(' '.join(current_chunk + [sentence])) <= self.max_chunk_length:
+                current_chunk.append(sentence)
+            else:
+                # If current_chunk is not empty, save it as a new chunk
+                if current_chunk:
+                    new_chunks.append(' '.join(current_chunk))
+                # Start a new chunk with the current sentence
+                current_chunk = [sentence]
+
+        # Add the last chunk if it exists
+        if current_chunk:
+            new_chunks.append(' '.join(current_chunk))
+
+        return new_chunks
 
 class LangchainBedrockEmbeddings:
     def __init__(self, model: str = "amazon.titan-embed-text-v2:0", region: str = "us-west-2"):
@@ -122,12 +222,17 @@ def perform_import(file_path, custom_loader):
                     print("#" * 100, file=sys.stderr)
                     print(chunk, file=sys.stderr)
 
-        from langchain_experimental.text_splitter import SemanticChunker
+        # from langchain_experimental.text_splitter import SemanticChunker
         langchain_bedrock_embeddings = LangchainBedrockEmbeddings(region=aws_region)
-        semantic_chunker = SemanticChunker(
+        # semantic_chunker = SemanticChunker(
+        #     embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
+        #     breakpoint_threshold_amount=93.0,
+        #     # number_of_chunks=3
+        # )
+        semantic_chunker = SemanticChunkerWithMaxChunkLength(
             embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
             breakpoint_threshold_amount=93.0,
-            # number_of_chunks=3
+            max_chunk_length=3000,  # 최대 청크 길이 설정
         )
         # LangChain Semantic Chunker create_documents 함수 사용
         docs = semantic_chunker.create_documents([content])

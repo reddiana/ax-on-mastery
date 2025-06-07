@@ -17,7 +17,6 @@ PROCESSING_OBJECT_KEY = os.environ.get("PROCESSING_OBJECT_KEY")
 
 s3_client = boto3.client("s3")
 
-
 def main():
     print("Starting file converter batch job")
     print("Workspace ID: {}".format(WORKSPACE_ID))
@@ -47,7 +46,7 @@ def main():
         else:
             # 워크스페이스의 useCustomLoaders 옵션 확인
             use_custom_loaders = workspace.get("use_custom_loaders", False)
-            
+
             if extension == ".pdf" and use_custom_loaders:
                 # PDF 파일이고 useCustomLoaders가 활성화된 경우 커스텀 로더 사용
                 loader = CustomPDFLoader(INPUT_BUCKET_NAME, INPUT_OBJECT_KEY)

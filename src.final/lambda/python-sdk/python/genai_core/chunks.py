@@ -1,4 +1,6 @@
 import os
+import re
+from typing import Optional, List
 import uuid
 import boto3
 import genai_core.documents
@@ -7,6 +9,9 @@ import genai_core.aurora.chunks
 import genai_core.opensearch.chunks
 from genai_core.types import CommonError, Task
 from typing import List, Optional
+from langchain_core.embeddings import Embeddings
+from langchain_aws import BedrockEmbeddings
+from langchain_core.text_splitter import SemanticChunker, BreakpointThresholdType
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 PROCESSING_BUCKET_NAME = os.environ.get("PROCESSING_BUCKET_NAME", "")
@@ -86,9 +91,6 @@ def add_chunks(
         workspace_id, document_id, added_vectors, replace=replace
     )
 
-from langchain_aws import BedrockEmbeddings
-from langchain_experimental.text_splitter import SemanticChunker
-
 class SemanticChunkerBedrockEmbeddings:
     def __init__(self, model: str = "amazon.titan-embed-text-v2:0"):
         super().__init__()
@@ -98,6 +100,76 @@ class SemanticChunkerBedrockEmbeddings:
             client=self.bedrock_client,
             model_id=model
         )
+
+# (2025-06-07) KSH: LangChain의 SemanticChunker를 상속받아 최대 청크 길이를 설정할 수 있는 커스텀 시맨틱 청크 분할기
+# 현재는 단순한 Stop Words 기반의 문장 분할을 사용하고 있으며, 필요에 따라 더 정교한 문장 분할 로직을 추가할 수 있음.
+class SemanticChunkerWithMaxChunkLength(SemanticChunker):
+    def __init__(
+            self,
+            embeddings: Embeddings,
+            add_start_index: bool = False,
+            breakpoint_threshold_type: BreakpointThresholdType = "percentile",
+            breakpoint_threshold_amount: Optional[float] = None,
+            number_of_chunks: Optional[int] = None,
+            max_chunk_length: Optional[int] = None,
+    ):
+        super().__init__(
+            embeddings=embeddings,
+            add_start_index=add_start_index,
+            breakpoint_threshold_type=breakpoint_threshold_type,
+            breakpoint_threshold_amount=breakpoint_threshold_amount,
+            number_of_chunks=number_of_chunks,
+        )
+        self.max_chunk_length = max_chunk_length
+
+    def split_text(
+            self,
+            text: str,
+    ) -> List[str]:
+        chunks = super().split_text(text)
+
+        if not self.max_chunk_length:
+            return chunks
+
+        # Modify chunk creation with max_chunk_length check
+        final_chunks = []
+        for chunk in chunks:
+            if len(chunk) > self.max_chunk_length:
+                final_chunks.extend(self.split_chunk_by_length(chunk))
+            else:
+                final_chunks.append(chunk)
+
+        return final_chunks
+
+    def split_chunk_by_length(self, chunk: str) -> List[str]:
+        # Splitting the chunk into sentences
+        sentences = re.split(SENTENCE_SPLITTER_REGEX, chunk)
+        new_chunks = []
+        current_chunk = []
+
+        # Check no sentence is longer than the max_chunk_length
+        longer_sentence_length = max(len(sentence) for sentence in sentences)
+        if longer_sentence_length > self.max_chunk_length:
+            raise ValueError(
+                f"Got a sentence longer than `max_chunk_length`: {longer_sentence_length}"
+            )
+
+        for sentence in sentences:
+            # Check if adding the next sentence exceeds the max_chunk_length
+            if len(' '.join(current_chunk + [sentence])) <= self.max_chunk_length:
+                current_chunk.append(sentence)
+            else:
+                # If current_chunk is not empty, save it as a new chunk
+                if current_chunk:
+                    new_chunks.append(' '.join(current_chunk))
+                # Start a new chunk with the current sentence
+                current_chunk = [sentence]
+
+        # Add the last chunk if it exists
+        if current_chunk:
+            new_chunks.append(' '.join(current_chunk))
+
+        return new_chunks
 
 def split_content(workspace: dict, document: dict, content: str):
     chunking_strategy = workspace["chunking_strategy"]
@@ -116,9 +188,10 @@ def split_content(workspace: dict, document: dict, content: str):
         breakpoint_threshold_amount = float(workspace.get("breakpoint_threshold_amount", 93.0))
         print(f"Using Semantic Chunker with breakpoint threshold amount: {breakpoint_threshold_amount}")
         langchain_bedrock_embeddings = SemanticChunkerBedrockEmbeddings()
-        text_splitter = SemanticChunker(
+        text_splitter = SemanticChunkerWithMaxChunkLength(
             embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
-            breakpoint_threshold_amount=breakpoint_threshold_amount
+            breakpoint_threshold_amount=breakpoint_threshold_amount,
+            max_chunk_length=3000,  # TODO: 최대 청크 길이 설정, 현재는 3000으로 설정
         )
     else:
         raise CommonError(f"Chunking strategy not supported: {chunking_strategy}")
