@@ -39,12 +39,6 @@ commands:
           # Update and install packages
           sudo yum update -y
           sudo yum install -y gcc zlib-devel bzip2 bzip2-devel patch readline-devel sqlite sqlite-devel openssl-devel tk-devel
-
-          # Update CDK
-          echo \"Installing NPM...\"
-          sudo npm install -g npm
-          echo \"Installing AWS CDK...\"
-          sudo npm install -g aws-cdk
         
           # Upgrade node 18 to 20
           echo \"Installing nvm...\"
@@ -57,6 +51,13 @@ commands:
           source ~/.bashrc
           nvm install 20
           nvm use 20
+
+          # Update CDK
+          echo \"Installing NPM...\"
+          sudo npm install -g npm
+          echo \"Installing AWS CDK...\"
+          sudo npm install -g aws-cdk
+
           node --version
           npm --version
 
