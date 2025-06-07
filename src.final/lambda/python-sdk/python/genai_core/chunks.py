@@ -11,7 +11,7 @@ from genai_core.types import CommonError, Task
 from typing import List, Optional
 from langchain_core.embeddings import Embeddings
 from langchain_aws import BedrockEmbeddings
-from langchain_core.text_splitter import SemanticChunker, BreakpointThresholdType
+from langchain_experimental.text_splitter import SemanticChunker, BreakpointThresholdType
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 PROCESSING_BUCKET_NAME = os.environ.get("PROCESSING_BUCKET_NAME", "")
