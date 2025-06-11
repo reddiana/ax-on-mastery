@@ -195,7 +195,7 @@ def split_content(workspace: dict, document: dict, content: str):
         text_splitter = SemanticChunkerWithMaxChunkLength(
             embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
             breakpoint_threshold_amount=breakpoint_threshold_amount,
-            max_chunk_length=3000,  # TODO: 최대 청크 길이 설정, 현재는 3000으로 설정
+            max_chunk_length=10000,  # TODO: 최대 청크 길이 설정, 현재는 3000으로 설정
         )
     else:
         raise CommonError(f"Chunking strategy not supported: {chunking_strategy}")
