@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 from enum import Enum
@@ -296,6 +297,15 @@ class ModelAdapter:
             query_expansion_model = kwargs.get('query_expansion_model', "gpt-4o-mini")
             query_expander = QueryExpander(model=query_expansion_model)
 
+            def parallel_retrieve(queries):
+                with ThreadPoolExecutor() as executor:
+                    # 각 쿼리에 대해 history_aware_retriever를 병렬 실행
+                    results = list(executor.map(
+                        lambda q: history_aware_retriever.invoke(q), 
+                        queries
+                    ))
+                return results
+
             # KSH: 심화 과제 2번
             # 아래 코드는 쿼리 확장 모델을 사용하여 쿼리를 확장하는 체인입니다.
             # 체인 구성을 완성해 주세요.
@@ -309,7 +319,8 @@ class ModelAdapter:
                     })
                     # | debug_input
                     | RunnableLambda(format_for_history_aware_retriever)
-                    | history_aware_retriever.map()
+                    # | history_aware_retriever.map()
+                    | RunnableLambda(lambda x: parallel_retrieve(x))
                     | flatten_and_dedup_docs
                     | RunnableLambda(collect_search_results)
             )
