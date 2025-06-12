@@ -3,6 +3,8 @@ import os
 import re
 from enum import Enum
 import logging
+import threading
+import time
 from aws_lambda_powertools import Logger
 from langchain.callbacks.base import BaseCallbackHandler
 from langchain.chains.conversation.base import ConversationChain
@@ -297,18 +299,45 @@ class ModelAdapter:
             query_expansion_model = kwargs.get('query_expansion_model', "gpt-4o-mini")
             query_expander = QueryExpander(model=query_expansion_model)
 
-            def parallel_retrieve(queries):
-                with ThreadPoolExecutor() as executor:
-                    # 각 쿼리에 대해 history_aware_retriever를 병렬 실행
-                    results = list(executor.map(
-                        lambda q: history_aware_retriever.invoke(q), 
-                        queries
-                    ))
-                return results
+            # (2025-06-12) KSH: 쿼리 확장 검색 병렬화 로직 MVP 로직
+            # def parallel_retrieve(queries):
+            #     with ThreadPoolExecutor() as executor:
+            #         # 각 쿼리에 대해 history_aware_retriever를 병렬 실행
+            #         results = list(executor.map(
+            #             lambda q: history_aware_retriever.invoke(q), 
+            #             queries
+            #         ))
+            #     return results
+
+            def parallel_retrieve(queries, max_workers=3, max_retries=2):
+                """병렬 검색 실행 + 에러 핸들링"""
+                def _retry_invoke(query, retries_left):
+                    print(f"✅ 질의 실행 (혹은 재시도): {query} (retries left: {retries_left}, thread: {threading.get_ident()})")
+                    try:
+                        return history_aware_retriever.invoke(query)
+                    except Exception as e:
+                        if retries_left > 0:
+                            # TODO: 지수 백오프 적용
+                            time.sleep(1)
+                            return _retry_invoke(query, retries_left-1)
+                        print(f"🚨 {max_retries} 재시도 후 질의 실패: {str(e)}")
+                        return None
+
+                with ThreadPoolExecutor(max_workers=max_workers) as executor:
+                    # 각 쿼리에 대해 재시도 메커니즘 적용
+                    future_results = [
+                        executor.submit(_retry_invoke, q, max_retries)
+                        for q in queries
+                    ]
+                    # None 결과 필터링
+                    return [f.result() for f in future_results if f.result() is not None]
 
             # KSH: 심화 과제 2번
             # 아래 코드는 쿼리 확장 모델을 사용하여 쿼리를 확장하는 체인입니다.
             # 체인 구성을 완성해 주세요.
+            # (2025-06-12) KSH: 아래 쿼리 확장 체인에서 "history_aware_retriever.map()"은 Langchain의 RunnableEach 기능을 통해 자체적으로 병렬 수행됩니다.
+            # 하지만 오픈서치의 ThreadPool Queue, Throttling과 같은 제한으로 인해 완전한 병렬 수행의 효율성을 보장하지 못할 수 있습니다.
+            # 추후 오픈서치의 Multi-Search 기능을 활용하여 병렬 검색을 최적화할 수 있습니다. - https://docs.opensearch.org/docs/latest/api-reference/search-apis/multi-search/
             retrieval_chain = (
                     RunnableMap({
                         "expanded_queries": lambda x: query_expander.run(
@@ -319,8 +348,9 @@ class ModelAdapter:
                     })
                     # | debug_input
                     | RunnableLambda(format_for_history_aware_retriever)
-                    # | history_aware_retriever.map()
-                    | RunnableLambda(lambda x: parallel_retrieve(x))
+                    | history_aware_retriever.map()
+                    # 아래는 Langchain Runnable Each 병렬 기능을 사용하지 않고 별도의 커스텀 병렬화 로직을 적용합니다.
+                    # | RunnableLambda(lambda x: parallel_retrieve(x, max_workers=num_query_expansions + 1, max_retries=3))
                     | flatten_and_dedup_docs
                     | RunnableLambda(collect_search_results)
             )
