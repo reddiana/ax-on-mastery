@@ -53,6 +53,8 @@ fi
 
 alias vi=vim
 unalias python pip
+
+export N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true
 '
 
 # bashrc 파일 백업
