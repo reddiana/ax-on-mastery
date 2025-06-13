@@ -32,6 +32,10 @@ commands:
           fi
         
           cd ax-on-mastery
+          # Git configuration
+          git config core.quotepath false
+          git config core.precomposeunicode true
+          git config core.editor vim
 
           # Remove old Python aliases
           sed -i '/alias python=/d' ~/.bashrc && sed -i '/alias pip=/d' ~/.bashrc

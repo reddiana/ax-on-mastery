@@ -129,10 +129,7 @@ export default function OpenSearchWorkspaceSettings(
                 <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunking-strategy.semantic.breakpoint-threshold-amount.label")}</Box>
                 {/* If the value is null or 0, then show up as the default value. */}
                 <div>
-                  {props.workspace.breakpointThresholdAmount === null ||
-                  props.workspace.breakpointThresholdAmount === 0
-                    ? t("rag.page.workspace-settings.common.additional-settings.chunk-breakpoint-threshold-amount.default-value")
-                    : DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT}
+                  {props.workspace.breakpointThresholdAmount || DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT}
                 </div>
               </div>
             </>

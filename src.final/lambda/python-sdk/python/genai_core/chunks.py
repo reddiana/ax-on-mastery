@@ -147,33 +147,49 @@ class SemanticChunkerWithMaxChunkLength(SemanticChunker):
 
     def split_chunk_by_length(self, chunk: str) -> List[str]:
         # Splitting the chunk into sentences
-        sentences = re.split(SENTENCE_SPLITTER_REGEX, chunk)
-        new_chunks = []
-        current_chunk = []
+        # (2025-06-13) KSH: 문장 분할을 위해 정규 표현식을 사용하여 청크를 문장 단위로 분할
+        # sentences = re.split(SENTENCE_SPLITTER_REGEX, chunk)
+        # new_chunks = []
+        # current_chunk = []
 
-        # Check no sentence is longer than the max_chunk_length
-        longer_sentence_length = max(len(sentence) for sentence in sentences)
-        if longer_sentence_length > self.max_chunk_length:
-            raise ValueError(
-                f"Got a sentence longer than `max_chunk_length`: {longer_sentence_length}"
-            )
+        # # Check no sentence is longer than the max_chunk_length
+        # longer_sentence_length = max(len(sentence) for sentence in sentences)
+        # if longer_sentence_length > self.max_chunk_length:
+        #     raise ValueError(
+        #         f"Got a sentence longer than `max_chunk_length`: {longer_sentence_length}"
+        #     )
 
-        for sentence in sentences:
-            # Check if adding the next sentence exceeds the max_chunk_length
-            if len(' '.join(current_chunk + [sentence])) <= self.max_chunk_length:
-                current_chunk.append(sentence)
-            else:
-                # If current_chunk is not empty, save it as a new chunk
-                if current_chunk:
-                    new_chunks.append(' '.join(current_chunk))
-                # Start a new chunk with the current sentence
-                current_chunk = [sentence]
+        # for sentence in sentences:
+        #     # Check if adding the next sentence exceeds the max_chunk_length
+        #     if len(' '.join(current_chunk + [sentence])) <= self.max_chunk_length:
+        #         current_chunk.append(sentence)
+        #     else:
+        #         # If current_chunk is not empty, save it as a new chunk
+        #         if current_chunk:
+        #             new_chunks.append(' '.join(current_chunk))
+        #         # Start a new chunk with the current sentence
+        #         current_chunk = [sentence]
 
-        # Add the last chunk if it exists
-        if current_chunk:
-            new_chunks.append(' '.join(current_chunk))
+        # # Add the last chunk if it exists
+        # if current_chunk:
+        #     new_chunks.append(' '.join(current_chunk))
 
-        return new_chunks
+        # return new_chunks
+
+        # (2025-06-13) KSH: 문장 분할을 위해 LangChain의 RecursiveCharacterTextSplitter를 사용하여 청크를 문장 단위로 분할
+        # chunk_overlap을 max_chunk_length의 10%로 설정
+        chunk_overlap = int(self.max_chunk_length * 0.1)
+        # RecursiveCharacterTextSplitter 초기화
+        text_splitter = RecursiveCharacterTextSplitter(
+            chunk_size=self.max_chunk_length,
+            chunk_overlap=chunk_overlap,
+            length_function=len,
+            separators=["\n\n", "\n", " ", ""]  # 기본 구분자 사용
+        )
+        
+        # 재귀 분할 수행
+        sub_chunks = text_splitter.split_text(chunk)
+        return sub_chunks
 
 def split_content(workspace: dict, document: dict, content: str):
     chunking_strategy = workspace["chunking_strategy"]
@@ -195,7 +211,7 @@ def split_content(workspace: dict, document: dict, content: str):
         text_splitter = SemanticChunkerWithMaxChunkLength(
             embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
             breakpoint_threshold_amount=breakpoint_threshold_amount,
-            max_chunk_length=10000,  # TODO: 최대 청크 길이 설정, 현재는 3000으로 설정
+            max_chunk_length=5000,  # TODO: 최대 청크 길이 설정, 현재는 5000 설정
         )
     else:
         raise CommonError(f"Chunking strategy not supported: {chunking_strategy}")
