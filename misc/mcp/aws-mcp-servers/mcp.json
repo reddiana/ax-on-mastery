@@ -1,0 +1,59 @@
+{
+	"mcpServers": {
+		"opendart-agent-stdio": {
+			"type": "stdio",
+			"command": "/home/mde-user/.pyenv/versions/3.11.11/envs/.venv/bin/python",
+			"args": [
+				"/projects/ax-on-mastery/tests/security/opendart_agent_mcp_server.py",
+				"-p",
+				"stdio"
+			]
+		},
+		"rag-query-stdio": {
+			"type": "stdio",
+			"command": "/home/mde-user/.pyenv/versions/3.11.11/envs/.venv/bin/python",
+			"args": [
+				"/projects/ax-on-mastery/tests/rag/rag_mcp_server.py",
+				"-p",
+				"stdio"
+			],
+			"env": {
+				"WORKSPACE_ID": "360b67c9-c9eb-4f0b-993e-c56206d6a06f"
+			}
+		},
+		"playwright": {
+			"command": "npx",
+			"args": [
+				"@playwright/mcp@latest",
+				"--headless",
+				"--executable-path",
+				"/usr/bin/google-chrome-stable"
+			]
+		},
+		"opensearch-mcp-server": {
+			"command": "uvx",
+			"args": [
+				"opensearch-mcp-server-py"
+			],
+			"env": {
+				"OPENSEARCH_URL": "https://jxwd5dp6d9ftsa9mac9b.ap-northeast-2.aoss.amazonaws.com",
+				"AWS_OPENSEARCH_SERVERLESS": "true",
+				"AWS_REGION": "ap-northeast-2",
+				"AWS_ACCESS_KEY_ID": "ASIAQ3F7YJ7PEEZDUZRC",
+				"AWS_SECRET_ACCESS_KEY": "9j3lFE3Ulf6LVdjTN2dJ+AVteOw3E7Zu6b2C+3xm",
+				"AWS_SESSION_TOKEN": "IQoJb3JpZ2luX2VjEAIaDmFwLW5vcnRoZWFzdC0yIkcwRQIhANGI4zjbwAvVW0Py5ajDH87alViNIcnB2C1OboARzG7PAiBdxzx6UII/AzYk7vr7ma1BkUIY2ryS7+16Ezxyi1iaeyr0AQjb//////////8BEAAaDDA1ODM4NDIwNzgzOCIMNP2twTlCBHbWFDpFKsgBqf3nz001OrrkoqVZGoGj8eLZTTQ9ExhJTo6Bnku8C/7mJUOeL+sc6LSf7Q2g+eAcEim7Qu81mUjWhaVheX4c4Gf20RqkvgKxY76C0I9JKZOejRf2pZFl/BEcVrc0MEZF7e9dum8hrjNFHrU3a2aVbzuuBKuJOPZkACaIJ8iHyc4rPl+vgyaByB8Hp6rJLhqzaVeKT0pGYgtih4nk+Y9HTixdIKlciyQiLwn42AfXI3o0Fh+78p8b+nWNyJnT1mOIBuuH1mFgrBEw3IanwgY6mAGOAN0eINI53H7d+d91+HJv/9ekZ9ISl+VkEalD/CXXfWiaGEaU6xlq0jRC94ukmFsxS9cU9HAwO5B63xx+ajDBVQz6YbrtynssNTp4xcIjZp5FmqoZaf3k2A2Qr+HQ/lRvlufCbbpKPbEQQLIUFDdcmOZse28Pyp86o8wIY07jOxyRdWXQposbIVwcbJDG8LE/noSQ3Do9RQ=="
+			}
+		},
+		"awslabs.aws-diagram-mcp-server": {
+			"command": "uvx",
+			"args": [
+				"awslabs.aws-diagram-mcp-server"
+			],
+			"env": {
+				"FASTMCP_LOG_LEVEL": "ERROR"
+			},
+			"autoApprove": [],
+			"disabled": false
+		}
+	}
+}
