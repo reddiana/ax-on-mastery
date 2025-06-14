@@ -152,9 +152,10 @@ export default function CreateWorkspaceOpenSearch() {
             form.embeddingsModel.value
           );
 
-          if (provider === "bedrock" && form.chunkSize > 1000) {
+          const maxChunkSizeForBedrock = form.chunkingStrategy === 'semantic' ? 3000 : 1000;
+          if (provider === "bedrock" && form.chunkSize > maxChunkSizeForBedrock) {
             errors.chunkSize =
-              "Chunk size must not greater than 1000 characters for Bedrock models";
+              `Chunk size must not greater than ${maxChunkSizeForBedrock} characters for Bedrock models`;
           }
         }
 
@@ -172,8 +173,8 @@ export default function CreateWorkspaceOpenSearch() {
 
         if (form.chunkingStrategy === 'semantic') {
             // semantic chunking strategy 검증
-            if (form.breakpointThresholdAmount < 0 || form.breakpointThresholdAmount > 100) {
-              errors.breakpointThresholdAmount = "Threshold must be between 0 and 100";
+            if (form.breakpointThresholdAmount < 10 || form.breakpointThresholdAmount > 99) {
+              errors.breakpointThresholdAmount = "Threshold must be between 10 and 99";
             }
         }
       }
