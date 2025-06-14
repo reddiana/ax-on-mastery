@@ -20,7 +20,7 @@ import { SemanticChunkingOptionsField } from "./semantic-chunking-options.tsx";
 
 export const DEFAULT_CHUNK_SIZE = 1000;
 export const DEFAULT_CHUNK_OVERLAP = 200;
-export const DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT = 93;
+export const DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT = 92;
 
 export interface OpenSearchFormProps {
   data: OpenSearchWorkspaceCreateInput;
@@ -171,9 +171,9 @@ function OpenSearchFooter(props: {
             ]}
             value={props.data.chunkingStrategy}
             onChange={(e) => {
+              const chunkSize = ('chunkSize' in props.data) ? props.data.chunkSize : DEFAULT_CHUNK_SIZE
+              const chunkOverlap = ('chunkOverlap' in props.data) ? props.data.chunkOverlap : DEFAULT_CHUNK_OVERLAP
               if (e.detail.value === "recursive") {
-                const chunkSize = ('chunkSize' in props.data) ? props.data.chunkSize : DEFAULT_CHUNK_SIZE
-                const chunkOverlap = ('chunkOverlap' in props.data) ? props.data.chunkOverlap : DEFAULT_CHUNK_OVERLAP
                 console.log(`Recursive chunking strategy selected: Chunk Size=${chunkSize}, Chunk Overlap=${chunkOverlap}`);
                 props.onChange({
                   chunkingStrategy: "recursive",
@@ -182,10 +182,12 @@ function OpenSearchFooter(props: {
                 });
               } else {
                 const breakpointThresholdAmount = ('breakpointThresholdAmount') in props.data ? props.data.breakpointThresholdAmount : DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT;
-                console.log(`Semantic chunking strategy selected: Breakpoint Threshold Amount=${breakpointThresholdAmount}`);
+                console.log(`Semantic chunking strategy selected: Breakpoint Threshold Amount=${breakpointThresholdAmount}, Chunk Size=${chunkSize}, Chunk Overlap=${chunkOverlap}`);
                 props.onChange({
                   chunkingStrategy: "semantic",
-                  breakpointThresholdAmount: breakpointThresholdAmount
+                  breakpointThresholdAmount: breakpointThresholdAmount,
+                  chunkSize: chunkSize,
+                  chunkOverlap: chunkOverlap
                 });
               }
             }}
@@ -208,7 +210,9 @@ function OpenSearchFooter(props: {
             submitting={props.submitting}
             onChange={props.onChange}
             data={{
-              breakpointThresholdAmount: props.data.breakpointThresholdAmount
+              breakpointThresholdAmount: props.data.breakpointThresholdAmount,
+              chunkSize: props.data.chunkSize,
+              chunkOverlap: props.data.chunkOverlap
             }}
             errors={props.errors}
           />

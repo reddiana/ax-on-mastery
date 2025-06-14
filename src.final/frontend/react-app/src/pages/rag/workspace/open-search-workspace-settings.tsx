@@ -132,6 +132,14 @@ export default function OpenSearchWorkspaceSettings(
                   {props.workspace.breakpointThresholdAmount || DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT}
                 </div>
               </div>
+              <div>
+                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-size.label")}</Box>
+                <div>{props.workspace.chunkSize}</div>
+              </div>
+              <div>
+                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-overlap.label")}</Box>
+                <div>{props.workspace.chunkOverlap}</div>
+              </div>
             </>
           )}
         </SpaceBetween>

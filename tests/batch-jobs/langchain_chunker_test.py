@@ -226,12 +226,12 @@ def perform_import(file_path, custom_loader):
         langchain_bedrock_embeddings = LangchainBedrockEmbeddings(region=aws_region)
         # semantic_chunker = SemanticChunker(
         #     embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
-        #     breakpoint_threshold_amount=93.0,
+        #     breakpoint_threshold_amount=92.0,
         #     # number_of_chunks=3
         # )
         semantic_chunker = SemanticChunkerWithMaxChunkLength(
             embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
-            breakpoint_threshold_amount=93.0,
+            breakpoint_threshold_amount=92.0,
             max_chunk_length=3000,  # 최대 청크 길이 설정
         )
         # LangChain Semantic Chunker create_documents 함수 사용

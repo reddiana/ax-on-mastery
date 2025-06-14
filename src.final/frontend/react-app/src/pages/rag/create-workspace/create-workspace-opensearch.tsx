@@ -146,7 +146,7 @@ export default function CreateWorkspaceOpenSearch() {
       }
 
       // Chunking strategy에 따른 검증
-      if (form.chunkingStrategy === 'recursive') {
+      if (form.chunkingStrategy === 'recursive' || form.chunkingStrategy === 'semantic') {
         if (form.embeddingsModel) {
           const { provider } = EmbeddingsModelHelper.parseValue(
             form.embeddingsModel.value
@@ -169,12 +169,21 @@ export default function CreateWorkspaceOpenSearch() {
         } else if (form.chunkOverlap >= form.chunkSize) {
           errors.chunkOverlap = "Chunk overlap must be less than chunk size";
         }
-      } else if (form.chunkingStrategy === 'semantic') {
-        // semantic chunking strategy 검증
-        if (form.breakpointThresholdAmount < 0 || form.breakpointThresholdAmount > 100) {
-          errors.breakpointThresholdAmount = "Threshold must be between 0 and 100";
+
+        if (form.chunkingStrategy === 'semantic') {
+            // semantic chunking strategy 검증
+            if (form.breakpointThresholdAmount < 0 || form.breakpointThresholdAmount > 100) {
+              errors.breakpointThresholdAmount = "Threshold must be between 0 and 100";
+            }
         }
-      } else {
+      }
+      // else if (form.chunkingStrategy === 'semantic') {
+      //   // semantic chunking strategy 검증
+      //   if (form.breakpointThresholdAmount < 0 || form.breakpointThresholdAmount > 100) {
+      //     errors.breakpointThresholdAmount = "Threshold must be between 0 and 100";
+      //   }
+      // }
+      else {
         // 잘못된 chunking strategy가 설정된 경우
         errors.chunkingStrategy = "Invalid chunking strategy selected. Please select either 'recursive' or 'semantic'.";
       }

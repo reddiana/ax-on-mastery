@@ -111,6 +111,8 @@ export interface RecursiveChunkingStrategy {
 export interface SemanticChunkingStrategy {
   chunkingStrategy: 'semantic';
   breakpointThresholdAmount: number;
+  chunkSize: number;
+  chunkOverlap: number;
 }
 
 export type OpenSearchWorkspaceCreateInput = BaseWorkspaceInput &

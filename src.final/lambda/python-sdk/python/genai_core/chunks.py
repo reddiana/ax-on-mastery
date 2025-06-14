@@ -116,6 +116,7 @@ class SemanticChunkerWithMaxChunkLength(SemanticChunker):
             breakpoint_threshold_amount: Optional[float] = None,
             number_of_chunks: Optional[int] = None,
             max_chunk_length: Optional[int] = None,
+            chunk_overlap: Optional[int] = None,
     ):
         super().__init__(
             embeddings=embeddings,
@@ -124,7 +125,9 @@ class SemanticChunkerWithMaxChunkLength(SemanticChunker):
             breakpoint_threshold_amount=breakpoint_threshold_amount,
             number_of_chunks=number_of_chunks,
         )
-        self.max_chunk_length = max_chunk_length
+        self.max_chunk_length = max_chunk_length if max_chunk_length else 1000
+        # chunk_overlap을 max_chunk_length의 10%로 설정
+        self.chunk_overlap = chunk_overlap if chunk_overlap else int(self.max_chunk_length * 0.1)
 
     def split_text(
             self,
@@ -177,16 +180,14 @@ class SemanticChunkerWithMaxChunkLength(SemanticChunker):
         # return new_chunks
 
         # (2025-06-13) KSH: 문장 분할을 위해 LangChain의 RecursiveCharacterTextSplitter를 사용하여 청크를 문장 단위로 분할
-        # chunk_overlap을 max_chunk_length의 10%로 설정
-        chunk_overlap = int(self.max_chunk_length * 0.1)
         # RecursiveCharacterTextSplitter 초기화
         text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=self.max_chunk_length,
-            chunk_overlap=chunk_overlap,
+            chunk_overlap=self.chunk_overlap,
             length_function=len,
             separators=["\n\n", "\n", " ", ""]  # 기본 구분자 사용
         )
-        
+
         # 재귀 분할 수행
         sub_chunks = text_splitter.split_text(chunk)
         return sub_chunks
@@ -211,7 +212,9 @@ def split_content(workspace: dict, document: dict, content: str):
         text_splitter = SemanticChunkerWithMaxChunkLength(
             embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
             breakpoint_threshold_amount=breakpoint_threshold_amount,
-            max_chunk_length=5000,  # TODO: 최대 청크 길이 설정, 현재는 5000 설정
+            # (2025-06-14) KSH: UI로부터 설정된 최대 청크 길이 설정
+            max_chunk_length=chunk_size,
+            chunk_overlap=chunk_overlap
         )
     else:
         raise CommonError(f"Chunking strategy not supported: {chunking_strategy}")

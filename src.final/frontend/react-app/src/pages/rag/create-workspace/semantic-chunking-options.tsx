@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { FormField, Input } from "@cloudscape-design/components";
+import { ColumnLayout, FormField, Input } from "@cloudscape-design/components";
 
 interface SemanticChunkingOptionsProps {
   errors: Record<string, string | string[]>;
-  data: { breakpointThresholdAmount: number };
+  data: { breakpointThresholdAmount: number, chunkSize: number, chunkOverlap: number };
   submitting: boolean;
-  onChange: (data: Partial<{ breakpointThresholdAmount: number }>) => void;
+  onChange: (data: Partial<{ breakpointThresholdAmount: number, chunkSize: number, chunkOverlap: number }>) => void;
 }
 
 export function SemanticChunkingOptionsField(props: SemanticChunkingOptionsProps) {
@@ -16,22 +16,6 @@ export function SemanticChunkingOptionsField(props: SemanticChunkingOptionsProps
       stretch={true}
       description={t("rag.page.create-workspace.form.common.additional-settings.text-splitter.semantic-chunking.description")}
     >
-      {/*<div style={{ width: 'fit-content' }}>*/}
-      {/*  <Container*/}
-      {/*    // variant="stacked"*/}
-      {/*    disableContentPaddings={true}*/}
-      {/*    fitHeight={true}*/}
-      {/*    media={{*/}
-      {/*      content: (*/}
-      {/*        <img src="/images/chunks-based-on-embedding-breakpoints.png" alt="placeholder" />*/}
-      {/*      ),*/}
-      {/*      width: 1000,*/}
-      {/*      // width: 'fit-content',  // 또는 실제 이미지 크기에 맞는 픽셀 값*/}
-      {/*      position: "top",*/}
-      {/*    }}*/}
-      {/*    // footer="test"*/}
-      {/*  />*/}
-      {/*</div>*/}
       <div style={{ width: 'fit-content', marginBottom: '1rem' }}>
         <img
           src="/images/chunks-based-on-embedding-breakpoints.png"
@@ -63,6 +47,28 @@ export function SemanticChunkingOptionsField(props: SemanticChunkingOptionsProps
           }
         />
       </FormField>
+      <ColumnLayout columns={2}>
+        <FormField label={t("rag.page.create-workspace.form.common.additional-settings.text-splitter.chunk-size.label")} errorText={props.errors.chunkSize}>
+          <Input
+            type="number"
+            disabled={props.submitting}
+            value={props.data.chunkSize.toString()}
+            onChange={({ detail: { value } }) =>
+              props.onChange({ chunkSize: parseInt(value) })
+            }
+          />
+        </FormField>
+        <FormField label={t("rag.page.create-workspace.form.common.additional-settings.text-splitter.chunk-overlap.label")} errorText={props.errors.chunkOverlap}>
+          <Input
+            type="number"
+            disabled={props.submitting}
+            value={props.data.chunkOverlap.toString()}
+            onChange={({ detail: { value } }) =>
+              props.onChange({ chunkOverlap: parseInt(value) })
+            }
+          />
+        </FormField>
+      </ColumnLayout>
     </FormField>
   );
 }
