@@ -71,15 +71,15 @@ commands:
           ls -al ~/.pyenv
 
           # Setup Python environment
-          export PYENV_ROOT=\"/home/mde-user/.pyenv\"
-          export PATH=\"$PYENV_ROOT/bin:$PATH\"
+          export PYENV_ROOT=/home/mde-user/.pyenv
+          export PATH=$PYENV_ROOT/bin:$PATH
           eval \"$(pyenv init --path)\"
           eval \"$(pyenv init -)\"
           eval \"$(pyenv virtualenv-init -)\"
           pyenv install 3.11.11
           pyenv global 3.11.11
           pyenv virtualenv 3.11.11 .venv
-          #pyenv activate .venv
+          pyenv activate .venv
           source $(pyenv root)/versions/.venv/bin/activate 
           pip install --upgrade pip
           pip install ipykernel jupyterlab
