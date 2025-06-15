@@ -103,7 +103,7 @@ commands:
           pip install uv
           python -m ipykernel install --user --name .venv --display-name \".venv\"
           pyenv local .venv
-          unalias python pip || true
+          #unalias python pip || true
 
           # Verify installations
           pip list
