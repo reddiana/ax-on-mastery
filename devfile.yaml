@@ -72,9 +72,6 @@ commands:
           echo \"Installing AWS CDK...\"
           npm install -g aws-cdk
 
-#          node --version
-#          npm --version
-
           # Install pyenv
           echo \"Installing pyenv...\"
           rm -rf /home/mde-user/.pyenv && curl -fsSL https://pyenv.run | bash
