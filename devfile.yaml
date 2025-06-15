@@ -25,6 +25,8 @@ commands:
       component: aws-runtime
       commandLine: >
         bash -c "
+          # 🚨 (주의 사항)
+          # 이 스크립트의 실행 컨텍스트는 "/home/mde-user"가 아직 아니므로 $HOME 환경 변수를 사용하면 안됩니다.
           # Check if environment is already set up
           if [ -f ~/.environment_setup_complete ]; then
             echo '✅ Environment already set up. Skipping initialization...'
@@ -55,7 +57,7 @@ commands:
           # Source .bashrc to apply changes in current session
           #source ~/.bashrc
 
-          export NVM_DIR=\"$HOME/.nvm\"
+          export NVM_DIR=\"/home/mde-user/.nvm\"
           [ -s \"$NVM_DIR/nvm.sh\" ] && \. \"$NVM_DIR/nvm.sh\"
           [ -s \"$NVM_DIR/bash_completion\" ] && \. \"$NVM_DIR/bash_completion\"
 
@@ -78,7 +80,7 @@ commands:
           ls -al ~/.pyenv
 
           # Setup Python environment
-          export PYENV_ROOT=\"/home/mde-user/.pyenv\"
+          export PYENV_ROOT=/home/mde-user/.pyenv
           echo \"PYENV_ROOT:\"
           echo $PYENV_ROOT
           export PATH=\"/home/mde-user/.pyenv/bin:$PATH\"
@@ -92,7 +94,7 @@ commands:
           pyenv global 3.11.11
           pyenv virtualenv 3.11.11 .venv
           pyenv activate .venv
-          source $(pyenv root)/versions/.venv/bin/activate 
+          #source $(pyenv root)/versions/.venv/bin/activate 
           pip install --upgrade pip
           pip install ipykernel jupyterlab
           pip install uv
