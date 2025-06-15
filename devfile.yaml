@@ -66,8 +66,8 @@ commands:
           nvm use 20
 
           # 버전 확인
-          echo \"Node version: $(node --version)\"
-          echo \"NPM version: $(npm --version)\"
+          node --version
+          npm --version
 
           # Update CDK
           echo \"Installing NPM...\"
@@ -79,12 +79,13 @@ commands:
           echo \"Installing pyenv...\"
           rm -rf /home/mde-user/.pyenv && curl -fsSL https://pyenv.run | bash
           ls -al ~/.pyenv
+          ./configure-bash-v2.sh
 
           # Setup Python environment
-          export PYENV_ROOT=/home/mde-user/.pyenv
+          #export PYENV_ROOT=/home/mde-user/.pyenv
           echo \"PYENV_ROOT:\"
           echo $PYENV_ROOT
-          export PATH=\"/home/mde-user/.pyenv/bin:$PATH\"
+          #export PATH=\"/home/mde-user/.pyenv/bin:$PATH\"
           echo \"PATH:\"
           echo $PATH
           eval \"$(pyenv init - bash)\"
@@ -100,7 +101,6 @@ commands:
           pip install ipykernel jupyterlab
           pip install uv
           python -m ipykernel install --user --name .venv --display-name \".venv\"
-          ./configure-bash-v2.sh
           pyenv local .venv
           unalias python pip || true
 
