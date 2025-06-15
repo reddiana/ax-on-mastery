@@ -72,6 +72,8 @@ commands:
 
           # Setup Python environment
           export PYENV_ROOT=$HOME/.pyenv
+          echo \"PYNV_ROOT:\"
+          echo $PYENV_ROOT
           export PATH=$PYENV_ROOT/bin:$PATH
           echo \"PATH:\"
           echo $PATH
@@ -98,10 +100,6 @@ commands:
           which python
           which uv
 
-          # Create flag file to indicate setup is complete
-          touch ~/.environment_setup_complete
-          echo '✅ Python & Jupyter 설치 완료'
-
           source ~/.bashrc
           # Amazon Q 설정
           mkdir -p ~/.aws/amazonq
@@ -109,7 +107,11 @@ commands:
           cd ~/
           curl --proto '=https' --tlsv1.2 -sSf "https://desktop-release.q.us-east-1.amazonaws.com/latest/q-x86_64-linux.zip" -o "q.zip"
           unzip q.zip
-          ./q/install.sh --no-confirm          
+          ./q/install.sh --no-confirm       
+        
+          # Create flag file to indicate setup is complete
+          touch ~/.environment_setup_complete
+          echo '✅ Python & Jupyter 설치 완료'
         "
       workingDir: /projects
 events:
