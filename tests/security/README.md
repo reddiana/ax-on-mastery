@@ -245,9 +245,84 @@ npx @modelcontextprotocol/mcp-inspector
 
   * 테스트를 위해 다음과 같은 프롬프트로 질의해 봅니다.
 
-  ```text
-  현재 프로젝트의 소스 코드가 어떤 프로그래밍 언어로 이루어져 있는지 분석해 줘.
-  ```
+    - 프롬프트
+
+    ```text
+    현재 프로젝트를 프로그램 언어별로 분석해 주고, AWS CDK 문서의 핵심적인 부분을 알려줘.
+    ```
+
+    - 결과
+
+    ```text
+    프로젝트를 프로그래밍 언어별로 분석한 결과와 AWS CDK의 핵심적인 부분을 알려드리겠습니다.
+
+    ## 프로젝트 언어별 분석
+
+    현재 ax-on-mastery 프로젝트는 다음과 같은 프로그래밍 언어로 구성되어 있습니다:
+
+    1. Python (231개 파일): 
+      • 주로 Lambda 함수, 모델 인터페이스, RAG 엔진, 테스트 코드 등에 사용
+      • 특히 src.final/lambda/model-interfaces/ 경로에 다양한 AI 모델 어댑터 구현
+      • genai_core Python SDK를 통해 생성형 AI 기능 제공
+
+    2. TypeScript (102개 파일):
+      • AWS CDK 인프라 정의에 주로 사용
+      • lib/ 디렉토리에 CDK 스택과 구성요소 정의
+      • 프론트엔드 React 애플리케이션 구현 (src.final/frontend/react-app/)
+
+    3. JavaScript (11개 파일):
+      • 일부 Lambda 함수와 리졸버에 사용
+      • 설정 파일 및 유틸리티 스크립트
+
+    4. JSON (26개 파일):
+      • 설정 파일, 번역 파일, 데이터 파일 등
+      • cdk.json, package.json 등 프로젝트 설정
+
+    5. HTML (1개 파일):
+      • React 애플리케이션의 진입점 (index.html)
+
+    이 프로젝트는 AWS CDK를 사용하여 인프라를 코드로 정의하고, Python으로 서버리스 함수와 AI 모델 인터페이스를 구현하며, TypeScript/React로 프론트엔드를 개발하는 풀스택 애플리케이션입니다.
+
+    ## AWS CDK 핵심 개념
+
+    AWS CDK(Cloud Development Kit)의 핵심 개념은 다음과 같습니다:
+
+    1. 인프라 as 코드(IaC): 
+      • AWS 인프라를 선언적인 CloudFormation 템플릿 대신 프로그래밍 언어로 정의
+      • 명령형 프로그래밍을 통해 조건문, 반복문 등을 활용한 유연한 인프라 정의 가능
+
+    2. 구성 요소(Constructs):
+      • CDK의 기본 구성 요소로, AWS 리소스와 그 구성을 나타내는 컴포넌트
+      • 3가지 수준의 구성 요소 제공:
+        • **L1 (CFN Resources)**: CloudFormation 리소스에 직접 매핑되는 저수준 구성 요소 (예: CfnBucket)
+        • **L2 (Curated)**: 직관적인 API와 합리적인 기본값을 제공하는 중간 수준 구성 요소 (예: s3.Bucket)
+        • **L3 (Patterns)**: 특정 작업을 위해 여러 리소스를 함께 구성하는 고수준 구성 요소 (예: ApplicationLoadBalancedFargateService)
+
+    3. 합성(Composition):
+      • 여러 저수준 구성 요소를 조합하여 고수준 추상화 정의
+      • 재사용 가능한 컴포넌트를 만들고 코드처럼 공유 가능
+
+    4. 스택(Stack):
+      • CloudFormation 스택에 직접 매핑되는 배포 단위
+      • ax-on-mastery-stack.ts에서 정의된 AxOnMasteryStack 클래스가 메인 스택
+
+    5. 앱(App):
+      • 하나 이상의 스택을 포함하는 CDK 애플리케이션
+      • bin/ax-on-mastery.ts에서 정의
+
+    프로젝트의 ax-on-mastery-stack.ts 파일을 보면, 다음과 같은 주요 구성 요소들이 정의되어 있습니다:
+
+    • Authentication: 사용자 인증 관련 리소스
+    • Models: AI 모델 관련 리소스
+    • RagEngines: RAG(Retrieval-Augmented Generation) 엔진 관련 리소스
+    • ChatBotApi: 챗봇 API 관련 리소스
+    • LangChainInterface, IdeficsInterface: 다양한 모델 인터페이스
+    • UserInterface: 사용자 인터페이스 관련 리소스
+    • Monitoring: 모니터링 관련 리소스
+
+    이 프로젝트는 삼성 SDS의 생성형 AI 기술을 활용한 기업용 솔루션으로, AWS CDK를 통해 다양한 대규모 언어 모델과 멀티모달 언어 모델을 실험하고 설정할 수 있는 인프라를 제공합니다. 특히 Amazon Bedrock, SageMaker, 그리고 서드파티 AI 모델 제공업체들과의 통합을 지원하며, 이를 통해 기업의 
+    업무 생산성을 향상시키는 하이퍼오토메이션 혁신을 목표로 합니다.
+    ```
 
   * 아래 프롬프트를 입력하여 `MCP 서버`에 등록된 `OpenDART 에이전트 툴`을 호출해 봅니다. 이 때 `t` 혹은 `y`를 눌러 실행을 허락해 줍니다. (혹은 `/tools trustall` 명령으로 전체 툴을 허용할 수도 있습니다.)
 
