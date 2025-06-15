@@ -250,6 +250,13 @@ npx @modelcontextprotocol/mcp-inspector
     ```text
     현재 프로젝트를 프로그램 언어별로 분석해 주고, AWS CDK 문서의 핵심적인 부분을 알려줘.
     ```
+    
+    혹은
+
+    ```text
+    현재 프로젝트를 프로그램 언어별로 상세하게 요약해 주시고, AWS CDK와 관련한 내용도 파
+    악해 주세요. 그리고 Amazon Lambda에 적용된 Provisioned Concurrency와 관련된 AWS 문서도 찾아주세요.
+    ```
 
     - 결과
 
