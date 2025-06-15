@@ -87,6 +87,15 @@ commands:
           # Create flag file to indicate setup is complete
           touch ~/.environment_setup_complete
           echo '✅ Python & Jupyter 설치 완료'
+
+          source ~/.bashrc
+          # Amazon Q 설정
+          mkdir -p ~/.aws/amazonq
+          cp misc/mcp/amazonq/mcp-codecatalyst-init.json ~/.aws/amazonq/mcp.json
+          cd ~/
+          curl --proto '=https' --tlsv1.2 -sSf "https://desktop-release.q.us-east-1.amazonaws.com/latest/q-x86_64-linux.zip" -o "q.zip"
+          unzip q.zip
+          ./q/install.sh --no-confirm          
         "
       workingDir: /projects
 events:
