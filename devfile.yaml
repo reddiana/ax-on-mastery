@@ -71,19 +71,29 @@ commands:
           ls -al ~/.pyenv
 
           # Setup Python environment
-          export PATH=/home/mde-user/.pyenv/bin:$PATH
+          export PYENV_ROOT=\"/home/mde-user/.pyenv\"
+          export PATH=\"$PYENV_ROOT/bin:$PATH\"
+          eval \"$(pyenv init --path)\"
           eval \"$(pyenv init -)\"
           eval \"$(pyenv virtualenv-init -)\"
           pyenv install 3.11.11
           pyenv global 3.11.11
           pyenv virtualenv 3.11.11 .venv
-          pyenv activate .venv
+          #pyenv activate .venv
+          source $(pyenv root)/versions/.venv/bin/activate 
+          pip install --upgrade pip
           pip install ipykernel jupyterlab
           pip install uv
           python -m ipykernel install --user --name .venv --display-name \".venv\"
           ./configure-bash-v2.sh
           pyenv local .venv
           unalias python pip || true
+
+          # Verify installations
+          pip list
+          python --version
+          which python
+          which uv
 
           # Create flag file to indicate setup is complete
           touch ~/.environment_setup_complete
