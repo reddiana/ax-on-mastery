@@ -47,15 +47,20 @@ commands:
           # Upgrade node 18 to 20
           echo \"Installing nvm...\"
           curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+        
           # Add nvm to .bashrc - No need thanks to the above command.
           #echo 'export NVM_DIR="$HOME/.nvm"' >> ~/.bashrc
           #echo '[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"' >> ~/.bashrc
           #echo '[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"' >> ~/.bashrc
           # Source .bashrc to apply changes in current session
-          source ~/.bashrc
+          #source ~/.bashrc
+
+          export NVM_DIR=\"$HOME/.nvm\"
+          [ -s \"$NVM_DIR/nvm.sh\" ] && \. \"$NVM_DIR/nvm.sh\"
+          [ -s \"$NVM_DIR/bash_completion\" ] && \. \"$NVM_DIR/bash_completion\"
+
           nvm install 20
           nvm use 20
-          source ~/.bashrc
 
           # 버전 확인
           echo \"Node version: $(node --version)\"
@@ -63,12 +68,12 @@ commands:
 
           # Update CDK
           echo \"Installing NPM...\"
-          sudo npm install -g npm
+          npm install -g npm
           echo \"Installing AWS CDK...\"
-          sudo npm install -g aws-cdk
+          npm install -g aws-cdk
 
-          node --version
-          npm --version
+#          node --version
+#          npm --version
 
           # Install pyenv
           echo \"Installing pyenv...\"
@@ -76,10 +81,10 @@ commands:
           ls -al ~/.pyenv
 
           # Setup Python environment
-          export PYENV_ROOT=\"$HOME/.pyenv\"
+          export PYENV_ROOT=\"/home/mde-user/.pyenv\"
           echo \"PYENV_ROOT:\"
           echo $PYENV_ROOT
-          export PATH=\"$PYENV_ROOT/bin:$PATH\"
+          export PATH=\"/home/mde-user/.pyenv/bin:$PATH\"
           echo \"PATH:\"
           echo $PATH
           eval \"$(pyenv init - bash)\"
