@@ -80,6 +80,7 @@ commands:
           rm -rf /home/mde-user/.pyenv && curl -fsSL https://pyenv.run | bash
           ls -al ~/.pyenv
           ./configure-bash-v2.sh
+          source ~/.bashrc
 
           # Setup Python environment
           #export PYENV_ROOT=/home/mde-user/.pyenv
