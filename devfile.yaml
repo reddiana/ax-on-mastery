@@ -55,6 +55,11 @@ commands:
           source ~/.bashrc
           nvm install 20
           nvm use 20
+          source ~/.bashrc
+
+          # 버전 확인
+          echo \"Node version: $(node --version)\"
+          echo \"NPM version: $(npm --version)\"
 
           # Update CDK
           echo \"Installing NPM...\"
