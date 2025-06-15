@@ -79,6 +79,7 @@ commands:
           pyenv virtualenv 3.11.11 .venv
           pyenv activate .venv
           pip install ipykernel jupyterlab
+          pip install uv
           python -m ipykernel install --user --name .venv --display-name \".venv\"
           ./configure-bash-v2.sh
           pyenv local .venv
