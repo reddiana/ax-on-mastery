@@ -10,7 +10,10 @@ MAX_STR_INPUT_LENGTH = 1000000
 SAFE_STR_REGEX = r"^[\w\u0020-\u9fff-_.:/]*$"
 # SAFE_PROMPT_STR_REGEX = r"^[A-Za-z0-9-_., !?]*$"  # Allow for punctuation
 # (2025-02-12) KSH: Support Unicode characters in the input text.
-SAFE_PROMPT_STR_REGEX = r"^[\w\u0020-\u9fff-_., !?]*$"  # Allow for punctuation
+# SAFE_PROMPT_STR_REGEX = r"^[\w\u0020-\u9fff-_., !?]*$"  # Allow for punctuation
+# (2025-06-17) KSH: Allow complete whitespace in the prompt string - Space, tab, newline, carriage return, form feed, vertical tab.
+# (CAUTION: This may allow empty strings, which may not be desired in some cases.)
+SAFE_PROMPT_STR_REGEX = r"^[\w\u0020-\u9fff-_., !?\s]*$"
 SAFE_HTTP_STR_REGEX = r"^[A-Za-z0-9-_.:/]*$"
 # Add colon to the model name regex to support the model name with colon, e.g. amazon-titan-embed:v2
 SAFE_STR_MODEL_NAME_REGEX = r"^[A-Za-z0-9-_.: /]*$"
