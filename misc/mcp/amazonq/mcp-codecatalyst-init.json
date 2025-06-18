@@ -52,6 +52,18 @@
       },
       "disabled": false,
       "autoApprove": []
+    },
+    "strands": {
+      "command": "uvx",
+      "args": [
+        "strands-agents-mcp-server"
+      ]
+    },
+    "fastdomaincheck-mcp-server": {
+      "command": "uvx",
+      "args": [
+        "strands-agents-mcp-server"
+      ]
     }
   }
 }
