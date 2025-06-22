@@ -90,8 +90,8 @@ def query_workspace_open_search(
         _log_records(vector_search_records, "Vector Search Records")
         _log_records(vector_search_records, "Keyword Search Records")
 
-        vector_rrf = apply_rrf(vector_search_records, weight=0.6)
-        keyword_rrf = apply_rrf(keyword_search_records, weight=0.4)
+        vector_rrf = apply_rrf(vector_search_records, weight=0.5)
+        keyword_rrf = apply_rrf(keyword_search_records, weight=0.5)
 
         all_records_map = {}
         for rec in vector_search_records + keyword_search_records:
@@ -155,7 +155,9 @@ def query_workspace_open_search(
             passages = [record["content"] for record in items]
             # 1. Cross-encoder 모델을 호출하고 호출되어 반환되는 스코어 리스트를 passage_scores 리스트에 할당
             # 힌트: genai_core.cross_encoder.rank_passages() 함수를 적절한 파라미터와 함께 호출하세요.
-            passage_scores = ...
+            passage_scores = genai_core.cross_encoder.rank_passages(
+                cross_encoder_model, query, passages
+            )
 
             # items를 순회하면서 위에서 얻은 passage_scores를 각 항목에 score로 추가
             # 또한 크로스인코더가 계산한 스코어를 다른 검색 결과들에도 일관되게 적용하기 위한 참조 사전에도 저장
