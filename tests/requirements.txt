@@ -33,3 +33,4 @@ mcp[cli]==1.6.0
 fastmcp==2.2.6
 moto==5.1.5
 chonkie[viz]==1.0.8
+langchain-experimental==0.3.4
