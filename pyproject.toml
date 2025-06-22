@@ -1,0 +1,7 @@
+[tool.pyright]
+extraPaths = [
+    "./src/lambda/python-sdk/python",
+    "./src/lambda/model-interfaces/langchain/functions/request-handler",
+    "./book/notebooks"
+]
+
