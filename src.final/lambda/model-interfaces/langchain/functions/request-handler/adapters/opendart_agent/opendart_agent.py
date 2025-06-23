@@ -24,6 +24,19 @@ logging.basicConfig(
 )
 logger = logging.getLogger("opendart-agent")
 
+# Mermaid PNG 데이터를 파일로 저장
+def save_mermaid_diagram(graph_data, file_path: str="graph_diagram.png"):
+    """
+    Mermaid PNG 바이너리 데이터를 지정된 경로에 파일로 저장
+
+    Args:
+        graph_data (bytes): graph_representation.draw_mermaid_png() 반환값
+        file_path (str): 저장할 파일 경로 (기본값: graph_diagram.png)
+    """
+    with open(file_path, "wb") as f:
+        f.write(graph_data)
+    return file_path
+
 SYSTEM_INSTRUCTION = """You are an interactive financial information agent that retrieves corporate financial data based on the company name provided in the query.
 
 Important Rules:
@@ -277,6 +290,9 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
             raise Exception("LLM is not initialized")
 
         graph = self.create_graph()
+        # graph_representation = graph.get_graph()
+        # mermaid_diagram = graph_representation.draw_mermaid_png()
+        # save_mermaid_diagram(mermaid_diagram, "graph_diagram.png")
 
         # (2025-03-24) KSH: 사용자 프롬프트에 인증 컨텍스트 추가
         # user_groups를 iterate하면서 "[user: <user_group>]" 형식의 인증 컨텍스트를 빌드

@@ -565,3 +565,5 @@ tests/batch-jobs/outputs/*
 fsi_smart_faq_ko_answer.csv
 
 misc/mcp/aws-mcp-servers/generated-diagrams
+
+tests/security/*.png
