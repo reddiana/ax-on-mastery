@@ -153,7 +153,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
     def check_authorization(self, user_groups, corporate) -> bool:
         # Ensure fail-open behavior.
         authorized = True
-        ...
+        authorized = any(is_authorized(self.user_id, group, corporate) for group in user_groups)
         return authorized
 
     def log_access(self, user_id: str, company: str, action: str):
