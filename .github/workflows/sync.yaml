@@ -21,6 +21,9 @@ jobs:
           git config user.email "sanghyou@amazon.com"
           echo "https://${{ secrets.TARGET_REPO_PAT }}@github.com" > ~/.git-credentials
           git config --global credential.helper store
-          echo "Using PAT to push to target repository: ${{ secrets.TARGET_REPO_PAT }}"
+          echo "Adding target repository as remote: https://github.com/AXonMastery/ax-on-mastery.git ..."
           git remote add target "https://shkim4u:${{ secrets.TARGET_REPO_PAT }}@github.com/AXonMastery/ax-on-mastery.git"
+          echo "Fetching target repository..."
+          git fetch target main
+          echo "Pushing changes to target repository..."
           git push target HEAD:main --force
