@@ -28,7 +28,7 @@ jobs:
           git config --global user.email "sanghyou@amazon.com"
           echo "https://${{ secrets.TARGET_REPO_PAT }}@github.com" > ~/.git-credentials
           git config --global credential.helper store
-          git config --globaal core.precomposeunicode true
+          git config --global core.precomposeunicode true
           git config --global core.quotePath false
 
 #      - name: Setup Git LFS
