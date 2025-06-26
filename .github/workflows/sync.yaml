@@ -42,6 +42,7 @@ jobs:
           echo "Adding target repository as remote: https://github.com/AXonMastery/ax-on-mastery.git ..."
           git remote add target "https://shkim4u:${{ secrets.TARGET_REPO_PAT }}@github.com/AXonMastery/ax-on-mastery.git"
           echo "Fetching target repository..."
-          git fetch target main
+          git fetch target main || true
           echo "Pushing changes to target repository..."
+          git lfs ls-files
           git push target HEAD:main --force
