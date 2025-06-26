@@ -87,11 +87,20 @@ python rag_mcp_server.py -p "sse" -w "<자신의 워크스페이스 ID>"
 
 1. `MCP Inspector`를 통한 동작 검증
 
+https://modelcontextprotocol.io/docs/tools/inspector
+
 ```bash
-npx @modelcontextprotocol/mcp-inspector
+npx @modelcontextprotocol/inspector
 ```
 
 표시되는 `URL`에 접속하여 아래와 같이 `OpenDART 에이전트` MCP 서버에 연결하고 테스트합니다.
+
+아래와 같이 `MCP_PROXY_AUTH_TOKEN`이 포함되어 있는 링크를 사용해 주세요.
+```bash
+🔗 Open inspector with token pre-filled:
+   http://localhost:6274/?MCP_PROXY_AUTH_TOKEN=095a959c640a0f36f2acb1f56090d80a32e0be3319d48fedc1a254aaef89xxxx
+   (Auto-open is disabled when authentication is enabled)
+```
 
 <img src="../../book/notebooks/images/day6-mcp-inspector-connect.png" alt="mcp-inspector-connect" />
 
