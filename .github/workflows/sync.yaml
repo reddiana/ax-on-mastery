@@ -30,6 +30,10 @@ jobs:
           git config --global credential.helper store
           git config --global core.precomposeunicode true
           git config --global core.quotePath false
+          git config --global core.autocrlf input
+          git config --global pack.windowMemory "100m"
+          git config --global pack.threads "1"
+          git config --global pack.depth "50"
 
 #      - name: Setup Git LFS
 #        run: |
@@ -41,8 +45,9 @@ jobs:
         run: |
           echo "Adding target repository as remote: https://github.com/AXonMastery/ax-on-mastery.git ..."
           git remote add target "https://shkim4u:${{ secrets.TARGET_REPO_PAT }}@github.com/AXonMastery/ax-on-mastery.git"
-          echo "Fetching target repository..."
-          git fetch target main || true
+          #echo "Fetching target repository..."
+          #git fetch target main || true
           echo "Pushing changes to target repository..."
           git lfs ls-files
+          git lfs push --all target
           git push target HEAD:main --force
