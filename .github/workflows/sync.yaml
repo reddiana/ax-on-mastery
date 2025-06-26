@@ -6,7 +6,17 @@ on:
       - main
 
 jobs:
+  check-repo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exit if not source repo
+        if: github.repository != 'shkim4u/ax-on-mastery'
+        run: |
+          echo "Not source repo. Exiting..."
+          exit 0
+
   sync:
+    needs: check-repo
     # 원본 리포지터리에서만 실행되도록 설정
     if: github.repository == 'shkim4u/ax-on-mastery'
     runs-on: ubuntu-latest
