@@ -15,12 +15,21 @@ jobs:
         with:
           token: ${{ secrets.TARGET_REPO_PAT }}
 
-      - name: Push to target repo
+      - name: Configure Git
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "sanghyou@amazon.com"
+          git config --global user.name "GitHub Action"
+          git config --global user.email "sanghyou@amazon.com"
           echo "https://${{ secrets.TARGET_REPO_PAT }}@github.com" > ~/.git-credentials
           git config --global credential.helper store
+
+      - name: Setup Git LFS  # checkout 후, push 전에 실행
+        run: |
+          git lfs install
+          git lfs fetch --all
+          git lfs pull
+
+      - name: Push to target repo
+        run: |
           echo "Adding target repository as remote: https://github.com/AXonMastery/ax-on-mastery.git ..."
           git remote add target "https://shkim4u:${{ secrets.TARGET_REPO_PAT }}@github.com/AXonMastery/ax-on-mastery.git"
           echo "Fetching target repository..."
