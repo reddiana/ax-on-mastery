@@ -18,5 +18,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "sanghyou@amazon.com"
 
+          echo "Using PAT to push to target repository: ${{ secrets.TARGET_REPO_PAT }}"
+
           git remote add target https://shkim4u:${{ secrets.TARGET_REPO_PAT }}@github.com/AxOnMastery/ax-on-mastery
           git push target HEAD:main --force
