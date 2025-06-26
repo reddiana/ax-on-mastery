@@ -293,7 +293,7 @@ class ModelAdapter:
 
         if advanced_rag:
             # 기본 쿼리 확장 수
-            num_query_expansions = kwargs.get('num_query_expansions', 3)
+            num_query_expansions = kwargs.get('num_query_expansions', 2)
             # 쿼리 확장 모델
             # (주의) OpenAI API 키 설정 필요 (OPENAI_API_KEY)
             query_expansion_model = kwargs.get('query_expansion_model', "gpt-4o-mini")
@@ -409,7 +409,7 @@ class ModelAdapter:
                 self.get_llm(),
                 system_prompts,
                 advanced_rag=kwargs.get("advanced_rag", False),
-                num_query_expansions=kwargs.get("num_query_expansions", 3),
+                num_query_expansions=kwargs.get("num_query_expansions", 2),
                 query_expansion_model=kwargs.get("query_expansion_model", "gpt-4o-mini"),
                 use_semantic_search=kwargs.get("use_semantic_search", True),
             )
