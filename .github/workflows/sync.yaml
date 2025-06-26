@@ -12,13 +12,15 @@ jobs:
     steps:
       - name: Checkout source repo
         uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.SOURCE_REPO_PAT }}
 
       - name: Push to target repo
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "sanghyou@amazon.com"
-
+          echo "https://${{ secrets.TARGET_REPO_PAT }}@github.com" > ~/.git-credentials
+          git config --global credential.helper store
           echo "Using PAT to push to target repository: ${{ secrets.TARGET_REPO_PAT }}"
-
-          git remote add target "https://shkim4u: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@github.com/AXonMastery/ax-on-mastery.git"
+          git remote add target "https://shkim4u:${{ secrets.TARGET_REPO_PAT }}@github.com/AXonMastery/ax-on-mastery.git"
           git push target HEAD:main --force
