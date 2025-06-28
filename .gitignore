@@ -567,3 +567,6 @@ fsi_smart_faq_ko_answer.csv
 misc/mcp/aws-mcp-servers/generated-diagrams
 
 tests/security/*.png
+
+# Comment when ready to release.
+**/fine-tuning/fine-tuning

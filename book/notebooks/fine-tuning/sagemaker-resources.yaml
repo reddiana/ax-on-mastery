@@ -1,0 +1,72 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: SageMaker Notebook Instance (ml.g5.4xlarge) with AL2 + JupyterLab 4
+
+Resources:
+  SageMakerNotebookInstance:
+    Type: AWS::SageMaker::NotebookInstance
+    Properties:
+      NotebookInstanceName: SageMakerNotebookInstance
+      InstanceType: ml.g5.4xlarge
+      RoleArn: !GetAtt SageMakerExecutionRole.Arn
+      PlatformIdentifier: notebook-al2-v3  # JupyterLab 4 설정 (Note: v1 -> v1, v2 -> v3, v3 -> v4)
+      DirectInternetAccess: Enabled
+      VolumeSizeInGB: 300
+      Tags:
+        - Key: Name
+          Value: SageMaker Notebook Instance
+
+  SageMakerExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: sagemaker.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSageMakerFullAccess
+      Policies:
+        - PolicyName: FullS3AccessPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:ListBucket
+                Resource: arn:aws:s3:::*
+              - Effect: Allow
+                Action:
+                  - s3:GetObject
+                  - s3:PutObject
+                Resource: arn:aws:s3:::*/*
+        - PolicyName: IAMPermissionsPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - iam:GetRole
+                  - iam:CreateRole
+                  - iam:AttachRolePolicy
+                Resource: *
+        - PolicyName: ECRPermissionsPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - ecr:InitiateLayerUpload"
+                  - ecr:UploadLayerPart"
+                  - ecr:CompleteLayerUpload"
+                  - ecr:PutImage"
+                Resource: *
+
+Outputs:
+  NotebookInstanceName:
+    Description: Name of the SageMaker Notebook Instance
+    Value: !Ref SageMakerNotebookInstance
+  ExecutionRoleArn:
+    Description: ARN of the IAM execution role
+    Value: !GetAtt SageMakerExecutionRole.Arn
