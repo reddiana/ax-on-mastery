@@ -570,3 +570,5 @@ tests/security/*.png
 
 # Comment when ready to release.
 **/fine-tuning/fine-tuning
+
+book/notebooks/fine-tuning/configs/config.yaml

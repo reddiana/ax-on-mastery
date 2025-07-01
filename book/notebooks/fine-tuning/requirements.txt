@@ -1,0 +1,16 @@
+boto3==1.38.4
+diffusers==0.34.0
+matplotlib==3.10.3
+pexels-api>=1.0.1
+pillow==11.3.0
+pyunsplash>=1.0.0rc2
+pyyaml==6.0.2
+requests==2.32.4
+safetensors==0.5.3
+sagemaker==2.247.1
+selenium==4.34.0
+torch==2.7.1
+torchvision==0.22.1
+tqdm==4.67.1
+transformers==4.53.0
+webdriver-manager==4.0.2
