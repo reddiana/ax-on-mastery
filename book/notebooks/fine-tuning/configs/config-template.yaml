@@ -3,7 +3,7 @@ environment:
   region_name: us-west-2
   iam_role:
   s3_bucket:
-  s3_base_prefix: musinsaigo
+  s3_base_prefix: sdxl-fine-tuning
   s3_dataset_prefix: dataset
   s3_images_prefix: images
   s3_captions_prefix: image_captions
