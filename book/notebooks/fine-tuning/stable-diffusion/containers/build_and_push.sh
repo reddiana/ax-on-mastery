@@ -20,6 +20,9 @@ AWS_ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 # (2025-07-09) KSH: Use "us-west-2" as default region
 AWS_REGION=${AWS_FINE_TUNING_REGION:-us-west-2}
 
+echo "AWS Account: ${AWS_ACCOUNT}"
+echo "AWS Region: ${AWS_REGION}"
+
 ECR_REPO_FULLNAME="${AWS_ACCOUNT}.dkr.ecr.${AWS_REGION}.amazonaws.com/$REPOSITORY_NAME:latest"
 
 if ! aws ecr describe-repositories --repository-names "$REPOSITORY_NAME" > /dev/null 2>&1; then

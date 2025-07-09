@@ -34,7 +34,7 @@ model:
   sm_caption_instance_type: ml.g4dn.12xlarge
   # sm_caption_instance_type: ml.g5.4xlarge
   sm_outpaint_instance_type: ml.g4dn.2xlarge
-  sm_train_instance_type: ml.g5.2xlarge
+  sm_train_instance_type: ml.g5.4xlarge
   # sm_infer_instance_type: ml.g4dn.2xlarge
   sm_infer_instance_type: ml.g5.4xlarge
   use_multi_gpus: False
