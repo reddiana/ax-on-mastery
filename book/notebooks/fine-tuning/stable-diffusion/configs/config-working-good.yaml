@@ -3,7 +3,7 @@ environment:
   region_name: us-west-2
   iam_role:
   s3_bucket:
-  s3_base_prefix: sdxl-fine-tuning
+  s3_base_prefix: musinsaigo
   s3_dataset_prefix: dataset
   s3_images_prefix: images
   s3_captions_prefix: image_captions
@@ -15,7 +15,7 @@ environment:
 
 data:
   data_source: musinsa
-  num_images: 1000
+  num_images: 2000
   data_query: fashion model
   is_street_snap: True
   order_method: inc
@@ -28,12 +28,14 @@ data:
   skip_data_prep: True
 
 model:
-  ecr_data_prep_repo: musinsaigo-data-prep
-  ecr_model_train_repo: musinsaigo-model-train
+  ecr_data_prep_repo: stable-diffusion-data-prep
+  ecr_model_train_repo: stable-diffusion-model-train
   sm_model_data: sdxl-lora-finetune-1751101552-1302-2025-06-28-09-05-52-556
   sm_caption_instance_type: ml.g4dn.12xlarge
+  # sm_caption_instance_type: ml.g5.4xlarge
   sm_outpaint_instance_type: ml.g4dn.2xlarge
-  sm_train_instance_type: ml.g5.4xlarge
+  sm_train_instance_type: ml.g5.2xlarge
+  # sm_infer_instance_type: ml.g4dn.2xlarge
   sm_infer_instance_type: ml.g5.4xlarge
   use_multi_gpus: False
   use_sdxl: True

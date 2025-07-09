@@ -4,6 +4,11 @@ import asyncio
 
 here = os.path.dirname(__file__)
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
+
+# (2025-07-08) KSH: .env 파일 Fallback
+from dotenv import load_dotenv
+load_dotenv(dotenv_path=os.path.join(here, "../../.env"), override=True)
+
 from genai_core.workspaces import get_workspace
 from genai_core.langchain.workspace_retriever import WorkspaceRetriever
 

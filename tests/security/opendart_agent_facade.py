@@ -4,7 +4,8 @@ import sys
 here = os.path.dirname(__file__)
 
 import dotenv
-dotenv.load_dotenv(dotenv_path=here + "/../../.env", override=False)
+# (2025-07-08) KSH: .env 파일 Fallback
+dotenv.load_dotenv(dotenv_path=os.path.join(here, "../../.env"), override=True)
 
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
 sys.path.append(here + "/../../src/lambda/model-interfaces/langchain/functions/request-handler")
