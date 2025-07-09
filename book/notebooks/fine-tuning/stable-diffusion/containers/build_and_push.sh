@@ -1,15 +1,24 @@
 #!/bin/bash
 
+set -e
+
 REPOSITORY_NAME=${REPOSITORY_NAME}
 AWS_PUBLIC_ACCOUNT=${AWS_PUBLIC_ACCOUNT}
 DOCKERFILE_PATH=${DOCKERFILE_PATH}
 BUILD_ARG=${BUILD_ARG-""}
-
 CURRENT_DIRECTORY=$(pwd -P)
 
+echo "Repository Name: ${REPOSITORY_NAME}"
+echo "AWS Public Account: ${AWS_PUBLIC_ACCOUNT}"
+echo "Dockerfile Path: ${DOCKERFILE_PATH}"
+echo "Build Arguments: ${BUILD_ARG}"
+echo "Current Directory: ${CURRENT_DIRECTORY}"
+
 AWS_ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
-AWS_REGION=$(aws configure get region)
-AWS_REGION=${AWS_REGION:-us-east-1}
+# AWS_REGION=$(aws configure get region)
+# AWS_REGION=${AWS_REGION:-us-east-1}
+# (2025-07-09) KSH: Use "us-west-2" as default region
+AWS_REGION=${AWS_FINE_TUNING_REGION:-us-west-2}
 
 ECR_REPO_FULLNAME="${AWS_ACCOUNT}.dkr.ecr.${AWS_REGION}.amazonaws.com/$REPOSITORY_NAME:latest"
 

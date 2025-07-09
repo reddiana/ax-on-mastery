@@ -70,12 +70,14 @@ check_min_version("0.25.0")
 
 logger = get_logger(__name__)
 
+# (2025-07-09) KSH: HuggingFace로부터 다수의 인원이 동시에 모델을 다운로드할 때 발생하는 Throttling 에러를 방지하기 위하여 지정된 S3로부터 다운로드된 모델을 사용한다.
+local_model_path = os.environ.get("SM_CHANNEL_INPUT_MODEL", "/opt/ml/input/data/input_model")
 
 def save_model_card(
     repo_id: str,
     images=None,
-    base_model=str,
-    dataset_name=str,
+    base_model: str = "",
+    dataset_name: str = "",
     train_text_encoder=False,
     repo_folder=None,
     vae_path=None,
@@ -117,7 +119,9 @@ def import_model_class_from_model_name_or_path(
     pretrained_model_name_or_path: str, revision: str, subfolder: str = "text_encoder"
 ):
     text_encoder_config = PretrainedConfig.from_pretrained(
-        pretrained_model_name_or_path, subfolder=subfolder, revision=revision
+        pretrained_model_name_or_path,
+        subfolder=subfolder,
+        revision=revision
     )
     model_class = text_encoder_config.architectures[0]
 
@@ -593,13 +597,15 @@ def main(args):
 
     # Load the tokenizers
     tokenizer_one = AutoTokenizer.from_pretrained(
-        args.pretrained_model_name_or_path,
+        # args.pretrained_model_name_or_path,
+        local_model_path,
         subfolder="tokenizer",
         revision=args.revision,
         use_fast=False,
     )
     tokenizer_two = AutoTokenizer.from_pretrained(
-        args.pretrained_model_name_or_path,
+        # args.pretrained_model_name_or_path,
+        local_model_path,
         subfolder="tokenizer_2",
         revision=args.revision,
         use_fast=False,
@@ -607,30 +613,40 @@ def main(args):
 
     # import correct text encoder classes
     text_encoder_cls_one = import_model_class_from_model_name_or_path(
-        args.pretrained_model_name_or_path, args.revision
+        # args.pretrained_model_name_or_path,
+        local_model_path,
+        args.revision
     )
     text_encoder_cls_two = import_model_class_from_model_name_or_path(
-        args.pretrained_model_name_or_path, args.revision, subfolder="text_encoder_2"
+        # args.pretrained_model_name_or_path,
+        local_model_path,
+        args.revision,
+        subfolder="text_encoder_2"
     )
 
     # Load scheduler and models
     noise_scheduler = DDPMScheduler.from_pretrained(
-        args.pretrained_model_name_or_path, subfolder="scheduler"
+        # args.pretrained_model_name_or_path,
+        local_model_path,
+        subfolder="scheduler"
     )
     text_encoder_one = text_encoder_cls_one.from_pretrained(
-        args.pretrained_model_name_or_path,
+        # args.pretrained_model_name_or_path,
+        local_model_path,
         subfolder="text_encoder",
         revision=args.revision,
         variant=args.variant,
     )
     text_encoder_two = text_encoder_cls_two.from_pretrained(
-        args.pretrained_model_name_or_path,
+        # args.pretrained_model_name_or_path,
+        local_model_path,
         subfolder="text_encoder_2",
         revision=args.revision,
         variant=args.variant,
     )
     vae_path = (
-        args.pretrained_model_name_or_path
+        # args.pretrained_model_name_or_path
+        local_model_path
         if args.pretrained_vae_model_name_or_path is None
         else args.pretrained_vae_model_name_or_path
     )
@@ -641,7 +657,8 @@ def main(args):
         variant=args.variant,
     )
     unet = UNet2DConditionModel.from_pretrained(
-        args.pretrained_model_name_or_path,
+        # args.pretrained_model_name_or_path,
+        local_model_path,
         subfolder="unet",
         revision=args.revision,
         variant=args.variant,
@@ -1323,7 +1340,8 @@ def main(args):
                 )
                 # create pipeline
                 pipeline = StableDiffusionXLPipeline.from_pretrained(
-                    args.pretrained_model_name_or_path,
+                    # args.pretrained_model_name_or_path,
+                    local_model_path,
                     vae=vae,
                     text_encoder=accelerator.unwrap_model(text_encoder_one),
                     text_encoder_2=accelerator.unwrap_model(text_encoder_two),
@@ -1413,7 +1431,8 @@ def main(args):
             vae.to(weight_dtype)
         # Load previous pipeline
         pipeline = StableDiffusionXLPipeline.from_pretrained(
-            args.pretrained_model_name_or_path,
+            # args.pretrained_model_name_or_path,
+            local_model_path,
             vae=vae,
             revision=args.revision,
             variant=args.variant,
@@ -1458,10 +1477,14 @@ def main(args):
                     )
 
         if args.push_to_hub:
+            # args.pretrained_model_name_or_path = (
+            #    "stabilityai/stable-diffusion-xl-base-1.0"
+            # )
             save_model_card(
                 repo_id,
                 images=images,
-                base_model=args.pretrained_model_name_or_path,
+                # base_model=args.pretrained_model_name_or_path,
+                base_model="stabilityai/stable-diffusion-xl-base-1.0",
                 dataset_name=args.dataset_name,
                 train_text_encoder=args.train_text_encoder,
                 repo_folder=args.output_dir,

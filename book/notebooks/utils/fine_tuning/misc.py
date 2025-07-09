@@ -270,12 +270,13 @@ def make_s3_uri(bucket: str, prefix: str, filename: Optional[str] = None) -> str
     return f"s3://{bucket}/{prefix}"
 
 
-def run_shell_script(file_path: str, env_vars: Optional[Dict[str, str]] = None) -> None:
+def run_shell_script(file_path: str, env_vars: Optional[Dict[str, str]] = None, working_dir: Optional[str] = None) -> None:
     if env_vars:
         env = {**env_vars, **dict(os.environ)}
     else:
         env = {**dict(os.environ)}
-    subprocess.run(["bash", file_path], env=env, check=True)
+    
+    subprocess.run(["bash", file_path], env=env, check=True, cwd=working_dir)
 
 
 def upload_dir_to_s3(
