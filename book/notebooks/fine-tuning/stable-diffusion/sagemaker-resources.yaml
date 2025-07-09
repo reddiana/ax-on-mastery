@@ -57,10 +57,11 @@ Resources:
             Statement:
               - Effect: Allow
                 Action:
-                  - ecr:InitiateLayerUpload"
-                  - ecr:UploadLayerPart"
-                  - ecr:CompleteLayerUpload"
-                  - ecr:PutImage"
+                  - ecr:InitiateLayerUpload
+                  - ecr:UploadLayerPart
+                  - ecr:CompleteLayerUpload
+                  - ecr:PutImage
+                  - ecr:InitiateLayerUpload
                 Resource: "*"
 
 Outputs:
