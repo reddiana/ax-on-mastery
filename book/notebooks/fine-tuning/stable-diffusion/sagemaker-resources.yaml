@@ -50,7 +50,7 @@ Resources:
                   - iam:GetRole
                   - iam:CreateRole
                   - iam:AttachRolePolicy
-                Resource: *
+                Resource: "*"
         - PolicyName: ECRPermissionsPolicy
           PolicyDocument:
             Version: '2012-10-17'
@@ -61,7 +61,7 @@ Resources:
                   - ecr:UploadLayerPart"
                   - ecr:CompleteLayerUpload"
                   - ecr:PutImage"
-                Resource: *
+                Resource: "*"
 
 Outputs:
   NotebookInstanceName:
