@@ -3,6 +3,8 @@
 # 포로젝트 루트로 이동
 cd /projects/ax-on-mastery
 
+rm -rf ax-on-mastery.zip || true
+
 # 현재 프로젝트 파일을 ZIP 파일로 압축
 git ls-files | zip -@ ax-on-mastery.zip
 
@@ -14,5 +16,11 @@ export UPLOAD_BUCKET_NAME=$(aws cloudformation describe-stacks --stack-name AxOn
 
 aws s3 cp ax-on-mastery.zip s3://$UPLOAD_BUCKET_NAME/ax-on-mastery.zip
 
+# Signed URL 생성
+SIGNED_URL=$(aws s3 presign s3://$UPLOAD_BUCKET_NAME/ax-on-mastery.zip --expires-in 172800)
+
 # 다운로드 링크 출력
-echo "프로젝트 파일이 다음에 업로드되었으며 AWS 콘솔에 로그인한 후 S3 서비스로 이동하여 빠르게 다운로드 가능합니다: https://$UPLOAD_BUCKET_NAME.s3.amazonaws.com/ax-on-mastery.zip"
+#echo "프로젝트 파일이 다음에 업로드되었으며 AWS 콘솔에 로그인한 후 S3 서비스로 이동하여 빠르게 다운로드 가능합니다: https://$UPLOAD_BUCKET_NAME.s3.amazonaws.com/ax-on-mastery.zip"
+echo "프로젝트 파일이 원격 스토리지에 업로드되었으며 다음 경로에서 다운로드 가능합니다: $SIGNED_URL"
+
+rm -rf ax-on-mastery.zip || true
