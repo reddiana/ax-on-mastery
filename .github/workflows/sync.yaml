@@ -48,6 +48,7 @@ jobs:
           git config --global pack.depth "50"
 
       - name: Push to target repo
+        timeout-minutes: 30
         run: |
           echo "Adding target repository as remote: https://github.com/AXonMastery/ax-on-mastery.git ..."
           git remote add target "https://shkim4u:${{ secrets.TARGET_REPO_PAT }}@github.com/AXonMastery/ax-on-mastery.git"
