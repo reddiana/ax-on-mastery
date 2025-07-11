@@ -1,34 +1,22 @@
 #!/bin/bash
 
 #####################################
-# Check if an argument is provided
-#####################################
-#if [ $# -eq 0 ]; then
-#    echo "Error: Please provide name of conda virtual environment as an argument."
-#    echo "Usage example: ./create_conda_virtual_env.sh MyEnv"
-#    exit 1
-#fi
-
-#####################################
 # Access the provided argument
 #####################################
 # If the first argument is not provided, use "sdxl-py311" as default
-argument=${1:-"sdxl-py311"}
+env_name=${1:-"sdxl-py311"}
+echo "The conda virtual environment name is: $env_name"
 
-# Rest of the script
-echo "The provided conda virtual environment is: $argument"
-# Add your desired script logic here
-
-export VirtualEnv=$argument
+export VirtualEnv=$env_name
 
 #####################################
 # Create conda virtual env.
 #####################################
-conda create -y -n $VirtualEnv python=3.11.11
+conda create -y -n $VirtualEnv python=3.11.11 ipykernel jupyter notebook zeromq pyzmq
 
-# wait for  seconds
-echo "# Wait for 5 seconds to proceed with next step"
-sleep 5
+# Wait for 5 seconds
+echo "# Wait for 10 seconds to proceed with next step"
+sleep 10
 
 #####################################
 # Activate the given $VirtualEnv
@@ -37,7 +25,7 @@ source ~/.bashrc
 conda activate $VirtualEnv
 
 # show current virtual env.
-echo "# show current virtual env"
+echo "# Current virtual environments..."
 conda info --envs
 which python
 echo ""
@@ -47,16 +35,12 @@ echo "## Wait for seconds to proceed with next step"
 sleep 5
 
 #####################################
-# Install Python package and Create ipykernel to show Kernel in Jupyter Notebook
+# Install Python package and register ipykernel to show Kernel in Jupyter Notebook.
 #####################################
 
 rm -rf ~/.cache/pip/*
 pip install --upgrade pip
-pip install ipykernel
-python -m ipykernel install --user --name=$VirtualEnv --display-name "$VirtualEnv"
-
-#pip install --no-cache-dir -r requirements.txt
-#pip install --no-cache-dir flash-attn==2.6.3
+python -m ipykernel install --user --name=$VirtualEnv --display-name "Python ($VirtualEnv)"
 
 # wait for  seconds
 echo "## Wait for seconds to proceed with next step"
@@ -65,11 +49,6 @@ sleep 5
 #####################################
 ## Show usage command
 #####################################
-echo ""
-echo "# Show important python packages"
-pip list | grep -E "torch|datasets|transformers|sagemaker"
-echo ""
-
 echo "# To show conda env, use"
 echo "#"
 echo "# conda env list"
