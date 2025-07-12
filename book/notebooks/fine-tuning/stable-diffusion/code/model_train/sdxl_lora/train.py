@@ -20,6 +20,7 @@ import argparse
 import logging
 import math
 import os
+import sys
 import random
 import shutil
 from pathlib import Path
@@ -1130,6 +1131,8 @@ def main(args):
         range(0, args.max_train_steps),
         initial=initial_global_step,
         desc="Steps",
+        file=sys.stdout,  # 표준 출력으로 변경
+        ascii=True,       # ASCII 문자만 사용
         # Only show the progress bar once on each machine.
         disable=not accelerator.is_local_main_process,
         position=0,

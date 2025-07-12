@@ -1,0 +1,15 @@
+PROMPT = """
+A Korean girl in a sporty black and white outfit posing with a clear umbrella.
+
+1. She is wearing a black Adidas track jacket with white stripes on the sleeves
+2. She has on black knee-length shorts or culottes
+3. She is wearing black and white striped socks
+4. She has on black and white Adidas sneakers
+5. She is holding a transparent umbrella in her right hand
+6. She is standing in front of a brown fence with brick pillars
+7. Standing sideways but turning her gaze to face forward, with her right foot on the ground and her left foot raised behind her in an L-shape
+8. There are green trees visible in the background
+9. There is a yellow line or marking on the ground
+10. She has short black hair with bangs
+11. The overall composition has an urban, casual street style aesthetic
+"""
