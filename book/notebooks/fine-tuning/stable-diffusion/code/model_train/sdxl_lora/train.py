@@ -1132,6 +1132,9 @@ def main(args):
         desc="Steps",
         # Only show the progress bar once on each machine.
         disable=not accelerator.is_local_main_process,
+        position=0,
+        ncols=100,
+        bar_format='{l_bar}{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}]'
     )
 
     for epoch in range(first_epoch, args.num_train_epochs):
