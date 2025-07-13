@@ -193,6 +193,7 @@ def display_images(
 ) -> None:
     total_images = len(images)
     rows = total_images // columns + 1
+    # plt.figure(figsize=fig_size, dpi=72)
     plt.figure(figsize=fig_size)
     for i, image in enumerate(images, start=1):
         plt.subplot(rows, columns, i)
