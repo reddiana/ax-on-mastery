@@ -62,3 +62,7 @@ configure-acm:
 	# Execute scripts/acm/configure.sh in the scripts/acm directory
 	@cd scripts/acm && ./configure.sh
 	@echo "PCA 구성을 완료했습니다."
+
+list-non-aws-jupyter-files:
+	@echo "Non-AWS Jupyter 파일 목록을 출력합니다."
+	@grep -L -r -e "boto3" -e "sagemaker" book/notebooks/*.ipynb
