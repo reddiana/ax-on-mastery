@@ -55,6 +55,7 @@ Resources:
                   - iam:ListRolePolicies
                   - iam:DetachRolePolicy
                   - iam:DeleteRole
+                  - iam:DeleteRolePolicy
                 Resource: "*"
         - PolicyName: ECRPermissionsPolicy
           PolicyDocument:
@@ -77,6 +78,7 @@ Resources:
                 Action:
                   - sagemaker:DeleteEndpointConfig
                   - sagemaker:DeleteEndpoint
+                  - sagemaker:DeleteNotebookInstance
                 Resource: "*"
         - PolicyName: CloudFormationPermissionPolicy
           PolicyDocument:
