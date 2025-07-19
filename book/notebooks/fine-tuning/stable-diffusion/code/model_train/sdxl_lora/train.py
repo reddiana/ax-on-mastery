@@ -45,7 +45,8 @@ from peft import LoraConfig  # noqa
 from peft.utils import get_peft_model_state_dict  # noqa
 from torchvision import transforms
 from torchvision.transforms.functional import crop
-from tqdm.auto import tqdm
+# from tqdm.auto import tqdm
+from tqdm.notebook import tqdm  # noqa
 from transformers import AutoTokenizer, PretrainedConfig
 
 import diffusers
@@ -1131,13 +1132,13 @@ def main(args):
         range(0, args.max_train_steps),
         initial=initial_global_step,
         desc="Steps",
-        file=sys.stdout,  # 표준 출력으로 변경
-        ascii=True,       # ASCII 문자만 사용
+        # file=sys.stdout,  # 표준 출력으로 변경
+        ascii=False,
         # Only show the progress bar once on each machine.
         disable=not accelerator.is_local_main_process,
-        position=0,
+        # position=0,
         ncols=100,
-        bar_format='{l_bar}{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}]'
+        bar_format='{l_bar}{bar}| {n_fmt}/{total_fmt} [{elapsed}/{remaining}]'
     )
 
     for epoch in range(first_epoch, args.num_train_epochs):
