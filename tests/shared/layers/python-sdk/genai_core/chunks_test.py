@@ -54,7 +54,7 @@ def test_split_content_recursive_strategy(mocker):
 def test_split_content_semantic_strategy(mocker):
     # Mock the SemanticChunkerBedrockEmbeddings and its dependencies
     mocker.patch(
-        'genai_core.chunks.SemanticChunkerBedrockEmbeddings',
+        'genai_core.chunking_strategies.semantic.SemanticChunkerBedrockEmbeddings',
         return_value=MagicMock(bedrock_embeddings=MagicMock())
     )
     
@@ -75,7 +75,7 @@ def test_split_content_semantic_strategy(mocker):
     # Mock the SemanticChunkerWithMaxChunkLength.split_text method
     # noinspection SpellCheckingInspection
     mock_split_text = mocker.patch(
-        'genai_core.chunks.SemanticChunkerWithMaxChunkLength.split_text',
+        'genai_core.chunking_strategies.semantic.SemanticChunkerWithMaxChunkLength.split_text',
         return_value=[
             '인공지능은 현대 사회의 다양한 분야에 빠르게 확산되고 있습니다. 의료 분야에서는 환자의 진단을 보조하거나 신약 개발을 가속화하는 데 활용되며, 금융 분야에서는 이상 거래 탐지나 투자 전략 최적화에 사용됩니다. 또한, 제조업에서는 불량품을 실시간으로 감지하거나 생산 라인을 자동화하는 데 기여하고 있습니다.',
             '이처럼 인공지능은 반복적이고 복잡한 업무를 자동화함으로써 인간의 부담을 줄이고, 보다 창의적인 작업에 집중할 수 있도록 도와줍니다. 그러나 동시에 알고리즘의 편향성, 개인정보 보호, 일자리 대체와 같은 윤리적 문제들도 함께 제기되고 있습니다. 따라서 인공지능 기술을 도입할 때는 기술적 효율성뿐만 아니라 사회적 영향에 대한 균형 있는 접근이 필요합니다.',
