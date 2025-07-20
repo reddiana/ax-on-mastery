@@ -45,8 +45,8 @@ from peft import LoraConfig  # noqa
 from peft.utils import get_peft_model_state_dict  # noqa
 from torchvision import transforms
 from torchvision.transforms.functional import crop
-# from tqdm.auto import tqdm
-from tqdm.notebook import tqdm  # noqa
+from tqdm.auto import tqdm
+# from tqdm.notebook import tqdm  # noqa
 from transformers import AutoTokenizer, PretrainedConfig
 
 import diffusers
