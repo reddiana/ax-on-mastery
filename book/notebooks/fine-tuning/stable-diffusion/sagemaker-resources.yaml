@@ -28,13 +28,14 @@ Resources:
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/AmazonSageMakerFullAccess
       Policies:
-        - PolicyName: FullS3AccessPolicy
+        - PolicyName: S3AccessPolicy
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
               - Effect: Allow
                 Action:
                   - s3:ListBucket
+                  - s3:DeleteBucket
                 Resource: arn:aws:s3:::*
               - Effect: Allow
                 Action:
@@ -50,6 +51,11 @@ Resources:
                   - iam:GetRole
                   - iam:CreateRole
                   - iam:AttachRolePolicy
+                  - iam:ListAttachedRolePolicies
+                  - iam:ListRolePolicies
+                  - iam:DetachRolePolicy
+                  - iam:DeleteRole
+                  - iam:DeleteRolePolicy
                 Resource: "*"
         - PolicyName: ECRPermissionsPolicy
           PolicyDocument:
@@ -62,6 +68,34 @@ Resources:
                   - ecr:CompleteLayerUpload
                   - ecr:PutImage
                   - ecr:InitiateLayerUpload
+                  - ecr:DeleteRepository
+                Resource: "*"
+        - PolicyName: SageMakerPermissionPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - sagemaker:DeleteEndpointConfig
+                  - sagemaker:DeleteEndpoint
+                  - sagemaker:DeleteNotebookInstance
+                Resource: "*"
+        - PolicyName: CloudFormationPermissionPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DeleteStack
+                Resource: "*"
+        - PolicyName: KMSPermissionPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - kms:Decrypt
                 Resource: "*"
 
 Outputs:
