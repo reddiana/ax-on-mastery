@@ -4,13 +4,13 @@ Semantic chunking strategy implementation.
 (2025-06-07) KSH: LangChain의 SemanticChunker를 상속받아 최대 청크 길이를 설정할 수 있는 커스텀 시맨틱 청크 분할기
 현재는 단순한 Stop Words 기반의 문장 분할을 사용하고 있으며, 필요에 따라 더 정교한 문장 분할 로직을 추가할 수 있음.
 """
-import re
 from typing import List, Optional
 from langchain_core.embeddings import Embeddings
 from langchain_aws import BedrockEmbeddings
 from langchain_experimental.text_splitter import SemanticChunker, BreakpointThresholdType
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import genai_core.clients
+from .base import ChunkingStrategy
 
 # Sentence splitter regex for text processing
 SENTENCE_SPLITTER_REGEX = r"(?<=[.?!])\s+"
@@ -43,6 +43,7 @@ class SemanticChunkerWithMaxChunkLength(SemanticChunker):
             number_of_chunks: Optional[int] = None,
             max_chunk_length: Optional[int] = None,
             chunk_overlap: Optional[int] = None,
+            separators: Optional[List[str]] = None
     ):
         super().__init__(
             embeddings=embeddings,
@@ -54,6 +55,7 @@ class SemanticChunkerWithMaxChunkLength(SemanticChunker):
         self.max_chunk_length = max_chunk_length if max_chunk_length else 1000
         # Set chunk_overlap to 10% of max_chunk_length if not provided
         self.chunk_overlap = chunk_overlap if chunk_overlap else int(self.max_chunk_length * 0.1)
+        self.separators = separators if separators else ["\n\n", "\n", ".", " ", ""]
 
     def split_text(
             self,
@@ -80,7 +82,7 @@ class SemanticChunkerWithMaxChunkLength(SemanticChunker):
             chunk_size=self.max_chunk_length,
             chunk_overlap=self.chunk_overlap,
             length_function=len,
-            separators=["\n\n", "\n", " ", ""]  # Default separators
+            separators=self.separators
         )
 
         # Perform recursive splitting
@@ -88,28 +90,96 @@ class SemanticChunkerWithMaxChunkLength(SemanticChunker):
         return sub_chunks
 
 
-class SemanticChunkingStrategy:
+class SemanticChunkingStrategy(ChunkingStrategy):
     """
     Implements semantic text splitting strategy.
     """
-    
+
+    @clssmethod
+    def get_strategy_name(cls) -> str:
+        return "semantic"
+
+    @classmethod
+    def get_strategy_description(cls) -> str:
+        return "Semantic text splitting strategy using LangChain's SemanticChunker with Amazon Bedrock Titan embedding v2 and max chunk length support."
+
+    @classmethod
+    def get_parameters_spec(cls) -> List[dict]:
+        """
+        Return the specification of parameters that this strategy accepts.
+
+        Returns:
+            List of parameter specifications, each containing:
+            - name: Parameter name
+            - type: Parameter type (int)
+            - description: Parameter description
+            - required: Whether the parameter is required
+            - default: Default value (if any)
+            - min: Minimum value (for numeric types)
+            - max: Maximum value (for numeric types)
+        """
+        return [
+            {
+                "name": "chunk_size",
+                "type": "int",
+                "description": "Maximum size of each chunk",
+                "required": True,
+                "default": 1000,
+                "min": 100,
+                "max": 10000
+            },
+            {
+                "name": "chunk_overlap",
+                "type": "int",
+                "description": "Overlap between chunks",
+                "required": True,
+                "default": 100,
+                "min": 0,
+                "max": 1000
+            },
+            {
+                "name": "breakpoint_threshold_amount",
+                "type": "float",
+                "description": "Threshold for semantic breakpoints (percentile)",
+                "required": False,
+                "default": 93.0,
+                "min": 0.0,
+                "max": 100.0
+            },
+            {
+                "name": "embedding_model",
+                "type": "string",
+                "description": "Embedding model to use for semantic similarity (reserved for now; usually Amazon Titan Embed Text v2)",
+                "required": False,
+                "default": "amazon.titan-embed-text-v2:0",
+            }
+        ]
+
     @staticmethod
-    def split_text(content: str, chunk_size: int, chunk_overlap: int, 
-                  breakpoint_threshold_amount: float = 93.0) -> List[str]:
+    # def split_text(content: str, chunk_size: int, chunk_overlap: int,
+    #               breakpoint_threshold_amount: float = 93.0) -> List[str]:
+    def split_text(content: str, **kwargs) -> List[str]:
         """
         Split text content using semantic chunker.
-        
+
         Args:
             content: The text content to split
-            chunk_size: Maximum size of each chunk
-            chunk_overlap: Overlap between chunks
-            breakpoint_threshold_amount: Threshold for semantic breakpoints
-            
+            **kwargs: May include:
+                chunk_size: Maximum size of each chunk
+                chunk_overlap: Overlap between chunks
+                breakpoint_threshold_amount: Threshold for semantic breakpoints
+
         Returns:
             List of text chunks
         """
+
+        chunk_size = kwargs.get('chunk_size', 1000)
+        chunk_overlap = kwargs.get('chunk_overlap', 100)
+        breakpoint_threshold_amount = float(kwargs.get('breakpoint_threshold_amount', 93.0))
+        separators = kwargs.get('separators', ["\n\n", "\n", ".", " ", ""])
+
         print(f"Using Semantic Chunker with breakpoint threshold amount: {breakpoint_threshold_amount}")
-        
+
         langchain_bedrock_embeddings = SemanticChunkerBedrockEmbeddings()
         text_splitter = SemanticChunkerWithMaxChunkLength(
             embeddings=langchain_bedrock_embeddings.bedrock_embeddings,
@@ -117,9 +187,9 @@ class SemanticChunkingStrategy:
             max_chunk_length=chunk_size,
             chunk_overlap=chunk_overlap
         )
-        
+
         text_data = text_splitter.split_text(content)
         # Replace null bytes with replacement character
         text_data = [text.replace("\x00", "\uFFFD") for text in text_data]
-        
+
         return text_data
