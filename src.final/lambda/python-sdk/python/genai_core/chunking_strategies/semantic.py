@@ -95,7 +95,7 @@ class SemanticChunkingStrategy(ChunkingStrategy):
     Implements semantic text splitting strategy.
     """
 
-    @clssmethod
+    @classmethod
     def get_strategy_name(cls) -> str:
         return "semantic"
 

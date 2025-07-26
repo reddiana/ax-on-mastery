@@ -7,6 +7,7 @@ import genai_core.embeddings
 import genai_core.aurora.chunks
 import genai_core.opensearch.chunks
 from genai_core.types import CommonError, Task
+from genai_core.chunking_strategies.base import ChunkingStrategy
 from genai_core.chunking_strategies.recursive import RecursiveChunkingStrategy
 from genai_core.chunking_strategies.semantic import SemanticChunkingStrategy
 
@@ -14,6 +15,27 @@ PROCESSING_BUCKET_NAME = os.environ.get("PROCESSING_BUCKET_NAME", "")
 # (2025-05-25) KSH: 커스텀 로더 사용 시 청크 증강 여부를 환경 변수로 설정 (기본값: false)
 AUGMENT_CHUNKS = os.environ.get("AUGMENT_CHUNKS", "false").lower() == "true"
 s3 = boto3.resource("s3")
+
+
+def list_chunking_strategies() -> list[dict]:
+    # TODO dynamic loading
+    classes: list[type[ChunkingStrategy]] = [
+        RecursiveChunkingStrategy,
+        SemanticChunkingStrategy,
+    ]
+    chunking_strategies = []
+    for cls in classes:
+        if not issubclass(cls, ChunkingStrategy):
+            continue
+        chunking_strategies.append(
+            {
+                "name": cls.get_strategy_name(),
+                "display_name": cls.get_strategy_name(),  # TODO display name
+                "description": cls.get_strategy_description(),
+                "parameters": cls.get_parameters_spec(),
+            }
+        )
+    return chunking_strategies
 
 
 def add_chunks(

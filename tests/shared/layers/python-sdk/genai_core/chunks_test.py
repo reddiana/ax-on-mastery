@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import patch, MagicMock
-from genai_core.chunks import split_content
+from genai_core.chunks import split_content, list_chunking_strategies
 from genai_core.types import CommonError
 
 
@@ -166,3 +166,25 @@ def test_split_content_null_character_replacement():
     # Check that null characters are replaced
     assert "\x00" not in result[0]
     assert "\uFFFD" in result[0]
+
+
+def test_list_chunking_strategies():
+    # Call the function
+    result = list_chunking_strategies()
+
+    # Verify results
+    assert isinstance(result, list)
+    assert len(result) == 2  # RecursiveChunkingStrategy and SemanticChunkingStrategy
+    
+    # Check structure of each strategy
+    for strategy in result:
+        assert isinstance(strategy, dict)
+        assert "name" in strategy
+        assert "display_name" in strategy
+        assert "description" in strategy
+        assert "parameters" in strategy
+    
+    # Verify specific strategies are present
+    strategy_names = [s["name"] for s in result]
+    assert "recursive" in strategy_names
+    assert "semantic" in strategy_names
