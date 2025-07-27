@@ -323,6 +323,13 @@ input WebsiteInput {
   contentTypes: [String!]!
 }
 
+type ChunkingStrategy @aws_cognito_user_pools {
+  name: String!
+  display_name: String!
+  description: String!
+  parameters: String
+}
+
 type Workspace @aws_cognito_user_pools {
   id: String!
   name: String!
@@ -460,6 +467,7 @@ type Query {
   listRoles: [Role!]! @aws_cognito_user_pools(cognito_groups: ["admin"])
   getApplication(id: String!): Application @aws_cognito_user_pools
   listApplications: [Application!]! @aws_cognito_user_pools
+  listChunkingStrategies: [ChunkingStrategy!]! @aws_cognito_user_pools(cognito_groups: ["admin", "workspace_manager"])
 }
 
 type Subscription {
