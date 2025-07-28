@@ -112,13 +112,21 @@ def list_documents(
 
 
 def set_document_vectors(
-        workspace_id: str, document_id: str, vectors: int, replace: bool
+        workspace_id: str, document_id: str, vectors: int, replace: bool, attribute_name_to_update: str = "vectors"
 ):
+    """
+    Set the number of vectors for a document in the workspace.
+    (2025-07-27) KSH: attribute_name_to_update 파라미터 추가
+    """
     timestamp = _get_timestamp()
 
     response = workspaces_table.update_item(
         Key={"workspace_id": workspace_id, "object_type": WORKSPACE_OBJECT_TYPE},
-        UpdateExpression="ADD vectors :incrementValue SET updated_at=:timestampValue",
+        # UpdateExpression="ADD vectors :incrementValue SET updated_at=:timestampValue",
+        UpdateExpression="ADD #attr_name :incrementValue SET updated_at=:timestampValue",
+        ExpressionAttributeNames={
+            "#attr_name": attribute_name_to_update
+        },
         ExpressionAttributeValues={
             ":incrementValue": vectors,
             ":timestampValue": timestamp,
@@ -128,8 +136,13 @@ def set_document_vectors(
     if replace:
         response = documents_table.update_item(
             Key={"workspace_id": workspace_id, "document_id": document_id},
-            UpdateExpression="SET vectors=:vectorsValue, "
+            # UpdateExpression="SET vectors=:vectorsValue, "
+            #                  + "updated_at=:timestampValue",
+            UpdateExpression="SET #attr_name=:vectorsValue, "
                              + "updated_at=:timestampValue",
+            ExpressionAttributeNames={
+                "#attr_name": attribute_name_to_update
+            },
             ExpressionAttributeValues={
                 ":vectorsValue": vectors,
                 ":timestampValue": timestamp,
@@ -138,8 +151,13 @@ def set_document_vectors(
     else:
         response = documents_table.update_item(
             Key={"workspace_id": workspace_id, "document_id": document_id},
-            UpdateExpression="ADD vectors :incrementValue SET "
+            # UpdateExpression="ADD vectors :incrementValue SET "
+            #                  + "updated_at=:timestampValue",
+            UpdateExpression="ADD #attr_name :incrementValue SET "
                              + "updated_at=:timestampValue",
+            ExpressionAttributeNames={
+                "#attr_name": attribute_name_to_update
+            },
             ExpressionAttributeValues={
                 ":incrementValue": vectors,
                 ":timestampValue": timestamp,

@@ -1,7 +1,7 @@
 """
 Recursive chunking strategy implementation.
 """
-from typing import List
+from typing import List, Any, Dict
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from .base import ChunkingStrategy
 
@@ -55,24 +55,31 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
         ]
 
     @staticmethod
-    def split_text(content: str, **kwargs) -> List[str]:
+    def split_text(content: str, **kwargs) -> List[str] | Dict[str, Any]:
         """
         Split text content using recursive character text splitter.
 
         Args:
             content: The text content to split
             **kwargs: May include:
-                chunk_size: Maximum size of each chunk
-                chunk_overlap: Overlap between chunks
-                separators: List of separators to use for splitting
+                workspace: The workspace to use for chunking
+
+        Derived parameters (from workspace):
+            chunk_size: Maximum size of each chunk
+            chunk_overlap: Overlap between chunks
+            separators: List of separators to use for splitting
 
         Returns:
             List of text chunks
         """
 
-        chunk_size = kwargs.get('chunk_size', 1000)
-        chunk_overlap = kwargs.get('chunk_overlap', 100)
-        separators = kwargs.get('separators', ["\n\n", "\n", ".", " ", ""])
+        workspace: Dict[str, Any] = kwargs.get('workspace', {})
+        if workspace is None:
+            raise ValueError("Workspace must be provided for recursive chunking strategy.")
+
+        chunk_size = workspace.get('chunk_size', 1000)
+        chunk_overlap = workspace.get('chunk_overlap', 100)
+        separators = workspace.get('separators', ["\n\n", "\n", ".", " ", ""])
 
         text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=chunk_size,

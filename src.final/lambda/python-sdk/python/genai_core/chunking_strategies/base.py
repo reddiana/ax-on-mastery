@@ -40,7 +40,7 @@ class ChunkingStrategy(ABC):
 
     @staticmethod
     @abstractmethod
-    def split_text(content: str, **kwargs) -> List[str]:
+    def split_text(content: str, **kwargs) -> List[str] | Dict[str, Any]:
         """
         Split text content using this chunking strategy.
 

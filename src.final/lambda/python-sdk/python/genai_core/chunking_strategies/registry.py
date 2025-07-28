@@ -43,7 +43,7 @@ class ChunkingStrategyRegistry:
             ValueError: If the strategy is not found
         """
         if strategy_name not in cls._strategies:
-            raise ValueError(f"Chunking strategy '{strategy_name}' not found")
+            raise ValueError(f"Chunking strategy '{strategy_name}' not supported or not found")
         return cls._strategies[strategy_name]
 
     @classmethod
