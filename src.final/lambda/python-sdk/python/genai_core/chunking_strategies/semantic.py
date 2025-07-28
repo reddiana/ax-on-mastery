@@ -4,7 +4,7 @@ Semantic chunking strategy implementation.
 (2025-06-07) KSH: LangChain의 SemanticChunker를 상속받아 최대 청크 길이를 설정할 수 있는 커스텀 시맨틱 청크 분할기
 현재는 단순한 Stop Words 기반의 문장 분할을 사용하고 있으며, 필요에 따라 더 정교한 문장 분할 로직을 추가할 수 있음.
 """
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 from langchain_core.embeddings import Embeddings
 from langchain_aws import BedrockEmbeddings
 from langchain_experimental.text_splitter import SemanticChunker, BreakpointThresholdType
@@ -95,7 +95,7 @@ class SemanticChunkingStrategy(ChunkingStrategy):
     Implements semantic text splitting strategy.
     """
 
-    @clssmethod
+    @classmethod
     def get_strategy_name(cls) -> str:
         return "semantic"
 
@@ -158,25 +158,32 @@ class SemanticChunkingStrategy(ChunkingStrategy):
     @staticmethod
     # def split_text(content: str, chunk_size: int, chunk_overlap: int,
     #               breakpoint_threshold_amount: float = 93.0) -> List[str]:
-    def split_text(content: str, **kwargs) -> List[str]:
+    def split_text(content: str, **kwargs) -> List[str] | Dict[str, Any]:
         """
         Split text content using semantic chunker.
 
         Args:
             content: The text content to split
             **kwargs: May include:
-                chunk_size: Maximum size of each chunk
-                chunk_overlap: Overlap between chunks
-                breakpoint_threshold_amount: Threshold for semantic breakpoints
+                workspace: The workspace to use for chunking
+
+        Derived parameters (from workspace):
+            chunk_size: Maximum size of each chunk
+            chunk_overlap: Overlap between chunks
+            separators: List of separators to use for splitting
 
         Returns:
             List of text chunks
         """
 
-        chunk_size = kwargs.get('chunk_size', 1000)
-        chunk_overlap = kwargs.get('chunk_overlap', 100)
-        breakpoint_threshold_amount = float(kwargs.get('breakpoint_threshold_amount', 93.0))
-        separators = kwargs.get('separators', ["\n\n", "\n", ".", " ", ""])
+        workspace: Dict[str, Any] = kwargs.get('workspace', {})
+        if workspace is None:
+            raise ValueError("Workspace must be provided for recursive chunking strategy.")
+
+        chunk_size = workspace.get('chunk_size', 1000)
+        chunk_overlap = workspace.get('chunk_overlap', 100)
+        breakpoint_threshold_amount = float(workspace.get('breakpoint_threshold_amount', 93.0))
+        separators = workspace.get('separators', ["\n\n", "\n", ".", " ", ""])
 
         print(f"Using Semantic Chunker with breakpoint threshold amount: {breakpoint_threshold_amount}")
 

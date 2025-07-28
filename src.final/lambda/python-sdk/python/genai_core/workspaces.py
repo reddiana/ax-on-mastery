@@ -196,6 +196,7 @@ def create_workspace_open_search(
     chunk_overlap: int,
     breakpoint_threshold_amount: Decimal,
     use_custom_loaders: bool = False,
+    **kwargs
 ):
     table = reget_table()
 
@@ -234,10 +235,17 @@ def create_workspace_open_search(
         "use_custom_loaders": use_custom_loaders,
         "documents": 0,
         "vectors": 0,
+        "parent_vectors": 0,
+        "child_vectors": 0,
         "size_in_bytes": 0,
         "created_at": timestamp,
         "updated_at": timestamp,
     }
+
+    # Enumerate additional parameters and add them to the item.
+    for key, value in kwargs.items():
+        if value is not None:
+            item[key] = value
 
     ddb_response = table.put_item(Item=item)
 

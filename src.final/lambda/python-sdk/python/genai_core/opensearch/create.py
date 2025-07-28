@@ -32,6 +32,7 @@ def create_workspace_index(workspace: dict):
                     },
                 },
                 "chunk_id": {"type": "keyword"},
+                "parent_chunk_id": {"type": "keyword"},
                 "workspace_id": {"type": "keyword"},
                 "document_id": {"type": "keyword"},
                 "document_sub_id": {"type": "keyword"},
