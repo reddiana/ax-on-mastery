@@ -1,5 +1,5 @@
 import { SpaceBetween, Button, Form } from "@cloudscape-design/components";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Utils } from "../../../common/utils";
 import { useForm } from "../../../common/hooks/use-form";
@@ -17,6 +17,7 @@ import {
 } from "./opensearch-form";
 import { useTranslation } from "react-i18next";
 import { BaseWorkspaceInput, OpenSearchWorkspaceCreateInput } from "../../../common/types.ts";
+import { ChunkingStrategy } from "../../../API.ts";
 
 // (2025-03-01) KSH: Expand to support Korean characters.
 // const nameRegex = /^[\w+_-]+$/;
@@ -31,6 +32,30 @@ export default function CreateWorkspaceOpenSearch() {
   const navigate = useNavigate();
   const [submitting, setSubmitting] = useState(false);
   const [globalError, setGlobalError] = useState<string | undefined>(undefined);
+  const [availableChunkingStrategies, setAvailableChunkingStrategies] = useState<ChunkingStrategy[]>([]);
+  const [isChunkingStrategiesLoaded, setIsChunkingStrategiesLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!appContext) return;
+    
+    const fetchChunkingStrategies = async () => {
+      const apiClient = new ApiClient(appContext);
+      try {
+        const result = await apiClient.chunks.listChunkingStrategies();
+        if (result.data?.listChunkingStrategies) {
+          console.log('Fetched chunking strategies: ', result.data.listChunkingStrategies)
+          setAvailableChunkingStrategies(result.data.listChunkingStrategies);
+        }
+      } catch (error) {
+        console.error('Failed to fetch chunking strategies: ', error);
+      } finally {
+        setIsChunkingStrategiesLoaded(true);
+      }
+    };
+
+    fetchChunkingStrategies();
+  }, [appContext]);
+
   const { data, onChange, errors, validate } = useForm<OpenSearchWorkspaceCreateInput>({
     initialValue: () => {
       const baseValue: BaseWorkspaceInput = {
@@ -267,15 +292,18 @@ export default function CreateWorkspaceOpenSearch() {
         }
         errorText={globalError}
       >
-        <OpenSearchForm
-          data={data}
-          crossEncodingEnabled={
-            appContext?.config.cross_encoders_enabled || false
-          }
-          onChange={onChange}
-          errors={errors}
-          submitting={submitting}
-        />
+        {isChunkingStrategiesLoaded && (
+          <OpenSearchForm
+            data={data}
+            availableChunkingStrategies={availableChunkingStrategies}
+            crossEncodingEnabled={
+              appContext?.config.cross_encoders_enabled || false
+            }
+            onChange={onChange}
+            errors={errors}
+            submitting={submitting}
+          />
+        )}
         {/*<OpenSearchForm*/}
         {/*  data={data}*/}
         {/*  crossEncodingEnabled={appContext?.config.cross_encoders_enabled || false}*/}
