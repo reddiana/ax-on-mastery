@@ -34,7 +34,7 @@ def list_chunking_strategies() -> list[dict]:
         chunking_strategies.append(
             {
                 "name": cls.get_strategy_name(),
-                "display_name": cls.get_strategy_name(),  # TODO display name
+                "display_name": cls.get_strategy_display_name(),
                 "description": cls.get_strategy_description(),
                 "parameters": cls.get_parameters_spec(),
             }
