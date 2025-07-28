@@ -15,11 +15,28 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
         return "recursive"
 
     @classmethod
-    def get_strategy_description(cls) -> str:
-        return "Splits text into chunks based on a list of separators (recursive character text splitting)."
+    def get_strategy_display_name(cls, locale: str = "ko") -> str:
+        """
+        Return the display name of the strategy based on locale.
+        """
+        if locale == "en":
+            return "Recursive Chunking"
+        elif locale == "ko":
+            return "재귀적 청킹"
+        else:
+            return "Recursive Chunking"
 
     @classmethod
-    def get_parameters_spec(cls) -> List[dict]:
+    def get_strategy_description(cls, locale: str = "ko") -> str:
+        if locale == "en":
+            return "Splits text into chunks based on a list of separators (recursive character text splitting)."
+        elif locale == "ko":
+            return "재귀적 문자 청킹을 기반으로 텍스트를 분할합니다."
+        else:
+            return "Splits text into chunks based on a list of separators (recursive character text splitting)."
+
+    @classmethod
+    def get_parameters_spec(cls, locale: str = "ko") -> List[dict]:
         """
         Return the specification of parameters that this strategy accepts.
 
@@ -37,7 +54,7 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
             {
                 "name": "chunk_size",
                 "type": "int",
-                "description": "Maximum size of each chunk",
+                "description": "각 청크의 최대 크기" if locale == "ko" else "Maximum size of each chunk",
                 "required": True,
                 "default": 1000,
                 "min": 100,
@@ -46,7 +63,7 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
             {
                 "name": "chunk_overlap",
                 "type": "int",
-                "description": "Overlap between chunks",
+                "description": "청크 간의 중첩 크기" if locale == "en" else "Overlap between chunks",
                 "required": True,
                 "default": 100,
                 "min": 0,

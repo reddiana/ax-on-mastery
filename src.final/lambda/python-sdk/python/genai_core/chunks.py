@@ -1,6 +1,6 @@
 import os
 import uuid
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Type
 
 import boto3
 import genai_core.aurora.chunks
@@ -10,8 +10,6 @@ import genai_core.opensearch.chunks
 from genai_core.chunking_strategies import ChunkingStrategyRegistry
 from genai_core.types import CommonError, Task
 from genai_core.chunking_strategies.base import ChunkingStrategy
-from genai_core.chunking_strategies.recursive import RecursiveChunkingStrategy
-from genai_core.chunking_strategies.semantic import SemanticChunkingStrategy
 
 PROCESSING_BUCKET_NAME = os.environ.get("PROCESSING_BUCKET_NAME", "")
 # (2025-05-25) KSH: 커스텀 로더 사용 시 청크 증강 여부를 환경 변수로 설정 (기본값: false)
@@ -20,13 +18,17 @@ s3 = boto3.resource("s3")
 
 
 def list_chunking_strategies() -> list[dict]:
-    # TODO dynamic loading
-    classes: list[type[ChunkingStrategy]] = [
-        RecursiveChunkingStrategy,
-        SemanticChunkingStrategy,
-    ]
+    """
+    List all available chunking strategies with their metadata.
+
+    returns:
+        List of dictionaries, each containing information about a chunking strategy:
+    """
+
+    all_chunking_registries: Dict[str, Type[ChunkingStrategy]] = ChunkingStrategyRegistry.get_all_strategies()
+
     chunking_strategies = []
-    for cls in classes:
+    for strategy_name, cls in all_chunking_registries.items():
         if not issubclass(cls, ChunkingStrategy):
             continue
         chunking_strategies.append(

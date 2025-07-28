@@ -100,11 +100,28 @@ class SemanticChunkingStrategy(ChunkingStrategy):
         return "semantic"
 
     @classmethod
-    def get_strategy_description(cls) -> str:
-        return "Semantic text splitting strategy using LangChain's SemanticChunker with Amazon Bedrock Titan embedding v2 and max chunk length support."
+    def get_strategy_display_name(cls, locale: str = "ko") -> str:
+        """
+        Return the display name of the strategy based on locale.
+        """
+        if locale == "en":
+            return "Semantic Chunking"
+        elif locale == "ko":
+            return "시맨틱 청킹"
+        else:
+            return "Semantic Chunking"
 
     @classmethod
-    def get_parameters_spec(cls) -> List[dict]:
+    def get_strategy_description(cls, locale: str = "ko") -> str:
+        if locale == "en":
+            return "Semantic text splitting strategy using LangChain's SemanticChunker with Amazon Bedrock Titan embedding v2 and max chunk length support."
+        elif locale == "ko":
+            return "Amazon Bedrock Titan 임베딩 v2와 최대 청크 길이 지원을 사용하는 LangChain의 시맨틱 청크 분할 전략입니다."
+        else:
+            return "Semantic text splitting strategy using LangChain's SemanticChunker with Amazon Bedrock Titan embedding v2 and max chunk length support."
+
+    @classmethod
+    def get_parameters_spec(cls, locale: str = "ko") -> List[dict]:
         """
         Return the specification of parameters that this strategy accepts.
 
@@ -122,7 +139,7 @@ class SemanticChunkingStrategy(ChunkingStrategy):
             {
                 "name": "chunk_size",
                 "type": "int",
-                "description": "Maximum size of each chunk",
+                "description": "각 청크의 최대 크기" if locale == "ko" else "Maximum size of each chunk",
                 "required": True,
                 "default": 1000,
                 "min": 100,
@@ -131,7 +148,7 @@ class SemanticChunkingStrategy(ChunkingStrategy):
             {
                 "name": "chunk_overlap",
                 "type": "int",
-                "description": "Overlap between chunks",
+                "description": "청크 간의 중첩 크기" if locale == "ko" else "Overlap between chunks",
                 "required": True,
                 "default": 100,
                 "min": 0,
@@ -140,7 +157,7 @@ class SemanticChunkingStrategy(ChunkingStrategy):
             {
                 "name": "breakpoint_threshold_amount",
                 "type": "float",
-                "description": "Threshold for semantic breakpoints (percentile)",
+                "description": "시맨틱 중단점 임계값 (백분위수)" if locale == "ko" else "Threshold for semantic breakpoints (percentile)",
                 "required": False,
                 "default": 93.0,
                 "min": 0.0,
@@ -149,7 +166,7 @@ class SemanticChunkingStrategy(ChunkingStrategy):
             {
                 "name": "embedding_model",
                 "type": "string",
-                "description": "Embedding model to use for semantic similarity (reserved for now; usually Amazon Titan Embed Text v2)",
+                "description": "의미적 유사도를 위해 사용할 임베딩 모델 (현재는 예약됨; 일반적으로 Amazon Titan Embed Text v2 사용)" if locale == "ko" else "Embedding model to use for semantic similarity (reserved for now; usually Amazon Titan Embed Text v2)",
                 "required": False,
                 "default": "amazon.titan-embed-text-v2:0",
             }

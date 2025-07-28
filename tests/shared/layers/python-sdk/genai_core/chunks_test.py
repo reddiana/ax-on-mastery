@@ -440,7 +440,7 @@ def test_list_chunking_strategies():
 
     # Verify results
     assert isinstance(result, list)
-    assert len(result) == 2  # RecursiveChunkingStrategy and SemanticChunkingStrategy
+    assert len(result) == 3  # RecursiveChunkingStrategy, SemanticChunkingStrategy and HierarchicalChunkingStrategy
 
     # Check structure of each strategy
     for strategy in result:
@@ -454,3 +454,4 @@ def test_list_chunking_strategies():
     strategy_names = [s["name"] for s in result]
     assert "recursive" in strategy_names
     assert "semantic" in strategy_names
+    assert "hierarchical" in strategy_names

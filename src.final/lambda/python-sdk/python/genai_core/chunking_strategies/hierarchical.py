@@ -39,11 +39,29 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
         return "hierarchical"
 
     @classmethod
-    def get_strategy_description(cls) -> str:
-        return "Hierarchical chunking strategy that organizes information into nested structures of parent and child chunks."
+    def get_strategy_display_name(cls, locale: str = "ko") -> str:
+        """
+        TODO: Implement localization support for strategy display names.
+        Return the display name of the strategy based on locale.
+        """
+        if locale == "en":
+            return "Hierarchical Chunking"
+        elif locale == "ko":
+            return "계층적 청킹"
+        else:
+            return "Hierarchical Chunking"
 
     @classmethod
-    def get_parameters_spec(cls) -> list:
+    def get_strategy_description(cls, locale: str = "ko") -> str:
+        if locale == "en":
+            return "Hierarchical chunking strategy that organizes information into nested structures of parent and child chunks."
+        elif locale == "ko":
+            return "계층적 청킹 전략은 정보를 부모와 자식 청크의 중첩 구조로 구성합니다."
+        else:
+            return "Hierarchical chunking strategy that organizes information into nested structures of parent and child chunks."
+
+    @classmethod
+    def get_parameters_spec(cls, locale: str = "ko") -> list:
         """
         Return the specification of parameters that this strategy accepts.
         """
@@ -51,7 +69,7 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
             {
                 "name": "parent_chunk_size",
                 "type": "int",
-                "description": "Maximum size of each parent chunk",
+                "description": "각 부모 청크의 최대 크기" if locale == "ko" else "Maximum size of each parent chunk",
                 "required": True,
                 "default": 4000,
                 "min": 400,
@@ -60,7 +78,7 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
             {
                 "name": "parent_chunk_overlap",
                 "type": "int",
-                "description": "Overlap between parent chunks",
+                "description": "부모 청크 간의 중첩" if locale == "ko" else "Overlap between parent chunks",
                 "required": True,
                 "default": 400,
                 "min": 0,
@@ -69,7 +87,7 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
             {
                 "name": "child_chunk_size",
                 "type": "int",
-                "description": "Maximum size of each child chunk",
+                "description": "각 자식 청크의 최대 크기" if locale == "ko" else "Maximum size of each child chunk",
                 "required": True,
                 "default": 1000,
                 "min": 100,
@@ -78,7 +96,7 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
             {
                 "name": "child_chunk_overlap",
                 "type": "int",
-                "description": "Overlap between child chunks",
+                "description": "자식 청크 간의 중첩" if locale == "ko" else "Overlap between child chunks",
                 "required": True,
                 "default": 100,
                 "min": 0,
