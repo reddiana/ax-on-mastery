@@ -323,11 +323,22 @@ input WebsiteInput {
   contentTypes: [String!]!
 }
 
+type ChunkingStrategyParameter {
+  name: String!
+  type: String!
+  description: String!
+  required: Boolean!
+  show: Boolean!
+  default: String
+  min: Float
+  max: Float
+}
+
 type ChunkingStrategy @aws_cognito_user_pools {
   name: String!
   display_name: String!
   description: String!
-  parameters: String
+  parameters: [ChunkingStrategyParameter!]!
 }
 
 type Workspace @aws_cognito_user_pools {

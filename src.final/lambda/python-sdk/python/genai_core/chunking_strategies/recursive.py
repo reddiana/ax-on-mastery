@@ -56,7 +56,8 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
                 "type": "int",
                 "description": "각 청크의 최대 크기" if locale == "ko" else "Maximum size of each chunk",
                 "required": True,
-                "default": 1000,
+                "show": True,
+                "default": "1000",
                 "min": 100,
                 "max": 10000
             },
@@ -65,7 +66,8 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
                 "type": "int",
                 "description": "청크 간의 중첩 크기" if locale == "en" else "Overlap between chunks",
                 "required": True,
-                "default": 100,
+                "show": True,
+                "default": "100",
                 "min": 0,
                 "max": 1000
             }

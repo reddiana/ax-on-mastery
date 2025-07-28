@@ -18,4 +18,8 @@ permissions = UserPermissions(router)
     permissions.WORKSPACES_MANAGER_ROLE,
 ])
 def list_chunking_strategies():
-    return genai_core.chunks.list_chunking_strategies()
+    """
+    List all available chunking strategies.
+    """
+    chunking_strategies = genai_core.chunks.list_chunking_strategies()
+    return chunking_strategies

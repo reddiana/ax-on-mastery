@@ -71,7 +71,8 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                 "type": "int",
                 "description": "각 부모 청크의 최대 크기" if locale == "ko" else "Maximum size of each parent chunk",
                 "required": True,
-                "default": 4000,
+                "show": True,
+                "default": "4000",
                 "min": 400,
                 "max": 20000
             },
@@ -80,7 +81,8 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                 "type": "int",
                 "description": "부모 청크 간의 중첩" if locale == "ko" else "Overlap between parent chunks",
                 "required": True,
-                "default": 400,
+                "show": True,
+                "default": "400",
                 "min": 0,
                 "max": 4000
             },
@@ -89,7 +91,8 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                 "type": "int",
                 "description": "각 자식 청크의 최대 크기" if locale == "ko" else "Maximum size of each child chunk",
                 "required": True,
-                "default": 1000,
+                "show": True,
+                "default": "1000",
                 "min": 100,
                 "max": 4000
             },
@@ -98,7 +101,8 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                 "type": "int",
                 "description": "자식 청크 간의 중첩" if locale == "ko" else "Overlap between child chunks",
                 "required": True,
-                "default": 100,
+                "show": True,
+                "default": "100",
                 "min": 0,
                 "max": 1000
             }
