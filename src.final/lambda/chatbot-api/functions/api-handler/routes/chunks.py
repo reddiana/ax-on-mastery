@@ -1,4 +1,3 @@
-import json
 from aws_lambda_powertools import Logger, Tracer
 from aws_lambda_powertools.event_handler.appsync import Router
 
@@ -19,5 +18,4 @@ permissions = UserPermissions(router)
     permissions.WORKSPACES_MANAGER_ROLE,
 ])
 def list_chunking_strategies():
-    result = genai_core.chunks.list_chunking_strategies()
-    return json.dumps(result)
+    return genai_core.chunks.list_chunking_strategies()

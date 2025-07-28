@@ -1,7 +1,10 @@
+import json
 import os
-from typing import Optional, List
 import uuid
+from typing import Optional, List
+
 import boto3
+
 import genai_core.documents
 import genai_core.embeddings
 import genai_core.aurora.chunks
@@ -32,7 +35,7 @@ def list_chunking_strategies() -> list[dict]:
                 "name": cls.get_strategy_name(),
                 "display_name": cls.get_strategy_name(),  # TODO display name
                 "description": cls.get_strategy_description(),
-                "parameters": cls.get_parameters_spec(),
+                "parameters": json.dumps(cls.get_parameters_spec()),
             }
         )
     return chunking_strategies
