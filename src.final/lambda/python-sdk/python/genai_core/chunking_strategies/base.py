@@ -1,9 +1,52 @@
 """
 Base interface for chunking strategies.
 """
+import uuid
 from abc import ABC, abstractmethod
 from typing import List, Dict, Any, Optional
+from dataclasses import dataclass
 
+import genai_core.aurora.chunks
+import genai_core.opensearch.chunks
+import genai_core.documents
+import genai_core.embeddings
+from genai_core.chunks import store_chunks_on_s3
+from genai_core.types import Task, CommonError
+
+
+@dataclass
+class StoreContext:
+    workspace_id: str
+    engine: str
+    embeddings_model: Any
+    document_id: str
+    document_type: str
+    document_sub_type: str
+    path: str
+    title: str
+    chunking_strategy: str
+
+    @classmethod
+    def from_workspace_and_document(cls, workspace, document, path=None):
+        embeddings_model = genai_core.embeddings.get_embeddings_model(
+            workspace["embeddings_model_provider"],
+            workspace["embeddings_model_name"]
+        )
+
+        if embeddings_model is None:
+            raise CommonError("Embeddings model not found")
+
+        return cls(
+            workspace_id=workspace["workspace_id"],
+            engine=workspace["engine"],
+            embeddings_model=embeddings_model,
+            document_id=document["document_id"],
+            document_type=document["document_type"],
+            document_sub_type=document["document_sub_type"],
+            path=path if path else document["path"],
+            title=document["title"],
+            chunking_strategy=workspace["chunking_strategy"]
+        )
 
 class ChunkingStrategy(ABC):
     """Base chunking strategy interface that all strategies must implement."""
@@ -58,3 +101,84 @@ class ChunkingStrategy(ABC):
             List of text chunks
         """
         pass
+
+    @classmethod
+    def store_chunks(
+        cls,
+        replace: bool,
+        workspace: dict,
+        document: dict,
+        document_sub_id: Optional[str],
+        chunks: List[str] | Dict[str, Any],
+        chunk_complements: List[str],
+        path: Optional[str] = None
+    ):
+        """
+        Default implementation to store the generated chunks in the S3 bucket and vector store.
+
+        Args:
+            (TODO) Parameters are borrowed from genai_core.chunks.store_chunks, and perhaps should be refactored to use a common interface.
+            replace: Whether to replace existing chunks
+            workspace: Workspace information
+            document: Document information
+            document_sub_id: Optional sub-document ID
+            chunks: List of text chunks or structured data
+            chunk_complements: Additional information for each chunk
+            path: Document path, if not specified in the document["path"]
+        """
+        store_context = StoreContext.from_workspace_and_document(
+            workspace=workspace,
+            document=document,
+            path=path
+        )
+
+        chunk_embeddings = genai_core.embeddings.generate_embeddings(
+            store_context.embeddings_model, chunks, Task.STORE.value,
+        )
+
+        chunk_ids = [uuid.uuid4() for _ in chunks]
+
+        store_chunks_on_s3(
+            store_context.workspace_id, store_context.document_id, document_sub_id, chunk_ids, chunks
+        )
+
+        if store_context.engine == "aurora":
+            result = genai_core.aurora.chunks.add_chunks_aurora(
+                workspace_id=store_context.workspace_id,
+                document_id=store_context.document_id,
+                document_sub_id=document_sub_id,
+                document_type=store_context.document_type,
+                document_sub_type=store_context.document_sub_type,
+                path=store_context.path,
+                title=store_context.title,
+                chunk_ids=chunk_ids,
+                chunk_embeddings=chunk_embeddings,
+                chunks=chunks,
+                chunk_complements=chunk_complements,
+                replace=replace,
+            )
+        elif store_context.engine == "opensearch":
+            result = genai_core.opensearch.chunks.add_chunks_open_search(
+                workspace_id=store_context.workspace_id,
+                document_id=store_context.document_id,
+                document_sub_id=document_sub_id,
+                document_type=store_context.document_type,
+                document_sub_type=store_context.document_sub_type,
+                path=store_context.path,
+                title=store_context.title,
+                chunk_ids=chunk_ids,
+                chunk_embeddings=chunk_embeddings,
+                chunks=chunks,
+                chunk_complements=chunk_complements,
+                replace=replace,
+            )
+        else:
+            raise CommonError(f"Unsupported engine: {store_context.engine}")
+
+        added_vectors = result.get("added_vectors", 0)
+        genai_core.documents.set_document_vectors(
+            store_context.workspace_id,
+            store_context.document_id,
+            added_vectors,
+            replace=replace
+        )
