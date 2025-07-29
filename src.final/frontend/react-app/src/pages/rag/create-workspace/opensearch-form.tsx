@@ -169,6 +169,7 @@ function OpenSearchFooter(props: {
             onChange={(e) => {
               const chunkSize = ('chunkSize' in props.data) ? props.data.chunkSize : DEFAULT_CHUNK_SIZE
               const chunkOverlap = ('chunkOverlap' in props.data) ? props.data.chunkOverlap : DEFAULT_CHUNK_OVERLAP
+              // TODO 청킹 전략이 가변적이 될 수 있도록 함
               if (e.detail.value === "recursive") {
                 console.log(`Recursive chunking strategy selected: Chunk Size=${chunkSize}, Chunk Overlap=${chunkOverlap}`);
                 props.onChange({
@@ -176,7 +177,7 @@ function OpenSearchFooter(props: {
                   chunkSize: chunkSize,
                   chunkOverlap: chunkOverlap
                 });
-              } else {
+              } else if (e.detail.value === "semantic") {
                 const breakpointThresholdAmount = ('breakpointThresholdAmount') in props.data ? props.data.breakpointThresholdAmount : DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT;
                 console.log(`Semantic chunking strategy selected: Breakpoint Threshold Amount=${breakpointThresholdAmount}, Chunk Size=${chunkSize}, Chunk Overlap=${chunkOverlap}`);
                 props.onChange({
@@ -184,6 +185,11 @@ function OpenSearchFooter(props: {
                   breakpointThresholdAmount: breakpointThresholdAmount,
                   chunkSize: chunkSize,
                   chunkOverlap: chunkOverlap
+                });
+              } else {
+                console.log(`Selected chunking strategy: ${e.detail.value}`);
+                props.onChange({
+                  chunkingStrategy: "hierarchical",
                 });
               }
             }}

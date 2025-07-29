@@ -115,8 +115,13 @@ export interface SemanticChunkingStrategy {
   chunkOverlap: number;
 }
 
+export interface HierarchicalChunkingStrategy {
+  chunkingStrategy: 'hierarchical';
+}
+
+// TODO 청킹 전략이 가변적이 될 수 있도록 함
 export type OpenSearchWorkspaceCreateInput = BaseWorkspaceInput &
-  (RecursiveChunkingStrategy | SemanticChunkingStrategy);
+  (RecursiveChunkingStrategy | SemanticChunkingStrategy | HierarchicalChunkingStrategy);
 
 export interface KendraWorkspaceCreateInput {
   name: string;
