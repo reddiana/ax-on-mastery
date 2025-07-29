@@ -41,6 +41,7 @@ export class DeleteDocument extends Construct {
       handler: "index.lambda_handler",
       layers: [props.shared.powerToolsLayer, props.shared.commonLayer],
       timeout: cdk.Duration.minutes(15),
+      memorySize: 512,
       logRetention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
       loggingFormat: lambda.LoggingFormat.JSON,
       environment: {
@@ -178,7 +179,7 @@ export class DeleteDocument extends Construct {
 
     const stateMachine = new sfn.StateMachine(this, "DeleteDocument", {
       definitionBody: sfn.DefinitionBody.fromChainable(workflow),
-      timeout: cdk.Duration.minutes(5),
+      timeout: cdk.Duration.minutes(15),
       comment: "Delete Document Workflow",
       tracingEnabled: true,
       logs: {

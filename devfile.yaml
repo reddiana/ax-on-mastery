@@ -73,6 +73,7 @@ commands:
           echo \"Installing NPM...\"
           npm install -g npm
           echo \"Installing AWS CDK...\"
+          npm uninstall -g aws-cdk || true
           npm install -g aws-cdk
 
           # Install pyenv
