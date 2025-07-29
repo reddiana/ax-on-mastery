@@ -15,6 +15,7 @@ def add_chunks_open_search(
     chunks: List[str],
     chunk_complements: List[str],
     replace: bool,
+    **kwargs
 ):
     index_name = workspace_id.replace("-", "")
     complements_len = len(chunk_complements) if chunk_complements else 0
@@ -43,6 +44,13 @@ def add_chunks_open_search(
             "content_complement": content_complement,
             "content_embeddings": chunk_embeddings[idx],
         }
+
+        # (2025-07-27) KSH: Parent-child 관계를 위해 parent_chunk_id 추가
+        child_to_parent_map = kwargs.get("child_to_parent_map", {})
+        if child_to_parent_map:
+            parent_chunk_id = child_to_parent_map.get(chunk_id)
+            if parent_chunk_id:
+                add_body["parent_chunk_id"] = parent_chunk_id
 
         client.index(index=index_name, body=add_body)
 

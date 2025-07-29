@@ -1,7 +1,7 @@
 """
 Recursive chunking strategy implementation.
 """
-from typing import List
+from typing import List, Any, Dict
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from .base import ChunkingStrategy
 
@@ -15,11 +15,28 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
         return "recursive"
 
     @classmethod
-    def get_strategy_description(cls) -> str:
-        return "Splits text into chunks based on a list of separators (recursive character text splitting)."
+    def get_strategy_display_name(cls, locale: str = "ko") -> str:
+        """
+        Return the display name of the strategy based on locale.
+        """
+        if locale == "en":
+            return "Recursive Chunking"
+        elif locale == "ko":
+            return "재귀적 청킹"
+        else:
+            return "Recursive Chunking"
 
     @classmethod
-    def get_parameters_spec(cls) -> List[dict]:
+    def get_strategy_description(cls, locale: str = "ko") -> str:
+        if locale == "en":
+            return "Splits text into chunks based on a list of separators (recursive character text splitting)."
+        elif locale == "ko":
+            return "재귀적 문자 청킹을 기반으로 텍스트를 분할합니다."
+        else:
+            return "Splits text into chunks based on a list of separators (recursive character text splitting)."
+
+    @classmethod
+    def get_parameters_spec(cls, locale: str = "ko") -> List[dict]:
         """
         Return the specification of parameters that this strategy accepts.
 
@@ -37,7 +54,7 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
             {
                 "name": "chunk_size",
                 "type": "int",
-                "description": "Maximum size of each chunk",
+                "description": "각 청크의 최대 크기" if locale == "ko" else "Maximum size of each chunk",
                 "required": True,
                 "default": 1000,
                 "min": 100,
@@ -46,7 +63,7 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
             {
                 "name": "chunk_overlap",
                 "type": "int",
-                "description": "Overlap between chunks",
+                "description": "청크 간의 중첩 크기" if locale == "en" else "Overlap between chunks",
                 "required": True,
                 "default": 100,
                 "min": 0,
@@ -55,24 +72,31 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
         ]
 
     @staticmethod
-    def split_text(content: str, **kwargs) -> List[str]:
+    def split_text(content: str, **kwargs) -> List[str] | Dict[str, Any]:
         """
         Split text content using recursive character text splitter.
 
         Args:
             content: The text content to split
             **kwargs: May include:
-                chunk_size: Maximum size of each chunk
-                chunk_overlap: Overlap between chunks
-                separators: List of separators to use for splitting
+                workspace: The workspace to use for chunking
+
+        Derived parameters (from workspace):
+            chunk_size: Maximum size of each chunk
+            chunk_overlap: Overlap between chunks
+            separators: List of separators to use for splitting
 
         Returns:
             List of text chunks
         """
 
-        chunk_size = kwargs.get('chunk_size', 1000)
-        chunk_overlap = kwargs.get('chunk_overlap', 100)
-        separators = kwargs.get('separators', ["\n\n", "\n", ".", " ", ""])
+        workspace: Dict[str, Any] = kwargs.get('workspace', {})
+        if workspace is None:
+            raise ValueError("Workspace must be provided for recursive chunking strategy.")
+
+        chunk_size = workspace.get('chunk_size', 1000)
+        chunk_overlap = workspace.get('chunk_overlap', 100)
+        separators = workspace.get('separators', ["\n\n", "\n", ".", " ", ""])
 
         text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=chunk_size,

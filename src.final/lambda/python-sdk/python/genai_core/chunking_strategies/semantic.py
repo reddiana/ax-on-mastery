@@ -4,7 +4,7 @@ Semantic chunking strategy implementation.
 (2025-06-07) KSH: LangChain의 SemanticChunker를 상속받아 최대 청크 길이를 설정할 수 있는 커스텀 시맨틱 청크 분할기
 현재는 단순한 Stop Words 기반의 문장 분할을 사용하고 있으며, 필요에 따라 더 정교한 문장 분할 로직을 추가할 수 있음.
 """
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 from langchain_core.embeddings import Embeddings
 from langchain_aws import BedrockEmbeddings
 from langchain_experimental.text_splitter import SemanticChunker, BreakpointThresholdType
@@ -100,11 +100,28 @@ class SemanticChunkingStrategy(ChunkingStrategy):
         return "semantic"
 
     @classmethod
-    def get_strategy_description(cls) -> str:
-        return "Semantic text splitting strategy using LangChain's SemanticChunker with Amazon Bedrock Titan embedding v2 and max chunk length support."
+    def get_strategy_display_name(cls, locale: str = "ko") -> str:
+        """
+        Return the display name of the strategy based on locale.
+        """
+        if locale == "en":
+            return "Semantic Chunking"
+        elif locale == "ko":
+            return "시맨틱 청킹"
+        else:
+            return "Semantic Chunking"
 
     @classmethod
-    def get_parameters_spec(cls) -> List[dict]:
+    def get_strategy_description(cls, locale: str = "ko") -> str:
+        if locale == "en":
+            return "Semantic text splitting strategy using LangChain's SemanticChunker with Amazon Bedrock Titan embedding v2 and max chunk length support."
+        elif locale == "ko":
+            return "Amazon Bedrock Titan 임베딩 v2와 최대 청크 길이 지원을 사용하는 LangChain의 시맨틱 청크 분할 전략입니다."
+        else:
+            return "Semantic text splitting strategy using LangChain's SemanticChunker with Amazon Bedrock Titan embedding v2 and max chunk length support."
+
+    @classmethod
+    def get_parameters_spec(cls, locale: str = "ko") -> List[dict]:
         """
         Return the specification of parameters that this strategy accepts.
 
@@ -122,7 +139,7 @@ class SemanticChunkingStrategy(ChunkingStrategy):
             {
                 "name": "chunk_size",
                 "type": "int",
-                "description": "Maximum size of each chunk",
+                "description": "각 청크의 최대 크기" if locale == "ko" else "Maximum size of each chunk",
                 "required": True,
                 "default": 1000,
                 "min": 100,
@@ -131,7 +148,7 @@ class SemanticChunkingStrategy(ChunkingStrategy):
             {
                 "name": "chunk_overlap",
                 "type": "int",
-                "description": "Overlap between chunks",
+                "description": "청크 간의 중첩 크기" if locale == "ko" else "Overlap between chunks",
                 "required": True,
                 "default": 100,
                 "min": 0,
@@ -140,7 +157,7 @@ class SemanticChunkingStrategy(ChunkingStrategy):
             {
                 "name": "breakpoint_threshold_amount",
                 "type": "float",
-                "description": "Threshold for semantic breakpoints (percentile)",
+                "description": "시맨틱 중단점 임계값 (백분위수)" if locale == "ko" else "Threshold for semantic breakpoints (percentile)",
                 "required": False,
                 "default": 93.0,
                 "min": 0.0,
@@ -149,7 +166,7 @@ class SemanticChunkingStrategy(ChunkingStrategy):
             {
                 "name": "embedding_model",
                 "type": "string",
-                "description": "Embedding model to use for semantic similarity (reserved for now; usually Amazon Titan Embed Text v2)",
+                "description": "의미적 유사도를 위해 사용할 임베딩 모델 (현재는 예약됨; 일반적으로 Amazon Titan Embed Text v2 사용)" if locale == "ko" else "Embedding model to use for semantic similarity (reserved for now; usually Amazon Titan Embed Text v2)",
                 "required": False,
                 "default": "amazon.titan-embed-text-v2:0",
             }
@@ -158,25 +175,32 @@ class SemanticChunkingStrategy(ChunkingStrategy):
     @staticmethod
     # def split_text(content: str, chunk_size: int, chunk_overlap: int,
     #               breakpoint_threshold_amount: float = 93.0) -> List[str]:
-    def split_text(content: str, **kwargs) -> List[str]:
+    def split_text(content: str, **kwargs) -> List[str] | Dict[str, Any]:
         """
         Split text content using semantic chunker.
 
         Args:
             content: The text content to split
             **kwargs: May include:
-                chunk_size: Maximum size of each chunk
-                chunk_overlap: Overlap between chunks
-                breakpoint_threshold_amount: Threshold for semantic breakpoints
+                workspace: The workspace to use for chunking
+
+        Derived parameters (from workspace):
+            chunk_size: Maximum size of each chunk
+            chunk_overlap: Overlap between chunks
+            separators: List of separators to use for splitting
 
         Returns:
             List of text chunks
         """
 
-        chunk_size = kwargs.get('chunk_size', 1000)
-        chunk_overlap = kwargs.get('chunk_overlap', 100)
-        breakpoint_threshold_amount = float(kwargs.get('breakpoint_threshold_amount', 93.0))
-        separators = kwargs.get('separators', ["\n\n", "\n", ".", " ", ""])
+        workspace: Dict[str, Any] = kwargs.get('workspace', {})
+        if workspace is None:
+            raise ValueError("Workspace must be provided for recursive chunking strategy.")
+
+        chunk_size = workspace.get('chunk_size', 1000)
+        chunk_overlap = workspace.get('chunk_overlap', 100)
+        breakpoint_threshold_amount = float(workspace.get('breakpoint_threshold_amount', 93.0))
+        separators = workspace.get('separators', ["\n\n", "\n", ".", " ", ""])
 
         print(f"Using Semantic Chunker with breakpoint threshold amount: {breakpoint_threshold_amount}")
 

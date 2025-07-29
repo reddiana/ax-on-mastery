@@ -16,13 +16,19 @@ class ChunkingStrategy(ABC):
 
     @classmethod
     @abstractmethod
-    def get_strategy_description(cls) -> str:
+    def get_strategy_display_name(cls, locale: str = "ko") -> str:
+        """Return the display name of the strategy."""
+        pass
+
+    @classmethod
+    @abstractmethod
+    def get_strategy_description(cls, locale: str = "ko") -> str:
         """Return the description of the strategy."""
         pass
 
     @classmethod
     @abstractmethod
-    def get_parameters_spec(cls) -> List[Dict[str, Any]]:
+    def get_parameters_spec(cls, locale: str = "ko") -> List[Dict[str, Any]]:
         """
         Return the specification of parameters that this strategy accepts.
 
@@ -40,7 +46,7 @@ class ChunkingStrategy(ABC):
 
     @staticmethod
     @abstractmethod
-    def split_text(content: str, **kwargs) -> List[str]:
+    def split_text(content: str, **kwargs) -> List[str] | Dict[str, Any]:
         """
         Split text content using this chunking strategy.
 
