@@ -171,7 +171,11 @@ export default function CreateWorkspaceOpenSearch() {
       }
 
       // Chunking strategy에 따른 검증
-      if (form.chunkingStrategy === 'recursive' || form.chunkingStrategy === 'semantic') {
+      if (
+        form.chunkingStrategy === 'recursive' ||
+        form.chunkingStrategy === 'semantic' ||
+        form.chunkingStrategy === 'hierarchical'
+      ) {
         if (form.embeddingsModel) {
           const { provider } = EmbeddingsModelHelper.parseValue(
             form.embeddingsModel.value

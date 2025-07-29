@@ -13,10 +13,15 @@ interface ChunkParameter {
 interface ChunkSelectorProps {
   errors: Record<string, string | string[]>;
   data: OpenSearchWorkspaceCreateInput;
-  submitting: boolean;
   chunkingStrategy: ChunkingStrategy;
+  submitting: boolean;
   onChange: (data: Partial<OpenSearchWorkspaceCreateInput>) => void;
 }
+
+const snakeToCamel = (str: string): string => str.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+// const camelToSnake = (str: string): string => str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+const snakeToLabel = (str: string): string => str.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+// const labelToSnake = (str: string): string => str.toLowerCase().replace(/\s+/g, '_');
 
 export function ChunkSelectorField(props: ChunkSelectorProps) {
   const { t } = useTranslation();
@@ -33,11 +38,10 @@ export function ChunkSelectorField(props: ChunkSelectorProps) {
     return null;
   }
 
+  // 각 파라미터에 대한 입력 필드를 렌더링하는 함수
   const renderField = (param: ChunkParameter) => {
-    const fieldName = param.name === 'chunk_size' ? 'chunkSize' : 
-                     param.name === 'chunk_overlap' ? 'chunkOverlap' :
-                     param.name === 'breakpoint_threshold_amount' ? 'breakpointThresholdAmount' :
-                     param.name;
+    // e.g. chunk_size -> chunkSize
+    const fieldName = snakeToCamel(param.name);
     
     const value =
       (props.data as unknown as Record<string, unknown>)[fieldName] ??
@@ -46,7 +50,7 @@ export function ChunkSelectorField(props: ChunkSelectorProps) {
     return (
       <FormField 
         key={param.name}
-        label={param.name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}
+        label={snakeToLabel(param.name)}
         description={param.description}
         errorText={props.errors[fieldName]}
       >
@@ -55,8 +59,12 @@ export function ChunkSelectorField(props: ChunkSelectorProps) {
           disabled={props.submitting}
           value={value?.toString() || ''}
           onChange={({ detail: { value } }) => {
-            const parsedValue = param.type === 'int' ? parseInt(value) :
-                              param.type === 'float' ? parseFloat(value) : value;
+            let parsedValue: string | number = value;
+            if (param.type === 'int') {
+              parsedValue = parseInt(value);
+            } else if (param.type === 'float') {
+              parsedValue = parseFloat(value);
+            }
             props.onChange({ [fieldName]: parsedValue });
           }}
         />

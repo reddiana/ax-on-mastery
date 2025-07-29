@@ -117,6 +117,8 @@ export interface SemanticChunkingStrategy {
 
 export interface HierarchicalChunkingStrategy {
   chunkingStrategy: 'hierarchical';
+  chunkSize: number;
+  chunkOverlap: number;
 }
 
 // TODO 청킹 전략이 가변적이 될 수 있도록 함
