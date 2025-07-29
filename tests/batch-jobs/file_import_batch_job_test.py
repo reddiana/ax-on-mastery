@@ -7,7 +7,7 @@ s3_client = boto3.client("s3")
 
 here = os.path.dirname(__file__)
 sys.path.append(here + "/../../src/batch-jobs/file-import-batch-job")
-from main import main as import_batch_job_main
+sys.path.append(here + "/../../src/lambda/python-sdk/python")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="File Import Batch Job Test")
@@ -58,27 +58,45 @@ if __name__ == "__main__":
 
     # Upload the specified file to the S3 bucket.
     aws_region = os.environ.get("AWS_REGION", "ap-northeast-2")
+    file_path = args.file_path
+    filename = os.path.basename(file_path)
+    extension = os.path.splitext(file_path)[-1].lower()
+    # Calculate the size of the file to be uploaded.
+    file_size = os.path.getsize(file_path)
+
+    # Create document through genai_core, which will add item in the document DynamoDB table.
+    from genai_core.documents import create_document
+    result = create_document(
+        workspace_id=os.environ["WORKSPACE_ID"],
+        document_type="file",
+        path=filename,
+        title=filename,
+        size_in_bytes=file_size,
+    )
+    if not result:
+        raise ValueError("Document creation failed. Please check the provided parameters and try again.")
+
     upload_bucket_name = os.environ.get("UPLOAD_BUCKET_NAME", "upload-bucket")
-    document_id = os.environ["DOCUMENT_ID"] = str(uuid.uuid4())
-    filename = os.path.basename(args.file_path)
-    extension = os.path.splitext(args.file_path)[-1].lower()
+    document_id = os.environ["DOCUMENT_ID"] = result["document_id"]
     file_upload_object_key = f"{os.environ['WORKSPACE_ID']}/{filename}"
     print(f"Uploading file to S3 bucket: s3://{upload_bucket_name}/{file_upload_object_key}")
     s3_client.upload_file(
         Bucket=upload_bucket_name,
-        Filename=args.file_path,
+        Filename=file_path,
         Key=file_upload_object_key
     )
-    print(f"File uploaded successfully at: s3://{upload_bucket_name}/{file_upload_object_key}")
+    print(f"File uploaded successfully at: s3://{upload_bucket_name}/{file_upload_object_key}")        
 
     # Set the environment variable as needed by the file import batch job main.py.
     # os.environ["WORKSPACE_ID"]    # Already set from command line argument or .env file.
-    # os.environ["DOCUMENT_ID"]     # Already set from UUID generation above.
     os.environ["INPUT_BUCKET_NAME"] = upload_bucket_name
     os.environ["INPUT_OBJECT_KEY"] = file_upload_object_key
     # os.environ["PROCESSING_BUCKET_NAME"]  # Already set in the .env file.
     os.environ["PROCESSING_OBJECT_KEY"] = f"{os.environ['WORKSPACE_ID']}/{document_id}/content.txt"
     os.environ["AUGMENT_CHUNKS"] = "false"
+
+    # This should be all after the environment variables are set.
+    from main import main as import_batch_job_main
 
     # Trigger the file import batch job.
     import_batch_job_main()

@@ -45,6 +45,7 @@ commands:
           # Update and install packages
           sudo yum update -y
           sudo yum install -y gcc zlib-devel bzip2 bzip2-devel patch readline-devel sqlite sqlite-devel openssl-devel tk-devel
+          sudo yum install -y mesa-libGL || true
         
           # Upgrade node 18 to 20
           echo \"Installing nvm...\"
