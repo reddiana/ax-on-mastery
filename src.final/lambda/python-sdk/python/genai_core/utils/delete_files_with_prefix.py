@@ -8,6 +8,7 @@ def delete_files_with_prefix(bucket_name, prefix):
     s3_client = boto3.client("s3")
     continuation_token = None
 
+    logger.info(f"[delete_files_with_prefix] Starting deletion of files in bucket '{bucket_name}' with prefix '{prefix}'.")
     while True:
         # If we have a continuation token from the previous response, use it
         if continuation_token:
