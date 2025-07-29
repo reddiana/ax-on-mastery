@@ -38,10 +38,6 @@ export default function CreateWorkspaceOpenSearch() {
         embeddingsModel: EmbeddingsModelHelper.getSelectOption(
           appContext?.config.default_embeddings_model
         ),
-        // languages: openSearchWorkspaceDefaultInput.languages.map((lang) => ({
-        //   label: lang.label,
-        //   value: lang.value,
-        // })),
         languages: openSearchWorkspaceDefaultInput.languages,
         crossEncoderModel: OptionsHelper.getSelectOption(
           appContext?.config.default_cross_encoder_model
@@ -61,67 +57,6 @@ export default function CreateWorkspaceOpenSearch() {
 
       return initialValue;
     },
-    // initialValue: () => {
-    //   const retValue = {
-    //     ...openSearchWorkspaceDefaultInput,
-    //     embeddingsModel: EmbeddingsModelHelper.getSelectOption(
-    //       appContext?.config.default_embeddings_model
-    //     ),
-    //     crossEncodingEnabled:
-    //       appContext?.config.cross_encoders_enabled || false,
-    //     hybridSearch: appContext?.config.cross_encoders_enabled || false,
-    //     crossEncoderModel: OptionsHelper.getSelectOption(
-    //       appContext?.config.default_cross_encoder_model
-    //     ),
-    //   };
-    //
-    //   return retValue;
-    // },
-    // validate: (form) => {
-    //   const errors: Record<string, string | string[]> = {};
-    //   const name = form.name.trim();
-    //
-    //   if (name.trim().length === 0) {
-    //     errors.name = "Workspace name is required";
-    //   } else if (name.trim().length > 100) {
-    //     errors.name = "Workspace name must be less than 100 characters";
-    //   } else if (!nameRegex.test(name)) {
-    //     errors.name = t("app.global.messages.invalid-characters-in-workspace-name");
-    //   }
-    //
-    //   if (!form.embeddingsModel) {
-    //     errors.embeddingsModel = "Embeddings model is required";
-    //   } else {
-    //     const { provider } = EmbeddingsModelHelper.parseValue(
-    //       form.embeddingsModel.value
-    //     );
-    //
-    //     if (provider === "bedrock" && form.chunkSize > 1000) {
-    //       errors.chunkSize =
-    //         "Chunk size must not greater than 1000 characters for Bedrock models";
-    //     }
-    //   }
-    //
-    //   if (form.languages.length === 0) {
-    //     errors.languages = "At least one language is required";
-    //   } else if (form.languages.length > 3) {
-    //     errors.languages = "You can select up to 3 languages";
-    //   }
-    //
-    //   if (form.chunkSize < 100) {
-    //     errors.chunkSize = "Chunk size must be at least 100 characters";
-    //   } else if (form.chunkSize > 10000) {
-    //     errors.chunkSize = "Chunk size must be less than 10000 characters";
-    //   }
-    //
-    //   if (form.chunkOverlap < 0) {
-    //     errors.chunkOverlap = "Chunk overlap must be zero or greater";
-    //   } else if (form.chunkOverlap >= form.chunkSize) {
-    //     errors.chunkOverlap = "Chunk overlap must be less than chunk size";
-    //   }
-    //
-    //   return errors;
-    // },
     validate: (form: OpenSearchWorkspaceCreateInput) => {
       const errors: Record<string, string | string[]> = {};
       const name = form.name.trim();
