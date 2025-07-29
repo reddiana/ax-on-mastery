@@ -22,6 +22,7 @@ build-backend = "hatchling.build"
 extraPaths = [
     "./src/lambda/python-sdk/python",
     "./src/lambda/model-interfaces/langchain/functions/request-handler",
+    "./src/batch-jobs",
     "./book/notebooks"
 ]
 
