@@ -44,32 +44,40 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
         TODO: Implement localization support for strategy display names.
         Return the display name of the strategy based on locale.
         """
-        if locale == "en":
-            return "Hierarchical Chunking"
-        elif locale == "ko":
-            return "계층적 청킹"
-        else:
-            return "Hierarchical Chunking"
+        return "계층적 청킹" if locale == "ko" else "Hierarchical Chunking"
 
     @classmethod
     def get_strategy_description(cls, locale: str = "ko") -> str:
-        if locale == "en":
-            return "Hierarchical chunking strategy that organizes information into nested structures of parent and child chunks."
-        elif locale == "ko":
-            return "계층적 청킹 전략은 정보를 부모와 자식 청크의 중첩 구조로 구성합니다."
-        else:
-            return "Hierarchical chunking strategy that organizes information into nested structures of parent and child chunks."
+        return (
+            "계층적 청킹 전략은 정보를 부모와 자식 청크의 중첩 구조로 구성함으로써, 검색 질의에 대해 보다 관련있는 정보가 검색되도록 하면서 동시에 좀 더 포괄적인 문맥을 모델에 제공할 수 있도록 합니다."
+            if locale == "ko"
+            else "Hierarchical chunking strategy organizes information into a nested structure of parent and child chunks, enabling more relevant information retrieval for search queries while providing broader context to the model."
+        )
+
 
     @classmethod
     def get_parameters_spec(cls, locale: str = "ko") -> list:
         """
         Return the specification of parameters that this strategy accepts.
+
+        Returns:
+            List of parameter specifications, each containing:
+            - name: Parameter name
+            - display_name: Display name of the parameter (localized)
+            - type: Parameter type (int)
+            - description: Parameter description (localized)
+            - required: Whether the parameter is required
+            - show: Whether to show this parameter in the UI
+            - default: Default value (if any). (Note) Set as string regardless of type for consistency.
+            - min: Minimum value (for numeric types)
+            - max: Maximum value (for numeric types)
         """
         return [
             {
                 "name": "parent_chunk_size",
+                "display_name": "부모 청크 크기" if locale == "ko" else "Parent Chunk Size",
                 "type": "int",
-                "description": "각 부모 청크의 최대 크기" if locale == "ko" else "Maximum size of each parent chunk",
+                "description": "각 부모 청크의 최대 크기입니다." if locale == "ko" else "Maximum size of each parent chunk",
                 "required": True,
                 "show": True,
                 "default": "4000",
@@ -78,8 +86,9 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
             },
             {
                 "name": "parent_chunk_overlap",
+                "display_name": "부모 청크 중첩 크기" if locale == "ko" else "Parent Chunk Overlap Size",
                 "type": "int",
-                "description": "부모 청크 간의 중첩" if locale == "ko" else "Overlap between parent chunks",
+                "description": "부모 청크 간의 중첩 크기입니다" if locale == "ko" else "Overlap between parent chunks",
                 "required": True,
                 "show": True,
                 "default": "400",
@@ -88,8 +97,9 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
             },
             {
                 "name": "child_chunk_size",
+                "display_name": "자식 청크 크기" if locale == "ko" else "Child Chunk Size",
                 "type": "int",
-                "description": "각 자식 청크의 최대 크기" if locale == "ko" else "Maximum size of each child chunk",
+                "description": "각 자식 청크의 최대 크기입니다." if locale == "ko" else "Maximum size of each child chunk",
                 "required": True,
                 "show": True,
                 "default": "1000",
@@ -98,8 +108,9 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
             },
             {
                 "name": "child_chunk_overlap",
+                "display_name": "자식 청크 중첩 크기" if locale == "ko" else "Child Chunk Overlap Size",
                 "type": "int",
-                "description": "자식 청크 간의 중첩" if locale == "ko" else "Overlap between child chunks",
+                "description": "자식 청크 간의 중첩 크기입니다." if locale == "ko" else "Overlap between child chunks",
                 "required": True,
                 "show": True,
                 "default": "100",

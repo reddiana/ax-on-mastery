@@ -325,6 +325,7 @@ input WebsiteInput {
 
 type ChunkingStrategyParameter {
   name: String!
+  display_name: String!
   type: String!
   description: String!
   required: Boolean!

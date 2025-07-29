@@ -104,21 +104,15 @@ class SemanticChunkingStrategy(ChunkingStrategy):
         """
         Return the display name of the strategy based on locale.
         """
-        if locale == "en":
-            return "Semantic Chunking"
-        elif locale == "ko":
-            return "시맨틱 청킹"
-        else:
-            return "Semantic Chunking"
+        return "의미 기반 (Semantic)" if locale == "ko" else "Semantic Chunking"
 
     @classmethod
     def get_strategy_description(cls, locale: str = "ko") -> str:
-        if locale == "en":
-            return "Semantic text splitting strategy using LangChain's SemanticChunker with Amazon Bedrock Titan embedding v2 and max chunk length support."
-        elif locale == "ko":
-            return "Amazon Bedrock Titan 임베딩 v2와 최대 청크 길이 지원을 사용하는 LangChain의 시맨틱 청크 분할 전략입니다."
-        else:
-            return "Semantic text splitting strategy using LangChain's SemanticChunker with Amazon Bedrock Titan embedding v2 and max chunk length support."
+        return (
+            "문서의 내용을 의미적으로 분할합니다. 이 방법은 문서의 의미를 유지하면서도 청크의 크기를 조절할 수 있습니다."
+            if locale == "ko" else
+            "Semantically splits the content of the document. This method allows you to adjust the chunk size while maintaining the semantic meaning of the document."
+        )
 
     @classmethod
     def get_parameters_spec(cls, locale: str = "ko") -> List[dict]:
@@ -128,18 +122,32 @@ class SemanticChunkingStrategy(ChunkingStrategy):
         Returns:
             List of parameter specifications, each containing:
             - name: Parameter name
+            - display_name: Display name of the parameter (localized)
             - type: Parameter type (int)
-            - description: Parameter description
+            - description: Parameter description (localized)
             - required: Whether the parameter is required
+            - show: Whether to show this parameter in the UI
             - default: Default value (if any). (Note) Set as string regardless of type for consistency.
             - min: Minimum value (for numeric types)
             - max: Maximum value (for numeric types)
         """
         return [
             {
+                "name": "breakpoint_threshold_amount",
+                "display_name": "분할 임계값 (백분위)" if locale == "ko" else "Semantic Breakpoint Threshold (Percentile)",
+                "type": "float",
+                "description": "분할 임계값은 청크 분할을 위한 의미적 유사도 기준값입니다. 낮은 값은 더 많은 분할을, 높은 값은 더 많은 문맥을 유지합니다 (기본값: 93)." if locale == "ko" else "The breakpoint threshold is the semantic similarity threshold for chunk division. Lower values result in more splits, while higher values maintain more context (default: 93).",
+                "required": True,
+                "show": True,
+                "default": "93.0",
+                "min": 0.0,
+                "max": 100.0
+            },
+            {
                 "name": "chunk_size",
+                "display_name": "청크 크기" if locale == "ko" else "Chunk Size",
                 "type": "int",
-                "description": "각 청크의 최대 크기" if locale == "ko" else "Maximum size of each chunk",
+                "description": "각 청크의 최대 크기입니다." if locale == "ko" else "Maximum size of each chunk",
                 "required": True,
                 "show": True,
                 "default": "1000",
@@ -148,8 +156,9 @@ class SemanticChunkingStrategy(ChunkingStrategy):
             },
             {
                 "name": "chunk_overlap",
+                "display_name": "청크 중첩 크기" if locale == "ko" else "Chunk Overlap Size",
                 "type": "int",
-                "description": "청크 간의 중첩 크기" if locale == "ko" else "Overlap between chunks",
+                "description": "청크 간의 중첩 크기입니다." if locale == "ko" else "Overlap between chunks",
                 "required": True,
                 "show": True,
                 "default": "100",
@@ -157,17 +166,8 @@ class SemanticChunkingStrategy(ChunkingStrategy):
                 "max": 1000
             },
             {
-                "name": "breakpoint_threshold_amount",
-                "type": "float",
-                "description": "시맨틱 중단점 임계값 (백분위수)" if locale == "ko" else "Threshold for semantic breakpoints (percentile)",
-                "required": True,
-                "show": True,
-                "default": "93.0",
-                "min": 0.0,
-                "max": 100.0
-            },
-            {
                 "name": "embedding_model",
+                "display_name": "임베딩 모델" if locale == "ko" else "Embedding Model",
                 "type": "string",
                 "description": "의미적 유사도를 위해 사용할 임베딩 모델 (현재는 예약됨; 일반적으로 Amazon Titan Embed Text v2 사용)" if locale == "ko" else "Embedding model to use for semantic similarity (reserved for now; usually Amazon Titan Embed Text v2)",
                 "required": False,
