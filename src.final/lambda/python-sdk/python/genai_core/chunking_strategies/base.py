@@ -1,6 +1,9 @@
 """
 Base interface for chunking strategies.
 """
+import os
+
+import boto3
 import uuid
 from abc import ABC, abstractmethod
 from typing import List, Dict, Any, Optional
@@ -10,9 +13,26 @@ import genai_core.aurora.chunks
 import genai_core.opensearch.chunks
 import genai_core.documents
 import genai_core.embeddings
-from genai_core.chunks import store_chunks_on_s3
 from genai_core.types import Task, CommonError
 
+PROCESSING_BUCKET_NAME = os.environ.get("PROCESSING_BUCKET_NAME", "")
+s3 = boto3.resource("s3")
+
+def store_chunks_on_s3(
+        workspace_id: str,
+        document_id: str,
+        document_sub_id: Optional[str],
+        chunk_ids: List[str],
+        chunks: List[str],
+):
+    for chunk_id, chunk in zip(chunk_ids, chunks):
+        path = f"{workspace_id}/{document_id}/chunks/{chunk_id}.txt"
+        if document_sub_id:
+            path = (
+                f"{workspace_id}/{document_id}/{document_sub_id}/chunks/{chunk_id}.txt"
+            )
+
+        s3.Object(PROCESSING_BUCKET_NAME, path).put(Body=chunk)
 
 @dataclass
 class StoreContext:

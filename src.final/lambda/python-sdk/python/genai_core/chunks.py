@@ -2,7 +2,7 @@ import os
 # import uuid
 from typing import Optional, List, Dict, Any, Type
 
-import boto3
+# import boto3
 # import genai_core.documents
 # import genai_core.embeddings
 # import genai_core.opensearch.chunks
@@ -11,10 +11,10 @@ from genai_core.chunking_strategies import ChunkingStrategyRegistry
 # from genai_core.types import CommonError, Task
 from genai_core.chunking_strategies.base import ChunkingStrategy
 
-PROCESSING_BUCKET_NAME = os.environ.get("PROCESSING_BUCKET_NAME", "")
+# PROCESSING_BUCKET_NAME = os.environ.get("PROCESSING_BUCKET_NAME", "")
 # (2025-05-25) KSH: 커스텀 로더 사용 시 청크 증강 여부를 환경 변수로 설정 (기본값: false)
 AUGMENT_CHUNKS = os.environ.get("AUGMENT_CHUNKS", "false").lower() == "true"
-s3 = boto3.resource("s3")
+# s3 = boto3.resource("s3")
 
 
 def list_chunking_strategies() -> list[dict]:
@@ -264,21 +264,21 @@ def split_content(workspace: dict, document: dict, content: str) -> List[str] | 
 
     return text_data
 
-def store_chunks_on_s3(
-    workspace_id: str,
-    document_id: str,
-    document_sub_id: Optional[str],
-    chunk_ids: List[str],
-    chunks: List[str],
-):
-    for chunk_id, chunk in zip(chunk_ids, chunks):
-        path = f"{workspace_id}/{document_id}/chunks/{chunk_id}.txt"
-        if document_sub_id:
-            path = (
-                f"{workspace_id}/{document_id}/{document_sub_id}/chunks/{chunk_id}.txt"
-            )
-
-        s3.Object(PROCESSING_BUCKET_NAME, path).put(Body=chunk)
+# def store_chunks_on_s3(
+#     workspace_id: str,
+#     document_id: str,
+#     document_sub_id: Optional[str],
+#     chunk_ids: List[str],
+#     chunks: List[str],
+# ):
+#     for chunk_id, chunk in zip(chunk_ids, chunks):
+#         path = f"{workspace_id}/{document_id}/chunks/{chunk_id}.txt"
+#         if document_sub_id:
+#             path = (
+#                 f"{workspace_id}/{document_id}/{document_sub_id}/chunks/{chunk_id}.txt"
+#             )
+#
+#         s3.Object(PROCESSING_BUCKET_NAME, path).put(Body=chunk)
 
 # DAY4_LAB2 메타데이터 활용 강의에서 청크 증강 실습으로 사용하는 코드
 def augment_chunk(

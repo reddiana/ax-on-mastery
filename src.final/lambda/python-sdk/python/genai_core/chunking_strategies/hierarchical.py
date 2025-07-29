@@ -27,11 +27,10 @@ from typing import List, Dict, Any, Optional
 import genai_core.embeddings
 import genai_core.documents
 import genai_core.opensearch.chunks
-from genai_core.chunks import store_chunks_on_s3
 from genai_core.types import Task, CommonError
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from .base import ChunkingStrategy, StoreContext
+from .base import ChunkingStrategy, StoreContext, store_chunks_on_s3
 
 
 class HierarchicalChunkingStrategy(ChunkingStrategy):
