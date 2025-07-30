@@ -45,7 +45,7 @@ def query_workspace_open_search(
     cross_encoder_model_name = workspace["cross_encoder_model_name"]
     hybrid_search = workspace["hybrid_search"]
     languages = workspace["languages"]
-    hiearchical_search = workspace.get("chunking_strategy", "") == "hierarchical"
+    hierarchical_search = workspace.get("chunking_strategy", "") == "hierarchical"
     vector_search_limit = 25
     keyword_search_limit = 25
 
@@ -67,7 +67,7 @@ def query_workspace_open_search(
 
     # client = get_open_search_client()
         vector_search_records = vector_query(
-            client, index_name, query_embeddings, vector_search_limit, hiearchical_search
+            client, index_name, query_embeddings, vector_search_limit, hierarchical_search
         )
 
         vector_search_records = _convert_records("vector_search", vector_search_records)
@@ -81,7 +81,7 @@ def query_workspace_open_search(
     if hybrid_search:
         logger.info("Applying hybrid search using RRF")
         keyword_search_records = keyword_query(
-            client, index_name, query, keyword_search_limit, languages, hiearchical_search
+            client, index_name, query, keyword_search_limit, languages, hierarchical_search
         )
         keyword_search_records = _convert_records(
             "keyword_search", keyword_search_records
@@ -291,7 +291,7 @@ def _convert_records(source: str, records: List[dict]):
     return converted_records
 
 
-def vector_query(client, index_name: str, vector: List[float], size: int = 25, hiearchical_search: bool = False):
+def vector_query(client, index_name: str, vector: List[float], size: int = 25, hierarchical_search: bool = False):
     # query = {
     #     "query": {
     #         "knn": {
@@ -392,7 +392,7 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25, h
 
     return ret_value if ret_value is not None else []
 
-def keyword_query(client, index_name: str, text: str, size: int = 25, languages: List[str] = None, hiearchical_search: bool = False):
+def keyword_query(client, index_name: str, text: str, size: int = 25, languages: List[str] = None, hierarchical_search: bool = False):
     # query_body = {
     #     "query": text
     # }
