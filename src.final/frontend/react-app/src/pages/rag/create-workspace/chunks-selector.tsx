@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ChunkingStrategy } from "../../../API";
 import { OpenSearchWorkspaceCreateInput } from "../../../common/types";
 
-interface ChunkParameter {
+interface ChunkingStrategyParameterSpec {
   name: string;
   type: 'int' | 'float' | 'string';
   default: string | number;
@@ -11,11 +11,11 @@ interface ChunkParameter {
 }
 
 interface ChunkSelectorProps {
-  errors: Record<string, string | string[]>;
   data: OpenSearchWorkspaceCreateInput;
   chunkingStrategy: ChunkingStrategy;
   submitting: boolean;
   onChange: (data: Partial<OpenSearchWorkspaceCreateInput>) => void;
+  errors: Record<string, string | string[]>;
 }
 
 const snakeToCamel = (str: string): string => str.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
@@ -26,20 +26,21 @@ const snakeToLabel = (str: string): string => str.replace(/_/g, ' ').replace(/\b
 export function ChunkSelectorField(props: ChunkSelectorProps) {
   const { t } = useTranslation();
   
-  if (!props.chunkingStrategy.parameters) {
+  const chunkingStrategyParameters = props.chunkingStrategy?.parameters;
+  if (!chunkingStrategyParameters) {
     return null;
   }
 
   let parameters;
   try {
-    parameters = JSON.parse(props.chunkingStrategy.parameters);
+    parameters = JSON.parse(chunkingStrategyParameters);
   } catch (error) {
     console.error("Failed to parse the chunking strategy parameters: ", error);
     return null;
   }
 
   // 각 파라미터에 대한 입력 필드를 렌더링하는 함수
-  const renderField = (param: ChunkParameter) => {
+  const renderField = (param: ChunkingStrategyParameterSpec) => {
     // e.g. chunk_size -> chunkSize
     const fieldName = snakeToCamel(param.name);
     
@@ -65,7 +66,13 @@ export function ChunkSelectorField(props: ChunkSelectorProps) {
             } else if (param.type === 'float') {
               parsedValue = parseFloat(value);
             }
-            props.onChange({ [fieldName]: parsedValue });
+            console.log("props.data.chunkingStrategyParameters: ", props.data.chunkingStrategyParameters);
+            const chunkingStrategyParameters = props.data.chunkingStrategyParameters;
+            chunkingStrategyParameters[fieldName] = parsedValue;
+            props.onChange({
+              [fieldName]: parsedValue,
+              "chunkingStrategyParameters": chunkingStrategyParameters,
+            });
           }}
         />
       </FormField>

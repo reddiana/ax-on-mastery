@@ -18,10 +18,6 @@ import { useTranslation } from "react-i18next";
 import { AdvancedRagField } from "./advanced-rag-field.tsx";
 import { ChunkingStrategy } from "../../../API.ts";
 
-export const DEFAULT_CHUNK_SIZE = 1000;
-export const DEFAULT_CHUNK_OVERLAP = 200;
-export const DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT = 92;
-
 export interface OpenSearchFormProps {
   data: OpenSearchWorkspaceCreateInput;
   availableChunkingStrategies: ChunkingStrategy[];
@@ -128,6 +124,7 @@ function OpenSearchFooter(props: {
           checked={props.data.advancedRag}
           onChange={props.onChange}
         />
+
         <CrossEncoderSelectorField
           errors={props.errors}
           submitting={props.submitting}
@@ -138,6 +135,7 @@ function OpenSearchFooter(props: {
             props.onChange(data);
           }}
         />
+
         {/*(2025-03-18) KSH: 하이브리드 검색이 크로스인코더에 종속될 필요는 없어서 조건 분리*/}
         <HybridSearchField
           submitting={props.submitting}
@@ -166,41 +164,20 @@ function OpenSearchFooter(props: {
               description: strategy.description,
             }))}
             value={props.data.chunkingStrategy}
-            onChange={(e) => {
-              const chunkSize = ('chunkSize' in props.data) ? props.data.chunkSize : DEFAULT_CHUNK_SIZE
-              const chunkOverlap = ('chunkOverlap' in props.data) ? props.data.chunkOverlap : DEFAULT_CHUNK_OVERLAP
-              // TODO 청킹 전략이 가변적이 될 수 있도록 함
-              if (e.detail.value === "recursive") {
-                console.log(`Recursive chunking strategy selected: Chunk Size=${chunkSize}, Chunk Overlap=${chunkOverlap}`);
-                props.onChange({
-                  chunkingStrategy: "recursive",
-                  chunkSize: chunkSize,
-                  chunkOverlap: chunkOverlap
-                });
-              } else if (e.detail.value === "semantic") {
-                const breakpointThresholdAmount = ('breakpointThresholdAmount') in props.data ? props.data.breakpointThresholdAmount : DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT;
-                console.log(`Semantic chunking strategy selected: Breakpoint Threshold Amount=${breakpointThresholdAmount}, Chunk Size=${chunkSize}, Chunk Overlap=${chunkOverlap}`);
-                props.onChange({
-                  chunkingStrategy: "semantic",
-                  breakpointThresholdAmount: breakpointThresholdAmount,
-                  chunkSize: chunkSize,
-                  chunkOverlap: chunkOverlap
-                });
-              } else {
-                console.log(`Selected chunking strategy: ${e.detail.value}`);
-                props.onChange({
-                  chunkingStrategy: "hierarchical",
-                });
-              }
+            onChange={({ detail: { value } }) => {
+              props.onChange({
+                // TODO un-hardcode type
+                chunkingStrategy: value as "recursive" | "semantic" | "hierarchical",
+              });
             }}
           />
         </FormField>
         {props.data.chunkingStrategy && (
           <ChunkSelectorField
+            data={props.data}
+            chunkingStrategy={props.availableChunkingStrategies.find(strategy => strategy.name === props.data.chunkingStrategy)!}
             submitting={props.submitting}
             onChange={props.onChange}
-            data={props.data}
-            chunkingStrategy={props.availableChunkingStrategies.find(s => s.name === props.data.chunkingStrategy)!}
             errors={props.errors}
           />
         )}

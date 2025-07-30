@@ -80,20 +80,13 @@ export interface AuroraWorkspaceCreateInput {
   useCustomLoaders: boolean;
 }
 
-// export interface OpenSearchWorkspaceCreateInput {
-//   name: string;
-//   embeddingsModel: SelectProps.Option | null;
-//   languages: readonly SelectProps.Option[];
-//   crossEncoderModel: SelectProps.Option | null;
-//   advancedRag: boolean;
-//   hybridSearch: boolean;
-//   chunkSize: number;
-//   chunkOverlap: number;
-//   useCustomLoaders: boolean;
-// }
-
-export interface BaseWorkspaceInput {
+export interface OpenSearchWorkspaceCreateInput {
   name: string;
+  chunkingStrategy: string;
+  chunkSize?: number;
+  chunkOverlap?: number;
+  breakpointThresholdAmount?: number;
+  chunkingStrategyParameters: { [key: string]: string | number };
   embeddingsModel: SelectProps.Option | null;
   languages: readonly SelectProps.Option[];
   crossEncoderModel: SelectProps.Option | null;
@@ -101,29 +94,6 @@ export interface BaseWorkspaceInput {
   hybridSearch: boolean;
   useCustomLoaders: boolean;
 }
-
-export interface RecursiveChunkingStrategy {
-  chunkingStrategy: 'recursive';
-  chunkSize: number;
-  chunkOverlap: number;
-}
-
-export interface SemanticChunkingStrategy {
-  chunkingStrategy: 'semantic';
-  breakpointThresholdAmount: number;
-  chunkSize: number;
-  chunkOverlap: number;
-}
-
-export interface HierarchicalChunkingStrategy {
-  chunkingStrategy: 'hierarchical';
-  chunkSize: number;
-  chunkOverlap: number;
-}
-
-// TODO 청킹 전략이 가변적이 될 수 있도록 함
-export type OpenSearchWorkspaceCreateInput = BaseWorkspaceInput &
-  (RecursiveChunkingStrategy | SemanticChunkingStrategy | HierarchicalChunkingStrategy);
 
 export interface KendraWorkspaceCreateInput {
   name: string;

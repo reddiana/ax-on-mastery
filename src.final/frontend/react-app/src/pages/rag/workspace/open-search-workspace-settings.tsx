@@ -10,7 +10,6 @@ import { useTranslatedConstants } from "../../../common/constants";
 import { Workspace } from "../../../API";
 import { useTranslation } from "react-i18next";
 import { CHUNKING_STRATEGIES } from "../constants/rag-constants.tsx";
-import { DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT } from "../create-workspace/opensearch-form.tsx";
 
 export interface OpenSearchWorkspaceSettingsProps {
   workspace: Workspace;
@@ -129,7 +128,8 @@ export default function OpenSearchWorkspaceSettings(
                 <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunking-strategy.semantic.breakpoint-threshold-amount.label")}</Box>
                 {/* If the value is null or 0, then show up as the default value. */}
                 <div>
-                  {props.workspace.breakpointThresholdAmount || DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT}
+                  {/* TODO 파라미터 스펙으로부터 디폴트값을 가져오도록 함 */}
+                  {props.workspace.breakpointThresholdAmount || 92}
                 </div>
               </div>
               <div>

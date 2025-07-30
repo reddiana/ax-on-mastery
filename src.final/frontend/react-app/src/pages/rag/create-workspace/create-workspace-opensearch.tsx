@@ -9,14 +9,9 @@ import { AppContext } from "../../../common/app-context";
 import { OptionsHelper } from "../../../common/helpers/options-helper";
 import { ApiClient } from "../../../common/api-client/api-client";
 import RouterButton from "../../../components/wrappers/router-button";
-import {
-  DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT,
-  DEFAULT_CHUNK_OVERLAP,
-  DEFAULT_CHUNK_SIZE,
-  OpenSearchForm,
-} from "./opensearch-form";
+import { OpenSearchForm } from "./opensearch-form";
 import { useTranslation } from "react-i18next";
-import { BaseWorkspaceInput, OpenSearchWorkspaceCreateInput } from "../../../common/types.ts";
+import { OpenSearchWorkspaceCreateInput } from "../../../common/types.ts";
 import { ChunkingStrategy } from "../../../API.ts";
 
 // (2025-03-01) KSH: Expand to support Korean characters.
@@ -58,15 +53,13 @@ export default function CreateWorkspaceOpenSearch() {
 
   const { data, onChange, errors, validate } = useForm<OpenSearchWorkspaceCreateInput>({
     initialValue: () => {
-      const baseValue: BaseWorkspaceInput = {
+      const initialValue: OpenSearchWorkspaceCreateInput = {
         name: openSearchWorkspaceDefaultInput.name,
+        chunkingStrategy: 'recursive',  // TODO un-hardcode
+        chunkingStrategyParameters: {},
         embeddingsModel: EmbeddingsModelHelper.getSelectOption(
           appContext?.config.default_embeddings_model
         ),
-        // languages: openSearchWorkspaceDefaultInput.languages.map((lang) => ({
-        //   label: lang.label,
-        //   value: lang.value,
-        // })),
         languages: openSearchWorkspaceDefaultInput.languages,
         crossEncoderModel: OptionsHelper.getSelectOption(
           appContext?.config.default_cross_encoder_model
@@ -76,77 +69,8 @@ export default function CreateWorkspaceOpenSearch() {
         useCustomLoaders: false,
       };
 
-      // RecursiveChunkingStrategy를 기본값으로 사용
-      const initialValue: OpenSearchWorkspaceCreateInput = {
-        ...baseValue,
-        chunkingStrategy: 'recursive',
-        chunkSize: 1000,
-        chunkOverlap: 200,
-      };
-
       return initialValue;
     },
-    // initialValue: () => {
-    //   const retValue = {
-    //     ...openSearchWorkspaceDefaultInput,
-    //     embeddingsModel: EmbeddingsModelHelper.getSelectOption(
-    //       appContext?.config.default_embeddings_model
-    //     ),
-    //     crossEncodingEnabled:
-    //       appContext?.config.cross_encoders_enabled || false,
-    //     hybridSearch: appContext?.config.cross_encoders_enabled || false,
-    //     crossEncoderModel: OptionsHelper.getSelectOption(
-    //       appContext?.config.default_cross_encoder_model
-    //     ),
-    //   };
-    //
-    //   return retValue;
-    // },
-    // validate: (form) => {
-    //   const errors: Record<string, string | string[]> = {};
-    //   const name = form.name.trim();
-    //
-    //   if (name.trim().length === 0) {
-    //     errors.name = "Workspace name is required";
-    //   } else if (name.trim().length > 100) {
-    //     errors.name = "Workspace name must be less than 100 characters";
-    //   } else if (!nameRegex.test(name)) {
-    //     errors.name = t("app.global.messages.invalid-characters-in-workspace-name");
-    //   }
-    //
-    //   if (!form.embeddingsModel) {
-    //     errors.embeddingsModel = "Embeddings model is required";
-    //   } else {
-    //     const { provider } = EmbeddingsModelHelper.parseValue(
-    //       form.embeddingsModel.value
-    //     );
-    //
-    //     if (provider === "bedrock" && form.chunkSize > 1000) {
-    //       errors.chunkSize =
-    //         "Chunk size must not greater than 1000 characters for Bedrock models";
-    //     }
-    //   }
-    //
-    //   if (form.languages.length === 0) {
-    //     errors.languages = "At least one language is required";
-    //   } else if (form.languages.length > 3) {
-    //     errors.languages = "You can select up to 3 languages";
-    //   }
-    //
-    //   if (form.chunkSize < 100) {
-    //     errors.chunkSize = "Chunk size must be at least 100 characters";
-    //   } else if (form.chunkSize > 10000) {
-    //     errors.chunkSize = "Chunk size must be less than 10000 characters";
-    //   }
-    //
-    //   if (form.chunkOverlap < 0) {
-    //     errors.chunkOverlap = "Chunk overlap must be zero or greater";
-    //   } else if (form.chunkOverlap >= form.chunkSize) {
-    //     errors.chunkOverlap = "Chunk overlap must be less than chunk size";
-    //   }
-    //
-    //   return errors;
-    // },
     validate: (form: OpenSearchWorkspaceCreateInput) => {
       const errors: Record<string, string | string[]> = {};
       const name = form.name.trim();
@@ -171,52 +95,52 @@ export default function CreateWorkspaceOpenSearch() {
       }
 
       // Chunking strategy에 따른 검증
-      if (
-        form.chunkingStrategy === 'recursive' ||
-        form.chunkingStrategy === 'semantic' ||
-        form.chunkingStrategy === 'hierarchical'
-      ) {
-        if (form.embeddingsModel) {
-          const { provider } = EmbeddingsModelHelper.parseValue(
-            form.embeddingsModel.value
-          );
-
-          const maxChunkSizeForBedrock = form.chunkingStrategy === 'semantic' ? 3000 : 1000;
-          if (provider === "bedrock" && form.chunkSize > maxChunkSizeForBedrock) {
-            errors.chunkSize =
-              `Chunk size must not greater than ${maxChunkSizeForBedrock} characters for Bedrock models`;
-          }
-        }
-
-        if (form.chunkSize < 100) {
-          errors.chunkSize = "Chunk size must be at least 100 characters";
-        } else if (form.chunkSize > 10000) {
-          errors.chunkSize = "Chunk size must be less than 10000 characters";
-        }
-
-        if (form.chunkOverlap < 0) {
-          errors.chunkOverlap = "Chunk overlap must be zero or greater";
-        } else if (form.chunkOverlap >= form.chunkSize) {
-          errors.chunkOverlap = "Chunk overlap must be less than chunk size";
-        }
-
-        if (form.chunkingStrategy === 'semantic') {
-            // semantic chunking strategy 검증
-            if (form.breakpointThresholdAmount < 10 || form.breakpointThresholdAmount > 99) {
-              errors.breakpointThresholdAmount = "Threshold must be between 10 and 99";
-            }
-        }
-      }
+      // if (
+      //   form.chunkingStrategy === 'recursive' ||
+      //   form.chunkingStrategy === 'semantic' ||
+      //   form.chunkingStrategy === 'hierarchical'
+      // ) {
+      //   if (form.embeddingsModel) {
+      //     const { provider } = EmbeddingsModelHelper.parseValue(
+      //       form.embeddingsModel.value
+      //     );
+      //
+      //     const maxChunkSizeForBedrock = form.chunkingStrategy === 'semantic' ? 3000 : 1000;
+      //     if (provider === "bedrock" && form.chunkSize > maxChunkSizeForBedrock) {
+      //       errors.chunkSize =
+      //         `Chunk size must not greater than ${maxChunkSizeForBedrock} characters for Bedrock models`;
+      //     }
+      //   }
+      //
+      //   if (form.chunkSize < 100) {
+      //     errors.chunkSize = "Chunk size must be at least 100 characters";
+      //   } else if (form.chunkSize > 10000) {
+      //     errors.chunkSize = "Chunk size must be less than 10000 characters";
+      //   }
+      //
+      //   if (form.chunkOverlap < 0) {
+      //     errors.chunkOverlap = "Chunk overlap must be zero or greater";
+      //   } else if (form.chunkOverlap >= form.chunkSize) {
+      //     errors.chunkOverlap = "Chunk overlap must be less than chunk size";
+      //   }
+      //
+      //   if (form.chunkingStrategy === 'semantic') {
+      //       // semantic chunking strategy 검증
+      //       if (form.breakpointThresholdAmount < 10 || form.breakpointThresholdAmount > 99) {
+      //         errors.breakpointThresholdAmount = "Threshold must be between 10 and 99";
+      //       }
+      //   }
+      // }
       // else if (form.chunkingStrategy === 'semantic') {
       //   // semantic chunking strategy 검증
       //   if (form.breakpointThresholdAmount < 0 || form.breakpointThresholdAmount > 100) {
       //     errors.breakpointThresholdAmount = "Threshold must be between 0 and 100";
       //   }
       // }
-      else {
-        // 잘못된 chunking strategy가 설정된 경우
-        errors.chunkingStrategy = "Invalid chunking strategy selected. Please select either 'recursive' or 'semantic'.";
-      }
+      // else {
+      //   // 잘못된 chunking strategy가 설정된 경우
+      //   errors.chunkingStrategy = "Invalid chunking strategy selected. Please select either 'recursive' or 'semantic'.";
+      // }
 
       return errors;
     },
@@ -245,6 +169,7 @@ export default function CreateWorkspaceOpenSearch() {
 
     const apiClient = new ApiClient(appContext);
     try {
+      // TODO 청킹 전략 방식 변경에 따른 createOpenSearchWorkspace API 변경 반영
       await apiClient.workspaces.createOpenSearchWorkspace({
         name: data.name.trim(),
         embeddingsModelProvider: embeddingsModel.provider,
@@ -257,9 +182,10 @@ export default function CreateWorkspaceOpenSearch() {
         // hybridSearch: data.hybridSearch && crossEncoderSelected,
         hybridSearch: data.hybridSearch,
         chunkingStrategy: data.chunkingStrategy,
-        chunkSize: ('chunkSize' in data) ? data.chunkSize : DEFAULT_CHUNK_SIZE,
-        chunkOverlap: ('chunkOverlap' in data) ? data.chunkOverlap : DEFAULT_CHUNK_OVERLAP,
-        breakpointThresholdAmount: ('breakpointThresholdAmount' in data) ? data.breakpointThresholdAmount : DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT,
+        // TODO 파라미터 스펙으로부터 디폴트값을 가져오도록 함
+        chunkSize: ('chunkSize' in data) ? data.chunkSize as number : 1000,
+        chunkOverlap: ('chunkOverlap' in data) ? data.chunkOverlap as number : 200,
+        breakpointThresholdAmount: ('breakpointThresholdAmount' in data) ? data.breakpointThresholdAmount : 92,
         useCustomLoaders: data.useCustomLoaders || false,
       });
 
@@ -308,25 +234,6 @@ export default function CreateWorkspaceOpenSearch() {
             submitting={submitting}
           />
         )}
-        {/*<OpenSearchForm*/}
-        {/*  data={data}*/}
-        {/*  crossEncodingEnabled={appContext?.config.cross_encoders_enabled || false}*/}
-        {/*  onChange={(partial) => {*/}
-        {/*    // chunkingStrategy가 있는 경우만 타입 변환하여 처리*/}
-        {/*    if ('chunkingStrategy' in partial) {*/}
-        {/*      const { chunkingStrategy, ...rest } = partial;*/}
-        {/*      onChange({*/}
-        {/*        ...rest,*/}
-        {/*        chunkingStrategy: chunkingStrategy as OpenSearchWorkspaceCreateInput['chunkingStrategy']*/}
-        {/*      });*/}
-        {/*    } else {*/}
-        {/*      // 기존 처리 유지*/}
-        {/*      onChange(partial);*/}
-        {/*    }*/}
-        {/*  }}*/}
-        {/*  errors={errors}*/}
-        {/*  submitting={submitting}*/}
-        {/*/>*/}
       </Form>
     </form>
   );
