@@ -45,6 +45,7 @@ def query_workspace_open_search(
     cross_encoder_model_name = workspace["cross_encoder_model_name"]
     hybrid_search = workspace["hybrid_search"]
     languages = workspace["languages"]
+    hiearchical_search = workspace.get("chunking_strategy", "") == "hierarchical"
     vector_search_limit = 25
     keyword_search_limit = 25
 
@@ -66,7 +67,7 @@ def query_workspace_open_search(
 
     # client = get_open_search_client()
         vector_search_records = vector_query(
-            client, index_name, query_embeddings, vector_search_limit
+            client, index_name, query_embeddings, vector_search_limit, hiearchical_search
         )
 
         vector_search_records = _convert_records("vector_search", vector_search_records)
@@ -80,7 +81,7 @@ def query_workspace_open_search(
     if hybrid_search:
         logger.info("Applying hybrid search using RRF")
         keyword_search_records = keyword_query(
-            client, index_name, query, keyword_search_limit, languages
+            client, index_name, query, keyword_search_limit, languages, hiearchical_search
         )
         keyword_search_records = _convert_records(
             "keyword_search", keyword_search_records
@@ -88,7 +89,7 @@ def query_workspace_open_search(
 
         # vector_search_records와 keyword_search_records의 workspace_id, documents_id, title,  sources, chunk_id, score (None일 수 있음)을 로깅
         _log_records(vector_search_records, "Vector Search Records")
-        _log_records(vector_search_records, "Keyword Search Records")
+        _log_records(keyword_search_records, "Keyword Search Records")
 
         vector_rrf = apply_rrf(vector_search_records, weight=0.5)
         keyword_rrf = apply_rrf(keyword_search_records, weight=0.5)
@@ -290,18 +291,131 @@ def _convert_records(source: str, records: List[dict]):
     return converted_records
 
 
-def vector_query(client, index_name: str, vector: List[float], size: int = 25):
-    query = {"query": {"knn": {"content_embeddings": {"vector": vector, "k": 5}}}}
+def vector_query(client, index_name: str, vector: List[float], size: int = 25, hiearchical_search: bool = False):
+    # query = {
+    #     "query": {
+    #         "knn": {
+    #             "content_embeddings": {
+    #                 "vector": vector,
+    #                 "k": 5
+    #             }
+    #         }
+    #     }
+    # }
+    #
+    # response = client.search(index=index_name, body=query, size=size)
+    #
+    # ret_value = response["hits"]["hits"]
+    # ret_value = ret_value if ret_value is not None else []
+    #
+    # return ret_value
 
-    response = client.search(index=index_name, body=query, size=size)
+    # 1단계: child chunks 검색 (hierarchical_search가 True인 경우)
+    if hierarchical_search:
+        child_query = {
+            "query": {
+                "bool": {
+                    "must": [
+                        {
+                            "knn": {
+                                "content_embeddings": {
+                                    "vector": vector,
+                                    "k": size
+                                }
+                            }
+                        },
+                        {
+                            "exists": {
+                                "field": "parent_chunk_id"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
 
-    ret_value = response["hits"]["hits"]
-    ret_value = ret_value if ret_value is not None else []
+        child_response = client.search(index=index_name, body=child_query, size=size)
+        child_hits = child_response["hits"]["hits"]
 
-    return ret_value
+        if not child_hits:
+            query = {
+                "query": {
+                    "knn": {
+                        "content_embeddings": {
+                            "vector": vector,
+                            "k": size
+                        }
+                    }
+                }
+            }
+            response = client.search(index=index_name, body=query, size=size)
+            return response["hits"]["hits"] if response["hits"]["hits"] is not None else []
 
+        parent_ids = list(set(hit["_source"]["parent_chunk_id"]
+                              for hit in child_hits))
 
-def keyword_query(client, index_name: str, text: str, size: int = 25, languages: List[str] = None):
+        if parent_ids:
+            parent_query = {
+                "query": {
+                    "terms": {
+                        "chunk_id": parent_ids
+                    }
+                }
+            }
+
+            parent_response = client.search(index=index_name, body=parent_query, size=min(len(parent_ids), size))
+            ret_value = parent_response["hits"]["hits"]
+
+            # Bogus Case 1: Parent chunk가 자식 청크에 지정되어 있음에도 검색이 안되는 케이스
+            # 즉, parent_chunk_id가 있는 child chunk에 대응하는 parent chunk가 없는 경우
+            if not ret_value:
+                ret_value = child_hits
+        else:
+            # Bogus Case 2: 자식 청크로부터 parent_chunk_id를 추출할 수 없는 케이스
+            # 이미 인제스천 단계에서 parent_chunk_id가 없는 경우는 없으므로, 이 경우는 발생하지 않거나 청킹 과정에서 무언가 잘못되었음.
+            ret_value = child_hits
+
+    else:
+        query = {
+            "query": {
+                "knn": {
+                    "content_embeddings": {
+                        "vector": vector,
+                        "k": size
+                    }
+                }
+            }
+        }
+
+        response = client.search(index=index_name, body=query, size=size)
+        ret_value = response["hits"]["hits"]
+
+    return ret_value if ret_value is not None else []
+
+def keyword_query(client, index_name: str, text: str, size: int = 25, languages: List[str] = None, hiearchical_search: bool = False):
+    # query_body = {
+    #     "query": text
+    # }
+    #
+    # # languages 배열에 "korean"이 포함된 경우에만 nori 분석기 사용
+    # if languages and "korean" in languages:
+    #     query_body["analyzer"] = "nori"
+    #
+    # query = {
+    #     "query": {
+    #         "match": {
+    #             "content": query_body
+    #         }
+    #     }
+    # }
+    #
+    # response = client.search(index=index_name, body=query, size=size)
+    #
+    # ret_value = response["hits"]["hits"]
+    # ret_value = ret_value if ret_value is not None else []
+    #
+    # return ret_value
+
     query_body = {
         "query": text
     }
@@ -310,17 +424,79 @@ def keyword_query(client, index_name: str, text: str, size: int = 25, languages:
     if languages and "korean" in languages:
         query_body["analyzer"] = "nori"
 
-    query = {
-        "query": {
-            "match": {
-                "content": query_body
+    if hierarchical_search:
+        # 1단계: child chunks 검색
+        child_query = {
+            "query": {
+                "bool": {
+                    "must": [
+                        {
+                            "match": {
+                                "content": query_body
+                            }
+                        },
+                        {
+                            "exists": {
+                                "field": "parent_chunk_id"
+                            }
+                        }
+                    ]
+                }
             }
         }
-    }
 
-    response = client.search(index=index_name, body=query, size=size)
+        child_response = client.search(index=index_name, body=child_query, size=size)
+        child_hits = child_response["hits"]["hits"]
 
-    ret_value = response["hits"]["hits"]
-    ret_value = ret_value if ret_value is not None else []
+        # 검색된 child chunks가 없으면 일반 검색 수행
+        if not child_hits:
+            query = {
+                "query": {
+                    "match": {
+                        "content": query_body
+                    }
+                }
+            }
+            response = client.search(index=index_name, body=query, size=size)
+            return response["hits"]["hits"] if response["hits"]["hits"] is not None else []
 
-    return ret_value
+        # 검색된 child chunks의 parent_chunk_id들 수집
+        parent_ids = list(set(hit["_source"]["parent_chunk_id"]
+                              for hit in child_hits))
+
+        if parent_ids:
+            # 2단계: parent chunks 검색
+            parent_query = {
+                "query": {
+                    "terms": {
+                        "chunk_id": parent_ids
+                    }
+                }
+            }
+
+            parent_response = client.search(index=index_name, body=parent_query, size=len(parent_ids))
+            ret_value = parent_response["hits"]["hits"]
+
+            # Bogus Case 1: Parent chunk가 자식 청크에 지정되어 있음에도 검색이 안되는 케이스
+            # 즉, parent_chunk_id가 있는 child chunk에 대응하는 parent chunk가 없는 경우
+            if not ret_value:
+                ret_value = child_hits
+        else:
+            # Bogus Case 2: 자식 청크로부터 parent_chunk_id를 추출할 수 없는 케이스
+            # 이미 인제스천 단계에서 parent_chunk_id가 없는 경우는 없으므로, 이 경우는 발생하지 않거나 청킹 과정에서 무언가 잘못되었음.
+            ret_value = child_hits
+
+    else:
+        # 기존 일반 검색
+        query = {
+            "query": {
+                "match": {
+                    "content": query_body
+                }
+            }
+        }
+
+        response = client.search(index=index_name, body=query, size=size)
+        ret_value = response["hits"]["hits"]
+
+    return ret_value if ret_value is not None else []
