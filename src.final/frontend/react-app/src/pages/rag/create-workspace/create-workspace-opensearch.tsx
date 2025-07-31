@@ -20,6 +20,11 @@ import { ChunkingStrategy } from "../../../API.ts";
 // 유니코드 문자 전체 허용
 const nameRegex = /^[\p{L}\p{N}+_-]+$/u;
 
+const snakeToCamel = (str: string): string => str.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+// const camelToSnake = (str: string): string => str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+// const snakeToLabel = (str: string): string => str.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+// const labelToSnake = (str: string): string => str.toLowerCase().replace(/\s+/g, '_');
+
 export default function CreateWorkspaceOpenSearch() {
   const { t } = useTranslation();
   const { openSearchWorkspaceDefaultInput } = useTranslatedConstants();
@@ -29,27 +34,6 @@ export default function CreateWorkspaceOpenSearch() {
   const [globalError, setGlobalError] = useState<string | undefined>(undefined);
   const [availableChunkingStrategies, setAvailableChunkingStrategies] = useState<ChunkingStrategy[]>([]);
   const [isChunkingStrategiesLoaded, setIsChunkingStrategiesLoaded] = useState(false);
-
-  useEffect(() => {
-    if (!appContext) return;
-    
-    const fetchChunkingStrategies = async () => {
-      const apiClient = new ApiClient(appContext);
-      try {
-        const result = await apiClient.chunks.listChunkingStrategies();
-        if (result.data?.listChunkingStrategies) {
-          console.log('Fetched chunking strategies: ', result.data.listChunkingStrategies)
-          setAvailableChunkingStrategies(result.data.listChunkingStrategies);
-        }
-      } catch (error) {
-        console.error('Failed to fetch chunking strategies: ', error);
-      } finally {
-        setIsChunkingStrategiesLoaded(true);
-      }
-    };
-
-    fetchChunkingStrategies();
-  }, [appContext]);
 
   const { data, onChange, errors, validate } = useForm<OpenSearchWorkspaceCreateInput>({
     initialValue: () => {
@@ -145,6 +129,52 @@ export default function CreateWorkspaceOpenSearch() {
       return errors;
     },
   });
+
+  useEffect(() => {
+    const fetchChunkingStrategies = async () => {
+      if (!appContext) {
+        return null;
+      }
+      const apiClient = new ApiClient(appContext);
+      try {
+        const result = await apiClient.chunks.listChunkingStrategies();
+        if (result.data?.listChunkingStrategies) {
+          setAvailableChunkingStrategies(result.data.listChunkingStrategies);
+          return result.data.listChunkingStrategies;
+        }
+      } catch (error) {
+        console.error("Failed to fetch chunking strategies: ", error);
+      } finally {
+        setIsChunkingStrategiesLoaded(true);
+      }
+    };
+
+    fetchChunkingStrategies().then((chunkingStrategies) => {
+      if (!chunkingStrategies) {
+        return;
+      }
+
+      const chunkingStrategyParameters: { [strategyName: string]: { [paramName: string]: string | number } } = {};
+
+      // from list form to map form
+      for (const strategy of chunkingStrategies) {
+        const paramList = strategy.parameters ? JSON.parse(strategy.parameters) : [];
+        const paramMap: { [paramName: string]: string | number } = {};
+
+        // from list form to map form
+        for (const param of paramList) {
+          paramMap[snakeToCamel(param.name)] = param.default;
+        }
+
+        chunkingStrategyParameters[strategy.name] = paramMap;
+      }
+
+      console.log("chunkingStrategyParameters: ", chunkingStrategyParameters);
+      onChange({
+        chunkingStrategyParameters: chunkingStrategyParameters
+      });
+    });
+  }, [appContext, onChange]);
 
   const submitForm = async () => {
     if (!validate()) return;

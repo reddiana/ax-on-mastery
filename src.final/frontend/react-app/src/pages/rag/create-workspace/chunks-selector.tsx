@@ -68,7 +68,7 @@ export function ChunkSelectorField(props: ChunkSelectorProps) {
             }
             console.log("props.data.chunkingStrategyParameters: ", props.data.chunkingStrategyParameters);
             const chunkingStrategyParameters = props.data.chunkingStrategyParameters;
-            chunkingStrategyParameters[fieldName] = parsedValue;
+            chunkingStrategyParameters[props.data.chunkingStrategy][fieldName] = parsedValue;
             props.onChange({
               [fieldName]: parsedValue,
               "chunkingStrategyParameters": chunkingStrategyParameters,
