@@ -6,6 +6,7 @@ export interface ChatBotConfiguration {
   streaming: boolean;
   showMetadata: boolean;
   useSemanticSearch: boolean;
+  contextDocumentLimit: number;
   maxTokens: number;
   temperature: number;
   topP: number;
@@ -93,6 +94,7 @@ export interface ChatBotRunRequest {
     mode?: string;
     workspaceId?: string;
     useSemanticSearch?: boolean;
+    contextDocumentLimit?: number;
     modelKwargs?: Record<string, string | boolean | number>;
   };
   applicationId?: string;

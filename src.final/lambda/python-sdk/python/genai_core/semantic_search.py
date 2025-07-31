@@ -8,7 +8,7 @@ from genai_core.bedrock_kb import query_workspace_bedrock_kb
 
 
 def semantic_search(
-    workspace_id: str, query: str, limit: int = 5, full_response: bool = False, use_semantic_search: bool = True
+    workspace_id: str, query: str, limit: int = 3, full_response: bool = False, use_semantic_search: bool = True
 ):
     workspace = genai_core.workspaces.get_workspace(workspace_id)
 

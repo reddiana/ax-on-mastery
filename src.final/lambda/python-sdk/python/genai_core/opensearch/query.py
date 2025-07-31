@@ -35,7 +35,7 @@ def query_workspace_open_search(
     limit: int,
     full_response: bool,
     threshold: float = 0.0,
-    use_semantic_search: bool = True,
+    use_semantic_search: bool = True
 ):
     index_name = workspace_id.replace("-", "")
 
@@ -292,24 +292,6 @@ def _convert_records(source: str, records: List[dict]):
 
 
 def vector_query(client, index_name: str, vector: List[float], size: int = 25, hierarchical_search: bool = False):
-    # query = {
-    #     "query": {
-    #         "knn": {
-    #             "content_embeddings": {
-    #                 "vector": vector,
-    #                 "k": 5
-    #             }
-    #         }
-    #     }
-    # }
-    #
-    # response = client.search(index=index_name, body=query, size=size)
-    #
-    # ret_value = response["hits"]["hits"]
-    # ret_value = ret_value if ret_value is not None else []
-    #
-    # return ret_value
-
     # 1단계: child chunks 검색 (hierarchical_search가 True인 경우)
     if hierarchical_search:
         child_query = {
@@ -393,29 +375,6 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25, h
     return ret_value if ret_value is not None else []
 
 def keyword_query(client, index_name: str, text: str, size: int = 25, languages: List[str] = None, hierarchical_search: bool = False):
-    # query_body = {
-    #     "query": text
-    # }
-    #
-    # # languages 배열에 "korean"이 포함된 경우에만 nori 분석기 사용
-    # if languages and "korean" in languages:
-    #     query_body["analyzer"] = "nori"
-    #
-    # query = {
-    #     "query": {
-    #         "match": {
-    #             "content": query_body
-    #         }
-    #     }
-    # }
-    #
-    # response = client.search(index=index_name, body=query, size=size)
-    #
-    # ret_value = response["hits"]["hits"]
-    # ret_value = ret_value if ret_value is not None else []
-    #
-    # return ret_value
-
     query_body = {
         "query": text
     }

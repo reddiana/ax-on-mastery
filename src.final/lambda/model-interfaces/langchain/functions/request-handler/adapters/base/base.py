@@ -30,7 +30,6 @@ from typing import Dict, List, Any
 from genai_core.langchain import (
     WorkspaceRetriever,
     SearchResultCollector,
-    QueryExpandedWorkspaceRetriever,
     flatten_and_dedup_docs,
     DynamoDBChatMessageHistory
 )
@@ -259,7 +258,7 @@ class ModelAdapter:
         advanced_rag = kwargs.get('advanced_rag', False)
 
         # 기본 WorkspaceRetriever 설정
-        base_retriever = WorkspaceRetriever(workspace_id=workspace_id, use_semantic_search=kwargs.get("use_semantic_search", True))
+        base_retriever = WorkspaceRetriever(workspace_id=workspace_id, context_document_limit=kwargs.get('context_document_limit', 3), use_semantic_search=kwargs.get("use_semantic_search", True))
         history_aware_retriever = create_history_aware_retriever(
             llm_without_streaming,
             base_retriever,
@@ -412,6 +411,8 @@ class ModelAdapter:
                 num_query_expansions=kwargs.get("num_query_expansions", 2),
                 query_expansion_model=kwargs.get("query_expansion_model", "gpt-4o-mini"),
                 use_semantic_search=kwargs.get("use_semantic_search", True),
+                context_document_limit=kwargs.get("context_document_limit", 3),
+                search_limit=kwargs.get("context_document_limit", 3)
             )
         else:
             chain = (
@@ -747,6 +748,7 @@ class ModelAdapter:
                     system_prompts=system_prompts,
                     advanced_rag=kwargs.get("advanced_rag", False),
                     use_semantic_search=kwargs.get("use_semantic_search", True),
+                    context_document_limit=kwargs.get("context_document_limit", 3)
                 )
             else:
                 response = self.run_with_chain(
