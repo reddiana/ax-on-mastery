@@ -281,7 +281,9 @@ export class Shared extends Construct {
     });
     new cdk.CfnOutput(this, "CommonLambdaLayer", {
       key: "CommonLambdaLayerVersionArn",
-      value: commonLayer.layer.layerVersionArn
+      value: commonLayer.layer.layerVersionArn,
+      exportName: "AxOnMasteryStack-SharedCommonLambdaLayer",
+      description: "Shared Lambda Layer ARN",
     });
 
     this.sharedCode = new SharedAssetBundler(this, "genai-core", [
