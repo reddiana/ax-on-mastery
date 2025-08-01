@@ -282,7 +282,7 @@ export class Shared extends Construct {
     new cdk.CfnOutput(this, "CommonLambdaLayer", {
       key: "CommonLambdaLayerVersionArn",
       value: commonLayer.layer.layerVersionArn,
-      exportName: "AxOnMasteryStack-SharedCommonLambdaLayer",
+      exportName: "AxOnMasteryStack-CommonLambdaLayerVersionArn",
       description: "Shared Lambda Layer ARN",
     });
 
