@@ -16,7 +16,7 @@ Parameters:
 
   IndexName:
     Type: String
-    Default: ingest-index
+    Default: axom-index
     Description: Name of the OpenSearch index
 
 Resources:
@@ -37,14 +37,14 @@ Resources:
     Type: AWS::OpenSearchService::Domain
     Properties:
       DomainName: !Sub "ax-on-mastery-${AWS::AccountId}"
-      EngineVersion: "OpenSearch_2.11"
+      EngineVersion: "OpenSearch_2.19"
       ClusterConfig:
-        InstanceType: "t3.small.search"
+        InstanceType: "r7g.large.search"
         InstanceCount: 1
         DedicatedMasterEnabled: false
       EBSOptions:
         EBSEnabled: true
-        VolumeSize: 10
+        VolumeSize: 100
         VolumeType: "gp3"
       NodeToNodeEncryptionOptions:
         Enabled: true
@@ -58,14 +58,20 @@ Resources:
         MasterUserOptions:
           MasterUserName: !Ref Username
           MasterUserPassword: !Ref Password
-      AccessPolicies:
-        Version: "2012-10-17"
-        Statement:
-          - Effect: "Allow"
-            Principal:
-              AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
-            Action: "es:*"
-            Resource: !Sub "arn:aws:es:${AWS::Region}:${AWS::AccountId}:domain/ax-on-mastery-${AWS::AccountId}/*"
+      IPAddressType: "dualstack"
+
+      # VPC에서만 접근하도록 설정하려면 아래에 VPC  설정을 추가하세요.
+      #VPCOptions:
+
+      # 도메인 레벨 접근 정책을 설정하려면 아래 주석을 해제하세요.
+      #AccessPolicies:
+      #  Version: "2012-10-17"
+      #  Statement:
+      #    - Effect: "Allow"
+      #      Principal:
+      #        AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
+      #      Action: "es:*"
+      #      Resource: !Sub "arn:aws:es:${AWS::Region}:${AWS::AccountId}:domain/ax-on-mastery-${AWS::AccountId}/*"
 
   # Lambda Execution Role
   LambdaExecutionRole:
@@ -79,35 +85,30 @@ Resources:
               Service: lambda.amazonaws.com
             Action: sts:AssumeRole
       ManagedPolicyArns:
-        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+        - arn:aws:iam::aws:policy/AmazonS3FullAccess
+        - arn:aws:iam::aws:policy/CloudWatchFullAccess
+        - arn:aws:iam::aws:policy/CloudWatchFullAccess2
       Policies:
-        - PolicyName: S3AndBedrockAccess
+        - PolicyName: BedrockAccess
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
               - Effect: Allow
                 Action:
-                  - s3:GetObject
-                  - s3:ListBucket
-                Resource:
-                  - !GetAtt S3Bucket.Arn
-                  - !Sub "${S3Bucket.Arn}/*"
-              - Effect: Allow
-                Action:
                   - bedrock:InvokeModel
                 Resource: "*"
 
-  # Lambda Layer
-  LambdaLayer:
-    Type: AWS::Lambda::LayerVersion
-    Properties:
-      CompatibleRuntimes:
-        - python3.11
-      Content:
-        S3Bucket: aws-ml-blog
-        S3Key: artifacts/Build-document-QA-bots-with-RAG/langchain_layer.zip
-      Description: Layer containing LangChain and related dependencies
-      LayerName: langchain-layer
+#  # Lambda Layer
+#  LambdaLayer:
+#    Type: AWS::Lambda::LayerVersion
+#    Properties:
+#      CompatibleRuntimes:
+#        - python3.11
+#      Content:
+#        S3Bucket: aws-ml-blog
+#        S3Key: artifacts/Build-document-QA-bots-with-RAG/langchain_layer.zip
+#      Description: Layer containing LangChain and related dependencies
+#      LayerName: langchain-layer
 
   # Lambda Function
   LambdaFunction:
@@ -120,7 +121,7 @@ Resources:
       Timeout: 300
       MemorySize: 1024
       Layers:
-        - !Ref LambdaLayer
+        - !ImportValue AxOnMasteryStack-CommonLambdaLayerVersionArn
       Environment:
         Variables:
           S3_BUCKET: !Ref S3Bucket
@@ -167,38 +168,37 @@ Resources:
               }
 
               # Process documents in batches
-              for i in range(0, len(documents), batch_size):
-                  batch = documents[i:i+batch_size]
-                  bulk_data = []
-
-                  # Create bulk request body
-                  for doc in batch:
-                      # The action/metadata line
-                      action = {"index": {"_index": index_name}}
-                      bulk_data.append(json.dumps(action))
-
-                      # The document data line
-                      bulk_data.append(json.dumps(doc))
-
-                  # Join with newlines and add final newline
-                  bulk_body = "\n".join(bulk_data) + "\n"
-
-                  # Make the bulk request
-                  try:
-                      response = requests.post(
-                          f"{opensearch_url}/_bulk",
-                          headers=headers,
-                          data=bulk_body,
-                          auth=(username, password),
-                          verify=True
-                      )
-
-                      if response.status_code >= 400:
-                          print(f"Error in batch starting at document {i}: {response.text}")
-
+              for i in tqdm(range(0, len(documents), batch_size)):
+                batch = documents[i:i+batch_size]
+                bulk_data = []
+                
+                # Create bulk request body
+                for doc in batch:
+                  # The action/metadata line
+                  action = {"index": {"_index": index_name}}
+                  bulk_data.append(json.dumps(action))
+                  
+                  # The document data line
+                  bulk_data.append(json.dumps(doc))
+                
+                # Join with newlines and add final newline
+                bulk_body = "\n".join(bulk_data) + "\n"
+                
+                # Make the bulk request
+                try:
+                  response = requests.post(
+                  f"{opensearch_url}/_bulk",
+                  headers=headers,
+                  data=bulk_body,
+                  auth=(username, password)
+                  )
+                  
+                  if response.status_code >= 400:
+                    print(f"Error in batch starting at document {i}: {response.text}")
+          
                   except Exception as e:
                       print(f"Exception in batch starting at document {i}: {str(e)}")
-
+          
               print("Bulk indexing complete")
 
           def lambda_handler(event, context):
@@ -209,8 +209,8 @@ Resources:
                   res = s3.get_object(Bucket=S3_BUCKET, Key=object['Key'])
                   document = res['Body'].read().decode('utf-8')
                   chunks = split_text(document)
+                  print(chunks)
                   print(f"Total chunks: {len(chunks)}")
-          
                   docs = [
                       {
                           "chunk": chunk,
@@ -223,6 +223,7 @@ Resources:
                   ]
 
                   bulk_index_documents(docs, INDEX_NAME, OPENSEARCH_HOST, OPENSEARCH_USER, OPENSEARCH_PASS)
+                  print(docs)
 
               return {
                   'statusCode': 200,
@@ -269,6 +270,10 @@ Outputs:
   S3BucketName:
     Description: "Name of the S3 bucket"
     Value: !Ref S3Bucket
+
+  OpenSearchEndpoint:
+    Description: "Endpoint for the OpenSearch domain"
+    Value: !Sub "https://${OpenSearchDomain.DomainEndpoint}"
 
   OpenSearchDashboardUrl:
     Description: "URL for the OpenSearch Dashboard"

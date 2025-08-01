@@ -279,6 +279,10 @@ export class Shared extends Construct {
       architecture: lambdaArchitecture,
       path: path.join(__dirname, "./layers/common"),
     });
+    new cdk.CfnOutput(this, "CommonLambdaLayer", {
+      key: "CommonLambdaLayerVersionArn",
+      value: commonLayer.layer.layerVersionArn
+    });
 
     this.sharedCode = new SharedAssetBundler(this, "genai-core", [
       path.join(__dirname, "layers", "python-sdk", "python", "genai_core"),
