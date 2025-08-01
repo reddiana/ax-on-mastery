@@ -10,9 +10,9 @@ Parameters:
   Password:
     Type: String
     NoEcho: true
-    Description: Password for OpenSearch
+    Description: Password for OpenSearch (must contain at least one uppercase letter, one lowercase letter, one number, and one special character)
     MinLength: 8
-    ConstraintDescription: Password must be at least 8 characters
+    ConstraintDescription: The master user password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.
 
   IndexName:
     Type: String
@@ -65,13 +65,14 @@ Resources:
 
       # 도메인 레벨 접근 정책을 설정하려면 아래 주석을 해제하세요.
       #AccessPolicies:
-      #  Version: "2012-10-17"
-      #  Statement:
-      #    - Effect: "Allow"
-      #      Principal:
-      #        AWS: !Sub "arn:aws:iam::${AWS::AccountId}:root"
-      #      Action: "es:*"
-      #      Resource: !Sub "arn:aws:es:${AWS::Region}:${AWS::AccountId}:domain/ax-on-mastery-${AWS::AccountId}/*"
+      AccessPolicies:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Principal:
+              AWS: "*"
+            Action: "es:*"
+            Resource: !Sub "arn:aws:es:${AWS::Region}:${AWS::AccountId}:domain/ax-on-mastery-${AWS::AccountId}/*"
 
   # Lambda Execution Role
   LambdaExecutionRole:
@@ -87,7 +88,6 @@ Resources:
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/AmazonS3FullAccess
         - arn:aws:iam::aws:policy/CloudWatchFullAccess
-        - arn:aws:iam::aws:policy/CloudWatchFullAccess2
       Policies:
         - PolicyName: BedrockAccess
           PolicyDocument:
