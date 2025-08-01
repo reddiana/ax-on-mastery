@@ -39,8 +39,8 @@ export default function CreateWorkspaceOpenSearch() {
     initialValue: () => {
       const initialValue: OpenSearchWorkspaceCreateInput = {
         name: openSearchWorkspaceDefaultInput.name,
-        chunkingStrategy: 'recursive',  // TODO un-hardcode
-        chunkingStrategyParameters: {},
+        selectedChunkingStrategy: 'recursive',  // TODO un-hardcode
+        allChunkingStrategyParameters: {},
         embeddingsModel: EmbeddingsModelHelper.getSelectOption(
           appContext?.config.default_embeddings_model
         ),
@@ -79,6 +79,7 @@ export default function CreateWorkspaceOpenSearch() {
       }
 
       // Chunking strategy에 따른 검증
+      // TODO 정리
       // if (
       //   form.chunkingStrategy === 'recursive' ||
       //   form.chunkingStrategy === 'semantic' ||
@@ -131,6 +132,7 @@ export default function CreateWorkspaceOpenSearch() {
   });
 
   useEffect(() => {
+    // 백엔드로부터 청킹 전략 목록을 가져오는 함수 정의
     const fetchChunkingStrategies = async () => {
       if (!appContext) {
         return null;
@@ -149,12 +151,13 @@ export default function CreateWorkspaceOpenSearch() {
       }
     };
 
+    // 위의 `fetchChunkingStrategies()` 함수를 실행한 후, 그 결과를 가지고 `OpenSearchWorkspaceCreateInput` 입력 폼을 업데이트 함
     fetchChunkingStrategies().then((chunkingStrategies) => {
       if (!chunkingStrategies) {
         return;
       }
 
-      const chunkingStrategyParameters: { [strategyName: string]: { [paramName: string]: string | number } } = {};
+      const allChunkingStrategyParameters: { [strategyName: string]: { [paramName: string]: string | number } } = {};
 
       // from list form to map form
       for (const strategy of chunkingStrategies) {
@@ -166,12 +169,12 @@ export default function CreateWorkspaceOpenSearch() {
           paramMap[snakeToCamel(param.name)] = param.default;
         }
 
-        chunkingStrategyParameters[strategy.name] = paramMap;
+        allChunkingStrategyParameters[strategy.name] = paramMap;
       }
 
-      console.log("chunkingStrategyParameters: ", chunkingStrategyParameters);
+      console.log("chunkingStrategyParameters: ", allChunkingStrategyParameters);
       onChange({
-        chunkingStrategyParameters: chunkingStrategyParameters
+        allChunkingStrategyParameters: allChunkingStrategyParameters
       });
     });
   }, [appContext, onChange]);
@@ -211,7 +214,7 @@ export default function CreateWorkspaceOpenSearch() {
         // (2025-03-18) KSH: 하이브리드 검색과 크로스인코더 옵션 분리
         // hybridSearch: data.hybridSearch && crossEncoderSelected,
         hybridSearch: data.hybridSearch,
-        chunkingStrategy: data.chunkingStrategy,
+        chunkingStrategy: data.selectedChunkingStrategy,
         // TODO 파라미터 스펙으로부터 디폴트값을 가져오도록 함
         chunkSize: ('chunkSize' in data) ? data.chunkSize as number : 1000,
         chunkOverlap: ('chunkOverlap' in data) ? data.chunkOverlap as number : 200,

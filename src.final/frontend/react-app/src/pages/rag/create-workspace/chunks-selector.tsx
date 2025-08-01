@@ -18,66 +18,71 @@ interface ChunkSelectorProps {
   errors: Record<string, string | string[]>;
 }
 
-const snakeToCamel = (str: string): string => str.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
-// const camelToSnake = (str: string): string => str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
-const snakeToLabel = (str: string): string => str.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-// const labelToSnake = (str: string): string => str.toLowerCase().replace(/\s+/g, '_');
-
 export function ChunkSelectorField(props: ChunkSelectorProps) {
   const { t } = useTranslation();
   
-  const chunkingStrategyParameters = props.chunkingStrategy?.parameters;
-  if (!chunkingStrategyParameters) {
+  const rawParameterSpecs = props.chunkingStrategy?.parameters;
+  if (!rawParameterSpecs) {
     return null;
   }
 
-  let parameters;
+  let parsedParameterSpecs;
   try {
-    parameters = JSON.parse(chunkingStrategyParameters);
+    parsedParameterSpecs = JSON.parse(rawParameterSpecs);
   } catch (error) {
-    console.error("Failed to parse the chunking strategy parameters: ", error);
+    console.error("Failed to parse the chunking strategy parameter specs: ", error);
     return null;
   }
+
+  // ---------------------------------------------------------------------------
 
   // 각 파라미터에 대한 입력 필드를 렌더링하는 함수
-  const renderField = (param: ChunkingStrategyParameterSpec) => {
+  const renderField = (paramSpec: ChunkingStrategyParameterSpec) => {
+    const selectedChunkingStrategy = props.data.selectedChunkingStrategy;
+
     // e.g. chunk_size -> chunkSize
-    const fieldName = snakeToCamel(param.name);
+    const paramName = snakeToCamel(paramSpec.name);
+    // e.g. chunk_size -> Chunk Size
+    const paramLabel = snakeToLabel(paramSpec.name);
     
-    const value =
-      (props.data as unknown as Record<string, unknown>)[fieldName] ??
-      param.default;
+    // _map: 현재 선택된 청킹 전략에 대한 파라미터 값들을 가지고 있음
+    const _map = props.data.allChunkingStrategyParameters[selectedChunkingStrategy];
+    const paramValue = _map[paramName] ?? paramSpec.default;
     
     return (
       <FormField 
-        key={param.name}
-        label={snakeToLabel(param.name)}
-        description={param.description}
-        errorText={props.errors[fieldName]}
+        key={paramName}
+        label={paramLabel}
+        description={paramSpec.description}
+        errorText={props.errors[paramName]}
       >
         <Input
-          type={param.type === 'int' || param.type === 'float' ? 'number' : 'text'}
+          type={paramSpec.type === 'int' || paramSpec.type === 'float' ? 'number' : 'text'}
           disabled={props.submitting}
-          value={value?.toString() || ''}
+          value={paramValue?.toString() || ''}
           onChange={({ detail: { value } }) => {
-            let parsedValue: string | number = value;
-            if (param.type === 'int') {
-              parsedValue = parseInt(value);
-            } else if (param.type === 'float') {
-              parsedValue = parseFloat(value);
-            }
-            console.log("props.data.chunkingStrategyParameters: ", props.data.chunkingStrategyParameters);
-            const chunkingStrategyParameters = props.data.chunkingStrategyParameters;
-            chunkingStrategyParameters[props.data.chunkingStrategy][fieldName] = parsedValue;
+            const parsedValue =
+              paramSpec.type === 'int' ? parseInt(value) :
+              paramSpec.type === 'float' ? parseFloat(value) :
+              value;
+
+            console.log("props.data.allChunkingStrategyParameters: ", props.data.allChunkingStrategyParameters);
+
+            const allChunkingStrategyParameters = props.data.allChunkingStrategyParameters;
+            // update the parameter value
+            allChunkingStrategyParameters[selectedChunkingStrategy][paramName] = parsedValue;
+
             props.onChange({
-              [fieldName]: parsedValue,
-              "chunkingStrategyParameters": chunkingStrategyParameters,
+              [paramName]: parsedValue,  // TODO 제거
+              "allChunkingStrategyParameters": allChunkingStrategyParameters,
             });
           }}
         />
       </FormField>
     );
   };
+
+  // ---------------------------------------------------------------------------
 
   return (
     <FormField
@@ -86,8 +91,13 @@ export function ChunkSelectorField(props: ChunkSelectorProps) {
       description={t("rag.page.create-workspace.form.common.additional-settings.text-splitter.description")}
     >
       <ColumnLayout columns={2}>
-        {parameters.map(renderField)}
+        {parsedParameterSpecs.map(renderField)}
       </ColumnLayout>
     </FormField>
   );
 }
+
+const snakeToCamel = (str: string): string => str.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+// const camelToSnake = (str: string): string => str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+const snakeToLabel = (str: string): string => str.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+// const labelToSnake = (str: string): string => str.toLowerCase().replace(/\s+/g, '_');

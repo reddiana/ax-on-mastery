@@ -113,8 +113,14 @@ export const useTranslatedConstants = () => {
     }
   }
 
+  // TODO 이 객체가 계속 필요한 지?
   const openSearchWorkspaceDefaultInput: OpenSearchWorkspaceCreateInput = {
     name: "",
+    selectedChunkingStrategy: "recursive",
+    // TODO 아래 2개 필드 제거
+    chunkSize: 1000,
+    chunkOverlap: 200,
+    allChunkingStrategyParameters: {},
     embeddingsModel: null,
     crossEncoderModel: null,
     languages: [
@@ -123,10 +129,7 @@ export const useTranslatedConstants = () => {
     ],
     advancedRag: false,
     hybridSearch: false,
-    chunkSize: 1000,
-    chunkOverlap: 200,
     useCustomLoaders: false,
-    chunkingStrategy: "recursive",
   };
 
   const similarityMetrics = [

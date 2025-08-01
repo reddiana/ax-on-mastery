@@ -163,19 +163,16 @@ function OpenSearchFooter(props: {
               label: strategy.display_name,
               description: strategy.description,
             }))}
-            value={props.data.chunkingStrategy}
+            value={props.data.selectedChunkingStrategy}
             onChange={({ detail: { value } }) => {
-              props.onChange({
-                // TODO un-hardcode type
-                chunkingStrategy: value as "recursive" | "semantic" | "hierarchical",
-              });
+              props.onChange({ selectedChunkingStrategy: value, });
             }}
           />
         </FormField>
-        {props.data.chunkingStrategy && (
+        {props.data.selectedChunkingStrategy && (
           <ChunkSelectorField
             data={props.data}
-            chunkingStrategy={props.availableChunkingStrategies.find(strategy => strategy.name === props.data.chunkingStrategy)!}
+            chunkingStrategy={props.availableChunkingStrategies.find(strategy => strategy.name === props.data.selectedChunkingStrategy)!}
             submitting={props.submitting}
             onChange={props.onChange}
             errors={props.errors}
