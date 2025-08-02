@@ -19,21 +19,12 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
         """
         Return the display name of the strategy based on locale.
         """
-        if locale == "en":
-            return "Recursive Chunking"
-        elif locale == "ko":
-            return "재귀적 청킹"
-        else:
-            return "Recursive Chunking"
+        return "재귀적 (Recursive)" if locale == "ko" else "Recursive Chunking"
 
     @classmethod
     def get_strategy_description(cls, locale: str = "ko") -> str:
-        if locale == "en":
-            return "Splits text into chunks based on a list of separators (recursive character text splitting)."
-        elif locale == "ko":
-            return "재귀적 문자 청킹을 기반으로 텍스트를 분할합니다."
-        else:
-            return "Splits text into chunks based on a list of separators (recursive character text splitting)."
+        return "문서의 내용을 재귀적으로 분할하여 각 청크가 최대 길이를 초과하지 않도록 합니다." if locale == "ko" else \
+            "Recursively splits document content to ensure each chunk does not exceed the maximum length."
 
     @classmethod
     def get_parameters_spec(cls, locale: str = "ko") -> List[dict]:
@@ -43,29 +34,35 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
         Returns:
             List of parameter specifications, each containing:
             - name: Parameter name
+            - display_name: Display name of the parameter (localized)
             - type: Parameter type (int)
-            - description: Parameter description
+            - description: Parameter description (localized)
             - required: Whether the parameter is required
-            - default: Default value (if any)
+            - show: Whether to show this parameter in the UI
+            - default: Default value (if any). (Note) Set as string regardless of type for consistency.
             - min: Minimum value (for numeric types)
             - max: Maximum value (for numeric types)
         """
         return [
             {
                 "name": "chunk_size",
+                "display_name": "청크 크기" if locale == "ko" else "Chunk Size",
                 "type": "int",
-                "description": "각 청크의 최대 크기" if locale == "ko" else "Maximum size of each chunk",
+                "description": "각 청크의 최대 크기입니다." if locale == "ko" else "Maximum size of each chunk",
                 "required": True,
-                "default": 1000,
+                "show": True,
+                "default": "1000",
                 "min": 100,
                 "max": 10000
             },
             {
                 "name": "chunk_overlap",
+                "display_name": "청크 중첩 크기" if locale == "ko" else "Chunk Overlap Size",
                 "type": "int",
-                "description": "청크 간의 중첩 크기" if locale == "en" else "Overlap between chunks",
+                "description": "청크 간의 중첩 크기이며, 청크 경계에 걸치는 문장의 의미를 유지하도록 도와줍니다." if locale == "en" else "Overlap between chunks, which helps maintain the meaning of sentences that span chunk boundaries.",
                 "required": True,
-                "default": 100,
+                "show": True,
+                "default": "100",
                 "min": 0,
                 "max": 1000
             }
