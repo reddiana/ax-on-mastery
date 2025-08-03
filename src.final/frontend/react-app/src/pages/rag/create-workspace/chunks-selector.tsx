@@ -1,14 +1,7 @@
 import { ColumnLayout, FormField, Input } from "@cloudscape-design/components";
 import { useTranslation } from "react-i18next";
-import { ChunkingStrategy } from "../../../API";
+import { ChunkingStrategy, ChunkingStrategyParameter } from "../../../API";
 import { OpenSearchWorkspaceCreateInput } from "../../../common/types";
-
-interface ChunkingStrategyParameterSpec {
-  name: string;
-  type: 'int' | 'float' | 'string';
-  default: string | number;
-  description: string;
-}
 
 interface ChunkSelectorProps {
   data: OpenSearchWorkspaceCreateInput;
@@ -21,36 +14,34 @@ interface ChunkSelectorProps {
 export function ChunkSelectorField(props: ChunkSelectorProps) {
   const { t } = useTranslation();
   
-  const rawParameterSpecs = props.chunkingStrategy?.parameters;
-  if (!rawParameterSpecs) {
-    return null;
-  }
-
-  let parsedParameterSpecs;
-  try {
-    parsedParameterSpecs = JSON.parse(rawParameterSpecs);
-  } catch (error) {
-    console.error("Failed to parse the chunking strategy parameter specs: ", error);
+  const parameterSpecs: ChunkingStrategyParameter[] = props.chunkingStrategy?.parameters;
+  if (!parameterSpecs) {
     return null;
   }
 
   // ---------------------------------------------------------------------------
 
-  // 각 파라미터에 대한 입력 필드를 렌더링하는 함수
-  const renderField = (paramSpec: ChunkingStrategyParameterSpec) => {
+  /**
+   * 청킹 전략 파라미터에 대한 입력 필드를 렌더링합니다.
+   *
+   * @param paramSpec - 청킹 전략 파라미터 사양
+   * @returns 파라미터 입력을 위한 FormField 컴포넌트
+   */
+  const renderField = (paramSpec: ChunkingStrategyParameter) => {
+
     const selectedChunkingStrategy = props.data.selectedChunkingStrategy;
 
     // e.g. chunk_size -> chunkSize
     const paramName = snakeToCamel(paramSpec.name);
     // e.g. chunk_size -> Chunk Size
     const paramLabel = snakeToLabel(paramSpec.name);
-    
+
     // _map: 현재 선택된 청킹 전략에 대한 파라미터 값들을 가지고 있음
     const _map = props.data.allChunkingStrategyParameters[selectedChunkingStrategy];
     const paramValue = _map[paramName] ?? paramSpec.default;
-    
+
     return (
-      <FormField 
+      <FormField
         key={paramName}
         label={paramLabel}
         description={paramSpec.description}
@@ -91,7 +82,7 @@ export function ChunkSelectorField(props: ChunkSelectorProps) {
       description={t("rag.page.create-workspace.form.common.additional-settings.text-splitter.description")}
     >
       <ColumnLayout columns={2}>
-        {parsedParameterSpecs.map(renderField)}
+        {parameterSpecs.map(renderField)}
       </ColumnLayout>
     </FormField>
   );

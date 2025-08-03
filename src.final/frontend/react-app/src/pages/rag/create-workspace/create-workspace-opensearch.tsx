@@ -12,7 +12,7 @@ import RouterButton from "../../../components/wrappers/router-button";
 import { OpenSearchForm } from "./opensearch-form";
 import { useTranslation } from "react-i18next";
 import { OpenSearchWorkspaceCreateInput } from "../../../common/types.ts";
-import { ChunkingStrategy } from "../../../API.ts";
+import {ChunkingStrategy, ChunkingStrategyParameter} from "../../../API.ts";
 
 // (2025-03-01) KSH: Expand to support Korean characters.
 // const nameRegex = /^[\w+_-]+$/;
@@ -40,7 +40,7 @@ export default function CreateWorkspaceOpenSearch() {
       const initialValue: OpenSearchWorkspaceCreateInput = {
         name: openSearchWorkspaceDefaultInput.name,
         selectedChunkingStrategy: 'recursive',  // TODO un-hardcode
-        allChunkingStrategyParameters: {},
+        allChunkingStrategyParameters: {},  // fetchChunkingStrategies() 함수가 디폴트 값을 가지고 여기를 채움
         embeddingsModel: EmbeddingsModelHelper.getSelectOption(
           appContext?.config.default_embeddings_model
         ),
@@ -157,22 +157,26 @@ export default function CreateWorkspaceOpenSearch() {
         return;
       }
 
-      const allChunkingStrategyParameters: { [strategyName: string]: { [paramName: string]: string | number } } = {};
+      const allChunkingStrategyParameters: {
+        [strategyName: string]: {
+          [paramName: string]: string | number
+        }
+      } = {};
 
-      // from list form to map form
       for (const strategy of chunkingStrategies) {
-        const paramList = strategy.parameters ? JSON.parse(strategy.parameters) : [];
+        // from list form to map form
+        const paramList: ChunkingStrategyParameter[] = strategy.parameters;
         const paramMap: { [paramName: string]: string | number } = {};
 
         // from list form to map form
         for (const param of paramList) {
-          paramMap[snakeToCamel(param.name)] = param.default;
+          paramMap[snakeToCamel(param.name)] = param.default ?? "";
         }
 
         allChunkingStrategyParameters[strategy.name] = paramMap;
       }
 
-      console.log("chunkingStrategyParameters: ", allChunkingStrategyParameters);
+      console.log("allChunkingStrategyParameters: ", allChunkingStrategyParameters);
       onChange({
         allChunkingStrategyParameters: allChunkingStrategyParameters
       });

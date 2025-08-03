@@ -38,7 +38,7 @@ def list_chunking_strategies() -> list[dict]:
                 "name": cls.get_strategy_name(),
                 "display_name": cls.get_strategy_display_name(),
                 "description": cls.get_strategy_description(),
-                "parameters": json.dumps(cls.get_parameters_spec()),
+                "parameters": cls.get_parameters_spec(),
             }
         )
     return chunking_strategies
