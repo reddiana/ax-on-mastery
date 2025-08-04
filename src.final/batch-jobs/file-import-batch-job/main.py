@@ -6,7 +6,8 @@ import genai_core.documents
 import genai_core.workspaces
 import genai_core.aurora.create
 from langchain_community.document_loaders import S3FileLoader
-from genai_core.document_processor.pdf_loader import CustomPDFLoader
+# (2025-07-29) KSH: Moved the import of CustomPDFLoader to the relevant section.
+# from genai_core.document_processor.pdf_loader import CustomPDFLoader
 
 WORKSPACE_ID = os.environ.get("WORKSPACE_ID")
 DOCUMENT_ID = os.environ.get("DOCUMENT_ID")
@@ -48,6 +49,7 @@ def main():
             use_custom_loaders = workspace.get("use_custom_loaders", False)
 
             if extension == ".pdf" and use_custom_loaders:
+                from genai_core.document_processor.pdf_loader import CustomPDFLoader
                 # PDF 파일이고 useCustomLoaders가 활성화된 경우 커스텀 로더 사용
                 loader = CustomPDFLoader(INPUT_BUCKET_NAME, INPUT_OBJECT_KEY)
                 print(f"Using custom PDF loader: {loader}")
@@ -68,17 +70,17 @@ def main():
                 Bucket=PROCESSING_BUCKET_NAME, Key=PROCESSING_OBJECT_KEY, Body=content
             )
 
-        add_chunks(workspace, document, content)
+        split_and_store_document_chunks(workspace, document, content)
     except Exception as error:
         genai_core.documents.set_status(WORKSPACE_ID, DOCUMENT_ID, "error")
         print(error)
         raise error
 
 
-def add_chunks(workspace: dict, document: dict, content: str):
+def split_and_store_document_chunks(workspace: dict, document: dict, content: str):
     chunks = genai_core.chunks.split_content(workspace, document, content)
 
-    genai_core.chunks.add_chunks(
+    genai_core.chunks.store_chunks(
         workspace=workspace,
         document=document,
         document_sub_id=None,

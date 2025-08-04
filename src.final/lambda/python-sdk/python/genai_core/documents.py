@@ -542,7 +542,7 @@ def _process_document(
         if content_complement is not None:
             chunk_complements = [content_complement]
 
-        genai_core.chunks.add_chunks(
+        genai_core.chunks.store_chunks(
             workspace=workspace,
             document=document,
             document_sub_id=None,

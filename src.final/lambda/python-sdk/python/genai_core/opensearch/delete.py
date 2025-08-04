@@ -86,6 +86,7 @@ def delete_open_search_document(workspace_id: str, document: dict):
     document_size_in_bytes = document["size_in_bytes"]
     timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
+    logger.info(f"[delete_open_search_document] Deleting OpenSearch document {document_id} from workspace {workspace_id}")
     if document["path"]:
         upload_bucket_key = workspace_id + "/" + document["path"]
         genai_core.utils.delete_files_with_object_key.delete_files_with_object_key(
@@ -137,6 +138,8 @@ def deleteOpenSearchDocument(document_id, index_name):
         search_query = {"query": {"match": {"document_id": document_id}}}
         from_ = 0
         batch_size = 100
+        logger.info(f"[deleteOpenSearchDocument] Deleting OpenSearch document {document_id} from index {index_name}")
+        logger.info(f"Search query: {search_query}")
         while True:
             search_response = client.search(
                 index=index_name, body=search_query, from_=from_, size=batch_size

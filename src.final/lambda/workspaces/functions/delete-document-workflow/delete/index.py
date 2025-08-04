@@ -15,6 +15,7 @@ def lambda_handler(event, context: LambdaContext):
     workspace_id = event["workspace_id"]
     document_id = event["document_id"]
     workspace = genai_core.workspaces.get_workspace(workspace_id)
+    logger.info(f"Deleting document {document_id} from workspace {workspace_id}")
     if workspace is None:
         raise genai_core.types.CommonError("Workspace not found")
 

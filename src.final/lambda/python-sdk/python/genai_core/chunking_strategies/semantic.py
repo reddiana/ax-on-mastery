@@ -139,7 +139,7 @@ class SemanticChunkingStrategy(ChunkingStrategy):
                 "description": "분할 임계값은 청크 분할을 위한 의미적 유사도 기준값입니다. 낮은 값은 더 많은 분할을, 높은 값은 더 많은 문맥을 유지합니다 (기본값: 93)." if locale == "ko" else "The breakpoint threshold is the semantic similarity threshold for chunk division. Lower values result in more splits, while higher values maintain more context (default: 93).",
                 "required": True,
                 "show": True,
-                "default": "93.0",
+                "default": "92.0",
                 "min": 0.0,
                 "max": 100.0
             },

@@ -22,11 +22,15 @@ Child: You set the maximum child chunk size.
 See https://docs.aws.amazon.com/bedrock/latest/userguide/kb-chunking.html#kb-hiearchical-chunking
 """
 import uuid
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 
+import genai_core.embeddings
+import genai_core.documents
+import genai_core.opensearch.chunks
+from genai_core.types import Task, CommonError
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from .base import ChunkingStrategy
+from .base import ChunkingStrategy, StoreContext, store_chunks_on_s3
 
 
 class HierarchicalChunkingStrategy(ChunkingStrategy):
@@ -233,3 +237,159 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
             "child_chunks_by_parent": child_chunks_by_parent,
             "child_to_parent_map": child_to_parent_map
         }
+
+    @classmethod
+    def store_chunks(
+            cls,
+            replace: bool,
+            workspace: dict,
+            document: dict,
+            document_sub_id: Optional[str],
+            chunks: List[str] | Dict[str, Any],
+            chunk_complements: List[str],
+            path: Optional[str] = None
+    ):
+        """
+        Hierarchical implementation to store the generated chunks in the S3 bucket and vector store.
+
+        Args:
+            (TODO) Parameters are borrowed from genai_core.chunks.store_chunks, and perhaps should be refactored to use a common interface.
+            replace: Whether to replace existing chunks
+            workspace: Workspace information
+            document: Document information
+            document_sub_id: Optional sub-document ID
+            chunks: List of text chunks or structured data
+            chunk_complements: Additional information for each chunk
+            path: Document path, if not specified in the document["path"]
+        """
+        store_context = StoreContext.from_workspace_and_document(
+            workspace=workspace,
+            document=document,
+            path=path
+        )
+
+        # (2025-07-27) KSH: Chunks as dict incoming from hierarchical chunking strategy.
+        # If the chunking strategy is hierarchical, chunks will be a dictionary with parent-child relationships.
+        # See: genai_core.chunking_strategies.hierarchical.HierarchicalChunkingStrategy.split_text.
+
+        # Step 1: Store parent chunks on S3.
+        # Acquire parent chunks and their IDs, with IDs are storead as follows:
+        # {
+        #     "parent_chunks": [
+        #         {"id": "parent1", "text": "Parent chunk text 1"},
+        #         {"id": "parent2", "text": "Parent chunk text 2"}
+        #     ],
+
+        parent_chunks = chunks.get("parent_chunks", [])
+        # Add prefix "hierarchical/" to each parent chunk ID to hold S3 path prefix.
+        parent_chunk_s3_prefix_ids, parent_chunk_ids, parent_chunk_texts = (
+            zip(*[(f"hierarchical/{c['id']}", c['id'], c['text']) for c in parent_chunks]))
+
+        store_chunks_on_s3(
+            store_context.workspace_id, store_context.document_id, document_sub_id, parent_chunk_s3_prefix_ids, parent_chunk_texts
+        )
+
+        # Step 2: Store child chunks on S3.
+        # Child chunks are as follows:
+        # {
+        #     "child_chunks_by_parent": {
+        #         "parent1": [
+        #             {"id": "child1", "text": "Child chunk text 1"},
+        #             {"id": "child2", "text": "Child chunk text 2"}
+        #         ],
+        #         "parent2": [
+        #             {"id": "child3", "text": "Child chunk text 3"},
+        #             {"id": "child4", "text": "Child chunk text 4"}
+        #         ]
+        #     },
+        # }
+        child_chunks_by_parent = chunks.get("child_chunks_by_parent", {})
+        child_chunk_s3_prefix_ids = []
+        child_chunk_ids = []
+        child_chunk_texts = []
+        for parent_id, child_chunks in child_chunks_by_parent.items():
+            # Add prefix "hierarchical/{parent_id}/" to each child chunk ID to hold S3 path prefix.
+            for c in child_chunks:
+                child_chunk_s3_prefix_ids.append(f"hierarchical/{parent_id}/{c['id']}")
+                child_chunk_ids.append(c['id'])
+                child_chunk_texts.append(c['text'])
+
+        store_chunks_on_s3(
+            store_context.workspace_id, store_context.document_id, document_sub_id, child_chunk_s3_prefix_ids, child_chunk_texts
+        )
+
+        # 자식 청크 검증
+        assert len(child_chunk_ids) == len(child_chunk_texts), \
+            "Child chunk IDs and texts must have the same length."
+        assert all(isinstance(cid, str) for cid in child_chunk_ids), \
+            "All child chunk IDs must be strings."
+        assert all(isinstance(ctext, str) for ctext in child_chunk_texts), \
+            "All child chunk texts must be strings."
+        assert all("hierarchical/" in cid for cid in child_chunk_s3_prefix_ids), \
+            "All child chunk S3 prefix IDs must contain 'hierarchical/' prefix."
+
+        # Step 3: Calculate embeddings for parent and child chunks to store their indices into the vector database.
+        parent_chunk_embeddings = genai_core.embeddings.generate_embeddings(
+            store_context.embeddings_model, parent_chunk_texts, Task.STORE.value,
+        )
+        child_chunk_embeddings = genai_core.embeddings.generate_embeddings(
+            store_context.embeddings_model, child_chunk_texts, Task.STORE.value,
+        )
+
+        if store_context.engine == "opensearch":
+            # Add parent chunks to OpenSearch.
+            parent_chunk_result = genai_core.opensearch.chunks.add_chunks_open_search(
+                workspace_id=store_context.workspace_id,
+                document_id=store_context.document_id,
+                document_sub_id=document_sub_id,
+                document_type=store_context.document_type,
+                document_sub_type=store_context.document_sub_type,
+                path=store_context.path,
+                title=store_context.title,
+                chunk_ids=parent_chunk_ids,
+                chunk_embeddings=parent_chunk_embeddings,
+                chunks=parent_chunk_texts,
+                chunk_complements=chunk_complements,
+                replace=replace,
+            )
+
+            # Add child chunks to OpenSearch.
+            child_chunk_result = genai_core.opensearch.chunks.add_chunks_open_search(
+                workspace_id=store_context.workspace_id,
+                document_id=store_context.document_id,
+                document_sub_id=document_sub_id,
+                document_type=store_context.document_type,
+                document_sub_type=store_context.document_sub_type,
+                path=store_context.path,
+                title=store_context.title,
+                chunk_ids=child_chunk_ids,
+                chunk_embeddings=child_chunk_embeddings,
+                chunks=child_chunk_texts,
+                chunk_complements=chunk_complements,
+                replace=replace,
+                child_to_parent_map=chunks.get("child_to_parent_map", {})
+            )
+        else:
+            raise CommonError(f"Unsupported engine for hierarchical chunking: {store_context.engine}")
+
+        genai_core.documents.set_document_vectors(
+            store_context.workspace_id,
+            store_context.document_id,
+            parent_chunk_result.get("added_vectors", 0),
+            replace=replace,
+            attribute_name_to_update= "parent_vectors"
+        )
+        genai_core.documents.set_document_vectors(
+            store_context.workspace_id,
+            store_context.document_id,
+            child_chunk_result.get("added_vectors", 0),
+            replace=replace,
+            attribute_name_to_update= "child_vectors"
+        )
+        added_vectors = parent_chunk_result.get("added_vectors", 0) + child_chunk_result.get("added_vectors", 0)
+        genai_core.documents.set_document_vectors(
+            store_context.workspace_id,
+            store_context.document_id,
+            added_vectors,
+            replace=replace
+        )

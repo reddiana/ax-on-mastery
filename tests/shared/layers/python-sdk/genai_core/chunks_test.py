@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import boto3
 import pytest
-from genai_core.chunks import split_content, add_chunks, list_chunking_strategies
+from genai_core.chunks import split_content, store_chunks, list_chunking_strategies
 from genai_core.document_processor import CustomPDFLoader
 from genai_core.types import CommonError
 from langchain_community.document_loaders import S3FileLoader
@@ -258,11 +258,11 @@ def test_split_content_hierarchical_strategy(mocker):
                 CreateBucketConfiguration={"LocationConstraint": aws_region}
             )
 
-            # (Inside add_chunks) Patch the S3 resource to use the mocked S3 client.
+            # (Inside store_chunks) Patch the S3 resource to use the mocked S3 client.
             mocked_s3 = boto3.resource("s3", region_name=aws_region)
             mocker.patch("genai_core.chunks.s3", mocked_s3)
 
-            # (Inside add_chunks) Patch the embeddings model to return a mock value.
+            # (Inside store_chunks) Patch the embeddings model to return a mock value.
             mock_1024d_embeddings = [[0.1 * (i % 10) for i in range(1024)] for _ in range(10)]
             mocker.patch(
                 "genai_core.embeddings.generate_embeddings",
@@ -270,7 +270,7 @@ def test_split_content_hierarchical_strategy(mocker):
             )
 
             # Below is the code to mock an OpenSearch serverless collection, but it is not perfect as Moto does not fully support OpenSearch serverless yet.
-            # (Inside add_chunks) Create OpenSearch serverless collection.
+            # (Inside store_chunks) Create OpenSearch serverless collection.
             aoss_client = boto3.client("opensearchserverless", region_name=aws_region)
             aoss_client.create_security_policy(
                 name=f"caesar-aoss-collection-network-security-policy",
@@ -336,8 +336,8 @@ def test_split_content_hierarchical_strategy(mocker):
             # Patch genai_core.documents.set_document_vectors to return None (void function)
             mocker.patch("genai_core.documents.set_document_vectors", return_value=None)
 
-            # Create a mock for the add_chunks.
-            add_chunks(
+            # Create a mock for the store_chunks.
+            store_chunks(
                 workspace=workspace,
                 document=document,
                 document_sub_id=None,
