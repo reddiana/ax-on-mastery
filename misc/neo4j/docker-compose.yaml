@@ -9,7 +9,7 @@ services:
       - data:/data
     environment:
       NEO4J_AUTH: neo4j/Abraca00#1
-
+      ENV NEO4J_PLUGINS: '["apoc"]'
 volumes:
   data:
     driver: local
