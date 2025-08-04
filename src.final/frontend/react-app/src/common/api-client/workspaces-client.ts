@@ -16,6 +16,7 @@ import {
   CreateOpenSearchWorkspaceMutation,
   DeleteWorkspaceMutation,
   CreateBedrockKBWorkspaceMutation,
+  KeyValueInput,
 } from "../../API";
 
 const client = generateClient();
@@ -80,6 +81,11 @@ export class WorkspacesClient {
 
   async createOpenSearchWorkspace(params: {
     name: string;
+    chunkingStrategy: string;
+    // chunkSize: number;
+    // chunkOverlap: number;
+    // breakpointThresholdAmount?: number;
+    chunkingStrategyParameters: Array<KeyValueInput>;
     embeddingsModelProvider: string;
     embeddingsModelName: string;
     crossEncoderModelProvider?: string;
@@ -87,10 +93,6 @@ export class WorkspacesClient {
     languages: string[];
     advancedRag: boolean;
     hybridSearch: boolean;
-    chunkingStrategy: string;
-    chunkSize: number;
-    chunkOverlap: number;
-    breakpointThresholdAmount?: number;
     useCustomLoaders: boolean;
   }): Promise<GraphQLResult<GraphQLQuery<CreateOpenSearchWorkspaceMutation>>> {
     const result = client.graphql<GraphQLQuery<CreateOpenSearchWorkspaceMutation>>(
