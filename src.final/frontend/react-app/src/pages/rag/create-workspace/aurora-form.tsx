@@ -15,7 +15,7 @@ import { AuroraWorkspaceCreateInput } from "../../../common/types";
 import EmbeddingSelector from "./embeddings-selector-field";
 import { LanguageSelectorField } from "./language-selector-field";
 import { CrossEncoderSelectorField } from "./cross-encoder-selector-field";
-import { ChunkSelectorField } from "./chunks-selector";
+// import { ChunkSelectorField } from "./chunks-selector";
 import { HybridSearchField } from "./hybrid-search-field";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -156,12 +156,13 @@ function AuroraFooter(props: {
           checked={props.data.hybridSearch && props.crossEncodingEnabled}
           onChange={props.onChange}
         />
-        <ChunkSelectorField
-          submitting={props.submitting}
-          onChange={props.onChange}
-          data={props.data}
-          errors={props.errors}
-        />
+        // TODO ChunkSelectorField 정리 후 다시 반영
+        {/*<ChunkSelectorField*/}
+        {/*  submitting={props.submitting}*/}
+        {/*  onChange={props.onChange}*/}
+        {/*  data={props.data}*/}
+        {/*  errors={props.errors}*/}
+        {/*/>*/}
       </SpaceBetween>
     </ExpandableSection>
   );

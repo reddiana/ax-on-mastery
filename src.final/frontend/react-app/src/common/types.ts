@@ -80,20 +80,15 @@ export interface AuroraWorkspaceCreateInput {
   useCustomLoaders: boolean;
 }
 
-// export interface OpenSearchWorkspaceCreateInput {
-//   name: string;
-//   embeddingsModel: SelectProps.Option | null;
-//   languages: readonly SelectProps.Option[];
-//   crossEncoderModel: SelectProps.Option | null;
-//   advancedRag: boolean;
-//   hybridSearch: boolean;
-//   chunkSize: number;
-//   chunkOverlap: number;
-//   useCustomLoaders: boolean;
-// }
-
-export interface BaseWorkspaceInput {
+export interface OpenSearchWorkspaceCreateInput {
   name: string;
+  selectedChunkingStrategy: string;
+  // TODO 아래 3개 필드 제거
+  chunkSize?: number;
+  chunkOverlap?: number;
+  breakpointThresholdAmount?: number;
+  // 입력 폼은 각 청킹 전략에 대한 파라미터를 동시에 갖고 있을 수 있어야 함
+  allChunkingStrategyParameters: { [strategyName: string]: { [paramName: string]: string | number } };
   embeddingsModel: SelectProps.Option | null;
   languages: readonly SelectProps.Option[];
   crossEncoderModel: SelectProps.Option | null;
@@ -101,22 +96,6 @@ export interface BaseWorkspaceInput {
   hybridSearch: boolean;
   useCustomLoaders: boolean;
 }
-
-export interface RecursiveChunkingStrategy {
-  chunkingStrategy: 'recursive';
-  chunkSize: number;
-  chunkOverlap: number;
-}
-
-export interface SemanticChunkingStrategy {
-  chunkingStrategy: 'semantic';
-  breakpointThresholdAmount: number;
-  chunkSize: number;
-  chunkOverlap: number;
-}
-
-export type OpenSearchWorkspaceCreateInput = BaseWorkspaceInput &
-  (RecursiveChunkingStrategy | SemanticChunkingStrategy);
 
 export interface KendraWorkspaceCreateInput {
   name: string;

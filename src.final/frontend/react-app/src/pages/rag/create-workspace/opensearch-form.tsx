@@ -16,14 +16,11 @@ import { LanguageSelectorField } from "./language-selector-field";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AdvancedRagField } from "./advanced-rag-field.tsx";
-import { SemanticChunkingOptionsField } from "./semantic-chunking-options.tsx";
-
-export const DEFAULT_CHUNK_SIZE = 1000;
-export const DEFAULT_CHUNK_OVERLAP = 200;
-export const DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT = 92;
+import { ChunkingStrategy } from "../../../API.ts";
 
 export interface OpenSearchFormProps {
   data: OpenSearchWorkspaceCreateInput;
+  availableChunkingStrategies: ChunkingStrategy[];
   crossEncodingEnabled: boolean;
   onChange: (data: Partial<OpenSearchWorkspaceCreateInput>) => void;
   errors: Record<string, string | string[]>;
@@ -42,6 +39,7 @@ export function OpenSearchForm(props: OpenSearchFormProps) {
       footer={
         <OpenSearchFooter
           data={props.data}
+          availableChunkingStrategies={props.availableChunkingStrategies}
           crossEncodingEnabled={props.crossEncodingEnabled}
           onChange={props.onChange}
           errors={props.errors}
@@ -106,6 +104,7 @@ export function OpenSearchForm(props: OpenSearchFormProps) {
 
 function OpenSearchFooter(props: {
   data: OpenSearchWorkspaceCreateInput;
+  availableChunkingStrategies: ChunkingStrategy[];
   crossEncodingEnabled: boolean;
   onChange: (data: Partial<OpenSearchWorkspaceCreateInput>) => void;
   errors: Record<string, string | string[]>;
@@ -125,6 +124,7 @@ function OpenSearchFooter(props: {
           checked={props.data.advancedRag}
           onChange={props.onChange}
         />
+
         <CrossEncoderSelectorField
           errors={props.errors}
           submitting={props.submitting}
@@ -135,6 +135,7 @@ function OpenSearchFooter(props: {
             props.onChange(data);
           }}
         />
+
         {/*(2025-03-18) KSH: 하이브리드 검색이 크로스인코더에 종속될 필요는 없어서 조건 분리*/}
         <HybridSearchField
           submitting={props.submitting}
@@ -157,63 +158,23 @@ function OpenSearchFooter(props: {
           )}
         >
           <Tiles
-            items={[
-              {
-                value: "recursive",
-                label: t("rag.page.create-workspace.form.common.additional-settings.chunking-strategy.recursive.label"),
-                description: t("rag.page.create-workspace.form.common.additional-settings.chunking-strategy.recursive.description"),
-              },
-              {
-                value: "semantic",
-                label: t("rag.page.create-workspace.form.common.additional-settings.chunking-strategy.semantic.label"),
-                description: t("rag.page.create-workspace.form.common.additional-settings.chunking-strategy.semantic.description"),
-              }
-            ]}
-            value={props.data.chunkingStrategy}
-            onChange={(e) => {
-              const chunkSize = ('chunkSize' in props.data) ? props.data.chunkSize : DEFAULT_CHUNK_SIZE
-              const chunkOverlap = ('chunkOverlap' in props.data) ? props.data.chunkOverlap : DEFAULT_CHUNK_OVERLAP
-              if (e.detail.value === "recursive") {
-                console.log(`Recursive chunking strategy selected: Chunk Size=${chunkSize}, Chunk Overlap=${chunkOverlap}`);
-                props.onChange({
-                  chunkingStrategy: "recursive",
-                  chunkSize: chunkSize,
-                  chunkOverlap: chunkOverlap
-                });
-              } else {
-                const breakpointThresholdAmount = ('breakpointThresholdAmount') in props.data ? props.data.breakpointThresholdAmount : DEFAULT_BREAKPOINT_THRESHOLD_AMOUNT;
-                console.log(`Semantic chunking strategy selected: Breakpoint Threshold Amount=${breakpointThresholdAmount}, Chunk Size=${chunkSize}, Chunk Overlap=${chunkOverlap}`);
-                props.onChange({
-                  chunkingStrategy: "semantic",
-                  breakpointThresholdAmount: breakpointThresholdAmount,
-                  chunkSize: chunkSize,
-                  chunkOverlap: chunkOverlap
-                });
-              }
+            items={props.availableChunkingStrategies.map(strategy => ({
+              value: strategy.name,
+              label: strategy.display_name,
+              description: strategy.description,
+            }))}
+            value={props.data.selectedChunkingStrategy}
+            onChange={({ detail: { value } }) => {
+              props.onChange({ selectedChunkingStrategy: value, });
             }}
           />
         </FormField>
-        {props.data.chunkingStrategy === 'recursive' && (
+        {props.data.selectedChunkingStrategy && (
           <ChunkSelectorField
+            data={props.data}
+            chunkingStrategy={props.availableChunkingStrategies.find(strategy => strategy.name === props.data.selectedChunkingStrategy)!}
             submitting={props.submitting}
             onChange={props.onChange}
-            data={{
-              chunkSize: props.data.chunkSize,
-              chunkOverlap: props.data.chunkOverlap
-            }}
-            errors={props.errors}
-          />
-        )}
-
-        {props.data.chunkingStrategy === 'semantic' && (
-          <SemanticChunkingOptionsField
-            submitting={props.submitting}
-            onChange={props.onChange}
-            data={{
-              breakpointThresholdAmount: props.data.breakpointThresholdAmount,
-              chunkSize: props.data.chunkSize,
-              chunkOverlap: props.data.chunkOverlap
-            }}
             errors={props.errors}
           />
         )}
