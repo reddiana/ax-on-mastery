@@ -26,6 +26,7 @@ interface LLMConfigDialogData {
   streaming: boolean;
   showMetadata: boolean;
   useSemanticSearch: boolean;
+  contextDocumentLimit: number;
   maxTokens: number;
   temperature: number;
   topP: number;
@@ -41,6 +42,7 @@ export default function LLMConfigDialog(props: LLMConfigDialogProps) {
         streaming: props.session.configuration.streaming,
         showMetadata: props.session.configuration.showMetadata,
         useSemanticSearch: props.session.configuration.useSemanticSearch,
+        contextDocumentLimit: props.session.configuration.contextDocumentLimit,
         maxTokens: props.session.configuration.maxTokens,
         temperature: props.session.configuration.temperature,
         topP: props.session.configuration.topP,
@@ -133,6 +135,16 @@ export default function LLMConfigDialog(props: LLMConfigDialogProps) {
             >
               {t('chatbot.multichat.config.use-semantic-search')}
             </Toggle>
+          </FormField>
+          <FormField label={t('chatbot.multichat.config.context-document-limit-label')} errorText={errors.contextDocumentLimit}>
+            <Input
+              type="number"
+              step={1}
+              value={data.contextDocumentLimit.toString()}
+              onChange={({ detail: { value } }) => {
+                onChange({ contextDocumentLimit: parseInt(value) });
+              }}
+            />
           </FormField>
           {!outputModality && (
             <Alert>Select a model to view extra configurations</Alert>

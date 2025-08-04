@@ -50,6 +50,7 @@ def handle_run(detail):
     workspace_id = data.get("workspaceId", None)
     # (2025-05-23) KSH: 의미론적 검색 사용 설정 위한 파라미터
     use_semantic_search = data.get("useSemanticSearch", True)
+    context_document_limit = data.get("context_document_limit", 3)
     session_id = data.get("sessionId")
     images = data.get("images", [])
     documents = data.get("documents", [])
@@ -86,6 +87,7 @@ def handle_run(detail):
         system_prompts=system_prompts,
         advanced_rag=advanced_rag,
         use_semantic_search=use_semantic_search,
+        context_document_limit=context_document_limit
     )
 
     # logger.debug(response)
@@ -95,7 +97,7 @@ def handle_run(detail):
     print(f"워크스페이스 ID: {workspace_id}\n")
     print(f"답변: {response['content']}")
 
-def perform_rag(query, workspace_id, use_semantic_search=True):
+def perform_rag(query, workspace_id, use_semantic_search=True, context_document_limit=3):
     advanced_rag = False
     if workspace_id:
         workspace = get_workspace(workspace_id)
@@ -117,6 +119,7 @@ def perform_rag(query, workspace_id, use_semantic_search=True):
             "videos": [],
             "workspaceId": workspace_id,
             "useSemanticSearch": use_semantic_search,
+            "contextDocumentLimit": context_document_limit,
             "modelKwargs": {
                 "streaming": True,
                 "maxTokens": 4096,
@@ -146,7 +149,11 @@ if __name__ == '__main__':
                         type=bool,
                         default=True,
                         help='의미론적 검색 사용 여부 (기본값: True)')
+    parser.add_argument('-l', '--context_document_limit',
+                        type=int,
+                        default=3,
+                        help='컨텍스트로 포함할 최대 문서 갯수')
 
     args = parser.parse_args()
 
-    perform_rag(args.query, args.workspace_id, args.use_semantic_search)
+    perform_rag(args.query, args.workspace_id, args.use_semantic_search, args.context_document_limit)

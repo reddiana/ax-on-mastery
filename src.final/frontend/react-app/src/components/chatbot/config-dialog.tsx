@@ -27,6 +27,7 @@ interface ChatConfigDialogData {
   streaming: boolean;
   showMetadata: boolean;
   useSemanticSearch: boolean;
+  contextDocumentLimit: number;
   maxTokens: number;
   temperature: number;
   topP: number;
@@ -44,6 +45,7 @@ export default function ConfigDialog(props: ConfigDialogProps) {
         streaming: props.configuration.streaming,
         showMetadata: props.configuration.showMetadata,
         useSemanticSearch: props.configuration.useSemanticSearch,
+        contextDocumentLimit: props.configuration.contextDocumentLimit,
         maxTokens: props.configuration.maxTokens,
         temperature: props.configuration.temperature,
         topP: props.configuration.topP,
@@ -79,6 +81,7 @@ export default function ConfigDialog(props: ConfigDialogProps) {
     localStorage.setItem('showMetadata', data.showMetadata.toString());
     localStorage.setItem('maxTokens', data.maxTokens.toString());
     localStorage.setItem('useSemanticSearch', data.useSemanticSearch.toString());
+    localStorage.setItem('contextDocumentLimit', data.contextDocumentLimit.toString());
 
     props.setVisible(false);
   };
@@ -147,6 +150,16 @@ export default function ConfigDialog(props: ConfigDialogProps) {
             >
               {t('chatbot.chat.config.use-semantic-search')}
             </Toggle>
+          </FormField>
+          <FormField label={t('chatbot.chat.config.context-document-limit-label')} errorText={errors.contextDocumentLimit}>
+            <Input
+              type="number"
+              step={1}
+              value={data.contextDocumentLimit.toString()}
+              onChange={({ detail: { value } }) => {
+                onChange({ contextDocumentLimit: parseInt(value) });
+              }}
+            />
           </FormField>
           {!outputModality && (
             <Alert>Select a model to view extra configurations</Alert>
