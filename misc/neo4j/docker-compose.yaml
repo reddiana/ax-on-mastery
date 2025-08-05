@@ -5,12 +5,25 @@ services:
     ports:
       - 7474:7474
       - 7687:7687
-    volumes:
-      - data:/data
     environment:
-      NEO4J_AUTH: neo4j/Abraca00#1
-      ENV NEO4J_PLUGINS: '["apoc"]'
+      - NEO4J_AUTH=neo4j/Abraca00#1
+      - ENV NEO4J_PLUGINS=["apoc"]
+#    environment:
+#      - NEO4J_AUTH=neo4j/Abraca00#1
+#      - NEO4J_PLUGINS=["apoc", "genai", "bloom", "graph-data-science"]
+#      - NEO4J_dbms_security_procedures_unrestricted=apoc.*,genai.*,gds.*
+#      - NEO4J_dbms_security_procedures_allowlist=apoc.*,genai.*,gds.*
+#    volumes:
+#      - data:/data
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - neo4j_import:/var/lib/neo4j/import
+      - neo4j_plugins:/plugins
 volumes:
-  data:
-    driver: local
-
+#  data:
+#    driver: local
+  neo4j_data:
+  neo4j_logs:
+  neo4j_import:
+  neo4j_plugins:
