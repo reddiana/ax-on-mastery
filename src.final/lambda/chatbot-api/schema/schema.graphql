@@ -1,5 +1,10 @@
 # Workspaces
 
+input KeyValueInput {
+  key: String!
+  value: String!
+}
+
 input CreateWorkspaceAuroraInput {
   name: String!
   kind: String!
@@ -34,6 +39,11 @@ input CreateWorkspaceBedrockKBInput {
 input CreateWorkspaceOpenSearchInput {
   name: String!
   kind: String!
+  chunkingStrategy: String!
+  # chunkSize: Int!
+  # chunkOverlap: Int!
+  # breakpointThresholdAmount: Float
+  chunkingStrategyParameters: [KeyValueInput!]
   embeddingsModelProvider: String!
   embeddingsModelName: String!
   crossEncoderModelProvider: String
@@ -41,10 +51,6 @@ input CreateWorkspaceOpenSearchInput {
   languages: [String!]!
   advancedRag: Boolean
   hybridSearch: Boolean!
-  chunkingStrategy: String!
-  chunkSize: Int!
-  chunkOverlap: Int!
-  breakpointThresholdAmount: Float
   useCustomLoaders: Boolean!
 }
 

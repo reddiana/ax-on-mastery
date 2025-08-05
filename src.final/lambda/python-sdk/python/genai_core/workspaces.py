@@ -1,6 +1,7 @@
 import os
 import json
 import uuid
+import re
 from decimal import Decimal
 
 from aws_lambda_powertools import Logger
@@ -33,6 +34,9 @@ WORKSPACE_OBJECT_TYPE = "workspace"
 
 if WORKSPACES_TABLE_NAME:
     table = dynamodb.Table(WORKSPACES_TABLE_NAME)
+
+def camel_to_snake(name):
+    return re.sub('([a-z0-9])([A-Z])', r'\1_\2', name).lower()
 
 def reget_table():
     # (2025-03-13) KSH: Re-read environment variable to get the table.
@@ -183,6 +187,8 @@ def create_workspace_aurora(
 
 def create_workspace_open_search(
     workspace_name: str,
+    chunking_strategy: str,
+    chunking_strategy_parameters: list,
     embeddings_model_provider: str,
     embeddings_model_name: str,
     embeddings_model_dimensions: int,
@@ -191,10 +197,6 @@ def create_workspace_open_search(
     languages: list[str],
     advanced_rag: bool,
     hybrid_search: bool,
-    chunking_strategy: str,
-    chunk_size: int,
-    chunk_overlap: int,
-    breakpoint_threshold_amount: Decimal,
     use_custom_loaders: bool = False,
     **kwargs
 ):
@@ -218,6 +220,7 @@ def create_workspace_open_search(
         "name": workspace_name,
         "engine": "opensearch",
         "status": WorkspaceStatus.SUBMITTED.value,
+        "chunking_strategy": chunking_strategy,
         "embeddings_model_provider": embeddings_model_provider,
         "embeddings_model_name": embeddings_model_name,
         "embeddings_model_dimensions": embeddings_model_dimensions,
@@ -228,10 +231,6 @@ def create_workspace_open_search(
         "aoss_engine": "nmslib",
         "advanced_rag": advanced_rag,
         "hybrid_search": hybrid_search,
-        "chunking_strategy": chunking_strategy,
-        "chunk_size": chunk_size,
-        "chunk_overlap": chunk_overlap,
-        "breakpoint_threshold_amount": breakpoint_threshold_amount,
         "use_custom_loaders": use_custom_loaders,
         "documents": 0,
         "vectors": 0,
@@ -241,6 +240,12 @@ def create_workspace_open_search(
         "created_at": timestamp,
         "updated_at": timestamp,
     }
+
+    # Enumerate chunking strategy parameters and add them to the item.
+    for d in chunking_strategy_parameters:
+        if 'value' in d and d['value'] is not None:
+            key = camel_to_snake(d['key'])
+            item[key] = d['value']
 
     # Enumerate additional parameters and add them to the item.
     for key, value in kwargs.items():

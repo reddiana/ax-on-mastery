@@ -204,11 +204,19 @@ export default function CreateWorkspaceOpenSearch() {
       );
     }
 
+    // from dict from to list form
+    const d = data.allChunkingStrategyParameters[data.selectedChunkingStrategy];
+    const chunkingStrategyParameters = Object.entries(d).map(([key, value]) => ({ key, value: String(value) }));
+
     const apiClient = new ApiClient(appContext);
     try {
-      // TODO 청킹 전략 방식 변경에 따른 createOpenSearchWorkspace API 변경 반영
       await apiClient.workspaces.createOpenSearchWorkspace({
         name: data.name.trim(),
+        chunkingStrategy: data.selectedChunkingStrategy,
+        // chunkSize: ('chunkSize' in data) ? data.chunkSize as number : 1000,
+        // chunkOverlap: ('chunkOverlap' in data) ? data.chunkOverlap as number : 200,
+        // breakpointThresholdAmount: ('breakpointThresholdAmount' in data) ? data.breakpointThresholdAmount : 92,
+        chunkingStrategyParameters: chunkingStrategyParameters,
         embeddingsModelProvider: embeddingsModel.provider,
         embeddingsModelName: embeddingsModel.name,
         crossEncoderModelProvider: crossEncoderModel?.provider,
@@ -218,11 +226,6 @@ export default function CreateWorkspaceOpenSearch() {
         // (2025-03-18) KSH: 하이브리드 검색과 크로스인코더 옵션 분리
         // hybridSearch: data.hybridSearch && crossEncoderSelected,
         hybridSearch: data.hybridSearch,
-        chunkingStrategy: data.selectedChunkingStrategy,
-        // TODO 파라미터 스펙으로부터 디폴트값을 가져오도록 함
-        chunkSize: ('chunkSize' in data) ? data.chunkSize as number : 1000,
-        chunkOverlap: ('chunkOverlap' in data) ? data.chunkOverlap as number : 200,
-        breakpointThresholdAmount: ('breakpointThresholdAmount' in data) ? data.breakpointThresholdAmount : 92,
         useCustomLoaders: data.useCustomLoaders || false,
       });
 

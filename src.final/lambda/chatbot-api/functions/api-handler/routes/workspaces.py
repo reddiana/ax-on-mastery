@@ -52,6 +52,11 @@ class CreateWorkspaceAuroraRequest(BaseModel):
 class CreateWorkspaceOpenSearchRequest(BaseModel):
     kind: str = SAFE_SHORT_STR_VALIDATION
     name: str = Field(min_length=1, max_length=100, pattern=name_regex)
+    chunkingStrategy: str = SAFE_SHORT_STR_VALIDATION
+    # chunkSize: int = Field(gt=0)
+    # chunkOverlap: int = Field(gt=0)
+    # breakpointThresholdAmount: Decimal = Field(gt=0)
+    chunkingStrategyParameters: list
     embeddingsModelProvider: str = SAFE_SHORT_STR_VALIDATION
     embeddingsModelName: str = Field(
         min_length=0, max_length=500, pattern=SAFE_STR_MODEL_NAME_REGEX, default=None
@@ -63,10 +68,6 @@ class CreateWorkspaceOpenSearchRequest(BaseModel):
     languages: List[Annotated[str, SAFE_SHORT_STR_VALIDATION]]
     advancedRag: bool
     hybridSearch: bool
-    chunkingStrategy: str = SAFE_SHORT_STR_VALIDATION
-    chunkSize: int = Field(gt=0)
-    chunkOverlap: int = Field(gt=0)
-    breakpointThresholdAmount: Decimal = Field(gt=0)
     useCustomLoaders: bool = False
 
 
@@ -275,23 +276,26 @@ def _create_workspace_open_search(
     if len(request.languages) == 0 or len(request.languages) > 3:
         raise genai_core.types.CommonError("Invalid languages")
 
-    if request.chunkingStrategy not in ["recursive", "semantic"]:
-        raise genai_core.types.CommonError(f"Invalid chunking strategy: {request.chunkingStrategy}")
-
-    if request.chunkSize < 100 or request.chunkSize > 10000:
-        raise genai_core.types.CommonError("Invalid chunk size")
-
-    if request.chunkOverlap < 0 or request.chunkOverlap >= request.chunkSize:
-        raise genai_core.types.CommonError("Invalid chunk overlap")
-
-    if request.breakpointThresholdAmount < 0.0 or request.breakpointThresholdAmount > 100.0:
-        raise genai_core.types.CommonError(
-            f"Invalid breakpoint threshold amount: {request.breakpointThresholdAmount}. Must be between 0.0 and 100.0"
-        )
+    # TODO 정리
+    # if request.chunkingStrategy not in ["recursive", "semantic"]:
+    #     raise genai_core.types.CommonError(f"Invalid chunking strategy: {request.chunkingStrategy}")
+    #
+    # if request.chunkSize < 100 or request.chunkSize > 10000:
+    #     raise genai_core.types.CommonError("Invalid chunk size")
+    #
+    # if request.chunkOverlap < 0 or request.chunkOverlap >= request.chunkSize:
+    #     raise genai_core.types.CommonError("Invalid chunk overlap")
+    #
+    # if request.breakpointThresholdAmount < 0.0 or request.breakpointThresholdAmount > 100.0:
+    #     raise genai_core.types.CommonError(
+    #         f"Invalid breakpoint threshold amount: {request.breakpointThresholdAmount}. Must be between 0.0 and 100.0"
+    #     )
 
     return _convert_workspace(
         genai_core.workspaces.create_workspace_open_search(
             workspace_name=workspace_name,
+            chunking_strategy=request.chunkingStrategy,
+            chunking_strategy_parameters=request.chunkingStrategyParameters,
             embeddings_model_provider=request.embeddingsModelProvider,
             embeddings_model_name=request.embeddingsModelName,
             embeddings_model_dimensions=embeddings_model_dimensions,
@@ -300,10 +304,6 @@ def _create_workspace_open_search(
             languages=request.languages,
             advanced_rag=request.advancedRag,
             hybrid_search=request.hybridSearch,
-            chunking_strategy=request.chunkingStrategy,
-            chunk_size=request.chunkSize,
-            chunk_overlap=request.chunkOverlap,
-            breakpoint_threshold_amount=request.breakpointThresholdAmount,
             use_custom_loaders=request.useCustomLoaders,
         )
     )
