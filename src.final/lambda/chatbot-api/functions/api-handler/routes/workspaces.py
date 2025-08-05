@@ -276,10 +276,10 @@ def _create_workspace_open_search(
     if len(request.languages) == 0 or len(request.languages) > 3:
         raise genai_core.types.CommonError("Invalid languages")
 
-    if request.chunkingStrategy not in ["recursive", "semantic"]:
-        raise genai_core.types.CommonError(f"Invalid chunking strategy: {request.chunkingStrategy}")
-
     # TODO 정리
+    # if request.chunkingStrategy not in ["recursive", "semantic"]:
+    #     raise genai_core.types.CommonError(f"Invalid chunking strategy: {request.chunkingStrategy}")
+    #
     # if request.chunkSize < 100 or request.chunkSize > 10000:
     #     raise genai_core.types.CommonError("Invalid chunk size")
     #
