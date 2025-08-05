@@ -7,7 +7,9 @@ services:
       - 7687:7687
     environment:
       - NEO4J_AUTH=neo4j/Abraca00#1
-      - ENV NEO4J_PLUGINS=["apoc"]
+      - NEO4J_PLUGINS=["apoc", "genai"]
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*,genai.*
+      - NEO4J_dbms_security_procedures_allowlist=apoc.*,genai.*
 #    environment:
 #      - NEO4J_AUTH=neo4j/Abraca00#1
 #      - NEO4J_PLUGINS=["apoc", "genai", "bloom", "graph-data-science"]
@@ -19,7 +21,7 @@ services:
       - neo4j_data:/data
       - neo4j_logs:/logs
       - neo4j_import:/var/lib/neo4j/import
-      - neo4j_plugins:/plugins
+      - neo4j_plugins:/var/lib/neo4j/plugins
 volumes:
 #  data:
 #    driver: local
