@@ -7,9 +7,11 @@ import {
   Header,
 } from "@cloudscape-design/components";
 import { useTranslatedConstants } from "../../../common/constants";
-import { Workspace } from "../../../API";
+import { ChunkingStrategy, Workspace } from "../../../API";
 import { useTranslation } from "react-i18next";
-import { CHUNKING_STRATEGIES } from "../constants/rag-constants.tsx";
+import { useContext, useEffect, useState } from "react";
+import { ApiClient } from "../../../common/api-client/api-client.ts";
+import { AppContext } from "../../../common/app-context.ts";
 
 export interface OpenSearchWorkspaceSettingsProps {
   workspace: Workspace;
@@ -20,6 +22,42 @@ export default function OpenSearchWorkspaceSettings(
 ) {
   const { t } = useTranslation();
   const { Labels } = useTranslatedConstants();
+  const appContext = useContext(AppContext);
+  const [selectedChunkingStrategy, setSelectedChunkingStrategy] = useState<ChunkingStrategy>();
+
+  // ---------------------------------------------------------------------------
+
+  useEffect(() => {
+    // 백엔드로부터 청킹 전략 목록을 가져오는 함수 정의
+    const fetchChunkingStrategies = async () => {
+      if (!appContext) {
+        return null;
+      }
+      const apiClient = new ApiClient(appContext);
+      try {
+        const result = await apiClient.chunks.listChunkingStrategies();
+        if (result.data?.listChunkingStrategies) {
+          return result.data.listChunkingStrategies;
+        }
+      } catch (error) {
+        console.error("Failed to fetch chunking strategies: ", error);
+      }
+    };
+
+    fetchChunkingStrategies().then((allStrategies) => {
+      console.log("fetchChunkingStrategies result: ", allStrategies);
+      if (allStrategies) {
+        for (const strategy of allStrategies) {
+          if (strategy.name === props.workspace.chunkingStrategy) {
+            setSelectedChunkingStrategy(strategy);
+          }
+        }
+      }
+    });
+  }, [appContext, props.workspace.chunkingStrategy]);
+
+  // ---------------------------------------------------------------------------
+
   return (
     <Container
       header={<Header variant="h2">{t("rag.page.workspace-settings.opensearch.header")}</Header>}
@@ -104,42 +142,24 @@ export default function OpenSearchWorkspaceSettings(
           </div>
         </SpaceBetween>
         <SpaceBetween size="l">
-          <div>
-            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunking-strategy.label")}</Box>
-            <div>{CHUNKING_STRATEGIES()[props.workspace.chunkingStrategy ?? "recursive"].text}</div>
-          </div>
-          {/* If "chunkingStrategy = "recursive", then show up chunkSize and chunkOverlap. */}
-          {props.workspace.chunkingStrategy === "recursive" && (
+          {selectedChunkingStrategy && (
             <>
               <div>
-                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-size.label")}</Box>
-                <div>{props.workspace.chunkSize}</div>
+                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunking-strategy.label")}</Box>
+                <div>{selectedChunkingStrategy.display_name}</div>
               </div>
-              <div>
-                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-overlap.label")}</Box>
-                <div>{props.workspace.chunkOverlap}</div>
-              </div>
-            </>
-          )}
-          {/* If "chunkingStrategy = "semantic", then show up breakpointThresholdAmount. */}
-          {props.workspace.chunkingStrategy === "semantic" && (
-            <>
-              <div>
-                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunking-strategy.semantic.breakpoint-threshold-amount.label")}</Box>
-                {/* If the value is null or 0, then show up as the default value. */}
-                <div>
-                  {/* TODO 파라미터 스펙으로부터 디폴트값을 가져오도록 함 */}
-                  {props.workspace.breakpointThresholdAmount || 92}
-                </div>
-              </div>
-              <div>
-                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-size.label")}</Box>
-                <div>{props.workspace.chunkSize}</div>
-              </div>
-              <div>
-                <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunk-overlap.label")}</Box>
-                <div>{props.workspace.chunkOverlap}</div>
-              </div>
+              {selectedChunkingStrategy.parameters.map((parameter) => (
+                <>
+                  <Box variant="awsui-key-label">{parameter.display_name}</Box>
+                  {/* TODO 정리 */}
+                  <div>{
+                    parameter.name === "chunk_size" || parameter.name === "chunkSize" ? props.workspace.chunkSize :
+                    parameter.name === "chunk_overlap" || parameter.name === "chunkOverlap" ? props.workspace.chunkOverlap :
+                    parameter.name === "breakpoint_threshold_amount" || parameter.name === "breakpointThresholdAmount" ? props.workspace.breakpointThresholdAmount :
+                    "N/A"
+                  }</div>
+                </>
+              ))}
             </>
           )}
         </SpaceBetween>
