@@ -1,6 +1,6 @@
 APP_NAME:=ax-on-mastery
 
-.PHONY: build
+.PHONY: build start-neo4j stop-neo4j
 
 deploy-with-sagemaker:
 	@echo "SageMaker 커스텀 모델을 포함하여 배포합니다."
@@ -66,3 +66,13 @@ configure-acm:
 list-non-aws-jupyter-files:
 	@echo "Non-AWS Jupyter 파일 목록을 출력합니다."
 	@grep -L -r -e "boto3" -e "sagemaker" book/notebooks/*.ipynb
+
+start-neo4j:
+	@echo "Starting Neo4j container..."
+	cd misc/neo4j && docker compose start && cd -
+	@echo "Neo4j container started successfully."
+
+stop-neo4j:
+	@echo "Stopping Neo4j container..."
+	cd misc/neo4j && docker compose stop && cd -
+	@echo "Neo4j container stopped successfully."
