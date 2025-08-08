@@ -180,10 +180,10 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
         if workspace is None:
             raise ValueError("Workspace must be provided for hierarchical chunking strategy.")
 
-        parent_chunk_size = workspace.get('parent_chunk_size', 4000)
-        parent_chunk_overlap = workspace.get('parent_chunk_overlap', 400)
-        child_chunk_size = workspace.get('child_chunk_size', 1000)
-        child_chunk_overlap = workspace.get('child_chunk_overlap', 100)
+        parent_chunk_size = int(workspace.get('parent_chunk_size', 4000))
+        parent_chunk_overlap = int(workspace.get('parent_chunk_overlap', 400))
+        child_chunk_size = int(workspace.get('child_chunk_size', 1000))
+        child_chunk_overlap = int(workspace.get('child_chunk_overlap', 100))
         separators = workspace.get('separators', ["\n\n", "\n", ".", " ", ""])
 
         # Step 1: Create parent chunks

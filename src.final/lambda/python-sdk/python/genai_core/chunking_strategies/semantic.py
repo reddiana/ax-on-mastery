@@ -201,8 +201,8 @@ class SemanticChunkingStrategy(ChunkingStrategy):
         if workspace is None:
             raise ValueError("Workspace must be provided for recursive chunking strategy.")
 
-        chunk_size = workspace.get('chunk_size', 1000)
-        chunk_overlap = workspace.get('chunk_overlap', 100)
+        chunk_size = int(workspace.get('chunk_size', 1000))
+        chunk_overlap = int(workspace.get('chunk_overlap', 100))
         breakpoint_threshold_amount = float(workspace.get('breakpoint_threshold_amount', 93.0))
         separators = workspace.get('separators', ["\n\n", "\n", ".", " ", ""])
 
