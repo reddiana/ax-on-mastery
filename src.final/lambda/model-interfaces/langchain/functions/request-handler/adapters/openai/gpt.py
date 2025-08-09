@@ -28,13 +28,14 @@ class GPTAdapter(ModelAdapter):
         #   - https://community.openai.com/t/temperature-in-gpt-5-models/1337133/18
         #   - https://community.openai.com/t/gpt-5-models-temperature/1337957/2
 
+        model_kwargs = kwargs.get("model_kwargs", {})
         if model_id in ["gpt-5", "gpt-5-mini", "gpt-5-nano"]:
-            if "streaming" in kwargs:
-                logger.warning("The 'streaming' parameter is not supported for gpt-5 models.")
-                del kwargs["streaming"]
-            if "temperature" in kwargs:
-                logger.warning("The 'temperature' parameter is not supported for gpt-5 models.")
-                del kwargs["temperature"]
+            if "streaming" in model_kwargs:
+                logger.warning("[model_kwargs] The 'streaming' parameter is not supported for gpt-5 models.")
+                del model_kwargs["streaming"]
+            if "temperature" in model_kwargs:
+                logger.warning("[model_kwargs] The 'temperature' parameter is not supported for gpt-5 models.")
+                del model_kwargs["temperature"]
 
         super().__init__(*args, **kwargs)
 
@@ -87,8 +88,8 @@ if __name__ == '__main__':
     # Acquire a session ID with a unique identifier.
     session_id = str(uuid.uuid4())
     model_kwargs = {
-        # "streaming": True,
-        # "temperature": 0.7,
+        "streaming": True,
+        "temperature": 0.7,
         "topP": 0.9,
         "maxTokens": 4096,
         "seed": 0
