@@ -33,6 +33,8 @@ export class Layer extends Construct {
           "-c",
           [
             `pip install -r requirements.txt ${args.join(" ")}`,
+            // `export PYTHONPATH="/asset-output/python:$PYTHONPATH"`,
+            // `python -m guardrails hub install hub://guardrails/regex_match`,
             `cd /asset-output/python`,
             // Remove sqlalchemy, used by Langchain when storing the memory using sql
             `rm -rf sqlalchemy*`,
