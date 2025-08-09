@@ -27,6 +27,9 @@ class GPTAdapter(ModelAdapter):
         # * TODO: 추후 해당 스펙 변화를 확인하고 적용
         #   - https://community.openai.com/t/temperature-in-gpt-5-models/1337133/18
         #   - https://community.openai.com/t/gpt-5-models-temperature/1337957/2
+        # * See also about "Reasoning" characteristics
+        #   - https://platform.openai.com/docs/guides/latest-model
+        #   - https://community.openai.com/t/gpt-5-is-very-slow-compared-to-4-1-responses-api/1337859
 
         model_kwargs = kwargs.get("model_kwargs", {})
         if model_id in ["gpt-5", "gpt-5-mini", "gpt-5-nano"]:
@@ -36,6 +39,14 @@ class GPTAdapter(ModelAdapter):
             if "temperature" in model_kwargs:
                 logger.warning("[model_kwargs] The 'temperature' parameter is not supported for gpt-5 models.")
                 del model_kwargs["temperature"]
+
+            # Reasoning
+            if "reasoning" not in model_kwargs:
+                # Add default reasoning parameters for gpt-5 models
+                logger.info("[model_kwargs] Adding default reasoning parameters for gpt-5 models.")
+                model_kwargs["reasoning"] = {
+                    "effort": "minimal",  # Default reasoning effort
+                }
 
         super().__init__(*args, **kwargs)
 
@@ -92,7 +103,10 @@ if __name__ == '__main__':
         "temperature": 0.7,
         "topP": 0.9,
         "maxTokens": 4096,
-        "seed": 0
+        "seed": 0,
+        # "reasoning": {
+        #     "effort": "minimal",
+        # }
     }
 
     print("Hello, ChatGPT!")
