@@ -1,3 +1,4 @@
+import logging
 import os
 import uuid
 
@@ -11,9 +12,29 @@ from langchain._api import LangChainDeprecationWarning
 # LangChain deprecation warnings만 suppress
 warnings.filterwarnings("ignore", category=LangChainDeprecationWarning)
 
+logger = logging.getLogger(__name__)
+
 class GPTAdapter(ModelAdapter):
     def __init__(self, model_id, *args, **kwargs):
         self.model_id = model_id
+
+        # (2025-08-09) KSH: OpenAI "gpt-5" 모델의 경우 "model_kwargs"에서 "streaming", # "temperature"을 지원하지 않음
+        # * gpt-5 모델별 "temperature" 파라미터 동작 현황
+        #   - gpt-5: not supported ❌
+        #   - gpt-5-chat: supported ✅
+        #   - gpt-5-mini: not supported ❌
+        #   - gpt-5-nano: not supported ❌
+        # * TODO: 추후 해당 스펙 변화를 확인하고 적용
+        #   - https://community.openai.com/t/temperature-in-gpt-5-models/1337133/18
+        #   - https://community.openai.com/t/gpt-5-models-temperature/1337957/2
+
+        if model_id in ["gpt-5", "gpt-5-mini", "gpt-5-nano"]:
+            if "streaming" in kwargs:
+                logger.warning("The 'streaming' parameter is not supported for gpt-5 models.")
+                del kwargs["streaming"]
+            if "temperature" in kwargs:
+                logger.warning("The 'temperature' parameter is not supported for gpt-5 models.")
+                del kwargs["temperature"]
 
         super().__init__(*args, **kwargs)
 
@@ -65,6 +86,13 @@ if __name__ == '__main__':
     user_input = "당신은 gpt-5입니까?"
     # Acquire a session ID with a unique identifier.
     session_id = str(uuid.uuid4())
+    model_kwargs = {
+        # "streaming": True,
+        # "temperature": 0.7,
+        "topP": 0.9,
+        "maxTokens": 4096,
+        "seed": 0
+    }
 
     print("Hello, ChatGPT!")
     adapter = registry.get_adapter(f"{model_provider}.{model_id}")
@@ -73,7 +101,7 @@ if __name__ == '__main__':
         mode="chain",
         session_id=session_id,
         user_id="user",
-        model_kwargs={}
+        model_kwargs=model_kwargs,
     )
     print(f"Model get_llm: {model.get_llm()}")
 
