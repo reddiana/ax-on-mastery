@@ -547,6 +547,22 @@ class ModelAdapter:
         if not self.llm:
             raise ValueError("llm must be set")
 
+        # (2025-08-09) KSH: "gpt-5" 지원을 위한 호출 정보 추가 표시
+        logger.info(f"Inside run_with_chain() method:")
+        logger.info(f"Running with model: {self.model_id}")
+        logger.info(f"Running with model kwargs: {self.model_kwargs}")
+        logger.info(f"Running with session ID: {self.session_id}")
+        logger.info(f"Running with user ID: {self.user_id}")
+        if workspace_id:
+            logger.info(f"Running with workspace ID: {workspace_id}")
+        logger.info(f"Running with user groups: {user_groups}")
+        logger.info(f"Running with system prompts: {system_prompts}")
+        logger.info(f"Running with disable streaming: {self.disable_streaming}")
+        logger.info(f"Running with model mode: {self._mode}")
+        if self.should_call_apply_bedrock_guardrails():
+            guardrails = self.get_bedrock_guardrails()
+            logger.info(f"Running with Bedrock guardrails: {guardrails}")
+
         self.callback_handler.prompts = []
 
         if workspace_id:
@@ -614,9 +630,23 @@ class ModelAdapter:
             memory=self.get_memory(),
             verbose=True,
         )
-        answer = conversation.predict(
-            input=user_prompt, callbacks=[self.callback_handler]
-        )
+        # (2025-08-09) KSH: "gpt-5" 배포 환경에서 아래 에러 발생 - 추가 트러블슈팅을 위한 로깅
+        # HTTP Request: POST https://api.openai.com/v1/chat/completions \"HTTP/1.1 400 Bad Request\"
+        logger.info(f"Running conversation.predict with user_prompt: {user_prompt}")
+        try:
+            answer = conversation.predict(
+                input=user_prompt, callbacks=[self.callback_handler]
+            )
+        except Exception as e:
+            logger.error(f"Error during conversation.predict: {str(e)}")
+            logger.error(f"Error type: {type(e).__name__}")
+
+            # Check if it's an OpenAI API error
+            if hasattr(e, 'response') and hasattr(e.response, 'status_code'):
+                logger.error(f"HTTP Status Code: {e.response.status_code}")
+                logger.error(f"Response content: {e.response.text}")
+
+            raise e
 
         metadata = {
             "modelId": self.model_id,
