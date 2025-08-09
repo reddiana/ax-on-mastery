@@ -33,9 +33,9 @@ class GPTAdapter(ModelAdapter):
 
         model_kwargs = kwargs.get("model_kwargs", {})
         if model_id in ["gpt-5", "gpt-5-mini", "gpt-5-nano"]:
-            if "streaming" in model_kwargs:
-                logger.warning("[model_kwargs] The 'streaming' parameter is not supported for gpt-5 models.")
-                del model_kwargs["streaming"]
+            # if "streaming" in model_kwargs:
+            #     logger.warning("[model_kwargs] The 'streaming' parameter is not supported for gpt-5 models.")
+            #     del model_kwargs["streaming"]
             if "temperature" in model_kwargs:
                 logger.warning("[model_kwargs] The 'temperature' parameter is not supported for gpt-5 models.")
                 del model_kwargs["temperature"]
@@ -99,6 +99,9 @@ if __name__ == '__main__':
     # Acquire a session ID with a unique identifier.
     session_id = str(uuid.uuid4())
     model_kwargs = {
+        # (2025-08-09) KSH: "streaming" requires OpenAI subscriber to verify their organization.
+        # If not verified, it will raise an error when using the "streaming" parameter.
+        # See: https://community.openai.com/t/why-can-non-verified-organisations-use-gpt-5-and-gpt-5-mini-but-not-stream-them/1338294
         "streaming": True,
         "temperature": 0.7,
         "topP": 0.9,
