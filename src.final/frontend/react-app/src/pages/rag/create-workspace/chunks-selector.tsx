@@ -13,7 +13,7 @@ interface ChunkSelectorProps {
 
 export function ChunkSelectorField(props: ChunkSelectorProps) {
   const { t } = useTranslation();
-  
+
   const parameterSpecs: ChunkingStrategyParameter[] = props.chunkingStrategy?.parameters;
   if (!parameterSpecs) {
     return null;
@@ -34,7 +34,7 @@ export function ChunkSelectorField(props: ChunkSelectorProps) {
     // e.g. chunk_size -> chunkSize
     const paramName = snakeToCamel(paramSpec.name);
     // e.g. chunk_size -> Chunk Size
-    const paramLabel = snakeToLabel(paramSpec.name);
+    const paramLabel = paramSpec.display_name;
 
     // _map: 현재 선택된 청킹 전략에 대한 파라미터 값들을 가지고 있음
     const _map = props.data.allChunkingStrategyParameters[selectedChunkingStrategy];
@@ -90,5 +90,5 @@ export function ChunkSelectorField(props: ChunkSelectorProps) {
 
 const snakeToCamel = (str: string): string => str.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
 // const camelToSnake = (str: string): string => str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
-const snakeToLabel = (str: string): string => str.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+// const snakeToLabel = (str: string): string => str.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
 // const labelToSnake = (str: string): string => str.toLowerCase().replace(/\s+/g, '_');

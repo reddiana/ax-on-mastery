@@ -37,9 +37,13 @@ def list_chunking_strategies() -> list[dict]:
                 "name": cls.get_strategy_name(),
                 "display_name": cls.get_strategy_display_name(),
                 "description": cls.get_strategy_description(),
+                "priority": cls.get_priority(),
                 "parameters": cls.get_parameters_spec(),
             }
         )
+
+    # Sort strategies by priority (lower number = higher priority)
+    chunking_strategies.sort(key=lambda x: x["priority"])
     return chunking_strategies
 
 

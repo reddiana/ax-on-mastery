@@ -58,6 +58,10 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
             else "Hierarchical chunking strategy organizes information into a nested structure of parent and child chunks, enabling more relevant information retrieval for search queries while providing broader context to the model."
         )
 
+    @classmethod
+    def get_priority(cls) -> int:
+        """Return the display priority of the strategy (lower number = higher priority)."""
+        return 3
 
     @classmethod
     def get_parameters_spec(cls, locale: str = "ko") -> list:

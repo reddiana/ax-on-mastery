@@ -345,6 +345,7 @@ type ChunkingStrategy @aws_cognito_user_pools {
   name: String!
   display_name: String!
   description: String!
+  priority: Int!
   parameters: [ChunkingStrategyParameter!]!
 }
 

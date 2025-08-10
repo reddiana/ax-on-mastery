@@ -27,6 +27,11 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
             "Recursively splits document content to ensure each chunk does not exceed the maximum length."
 
     @classmethod
+    def get_priority(cls) -> int:
+        """Return the display priority of the strategy (lower number = higher priority)."""
+        return 1
+
+    @classmethod
     def get_parameters_spec(cls, locale: str = "ko") -> List[dict]:
         """
         Return the specification of parameters that this strategy accepts.

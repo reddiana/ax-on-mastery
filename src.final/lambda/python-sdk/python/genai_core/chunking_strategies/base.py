@@ -91,6 +91,12 @@ class ChunkingStrategy(ABC):
 
     @classmethod
     @abstractmethod
+    def get_priority(cls) -> int:
+        """Return the display priority of the strategy (lower number = higher priority)."""
+        pass
+
+    @classmethod
+    @abstractmethod
     def get_parameters_spec(cls, locale: str = "ko") -> List[Dict[str, Any]]:
         """
         Return the specification of parameters that this strategy accepts.

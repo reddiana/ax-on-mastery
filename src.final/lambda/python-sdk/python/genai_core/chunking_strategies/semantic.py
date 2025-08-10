@@ -115,6 +115,11 @@ class SemanticChunkingStrategy(ChunkingStrategy):
         )
 
     @classmethod
+    def get_priority(cls) -> int:
+        """Return the display priority of the strategy (lower number = higher priority)."""
+        return 2
+
+    @classmethod
     def get_parameters_spec(cls, locale: str = "ko") -> List[dict]:
         """
         Return the specification of parameters that this strategy accepts.
