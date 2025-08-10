@@ -10,7 +10,10 @@ import {
 } from "@cloudscape-design/components";
 import EmbeddingSelector from "./embeddings-selector-field";
 import { CrossEncoderSelectorField } from "./cross-encoder-selector-field";
-import { ChunkSelectorField } from "./chunks-selector";
+import {
+  chunkingStrategyImageMap, chunkingStrategyInformationMap,
+  ChunkSelectorField,
+} from "./chunks-selector";
 import { HybridSearchField } from "./hybrid-search-field";
 import { LanguageSelectorField } from "./language-selector-field";
 import { useState } from "react";
@@ -170,13 +173,40 @@ function OpenSearchFooter(props: {
           />
         </FormField>
         {props.data.selectedChunkingStrategy && (
-          <ChunkSelectorField
-            data={props.data}
-            chunkingStrategy={props.availableChunkingStrategies.find(strategy => strategy.name === props.data.selectedChunkingStrategy)!}
-            submitting={props.submitting}
-            onChange={props.onChange}
-            errors={props.errors}
-          />
+          <>
+            <div style={{ width: "fit-content", marginBottom: "1rem" }}>
+              {chunkingStrategyImageMap[props.data.selectedChunkingStrategy] && (
+                <>
+                  <img
+                    src={chunkingStrategyImageMap[props.data.selectedChunkingStrategy]}
+                    alt={`${props.data.selectedChunkingStrategy} chunking strategy`}
+                    style={{ maxWidth: "100%" }}
+                  />
+                  <div style={{
+                      fontSize: "0.8rem",
+                      color: "#666",
+                      marginTop: "8px",
+                      textAlign: "left",
+                    }}>
+                    Image Source: <a
+                      href={chunkingStrategyInformationMap[props.data.selectedChunkingStrategy].url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                    {chunkingStrategyInformationMap[props.data.selectedChunkingStrategy].text}
+                    </a>
+                  </div>
+                </>
+              )}
+            </div>
+            <ChunkSelectorField
+              data={props.data}
+              chunkingStrategy={props.availableChunkingStrategies.find(strategy => strategy.name === props.data.selectedChunkingStrategy)!}
+              submitting={props.submitting}
+              onChange={props.onChange}
+              errors={props.errors}
+            />
+          </>
         )}
       </SpaceBetween>
     </ExpandableSection>

@@ -64,7 +64,7 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
                 "name": "chunk_overlap",
                 "display_name": "청크 중첩 크기" if locale == "ko" else "Chunk Overlap Size",
                 "type": "int",
-                "description": "청크 간의 중첩 크기이며, 청크 경계에 걸치는 문장의 의미를 유지하도록 도와줍니다." if locale == "en" else "Overlap between chunks, which helps maintain the meaning of sentences that span chunk boundaries.",
+                "description": "청크 간의 중첩 크기이며, 청크 경계에 걸치는 문장의 의미를 유지하도록 도와줍니다." if locale == "ko" else "Overlap between chunks, which helps maintain the meaning of sentences that span chunk boundaries.",
                 "required": True,
                 "show": True,
                 "default": "100",

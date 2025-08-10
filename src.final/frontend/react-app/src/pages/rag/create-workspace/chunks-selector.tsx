@@ -11,6 +11,27 @@ interface ChunkSelectorProps {
   errors: Record<string, string | string[]>;
 }
 
+export const chunkingStrategyImageMap: Record<string, string> = {
+  recursive: "/images/recursive-chunking.webp",
+  semantic: "/images/chunks-based-on-embedding-breakpoints.png",
+  hierarchical: "/images/parent-child-chunking-800.png",
+};
+
+export const chunkingStrategyInformationMap: Record<string, {text: string; url: string}> = {
+  recursive: {
+    text: "https://blog.dailydoseofds.com/p/5-chunking-strategies-for-rag",
+    url: "https://blog.dailydoseofds.com/p/5-chunking-strategies-for-rag"
+  },
+  semantic: {
+    text: "https://python.langchain.com/docs/how_to/semantic-chunker",
+    url: "https://python.langchain.com/docs/how_to/semantic-chunker"
+  },
+  hierarchical: {
+    text: "https://dify.ai/blog/introducing-parent-child-retrieval-for-enhanced-knowledge",
+    url: "https://dify.ai/blog/introducing-parent-child-retrieval-for-enhanced-knowledge"
+  },
+}
+
 export function ChunkSelectorField(props: ChunkSelectorProps) {
   const { t } = useTranslation();
 
@@ -48,24 +69,36 @@ export function ChunkSelectorField(props: ChunkSelectorProps) {
         errorText={props.errors[paramName]}
       >
         <Input
-          type={paramSpec.type === 'int' || paramSpec.type === 'float' ? 'number' : 'text'}
+          type={
+            paramSpec.type === "int" || paramSpec.type === "float"
+              ? "number"
+              : "text"
+          }
           disabled={props.submitting}
-          value={paramValue?.toString() || ''}
+          value={paramValue?.toString() || ""}
           onChange={({ detail: { value } }) => {
             const parsedValue =
-              paramSpec.type === 'int' ? parseInt(value) :
-              paramSpec.type === 'float' ? parseFloat(value) :
-              value;
+              paramSpec.type === "int"
+                ? parseInt(value)
+                : paramSpec.type === "float"
+                  ? parseFloat(value)
+                  : value;
 
-            console.log("props.data.allChunkingStrategyParameters: ", props.data.allChunkingStrategyParameters);
+            console.log(
+              "props.data.allChunkingStrategyParameters: ",
+              props.data.allChunkingStrategyParameters
+            );
 
-            const allChunkingStrategyParameters = props.data.allChunkingStrategyParameters;
+            const allChunkingStrategyParameters =
+              props.data.allChunkingStrategyParameters;
             // update the parameter value
-            allChunkingStrategyParameters[selectedChunkingStrategy][paramName] = parsedValue;
+            allChunkingStrategyParameters[selectedChunkingStrategy][
+              paramName
+            ] = parsedValue;
 
             props.onChange({
-              [paramName]: parsedValue,  // TODO 제거
-              "allChunkingStrategyParameters": allChunkingStrategyParameters,
+              [paramName]: parsedValue, // TODO 제거
+              allChunkingStrategyParameters: allChunkingStrategyParameters,
             });
           }}
         />
