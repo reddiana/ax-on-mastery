@@ -9,6 +9,14 @@ import { DateTime } from "luxon";
 import { Workspace } from "../../../API";
 import { useTranslation } from "react-i18next";
 
+// column-definitions.tsx 파일에 추가
+export const getTimestampColumnIndex = (): number => {
+  const columns = WorkspacesColumnDefinitions();
+  const index = columns.findIndex(column => column.id === "timestamp");
+  // "timestamp" 컬럼이 없을 경우 -1을 반환 마지막 컬럼을 반환, "timestamp" 컬럼이 존재할 경우 해당 인덱스 반환
+  return index === -1 ? columns.length - 1 : index;
+};
+
 export const WorkspacesColumnDefinitions = (): TableProps.ColumnDefinition<Workspace>[] => {
   const { t } = useTranslation();
   const { Labels } = useTranslatedConstants();

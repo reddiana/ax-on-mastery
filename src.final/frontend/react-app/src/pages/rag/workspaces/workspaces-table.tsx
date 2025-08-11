@@ -14,6 +14,7 @@ import { PropertyFilterI18nStrings } from "../../../common/i18n/property-filter-
 import {
   WorkspaceColumnFilteringProperties,
   WorkspacesColumnDefinitions,
+  getTimestampColumnIndex
 } from "./column-definitions";
 import { AppContext } from "../../../common/app-context";
 import { ApiClient } from "../../../common/api-client/api-client";
@@ -54,7 +55,7 @@ export default function WorkspacesTable() {
     pagination: { pageSize: 50 },
     sorting: {
       defaultState: {
-        sortingColumn: WorkspacesColumnDefinitions()[5],
+        sortingColumn: WorkspacesColumnDefinitions()[getTimestampColumnIndex()],
         isDescending: true,
       },
     },
