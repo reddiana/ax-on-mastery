@@ -371,6 +371,10 @@ type Workspace @aws_cognito_user_pools {
   chunkSize: Int
   chunkOverlap: Int
   breakpointThresholdAmount: Float
+  parentChunkSize: Int
+  parentChunkOverlap: Int
+  childChunkSize: Int
+  childChunkOverlap: Int
   vectors: Int
   documents: Int
   sizeInBytes: Int

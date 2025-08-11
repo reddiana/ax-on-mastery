@@ -151,11 +151,15 @@ export default function OpenSearchWorkspaceSettings(
               {selectedChunkingStrategy.parameters.map((parameter) => (
                 <>
                   <Box variant="awsui-key-label">{parameter.display_name}</Box>
-                  {/* TODO 정리 */}
+                  {/* TODO 정리 -> 장기적으로 워크스페이스별 청킹 전략 관련 변수들을 Self-contained JSON 구조체로 변경할 것인지 고려 필요 -> 현재는 유지 */}
                   <div>{
                     parameter.name === "chunk_size" || parameter.name === "chunkSize" ? props.workspace.chunkSize :
                     parameter.name === "chunk_overlap" || parameter.name === "chunkOverlap" ? props.workspace.chunkOverlap :
                     parameter.name === "breakpoint_threshold_amount" || parameter.name === "breakpointThresholdAmount" ? props.workspace.breakpointThresholdAmount :
+                    parameter.name === "parent_chunk_size" || parameter.name === "parentChunkSize" ? props.workspace.parentChunkSize :
+                    parameter.name === "parent_chunk_overlap" || parameter.name === "parentChunkOverlap" ? props.workspace.parentChunkOverlap :
+                    parameter.name === "child_chunk_size" || parameter.name === "childChunkSize" ? props.workspace.childChunkSize :
+                    parameter.name === "child_chunk_overlap" || parameter.name === "childChunkOverlap" ? props.workspace.childChunkOverlap :
                     "N/A"
                   }</div>
                 </>
