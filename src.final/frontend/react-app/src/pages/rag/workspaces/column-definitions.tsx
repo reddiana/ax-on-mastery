@@ -35,9 +35,9 @@ export const WorkspacesColumnDefinitions = (): TableProps.ColumnDefinition<Works
       cell: (item: Workspace) => Labels.engineMap[item.engine],
     },
     {
-      id: "chunking-strategy",
+      id: "chunkingStrategy",
       header: t("rag.page.workspaces.table.header.chunking-strategy"),
-      sortingField: "chunking-strategy",
+      sortingField: "chunkingStrategy",
       cell: (item: Workspace) => item.chunkingStrategy ?? "N/A",
     },
     {
