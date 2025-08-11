@@ -35,6 +35,12 @@ export const WorkspacesColumnDefinitions = (): TableProps.ColumnDefinition<Works
       cell: (item: Workspace) => Labels.engineMap[item.engine],
     },
     {
+      id: "chunking-strategy",
+      header: t("rag.page.dashboard.workspaces.table.header.chunking-strategy"),
+      sortingField: "chunking-strategy",
+      cell: (item: Workspace) => item.chunkingStrategy ?? "N/A",
+    },
+    {
       id: "status",
       header: t("rag.page.dashboard.workspaces.table.header.status"),
       sortingField: "status",
@@ -79,6 +85,12 @@ export const WorkspaceColumnSortingProperties = (): PropertyFilterProperty[] => 
       propertyLabel: t("rag.page.dashboard.workspaces.table.header.engine"),
       key: "engine",
       groupValuesLabel: "Engine values",
+      operators: [":", "!:", "=", "!="] as PropertyFilterOperator[],
+    },
+    {
+      propertyLabel: t("rag.page.dashboard.workspaces.table.header.chunking-strategy"),
+      key: "chunkingStrategy",
+      groupValuesLabel: "Chunking Strategy values",
       operators: [":", "!:", "=", "!="] as PropertyFilterOperator[],
     },
     {

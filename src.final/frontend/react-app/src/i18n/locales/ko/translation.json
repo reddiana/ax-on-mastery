@@ -350,6 +350,7 @@
             "header": {
               "name": "이름",
               "engine": "엔진",
+              "chunking-strategy": "청킹 전략",
               "status": "상태",
               "documents": "문서",
               "creation-date": "생성일시"
@@ -450,6 +451,7 @@
           "header": {
             "name": "이름",
             "engine": "엔진",
+            "chunking-strategy": "청킹 전략",
             "status": "상태",
             "documents": "문서",
             "creation-date": "생성 일시"

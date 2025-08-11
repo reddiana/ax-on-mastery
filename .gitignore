@@ -572,3 +572,6 @@ tests/security/*.png
 **/fine-tuning/fine-tuning
 
 book/notebooks/fine-tuning/configs/config.yaml
+
+# Node and nvm.
+.nvmrc

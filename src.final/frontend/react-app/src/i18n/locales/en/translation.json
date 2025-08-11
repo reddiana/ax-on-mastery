@@ -350,6 +350,7 @@
             "header": {
               "name": "Name",
               "engine": "Engine",
+              "chunking-strategy": "Chunking Strategy",
               "status": "Status",
               "documents": "Documents",
               "creation-date": "Creation Date"
@@ -450,6 +451,7 @@
           "header": {
             "name": "Name",
             "engine": "Engine",
+            "chunking-strategy": "Chunking Strategy",
             "status": "Status",
             "documents": "Documents",
             "creation-date": "Creation Date"

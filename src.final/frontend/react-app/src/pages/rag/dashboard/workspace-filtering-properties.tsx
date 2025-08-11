@@ -17,6 +17,12 @@ export const WorkspaceColumnFilteringProperties: PropertyFilterProperty[] = [
     operators: [":", "!:", "=", "!="] as PropertyFilterOperator[],
   },
   {
+    propertyLabel: "Chunking Strategy",
+    key: "chunkingStrategy",
+    groupValuesLabel: "Chunking Strategy values",
+    operators: [":", "!:", "=", "!="] as PropertyFilterOperator[],
+  },
+  {
     propertyLabel: "Status",
     key: "status",
     groupValuesLabel: "Status values",
