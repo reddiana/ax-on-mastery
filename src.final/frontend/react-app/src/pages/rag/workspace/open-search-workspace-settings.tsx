@@ -166,6 +166,10 @@ export default function OpenSearchWorkspaceSettings(
               ))}
             </>
           )}
+          <div>
+            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.statistics.vectors.label")}</Box>
+            <div>{props.workspace.vectors}</div>
+          </div>
         </SpaceBetween>
       </ColumnLayout>
     </Container>

@@ -60,6 +60,12 @@ export const WorkspacesColumnDefinitions = (): TableProps.ColumnDefinition<Works
       minWidth: 120,
     },
     {
+      id: "vectors",
+      header: t("rag.page.workspaces.table.header.vectors"),
+      sortingField: "vectors",
+      cell: (item: Workspace) => item.vectors,
+    },
+    {
       id: "documents",
       header: t("rag.page.workspaces.table.header.documents"),
       sortingField: "documents",
@@ -106,6 +112,13 @@ export const WorkspaceColumnFilteringProperties = (): PropertyFilterProperty[] =
       key: "status",
       groupValuesLabel: "Status values",
       operators: [":", "!:", "=", "!="] as PropertyFilterOperator[],
+    },
+    {
+      propertyLabel: t("rag.page.workspaces.table.header.vectors"),
+      key: "vectors",
+      groupValuesLabel: "Vectors",
+      defaultOperator: ">" as PropertyFilterOperator,
+      operators: ["<", "<=", ">", ">="] as PropertyFilterOperator[],
     },
     {
       propertyLabel: t("rag.page.workspaces.table.header.documents"),

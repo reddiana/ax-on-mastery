@@ -352,6 +352,7 @@
               "engine": "엔진",
               "chunking-strategy": "청킹 전략",
               "status": "상태",
+              "vectors": "벡터",
               "documents": "문서",
               "creation-date": "생성일시"
             }
@@ -453,6 +454,7 @@
             "engine": "엔진",
             "chunking-strategy": "청킹 전략",
             "status": "상태",
+            "vectors": "벡터",
             "documents": "문서",
             "creation-date": "생성 일시"
           }
@@ -874,6 +876,11 @@
             },
             "custom-loaders": {
               "label": "사용자 정의 로더"
+            }
+          },
+          "statistics": {
+            "vectors": {
+              "label": "벡터"
             }
           }
         },

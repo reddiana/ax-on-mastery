@@ -352,6 +352,7 @@
               "engine": "Engine",
               "chunking-strategy": "Chunking Strategy",
               "status": "Status",
+              "vectors": "Vectors",
               "documents": "Documents",
               "creation-date": "Creation Date"
             }
@@ -453,6 +454,7 @@
             "engine": "Engine",
             "chunking-strategy": "Chunking Strategy",
             "status": "Status",
+            "vectors": "Vectors",
             "documents": "Documents",
             "creation-date": "Creation Date"
           }
@@ -874,6 +876,11 @@
             },
             "custom-loaders": {
               "label": "Custom Loaders"
+            }
+          },
+          "statistics": {
+            "vectors": {
+              "label": "Vectors"
             }
           }
         },
