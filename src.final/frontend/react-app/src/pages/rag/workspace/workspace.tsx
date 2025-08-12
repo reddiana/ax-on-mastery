@@ -204,6 +204,7 @@ export default function WorkspacePane() {
                         <DocumentsTab
                           workspaceId={workspaceId}
                           documentType="file"
+                          onWorkspaceRefresh={getWorkspace}
                         />
                       ),
                     },
@@ -214,6 +215,7 @@ export default function WorkspacePane() {
                         <DocumentsTab
                           workspaceId={workspaceId}
                           documentType="text"
+                          onWorkspaceRefresh={getWorkspace}
                         />
                       ),
                     },
@@ -225,6 +227,7 @@ export default function WorkspacePane() {
                         <DocumentsTab
                           workspaceId={workspaceId}
                           documentType="qna"
+                          onWorkspaceRefresh={getWorkspace}
                         />
                       ),
                     },
@@ -236,6 +239,7 @@ export default function WorkspacePane() {
                         <DocumentsTab
                           workspaceId={workspaceId}
                           documentType="website"
+                          onWorkspaceRefresh={getWorkspace}
                         />
                       ),
                     },
@@ -247,6 +251,7 @@ export default function WorkspacePane() {
                         <DocumentsTab
                           workspaceId={workspaceId}
                           documentType="rssfeed"
+                          onWorkspaceRefresh={getWorkspace}
                         />
                       ),
                     },

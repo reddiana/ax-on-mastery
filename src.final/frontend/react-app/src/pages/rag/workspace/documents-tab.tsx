@@ -20,6 +20,7 @@ import { useTranslation } from "react-i18next";
 export interface DocumentsTabProps {
   workspaceId?: string;
   documentType: RagDocumentType;
+  onWorkspaceRefresh?: () => void
 }
 
 export default function DocumentsTab(props: DocumentsTabProps) {
@@ -108,6 +109,11 @@ export default function DocumentsTab(props: DocumentsTabProps) {
       /* eslint-disable-next-line  @typescript-eslint/no-non-null-asserted-optional-chain */
       const lastDocumentId = pages[currentPageIndex - 2]?.lastDocumentId!;
       await getDocuments({ lastDocumentId });
+    }
+
+    // 워크스페이스 정보 (vectors 갯수 등) 새로 고침
+    if (props.onWorkspaceRefresh) {
+      props.onWorkspaceRefresh();
     }
   };
 
