@@ -241,19 +241,27 @@ def store_chunks(
 def split_content(workspace: dict, document: dict, content: str) -> List[str] | Dict[str, Any]:
     """
     Split the content into chunks based on the workspace's chunking strategy.
-    (2025-07-27) KSH: Applied chuking strategy reorganization to support flexible chunking strategies.
+
+    (2025-07-27) KSH: Applied chunking strategy reorganization to support flexible chunking strategies.
+
     Args:
         workspace (dict): Workspace configuration containing chunking strategy and parameters.
         document (dict): Document metadata.
         content (str): The content to be split into chunks.
     """
 
-    chunking_strategy = workspace["chunking_strategy"]
+    strategy_name = workspace["chunking_strategy"]
     use_custom_loaders = workspace.get("use_custom_loaders", False)  # custom loader 옵션 확인
 
-    # Get chunking strategy class based on the strategy name, and call to its split_text method.
-    text_data = ((strategy := ChunkingStrategyRegistry.get_strategy(chunking_strategy)) and
-                 strategy.split_text(workspace=workspace, content=content))
+    strategy_cls = ChunkingStrategyRegistry.get_strategy(strategy_name)
+
+    # 청킹 전략 클래스에서 정의된 파라미터 스펙을 순회하며 워크스페이스에서 해당 값들을 추출
+    # 파라미터 이름을 키로 하여 워크스페이스에서 값을 가져와 params 딕셔너리에 저장
+    params: dict[str, Any] = {}
+    for spec in strategy_cls.get_parameters_spec():
+        params[spec['name']] = workspace[spec['name']]
+
+    text_data = strategy_cls.split_text(content=content, **params)
 
     # Custom Loader가 활성화된 경우에만 chunk augmentation 적용
     # (2025-07-29) KSH 의견:

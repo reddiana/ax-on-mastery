@@ -81,24 +81,15 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
         Args:
             content: The text content to split
             **kwargs: May include:
-                workspace: The workspace to use for chunking
-
-        Derived parameters (from workspace):
-            chunk_size: Maximum size of each chunk
-            chunk_overlap: Overlap between chunks
-            separators: List of separators to use for splitting
+                chunk_size: Maximum size of each chunk
+                chunk_overlap: Overlap between chunks
 
         Returns:
             List of text chunks
         """
 
-        workspace: Dict[str, Any] = kwargs.get('workspace', {})
-        if workspace is None:
-            raise ValueError("Workspace must be provided for recursive chunking strategy.")
-
-        chunk_size = int(workspace.get('chunk_size', 1000))
-        chunk_overlap = int(workspace.get('chunk_overlap', 100))
-        separators = workspace.get('separators', ["\n\n", "\n", ".", " ", ""])
+        chunk_size = int(kwargs.get('chunk_size', 1000))
+        chunk_overlap = int(kwargs.get('chunk_overlap', 100))
 
         text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=chunk_size,

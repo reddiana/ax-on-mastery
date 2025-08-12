@@ -182,8 +182,6 @@ class SemanticChunkingStrategy(ChunkingStrategy):
         ]
 
     @staticmethod
-    # def split_text(content: str, chunk_size: int, chunk_overlap: int,
-    #               breakpoint_threshold_amount: float = 93.0) -> List[str]:
     def split_text(content: str, **kwargs) -> List[str] | Dict[str, Any]:
         """
         Split text content using semantic chunker.
@@ -191,27 +189,19 @@ class SemanticChunkingStrategy(ChunkingStrategy):
         Args:
             content: The text content to split
             **kwargs: May include:
-                workspace: The workspace to use for chunking
-
-        Derived parameters (from workspace):
-            chunk_size: Maximum size of each chunk
-            chunk_overlap: Overlap between chunks
-            separators: List of separators to use for splitting
+                chunk_size: Maximum size of each chunk
+                chunk_overlap: Overlap between chunks
+                breakpoint_threshold_amount: Semantic similarity threshold percentile for chunk splitting
 
         Returns:
             List of text chunks
         """
 
-        workspace: Dict[str, Any] = kwargs.get('workspace', {})
-        if workspace is None:
-            raise ValueError("Workspace must be provided for recursive chunking strategy.")
+        chunk_size = int(kwargs.get('chunk_size', 1000))
+        chunk_overlap = int(kwargs.get('chunk_overlap', 100))
+        breakpoint_threshold_amount = float(kwargs.get('breakpoint_threshold_amount', 93.0))
 
-        chunk_size = int(workspace.get('chunk_size', 1000))
-        chunk_overlap = int(workspace.get('chunk_overlap', 100))
-        breakpoint_threshold_amount = float(workspace.get('breakpoint_threshold_amount', 93.0))
-        separators = workspace.get('separators', ["\n\n", "\n", ".", " ", ""])
-
-        print(f"Using Semantic Chunker with breakpoint threshold amount: {breakpoint_threshold_amount}")
+        # print(f"Using Semantic Chunker with breakpoint threshold amount: {breakpoint_threshold_amount}")
 
         langchain_bedrock_embeddings = SemanticChunkerBedrockEmbeddings()
         text_splitter = SemanticChunkerWithMaxChunkLength(

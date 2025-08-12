@@ -71,6 +71,7 @@ def test_split_content_semantic_strategy(mocker):
         "chunk_size": 500,
         "chunk_overlap": 50,
         "breakpoint_threshold_amount": 90.0,
+        "embedding_model": "amazon.titan-embed-text-v2:0",
         "use_custom_loaders": False
     }
     document = {"document_id": "test-doc-id"}
@@ -373,7 +374,7 @@ def test_split_content_unsupported_strategy():
     content = "This is a test content."
 
     # Verify that an error is raised for unsupported strategy
-    with pytest.raises(CommonError, match="Chunking strategy not supported: unsupported"):
+    with pytest.raises(ValueError, match="Chunking strategy 'unsupported' not supported or not found"):
         split_content(workspace, document, content)
 
 
