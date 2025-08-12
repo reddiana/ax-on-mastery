@@ -135,13 +135,10 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
         Args:
             content: The text content to split
             **kwargs: May include:
-                workspace: The workspace to use for chunking
-
-        Derived parameters (from workspace):
-            parent_chunk_size: Maximum size of each parent chunk
-            parent_chunk_overlap: Overlap between parent chunks
-            child_chunk_size: Maximum size of each child chunk
-            child_chunk_overlap: Overlap between child chunks
+                parent_chunk_size: Maximum size of each parent chunk
+                parent_chunk_overlap: Overlap between parent chunks
+                child_chunk_size: Maximum size of each child chunk
+                child_chunk_overlap: Overlap between child chunks
 
         Returns:
             Dictionary of text chunks organized into parent-child structure.
@@ -175,20 +172,13 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                     "child4": "parent2"
                 }
             }
-
-        Raises:
-            ValueError: If workspace is not provided.
         """
 
-        workspace = kwargs.get("workspace", {})
-        if workspace is None:
-            raise ValueError("Workspace must be provided for hierarchical chunking strategy.")
-
-        parent_chunk_size = int(workspace.get('parent_chunk_size', 4000))
-        parent_chunk_overlap = int(workspace.get('parent_chunk_overlap', 400))
-        child_chunk_size = int(workspace.get('child_chunk_size', 1000))
-        child_chunk_overlap = int(workspace.get('child_chunk_overlap', 100))
-        separators = workspace.get('separators', ["\n\n", "\n", ".", " ", ""])
+        parent_chunk_size = int(kwargs.get('parent_chunk_size', 4000))
+        parent_chunk_overlap = int(kwargs.get('parent_chunk_overlap', 400))
+        child_chunk_size = int(kwargs.get('child_chunk_size', 1000))
+        child_chunk_overlap = int(kwargs.get('child_chunk_overlap', 100))
+        separators = ["\n\n", "\n", ".", " ", ""]  # TODO 파라미터화
 
         # Step 1: Create parent chunks
         parent_splitter = RecursiveCharacterTextSplitter(
