@@ -286,6 +286,44 @@ export class Shared extends Construct {
       description: "Shared Lambda Layer ARN",
     });
 
+    // (2025-08-12) KSH: Lambda layer for guardrails.
+    if (process.env.GUARDRAILS_AI_TOKEN) {
+      const guardrails_ai_token = process.env.GUARDRAILS_AI_TOKEN
+      const guardrailsLayer = new Layer(this, "GuardrailsLayer", {
+        runtime: pythonRuntime,
+        architecture: lambdaArchitecture,
+        path: path.join(__dirname, "./layers/guardrails"),
+        command: [
+          "bash",
+          "-c",
+          [
+            `pip install -r requirements.txt --target /asset-output/python --no-cache-dir`,
+            `export PATH="/asset-output/python/bin:$PATH"`,
+            // Python 버전에 맞는 site-packages 경로 동적 찾기
+            // `PYTHON_SITE_PACKAGES=$(python -c "import sys; print(f'/asset-output/python/lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages')")`,
+            // `export PYTHONPATH="/asset-output/python:$PYTHON_SITE_PACKAGES:$PYTHONPATH"`,
+            `export PYTHONPATH="/asset-output/python:$PYTHONPATH"`,
+            // HOME을 쓰기 가능한 디렉토리로 변경
+            // `export HOME=/tmp`,
+            `echo GUARDRAILS_AI_TOKEN=${guardrails_ai_token}`,
+            `guardrails configure --token ${guardrails_ai_token} --disable-metrics --disable-remote-inferencing`,
+            `guardrails hub install hub://guardrails/regex_match`,
+            `cd /asset-output/python`,
+            `rm -rf sqlalchemy*`,
+            `find . -name "*.pyc" -type f -delete`,
+            `cd -`,
+          ].join(" && "),
+        ],
+        user: "root"
+      });
+      new cdk.CfnOutput(this, "GuardrailsLambdaLayer", {
+        key: "GuardrailsLambdaLayerVersionArn",
+        value: guardrailsLayer.layer.layerVersionArn,
+        exportName: "AxOnMasteryStack-GuardrailsLambdaLayerVersionArn",
+        description: "Guardrails Lambda Layer ARN",
+      });
+    }
+
     this.sharedCode = new SharedAssetBundler(this, "genai-core", [
       path.join(__dirname, "layers", "python-sdk", "python", "genai_core"),
     ]);

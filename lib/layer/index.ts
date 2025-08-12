@@ -8,6 +8,8 @@ interface LayerProps {
   architecture: lambda.Architecture;
   path: string;
   autoUpgrade?: boolean;
+  command?: string[];
+  user?: string;
 }
 
 export class Layer extends Construct {
@@ -16,7 +18,7 @@ export class Layer extends Construct {
   constructor(scope: Construct, id: string, props: LayerProps) {
     super(scope, id);
 
-    const { runtime, architecture, path, autoUpgrade } = props;
+    const { runtime, architecture, path, autoUpgrade, command, user } = props;
 
     const args = ["-t /asset-output/python", "--no-cache-dir"];
     if (autoUpgrade) {
@@ -28,7 +30,7 @@ export class Layer extends Construct {
       bundling: {
         image: runtime.bundlingImage,
         platform: architecture.dockerPlatform,
-        command: [
+        command: command ?? [
           "bash",
           "-c",
           [
@@ -44,6 +46,7 @@ export class Layer extends Construct {
           ].join(" && "),
         ],
         outputType: cdk.BundlingOutput.AUTO_DISCOVER,
+        ...(user && { user: user }), 
         securityOpt: "no-new-privileges:true",
         network: "host",
       },
