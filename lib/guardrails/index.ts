@@ -30,6 +30,7 @@ export class Guardrails extends Construct {
           handler: "index.lambda_handler",
           layers: [props.shared.powerToolsLayer, props.shared.guardrailsLayer],
           timeout: cdk.Duration.minutes(5),
+          memorySize: 512,
           logRetention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
           loggingFormat: lambda.LoggingFormat.JSON,
           environment: {
