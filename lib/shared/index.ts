@@ -34,6 +34,7 @@ export class Shared extends Construct {
   readonly xOriginVerifySecret: secretsmanager.Secret;
   readonly apiKeysSecret: secretsmanager.Secret;
   readonly commonLayer: lambda.ILayerVersion;
+  readonly guardrailsLayer?: lambda.ILayerVersion;
   readonly powerToolsLayer: lambda.ILayerVersion;
   readonly sharedCode: SharedAssetBundler;
   readonly s3vpcEndpoint: ec2.InterfaceVpcEndpoint;
@@ -329,6 +330,8 @@ export class Shared extends Construct {
         exportName: "AxOnMasteryStack-GuardrailsLambdaLayerVersionArn",
         description: "Guardrails Lambda Layer ARN",
       });
+
+      this.guardrailsLayer = guardrailsLayer.layer;
     }
 
     this.sharedCode = new SharedAssetBundler(this, "genai-core", [

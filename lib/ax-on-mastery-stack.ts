@@ -18,6 +18,7 @@ import * as cr from "aws-cdk-lib/custom-resources";
 import { NagSuppressions } from "cdk-nag";
 import { LogGroup } from "aws-cdk-lib/aws-logs";
 import { SageMakerNotebook } from "./sagemaker-notebook";
+import { Guardrails } from "./guardrails";
 
 export interface AxOnMasteryStackProps extends cdk.StackProps {
   readonly config: SystemConfig;
@@ -115,6 +116,14 @@ export class AxOnMasteryStack extends cdk.Stack {
         model.interface === ModelInterface.MultiModal &&
         model.name.toLocaleLowerCase().includes("idefics")
     );
+
+    // (2025-08-14) KSH: 가드레일
+    const guardrails = new Guardrails(this, "Guardrails",
+      {
+        shared,
+        config: props.config,
+      }
+    )
 
     // (2025-03-14) KSH: 테라폼 전환 제외
     // check if any deployed model requires idefics interface
