@@ -18,9 +18,6 @@ from langchain.chains.conversational_retrieval.prompts import (
     QA_PROMPT,
     CONDENSE_QUESTION_PROMPT,
 )
-from langchain_core.runnables.passthrough import (
-    RunnablePassthrough,
-)
 from langchain.schema.runnable import (
     RunnableMap,
     RunnableLambda

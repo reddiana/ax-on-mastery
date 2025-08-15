@@ -1,3 +1,4 @@
+import os
 from typing import Any
 
 from aws_lambda_powertools import Logger
@@ -11,7 +12,9 @@ from guardrails.validator_base import (
     Validator,
     register_validator,
 )
+from langchain_aws import ChatBedrockConverse
 from pydantic import BaseModel, ValidationError
+from genai_core.clients import get_bedrock_client
 
 logger = Logger()
 
@@ -55,9 +58,56 @@ class Pet(BaseModel):
 class SimpleResponse(BaseModel):
     response: str
 
+# Function that takes the prompt as a string and returns the LLM output as string
+def bedrock_llm_api(**kwargs) -> str:
+    """Custom LLM API wrapper.
+
+    At least one of messages should be provided.
+
+    Args:
+        **kwargs: Any additional arguments to be passed to the LLM API
+
+    Returns:
+        str: The output of the LLM API
+    """
+    # Get Amazon Bedrock client.
+    bedrock_client = get_bedrock_client()
+    # Collect parameters including temperature, topP, max_tokens, etc.
+    params = {
+        "temperature": 0.1,
+        "top_p": 0.9,
+        "max_tokens": 4096,
+    }
+    bedrock_llm = ChatBedrockConverse(
+        client=bedrock_client,
+        model="anthropic.claude-3-5-sonnet-20241022-v2:0",
+        disable_streaming=True,
+        **params,
+    )
+
+    messages = kwargs.pop("messages", [])
+
+    # ChatBedrockConverse의 invoke 메소드 사용
+    try:
+        response = bedrock_llm.invoke(messages)
+        # AIMessage 객체에서 content 속성을 추출
+        llm_output = response.content
+        return str(llm_output)
+    except Exception as e:
+        logger.error(f"Bedrock LLM API 호출 실패: {e}")
+        raise e
 
 @logger.inject_lambda_context(log_event=True)
 def lambda_handler(event, context: LambdaContext):
+    """
+    (실험용 코드) 아래를 Lambda 함수에서 실행하면 OpenAI LLM을 호출하는데, OPENAI_API_KEY 환경 변수가 설정되지 않을 경우 에러 발생
+    Amazon Bedrock을 사용할 경우 아래 문서 참조
+    - https://www.guardrailsai.com/docs/how_to_guides/using_llms#custom-llm-wrappers
+    - https://docs.litellm.ai/docs/providers/bedrock
+    :param event:
+    :param context:
+    :return:
+    """
     #==========================================
     # Experimentation purpose only.
     # If all the experimentation is done, remove this code.
@@ -87,7 +137,7 @@ def lambda_handler(event, context: LambdaContext):
     # os.environ["OPENAI_API_KEY"] = "<your_openai_api_key>"
     try:
         result = guard_llm(
-            model="gpt-4o",
+            bedrock_llm_api,
             messages=[{"role":"user","content": "나는 누구인가? 존재하는가?"}],
             prompt_params={},
         )
@@ -105,7 +155,7 @@ def lambda_handler(event, context: LambdaContext):
     # os.environ["OPENAI_API_KEY"] = "<your_openai_api_key>"
     try:
         result = guard_llm(
-            model="gpt-4o",
+            bedrock_llm_api,
             messages=[{"role":"user","content": "간단히 두 단어로만 대답해주세요: 안녕 하세요"}],
             prompt_params={},
         )
@@ -118,7 +168,8 @@ def lambda_handler(event, context: LambdaContext):
     print("\n=== 방법 4: 더 구체적인 프롬프트와 함께 ===")
     try:
         result = guard_llm(
-            model="gpt-4o",
+            # model="gpt-4o",
+            bedrock_llm_api,
             messages=[{"role":"user","content": "다음 질문에 정확히 한국어 두 단어로만 답변하세요. 질문: 좋아하는 색깔은?"}],
             prompt_params={},
         )
@@ -129,3 +180,13 @@ def lambda_handler(event, context: LambdaContext):
         print("기타 오류:", type(e).__name__, str(e))
 
     return {"ok": True}
+
+if __name__ == "__main__":
+    lambda_handler(
+        event={
+            "messages": [
+                {"role": "user", "content": "안녕하세요 세계"}
+            ]
+        },
+        context=LambdaContext()
+    )

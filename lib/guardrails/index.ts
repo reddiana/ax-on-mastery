@@ -1,4 +1,5 @@
 import * as cdk from "aws-cdk-lib";
+import * as iam from "aws-cdk-lib/aws-iam";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as logs from "aws-cdk-lib/aws-logs";
 import { Construct } from "constructs";
@@ -39,6 +40,24 @@ export class Guardrails extends Construct {
           },
         }
       );
+      guardrailsFunction.addToRolePolicy(
+        new iam.PolicyStatement({
+          actions: [
+            "bedrock:InvokeModel",
+            "bedrock:ApplyGuardrail",
+            "bedrock:InvokeModelWithResponseStream",
+          ],
+          resources: ["*"],
+        })
+      );
+      if (props.config.bedrock?.roleArn) {
+        guardrailsFunction.addToRolePolicy(
+          new iam.PolicyStatement({
+            actions: ["sts:AssumeRole"],
+            resources: [props.config.bedrock.roleArn],
+          })
+        );
+      }
     }
   }
 }
