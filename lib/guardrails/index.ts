@@ -1,9 +1,12 @@
 import * as cdk from "aws-cdk-lib";
 import * as iam from "aws-cdk-lib/aws-iam";
+import * as ecr from "aws-cdk-lib/aws-ecr";
+import * as ecr_assets from "aws-cdk-lib/aws-ecr-assets";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as logs from "aws-cdk-lib/aws-logs";
 import { Construct } from "constructs";
 import * as path from "path";
+import * as fs from "fs";
 import { Shared } from "../shared";
 import { SystemConfig } from "../shared/types";
 
@@ -16,22 +19,58 @@ export class Guardrails extends Construct {
   constructor(scope: Construct, id: string, props: GuardrailsProps) {
     super(scope, id);
 
-    if (props.shared.guardrailsLayer) {
-      const guardrailsFunction = new lambda.Function(
+    if (process.env.GUARDRAILS_AI_TOKEN) {
+      // ECR 리포지터리 생성
+      const guardrailsRepo = new ecr.Repository(this, "GuardrailsRepo", {
+        repositoryName: "ax-on-mastery-guardrails",
+        removalPolicy: cdk.RemovalPolicy.DESTROY,
+        imageScanOnPush: true
+      });
+
+      // 임시 빌드 디렉토리 생성
+      const buildDir = path.join(__dirname, "./.build");
+      
+      // 빌드 디렉토리 정리 및 생성
+      if (fs.existsSync(buildDir)) {
+        fs.rmSync(buildDir, { recursive: true, force: true });
+      }
+      fs.mkdirSync(buildDir, { recursive: true });
+
+      // genai_core 모듈 복사
+      const genaiCorePath = path.join(__dirname, "../shared/layers/python-sdk/python/genai_core");
+      const destGenaiCorePath = path.join(buildDir, "genai_core")
+      fs.cpSync(genaiCorePath, destGenaiCorePath, { recursive: true });
+
+      // "functions" 디렉토리 내용 복사
+      const functionsPath = path.join(__dirname, "./functions");
+      const destFunctionsPath = path.join(buildDir, "functions");
+      fs.cpSync(functionsPath, destFunctionsPath, { recursive: true });
+
+      // Docker image asset 생성
+      const guardrailsImage = new ecr_assets.DockerImageAsset(this, "GuardrailsImage", {
+        directory: buildDir,
+        file: "functions/Dockerfile.guardrails",
+        buildArgs: {
+          GUARDRAILS_AI_TOKEN: process.env.GUARDRAILS_AI_TOKEN,
+        },
+        platform: ecr_assets.Platform.LINUX_AMD64
+      });
+
+      // Container 이미지 기반 Lambda 함수 생성
+      const guardrailsFunction = new lambda.DockerImageFunction(
         this,
         "GuardrailsFunction",
         {
           vpc: props.shared.vpc,
-          code: props.shared.sharedCode.bundleWithLambdaAsset(
-            path.join(__dirname, "./functions")
-          ),
-          description: "Guardrails Lambda Function",
-          runtime: props.shared.pythonRuntime,
+          code: lambda.DockerImageCode.fromEcr(guardrailsImage.repository, {
+            tagOrDigest: guardrailsImage.assetHash
+          }),
+          description: "Guardrails Lambda Function (Container)",
+          // runtime: props.shared.pythonRuntime,
           architecture: props.shared.lambdaArchitecture,
-          handler: "index.lambda_handler",
-          layers: [props.shared.powerToolsLayer, props.shared.guardrailsLayer],
+          // handler: "index.lambda_handler",
           timeout: cdk.Duration.minutes(5),
-          memorySize: 512,
+          memorySize: 2048,
           logRetention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
           loggingFormat: lambda.LoggingFormat.JSON,
           environment: {

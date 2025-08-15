@@ -575,3 +575,5 @@ book/notebooks/fine-tuning/configs/config.yaml
 
 # Node and nvm.
 .nvmrc
+
+**/.build
