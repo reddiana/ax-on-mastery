@@ -4,6 +4,8 @@ from typing import Any
 from aws_lambda_powertools import Logger
 from aws_lambda_powertools.utilities.typing import LambdaContext
 
+import traceback
+
 from guardrails import Guard
 from guardrails.validator_base import (
     FailResult,
@@ -70,25 +72,33 @@ def bedrock_llm_api(**kwargs) -> str:
     Returns:
         str: The output of the LLM API
     """
+    # print(f"Prompt: {prompt}")
+    
     # Get Amazon Bedrock client.
     bedrock_client = get_bedrock_client()
+    
+    # Extract messages from kwargs
+    messages = kwargs.pop("messages", None)
+    
+    # Validate messages
+    if not messages:
+        raise ValueError("messages parameter is required and cannot be empty")
+    
     # Collect parameters including temperature, topP, max_tokens, etc.
     params = {
         "temperature": 0.1,
         "top_p": 0.9,
         "max_tokens": 4096,
     }
-    bedrock_llm = ChatBedrockConverse(
-        client=bedrock_client,
-        model="anthropic.claude-3-5-sonnet-20241022-v2:0",
-        disable_streaming=True,
-        **params,
-    )
-
-    messages = kwargs.pop("messages", [])
 
     # ChatBedrockConverse의 invoke 메소드 사용
     try:
+        bedrock_llm = ChatBedrockConverse(
+            client=bedrock_client,
+            model="anthropic.claude-3-5-sonnet-20241022-v2:0",
+            disable_streaming=True,
+            **params,
+        )
         response = bedrock_llm.invoke(messages)
         # AIMessage 객체에서 content 속성을 추출
         llm_output = response.content
@@ -97,7 +107,7 @@ def bedrock_llm_api(**kwargs) -> str:
         logger.error(f"Bedrock LLM API 호출 실패: {e}")
         raise e
 
-@logger.inject_lambda_context(log_event=True)
+# @logger.inject_lambda_context(log_event=True)
 def lambda_handler(event, context: LambdaContext):
     """
     (실험용 코드) 아래를 Lambda 함수에서 실행하면 OpenAI LLM을 호출하는데, OPENAI_API_KEY 환경 변수가 설정되지 않을 경우 에러 발생
@@ -154,6 +164,7 @@ def lambda_handler(event, context: LambdaContext):
 
     # os.environ["OPENAI_API_KEY"] = "<your_openai_api_key>"
     try:
+        logger.info("Guard LLM 호출 중...")
         result = guard_llm(
             bedrock_llm_api,
             messages=[{"role":"user","content": "간단히 두 단어로만 대답해주세요: 안녕 하세요"}],
@@ -161,9 +172,18 @@ def lambda_handler(event, context: LambdaContext):
         )
         print("LLM 검증 성공:", result)
     except ValidationError as e:
-        print("LLM 한국어 오류 메시지:", e)
+        # print("LLM 한국어 오류 메시지:", e)
+        logger.error(f"상세 오류 정보: {type(e).__name__}: {str(e)}")
+        logger.error(f"스택 트레이스: ", exc_info=True)
+        print("스택 트레이스:")
+        traceback.print_exc()
+
     except Exception as e:
-        print("기타 오류:", type(e).__name__, str(e))
+        # print("기타 오류:", type(e).__name__, str(e))
+        # print("스택 트레이스:")
+        # traceback.print_exc()
+        logger.error(f"상세 오류 정보: {type(e).__name__}: {str(e)}")
+        logger.error(f"스택 트레이스: ", exc_info=True)
 
     print("\n=== 방법 4: 더 구체적인 프롬프트와 함께 ===")
     try:

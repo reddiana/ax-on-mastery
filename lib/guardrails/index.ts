@@ -20,12 +20,12 @@ export class Guardrails extends Construct {
     super(scope, id);
 
     if (process.env.GUARDRAILS_AI_TOKEN) {
-      // ECR 리포지터리 생성
-      const guardrailsRepo = new ecr.Repository(this, "GuardrailsRepo", {
-        repositoryName: "ax-on-mastery-guardrails",
-        removalPolicy: cdk.RemovalPolicy.DESTROY,
-        imageScanOnPush: true
-      });
+      // // ECR 리포지터리 생성
+      // const guardrailsRepo = new ecr.Repository(this, "GuardrailsRepo", {
+      //   repositoryName: "ax-on-mastery-guardrails",
+      //   removalPolicy: cdk.RemovalPolicy.DESTROY,
+      //   imageScanOnPush: true
+      // });
 
       // 임시 빌드 디렉토리 생성
       const buildDir = path.join(__dirname, "./.build");
@@ -76,6 +76,7 @@ export class Guardrails extends Construct {
           environment: {
             ...props.shared.defaultEnvironmentVariables,
             GUARDRAILS_TABLE_NAME: "GUARDRAILS_TABLE_RESERVED",
+            CONFIG_PARAMETER_NAME: props.shared.configParameter.parameterName
           },
         }
       );
@@ -97,6 +98,12 @@ export class Guardrails extends Construct {
           })
         );
       }
+
+      // Config parameter (SSM) 권한
+      props.shared.configParameter.grantRead(guardrailsFunction);
+
+      // ECR Repository에 대한 권한
+      guardrailsImage.repository.grantPull(guardrailsFunction);
     }
   }
 }
