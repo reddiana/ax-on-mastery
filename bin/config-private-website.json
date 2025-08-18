@@ -43,7 +43,7 @@
         "external": []
       },
       "neo4j": {
-        "enabled": true,
+        "enabled": false,
         "external": []
       }
     },
