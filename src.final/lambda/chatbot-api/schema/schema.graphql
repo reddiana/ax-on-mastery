@@ -40,9 +40,6 @@ input CreateWorkspaceOpenSearchInput {
   name: String!
   kind: String!
   chunkingStrategy: String!
-  # chunkSize: Int!
-  # chunkOverlap: Int!
-  # breakpointThresholdAmount: Float
   chunkingStrategyParameters: [KeyValueInput!]
   embeddingsModelProvider: String!
   embeddingsModelName: String!
@@ -349,6 +346,11 @@ type ChunkingStrategy @aws_cognito_user_pools {
   parameters: [ChunkingStrategyParameter!]!
 }
 
+type KeyValueType {
+  key: String!
+  value: String!
+}
+
 type Workspace @aws_cognito_user_pools {
   id: String!
   name: String!
@@ -358,6 +360,8 @@ type Workspace @aws_cognito_user_pools {
   aossEngine: String
   languages: [String]
   hasIndex: Boolean
+  chunkingStrategy: String
+  chunkingStrategyParameters: [KeyValueType]
   embeddingsModelProvider: String
   embeddingsModelName: String
   embeddingsModelDimensions: Int
@@ -367,7 +371,7 @@ type Workspace @aws_cognito_user_pools {
   index: Boolean
   advancedRag: Boolean
   hybridSearch: Boolean
-  chunkingStrategy: String
+  # TODO remove hard-coded chunking strategy parameters
   chunkSize: Int
   chunkOverlap: Int
   breakpointThresholdAmount: Float

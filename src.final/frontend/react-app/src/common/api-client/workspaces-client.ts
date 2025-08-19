@@ -82,9 +82,6 @@ export class WorkspacesClient {
   async createOpenSearchWorkspace(params: {
     name: string;
     chunkingStrategy: string;
-    // chunkSize: number;
-    // chunkOverlap: number;
-    // breakpointThresholdAmount?: number;
     chunkingStrategyParameters: Array<KeyValueInput>;
     embeddingsModelProvider: string;
     embeddingsModelName: string;

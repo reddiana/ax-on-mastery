@@ -23,6 +23,8 @@ permissions = UserPermissions(router)
 
 name_regex = r"^[\w+_-]+$"
 
+all_chunking_strategy_param_names = None
+
 
 class GenericCreateWorkspaceRequest(BaseModel):
     kind: str = SAFE_SHORT_STR_VALIDATION
@@ -53,9 +55,6 @@ class CreateWorkspaceOpenSearchRequest(BaseModel):
     kind: str = SAFE_SHORT_STR_VALIDATION
     name: str = Field(min_length=1, max_length=100, pattern=name_regex)
     chunkingStrategy: str = SAFE_SHORT_STR_VALIDATION
-    # chunkSize: int = Field(gt=0)
-    # chunkOverlap: int = Field(gt=0)
-    # breakpointThresholdAmount: Decimal = Field(gt=0)
     chunkingStrategyParameters: list
     embeddingsModelProvider: str = SAFE_SHORT_STR_VALIDATION
     embeddingsModelName: str = Field(
@@ -276,7 +275,7 @@ def _create_workspace_open_search(
     if len(request.languages) == 0 or len(request.languages) > 3:
         raise genai_core.types.CommonError("Invalid languages")
 
-    # TODO 정리
+    # TODO ChunkingStrategyRegistry의 정보를 기반으로 한 validation
     # if request.chunkingStrategy not in ["recursive", "semantic"]:
     #     raise genai_core.types.CommonError(f"Invalid chunking strategy: {request.chunkingStrategy}")
     #
@@ -356,14 +355,54 @@ def _create_workspace_bedrock_kb(
 
 
 def _convert_workspace(workspace: dict):
+    """
+    워크스페이스 딕셔너리를 API 응답 형식으로 변환하는 함수
+    
+    데이터베이스에서 조회한 워크스페이스 정보를 클라이언트가 사용할 수 있는
+    camelCase 형식의 딕셔너리로 변환합니다.
+    
+    Args:
+        workspace (dict): 데이터베이스에서 조회한 워크스페이스 정보 (snake_case)
+        
+    Returns:
+        dict: API 응답용 워크스페이스 정보 (camelCase)
+    """
+    global all_chunking_strategy_param_names
+
+    # 청킹 전략 파라미터 이름들을 지연 로딩
+    if all_chunking_strategy_param_names is None:
+        # 순환 import 방지를 위해 함수 내부에서 import
+        from genai_core.chunking_strategies import ChunkingStrategyRegistry
+
+        all_chunking_strategy_param_names = frozenset(
+            parameter['name']
+            for strategy_info in ChunkingStrategyRegistry.get_strategies_info()
+            for parameter in strategy_info['parameters']
+        )
+
+    # 청킹 전략 파라미터들을 camelCase로 변환하여 리스트 생성
+    chunking_strategy_parameters = [
+        {
+            'key': _snake_to_camel(param_name),
+            'value': str(workspace.get(param_name))
+        }
+        for param_name in all_chunking_strategy_param_names
+        if workspace.get(param_name) is not None
+    ]
+
+    # ------------------------------------------------------------
+
     kendra_index_external = workspace.get("kendra_index_external")
 
+    # snake_case 키를 camelCase로 변환하여 반환
     return {
         "id": workspace["workspace_id"],
         "name": workspace["name"],
         "engine": workspace["engine"],
         "status": workspace["status"],
         "languages": workspace.get("languages"),
+        "chunkingStrategy": workspace.get("chunking_strategy"),
+        "chunkingStrategyParameters": chunking_strategy_parameters,
         "embeddingsModelProvider": workspace.get("embeddings_model_provider"),
         "embeddingsModelName": workspace.get("embeddings_model_name"),
         "embeddingsModelDimensions": workspace.get("embeddings_model_dimensions"),
@@ -374,7 +413,7 @@ def _convert_workspace(workspace: dict):
         "useCustomLoaders": workspace.get("use_custom_loaders"),
         "advancedRag": workspace.get("advanced_rag"),
         "hybridSearch": workspace.get("hybrid_search"),
-        "chunkingStrategy": workspace.get("chunking_strategy"),
+        # TODO: 하드코딩된 청킹 전략 파라미터들 제거 필요
         "chunkSize": workspace.get("chunk_size"),
         "chunkOverlap": workspace.get("chunk_overlap"),
         "breakpointThresholdAmount": workspace.get("breakpoint_threshold_amount", 0.0),
@@ -396,3 +435,16 @@ def _convert_workspace(workspace: dict):
         "createdAt": workspace.get("created_at"),
         "updatedAt": workspace.get("updated_at"),
     }
+
+def _snake_to_camel(snake_str: str) -> str:
+    """
+    snake_case 문자열을 camelCase로 변환하는 함수
+    
+    Args:
+        snake_str (str): snake_case 형식의 문자열
+        
+    Returns:
+        str: camelCase 형식으로 변환된 문자열
+    """
+    components = snake_str.split('_')
+    return components[0] + ''.join(word.capitalize() for word in components[1:])
