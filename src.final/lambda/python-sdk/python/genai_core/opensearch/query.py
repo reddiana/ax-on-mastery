@@ -333,19 +333,19 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25, h
             response = client.search(index=index_name, body=query, size=size)
             return response["hits"]["hits"] if response["hits"]["hits"] is not None else []
 
-        parent_ids = list(set(hit["_source"]["parent_chunk_id"]
+        parent_chunk_ids = list(set(hit["_source"]["parent_chunk_id"]
                               for hit in child_hits))
 
-        if parent_ids:
+        if parent_chunk_ids:
             parent_query = {
                 "query": {
                     "terms": {
-                        "chunk_id": parent_ids
+                        "chunk_id": parent_chunk_ids
                     }
                 }
             }
 
-            parent_response = client.search(index=index_name, body=parent_query, size=min(len(parent_ids), size))
+            parent_response = client.search(index=index_name, body=parent_query, size=min(len(parent_chunk_ids), size))
             ret_value = parent_response["hits"]["hits"]
 
             # Bogus Case 1: Parent chunk가 자식 청크에 지정되어 있음에도 검색이 안되는 케이스
@@ -420,20 +420,27 @@ def keyword_query(client, index_name: str, text: str, size: int = 25, languages:
             return response["hits"]["hits"] if response["hits"]["hits"] is not None else []
 
         # 검색된 child chunks의 parent_chunk_id들 수집
-        parent_ids = list(set(hit["_source"]["parent_chunk_id"]
+        parent_chunk_ids = list(set(hit["_source"]["parent_chunk_id"]
                               for hit in child_hits))
 
-        if parent_ids:
+        if parent_chunk_ids:
             # 2단계: parent chunks 검색
+            # TODO: 부모 청크 검색 시 원본 질의를 다시 사용하는 것은 권장되지 않으나, 부모 청크들의 스코어를 부여하는 체계는 정립할 필요가 있음
+            # * 관련 기법들 (예상)
+            #   1. 자식 청크들의 스코어 집계
+            #   2. 자식 청크 개수 기반 가중치
+            #   3. 복합 스코어링
+            #   4. 시간 순서나 문서 구조 반영
+            #   5. MMR (Maximum Marginal Relevancy)
             parent_query = {
                 "query": {
                     "terms": {
-                        "chunk_id": parent_ids
+                        "chunk_id": parent_chunk_ids
                     }
                 }
             }
 
-            parent_response = client.search(index=index_name, body=parent_query, size=len(parent_ids))
+            parent_response = client.search(index=index_name, body=parent_query, size=len(parent_chunk_ids))
             ret_value = parent_response["hits"]["hits"]
 
             # Bogus Case 1: Parent chunk가 자식 청크에 지정되어 있음에도 검색이 안되는 케이스
