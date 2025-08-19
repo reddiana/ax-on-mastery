@@ -13,6 +13,11 @@ import { useContext, useEffect, useState } from "react";
 import { ApiClient } from "../../../common/api-client/api-client.ts";
 import { AppContext } from "../../../common/app-context.ts";
 
+// const snakeToCamel = (str: string): string => str.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+const camelToSnake = (str: string): string => str.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+// const snakeToLabel = (str: string): string => str.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+// const labelToSnake = (str: string): string => str.toLowerCase().replace(/\s+/g, '_');
+
 export interface OpenSearchWorkspaceSettingsProps {
   workspace: Workspace;
 }
@@ -23,7 +28,8 @@ export default function OpenSearchWorkspaceSettings(
   const { t } = useTranslation();
   const { Labels } = useTranslatedConstants();
   const appContext = useContext(AppContext);
-  const [selectedChunkingStrategy, setSelectedChunkingStrategy] = useState<ChunkingStrategy>();
+  const [chunkingStrategySpec, setChunkingStrategySpec] = useState<ChunkingStrategy>();
+  const [chunkingStrategyParams, setChunkingStrategyParams] = useState<Record<string, string>>();
 
   // ---------------------------------------------------------------------------
 
@@ -45,16 +51,34 @@ export default function OpenSearchWorkspaceSettings(
     };
 
     fetchChunkingStrategies().then((allStrategies) => {
-      console.log("fetchChunkingStrategies result: ", allStrategies);
       if (allStrategies) {
         for (const strategy of allStrategies) {
-          if (strategy.name === props.workspace.chunkingStrategy) {
-            setSelectedChunkingStrategy(strategy);
+          // `props.workspace`에 저장되어 있는 청킹 전략 이름을 통해 청킹 전략 스펙을 세팅합니다.
+          if (props.workspace.chunkingStrategy === strategy.name) {
+            setChunkingStrategySpec(strategy);
+
+            const r: Record<string, string> = {};
+            for (const specParam of strategy.parameters) {
+              if (props.workspace.chunkingStrategyParameters) {
+                for (const actualParam of props.workspace.chunkingStrategyParameters) {
+                  // specParam - snake_case
+                  // actualParam - camelCase
+                  if (actualParam && specParam.name === camelToSnake(actualParam.key)) {
+                    r[specParam.name] = actualParam.value;
+                  }
+                }
+              }
+            }
+            setChunkingStrategyParams(r);
           }
         }
       }
     });
-  }, [appContext, props.workspace.chunkingStrategy]);
+  }, [
+    appContext,
+    props.workspace.chunkingStrategy,
+    props.workspace.chunkingStrategyParameters
+  ]);
 
   // ---------------------------------------------------------------------------
 
@@ -142,27 +166,17 @@ export default function OpenSearchWorkspaceSettings(
           </div>
         </SpaceBetween>
         <SpaceBetween size="l">
-          {selectedChunkingStrategy && (
+          {chunkingStrategySpec && chunkingStrategyParams && (
             <>
               <div>
                 <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.chunking-strategy.label")}</Box>
-                <div>{selectedChunkingStrategy.display_name}</div>
+                <div>{chunkingStrategySpec.display_name}</div>
               </div>
-              {selectedChunkingStrategy.parameters.map((parameter) => (
-                <>
+              {chunkingStrategySpec.parameters.map((parameter) => (
+                <div>
                   <Box variant="awsui-key-label">{parameter.display_name}</Box>
-                  {/* TODO 정리 -> 장기적으로 워크스페이스별 청킹 전략 관련 변수들을 Self-contained JSON 구조체로 변경할 것인지 고려 필요 -> 현재는 유지 */}
-                  <div>{
-                    parameter.name === "chunk_size" || parameter.name === "chunkSize" ? props.workspace.chunkSize :
-                    parameter.name === "chunk_overlap" || parameter.name === "chunkOverlap" ? props.workspace.chunkOverlap :
-                    parameter.name === "breakpoint_threshold_amount" || parameter.name === "breakpointThresholdAmount" ? props.workspace.breakpointThresholdAmount :
-                    parameter.name === "parent_chunk_size" || parameter.name === "parentChunkSize" ? props.workspace.parentChunkSize :
-                    parameter.name === "parent_chunk_overlap" || parameter.name === "parentChunkOverlap" ? props.workspace.parentChunkOverlap :
-                    parameter.name === "child_chunk_size" || parameter.name === "childChunkSize" ? props.workspace.childChunkSize :
-                    parameter.name === "child_chunk_overlap" || parameter.name === "childChunkOverlap" ? props.workspace.childChunkOverlap :
-                    "N/A"
-                  }</div>
-                </>
+                  <div>{chunkingStrategyParams[parameter.name]}</div>
+                </div>
               ))}
             </>
           )}
