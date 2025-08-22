@@ -1,0 +1,17 @@
+policies:
+  - type: PIIPolicy
+    priority: 1
+
+  - type: JailbreakPolicy
+    priority: 2
+
+  - type: ContentModerationPolicy
+    priority: 3
+
+  - type: DeniedTopicPolicy
+    priority: 4
+
+  - type: WordFilterPolicy
+    priority: 5
+    params:
+      forbidden_keywords: ["spoiler", "leak"]

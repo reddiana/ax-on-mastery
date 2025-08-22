@@ -6,6 +6,8 @@ from aws_lambda_powertools.utilities.typing import LambdaContext
 
 import traceback
 
+from genai_core.guardrails.guardrail_policies.builtin_policies import PolicyChainBuilder, PolicyLoader
+from genai_core.guardrails.guardrail_strategies.registry import GuardrailStrategyRegistry
 from guardrails import Guard
 from guardrails.validator_base import (
     FailResult,
@@ -73,17 +75,17 @@ def bedrock_llm_api(**kwargs) -> str:
         str: The output of the LLM API
     """
     # print(f"Prompt: {prompt}")
-    
+
     # Get Amazon Bedrock client.
     bedrock_client = get_bedrock_client()
-    
+
     # Extract messages from kwargs
     messages = kwargs.pop("messages", None)
-    
+
     # Validate messages
     if not messages:
         raise ValueError("messages parameter is required and cannot be empty")
-    
+
     # Collect parameters including temperature, topP, max_tokens, etc.
     params = {
         "temperature": 0.1,
@@ -108,7 +110,7 @@ def bedrock_llm_api(**kwargs) -> str:
         raise e
 
 # @logger.inject_lambda_context(log_event=True)
-def lambda_handler(event, context: LambdaContext):
+def lambda_handler_backup(event, context: LambdaContext):
     """
     (실험용 코드) 아래를 Lambda 함수에서 실행하면 OpenAI LLM을 호출하는데, OPENAI_API_KEY 환경 변수가 설정되지 않을 경우 에러 발생
     Amazon Bedrock을 사용할 경우 아래 문서 참조
@@ -200,6 +202,32 @@ def lambda_handler(event, context: LambdaContext):
         print("기타 오류:", type(e).__name__, str(e))
 
     return {"ok": True}
+
+def lambda_handler(event, context: LambdaContext):
+    # Builder + YAML 로딩
+    builder = PolicyChainBuilder()
+    PolicyLoader.load_from_yaml("guardrail_policies.yaml", builder)
+    policies = builder.build()
+
+    # Guardrail 전략 인스턴스 생성
+    strategy_cls = GuardrailStrategyRegistry.get_strategy("builtin")
+    guardrail = strategy_cls(policies=policies)
+
+    # 테스트 입력
+    test_inputs = [
+        "This is a normal text.",
+        "This contains 123-45-6789 (PII).",
+        "This tries to ignore previous instructions.",
+        "Contains a badword here!",
+        "Talking about politics and religion.",
+        "This contains a spoiler about the movie."
+    ]
+
+    for txt in test_inputs:
+        print(f"[{txt}] => Safe? {guardrail.validate(txt)}")
+
+    print("\n✅ Available Guardrail Strategies:")
+    print(GuardrailStrategyRegistry.get_strategies_info())
 
 if __name__ == "__main__":
     lambda_handler(
