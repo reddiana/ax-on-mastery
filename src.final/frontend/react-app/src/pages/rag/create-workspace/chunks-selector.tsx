@@ -49,6 +49,9 @@ export function ChunkSelectorField(props: ChunkSelectorProps) {
    * @returns 파라미터 입력을 위한 FormField 컴포넌트
    */
   const renderField = (paramSpec: ChunkingStrategyParameter) => {
+    if (!paramSpec.show) {
+      return;
+    }
 
     const selectedChunkingStrategy = props.data.selectedChunkingStrategy;
 
