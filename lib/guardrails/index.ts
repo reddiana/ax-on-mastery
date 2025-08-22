@@ -19,7 +19,7 @@ export class Guardrails extends Construct {
   constructor(scope: Construct, id: string, props: GuardrailsProps) {
     super(scope, id);
 
-    if (process.env.GUARDRAILS_AI_TOKEN) {
+    if (props.config.guardrailsAI?.enabled) {
       // // ECR 리포지터리 생성
       // const guardrailsRepo = new ecr.Repository(this, "GuardrailsRepo", {
       //   repositoryName: "ax-on-mastery-guardrails",
@@ -50,9 +50,9 @@ export class Guardrails extends Construct {
       const guardrailsImage = new ecr_assets.DockerImageAsset(this, "GuardrailsImage", {
         directory: buildDir,
         file: "functions/Dockerfile.guardrails",
-        buildArgs: {
-          GUARDRAILS_AI_TOKEN: process.env.GUARDRAILS_AI_TOKEN,
-        },
+        // buildArgs: {
+        //   GUARDRAILS_AI_TOKEN: "RESERVED"
+        // },
         platform: ecr_assets.Platform.LINUX_AMD64
       });
 

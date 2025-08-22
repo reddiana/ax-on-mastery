@@ -9,9 +9,9 @@ RUN pip install -r requirements.txt --no-cache-dir
 COPY genai_core/ ${LAMBDA_RUNTIME_DIR}/genai_core/
 
 # Guardrails 설정
-ARG GUARDRAILS_AI_TOKEN
-RUN guardrails configure --token ${GUARDRAILS_AI_TOKEN} --disable-metrics --disable-remote-inferencing
-RUN guardrails hub install hub://guardrails/regex_match
+#ARG GUARDRAILS_AI_TOKEN
+#RUN guardrails configure --token ${GUARDRAILS_AI_TOKEN} --disable-metrics --disable-remote-inferencing
+# RUN guardrails hub install hub://guardrails/regex_match
 
 # Lambda 함수 코드 복사 (/var/task로)
 COPY functions/ ${LAMBDA_TASK_ROOT}/

@@ -114,6 +114,9 @@ export function getConfig(): SystemConfig {
       enabled: true,
       region: SupportedRegion.US_EAST_1,
     },
+    guardrailsAI: {
+      enabled: false
+    },
     llms: {
       // sagemaker: [SupportedSageMakerModels.FalconLite]
       sagemaker: [],

@@ -121,6 +121,9 @@ export interface SystemConfig {
       version: string;
     };
   };
+  guardrailsAI?: {
+    enabled?: boolean;
+  };
   llms: {
     rateLimitPerIP?: number;
     sagemaker: SupportedSageMakerModels[];

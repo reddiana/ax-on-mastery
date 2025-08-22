@@ -15,6 +15,9 @@
       "version": "DRAFT"
     }
   },
+  "guardrailsAI": {
+    "enabled": false
+  },
   "llms": {
     "enableSagemakerModels": false,
     "sagemaker": [],
