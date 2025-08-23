@@ -11,6 +11,9 @@ def add_chunks_open_search(
     path: Optional[str],
     title: Optional[str],
     chunk_ids: List[str],
+    embeddings_model_provider: str,
+    embeddings_model_name: str,
+    embeddings_model_dimensions: int,
     chunk_embeddings: List[int],
     chunks: List[str],
     chunk_complements: List[str],
@@ -42,6 +45,9 @@ def add_chunks_open_search(
             "title": title,
             "content": content,
             "content_complement": content_complement,
+            "embeddings_model_provider": embeddings_model_provider,
+            "embeddings_model_name": embeddings_model_name,
+            "embeddings_model_dimensions": embeddings_model_dimensions,
             "content_embeddings": chunk_embeddings[idx],
         }
 

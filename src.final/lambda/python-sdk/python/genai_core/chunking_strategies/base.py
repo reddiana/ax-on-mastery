@@ -13,7 +13,7 @@ import genai_core.aurora.chunks
 import genai_core.opensearch.chunks
 import genai_core.documents
 import genai_core.embeddings
-from genai_core.types import Task, CommonError
+from genai_core.types import CommonError, EmbeddingsModel, Task
 
 PROCESSING_BUCKET_NAME = os.environ.get("PROCESSING_BUCKET_NAME", "")
 s3 = boto3.resource("s3")
@@ -38,7 +38,7 @@ def store_chunks_on_s3(
 class StoreContext:
     workspace_id: str
     engine: str
-    embeddings_model: Any
+    embeddings_model: EmbeddingsModel
     document_id: str
     document_type: str
     document_sub_type: str
@@ -193,6 +193,10 @@ class ChunkingStrategy(ABC):
                 path=store_context.path,
                 title=store_context.title,
                 chunk_ids=chunk_ids,
+                # TODO Aurora에도 추가
+                embeddings_model_provider=store_context.embeddings_model.provider,
+                embeddings_model_name=store_context.embeddings_model.name,
+                embeddings_model_dimensions=store_context.embeddings_model.dimensions,
                 chunk_embeddings=chunk_embeddings,
                 chunks=chunks,
                 chunk_complements=chunk_complements,
