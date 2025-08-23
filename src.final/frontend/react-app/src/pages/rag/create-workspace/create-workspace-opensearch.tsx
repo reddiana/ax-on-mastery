@@ -78,55 +78,6 @@ export default function CreateWorkspaceOpenSearch() {
         errors.languages = "You can select up to 3 languages";
       }
 
-      // Chunking strategy에 따른 검증
-      // TODO 정리
-      // if (
-      //   form.chunkingStrategy === 'recursive' ||
-      //   form.chunkingStrategy === 'semantic' ||
-      //   form.chunkingStrategy === 'hierarchical'
-      // ) {
-      //   if (form.embeddingsModel) {
-      //     const { provider } = EmbeddingsModelHelper.parseValue(
-      //       form.embeddingsModel.value
-      //     );
-      //
-      //     const maxChunkSizeForBedrock = form.chunkingStrategy === 'semantic' ? 3000 : 1000;
-      //     if (provider === "bedrock" && form.chunkSize > maxChunkSizeForBedrock) {
-      //       errors.chunkSize =
-      //         `Chunk size must not greater than ${maxChunkSizeForBedrock} characters for Bedrock models`;
-      //     }
-      //   }
-      //
-      //   if (form.chunkSize < 100) {
-      //     errors.chunkSize = "Chunk size must be at least 100 characters";
-      //   } else if (form.chunkSize > 10000) {
-      //     errors.chunkSize = "Chunk size must be less than 10000 characters";
-      //   }
-      //
-      //   if (form.chunkOverlap < 0) {
-      //     errors.chunkOverlap = "Chunk overlap must be zero or greater";
-      //   } else if (form.chunkOverlap >= form.chunkSize) {
-      //     errors.chunkOverlap = "Chunk overlap must be less than chunk size";
-      //   }
-      //
-      //   if (form.chunkingStrategy === 'semantic') {
-      //       // semantic chunking strategy 검증
-      //       if (form.breakpointThresholdAmount < 10 || form.breakpointThresholdAmount > 99) {
-      //         errors.breakpointThresholdAmount = "Threshold must be between 10 and 99";
-      //       }
-      //   }
-      // }
-      // else if (form.chunkingStrategy === 'semantic') {
-      //   // semantic chunking strategy 검증
-      //   if (form.breakpointThresholdAmount < 0 || form.breakpointThresholdAmount > 100) {
-      //     errors.breakpointThresholdAmount = "Threshold must be between 0 and 100";
-      //   }
-      // }
-      // else {
-      //   // 잘못된 chunking strategy가 설정된 경우
-      //   errors.chunkingStrategy = "Invalid chunking strategy selected. Please select either 'recursive' or 'semantic'.";
-      // }
-
       return errors;
     },
   });
@@ -213,9 +164,6 @@ export default function CreateWorkspaceOpenSearch() {
       await apiClient.workspaces.createOpenSearchWorkspace({
         name: data.name.trim(),
         chunkingStrategy: data.selectedChunkingStrategy,
-        // chunkSize: ('chunkSize' in data) ? data.chunkSize as number : 1000,
-        // chunkOverlap: ('chunkOverlap' in data) ? data.chunkOverlap as number : 200,
-        // breakpointThresholdAmount: ('breakpointThresholdAmount' in data) ? data.breakpointThresholdAmount : 92,
         chunkingStrategyParameters: chunkingStrategyParameters,
         embeddingsModelProvider: embeddingsModel.provider,
         embeddingsModelName: embeddingsModel.name,

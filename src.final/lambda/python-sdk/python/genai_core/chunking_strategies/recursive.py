@@ -67,9 +67,9 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
                 "description": "청크 간의 중첩 크기이며, 청크 경계에 걸치는 문장의 의미를 유지하도록 도와줍니다." if locale == "ko" else "Overlap between chunks, which helps maintain the meaning of sentences that span chunk boundaries.",
                 "required": True,
                 "show": True,
-                "default": "100",
+                "default": "200",
                 "min": 0,
-                "max": 1000
+                "max": 2000
             }
         ]
 
@@ -89,7 +89,7 @@ class RecursiveChunkingStrategy(ChunkingStrategy):
         """
 
         chunk_size = int(kwargs.get('chunk_size', 1000))
-        chunk_overlap = int(kwargs.get('chunk_overlap', 100))
+        chunk_overlap = int(kwargs.get('chunk_overlap', 200))
 
         text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=chunk_size,
