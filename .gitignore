@@ -577,3 +577,5 @@ book/notebooks/fine-tuning/configs/config.yaml
 .nvmrc
 
 **/.build
+
+**/test*.index
