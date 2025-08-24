@@ -5,6 +5,12 @@ input KeyValueInput {
   value: String!
 }
 
+input VectorSearchParametersInput {
+  m_value: Int
+  ef_construction: Int
+  ef_search: Int
+}
+
 input CreateWorkspaceAuroraInput {
   name: String!
   kind: String!
@@ -46,6 +52,7 @@ input CreateWorkspaceOpenSearchInput {
   crossEncoderModelProvider: String
   crossEncoderModelName: String
   languages: [String!]!
+  vectorSearchParameters: VectorSearchParametersInput
   advancedRag: Boolean
   hybridSearch: Boolean!
   useCustomLoaders: Boolean!

@@ -783,6 +783,20 @@
               "label": "Data Languages",
               "placeholder": "Choose data languages",
               "empty": "We can't find a match"
+            },
+            "vector-search-parameters": {
+              "m": {
+                "label": "M",
+                "description": "Maximum number of connections (neighbors) per node during graph construction. (Default: 16)"
+              },
+              "ef-construction": {
+                "label": "EF Construction",
+                "description": "The number of neighbors explored during index construction. (Default: 100)"
+              },
+              "ef-search": {
+                "label": "EF Search",
+                "description": "The number of neighbors explored during search. (Default: 100)"
+              }
             }
           },
           "opensearch": {

@@ -55,7 +55,7 @@ class CreateWorkspaceOpenSearchRequest(BaseModel):
     kind: str = SAFE_SHORT_STR_VALIDATION
     name: str = Field(min_length=1, max_length=100, pattern=name_regex)
     chunkingStrategy: str = SAFE_SHORT_STR_VALIDATION
-    chunkingStrategyParameters: list
+    chunkingStrategyParameters: list[dict]
     embeddingsModelProvider: str = SAFE_SHORT_STR_VALIDATION
     embeddingsModelName: str = Field(
         min_length=0, max_length=500, pattern=SAFE_STR_MODEL_NAME_REGEX, default=None
@@ -65,6 +65,7 @@ class CreateWorkspaceOpenSearchRequest(BaseModel):
         min_length=0, max_length=500, pattern=SAFE_STR_MODEL_NAME_REGEX, default=None
     )
     languages: List[Annotated[str, SAFE_SHORT_STR_VALIDATION]]
+    vectorSearchParameters: dict = None
     advancedRag: bool
     hybridSearch: bool
     useCustomLoaders: bool = False
@@ -301,6 +302,7 @@ def _create_workspace_open_search(
             cross_encoder_model_provider=request.crossEncoderModelProvider,
             cross_encoder_model_name=request.crossEncoderModelName,
             languages=request.languages,
+            vector_search_parameters=request.vectorSearchParameters,
             advanced_rag=request.advancedRag,
             hybrid_search=request.hybridSearch,
             use_custom_loaders=request.useCustomLoaders,

@@ -17,6 +17,7 @@ import {
   DeleteWorkspaceMutation,
   CreateBedrockKBWorkspaceMutation,
   KeyValueInput,
+  VectorSearchParametersInput,
 } from "../../API";
 
 const client = generateClient();
@@ -88,6 +89,7 @@ export class WorkspacesClient {
     crossEncoderModelProvider?: string;
     crossEncoderModelName?: string;
     languages: string[];
+    vectorSearchParameters: VectorSearchParametersInput;
     advancedRag: boolean;
     hybridSearch: boolean;
     useCustomLoaders: boolean;

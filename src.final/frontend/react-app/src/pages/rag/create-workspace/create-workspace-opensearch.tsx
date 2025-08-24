@@ -12,7 +12,7 @@ import RouterButton from "../../../components/wrappers/router-button";
 import { OpenSearchForm } from "./opensearch-form";
 import { useTranslation } from "react-i18next";
 import { OpenSearchWorkspaceCreateInput } from "../../../common/types.ts";
-import {ChunkingStrategy, ChunkingStrategyParameter} from "../../../API.ts";
+import { ChunkingStrategy, ChunkingStrategyParameter } from "../../../API.ts";
 
 // (2025-03-01) KSH: Expand to support Korean characters.
 // const nameRegex = /^[\w+_-]+$/;
@@ -39,7 +39,7 @@ export default function CreateWorkspaceOpenSearch() {
     initialValue: () => {
       const initialValue: OpenSearchWorkspaceCreateInput = {
         name: openSearchWorkspaceDefaultInput.name,
-        selectedChunkingStrategy: 'recursive',  // TODO un-hardcode
+        selectedChunkingStrategy: 'recursive',
         allChunkingStrategyParameters: {},  // fetchChunkingStrategies() 함수가 디폴트 값을 가지고 여기를 채움
         embeddingsModel: EmbeddingsModelHelper.getSelectOption(
           appContext?.config.default_embeddings_model
@@ -48,6 +48,12 @@ export default function CreateWorkspaceOpenSearch() {
         crossEncoderModel: OptionsHelper.getSelectOption(
           appContext?.config.default_cross_encoder_model
         ),
+        vectorSearchParameters: {
+          // DynamoDB에 그대로 저장될 필드이기 때문에 편의를 위해서 DynamoDB 컨벤션인 snake_case를 사용함
+          m_value: 16,
+          ef_construction: 100,
+          ef_search: 100,
+        },
         advancedRag: false,
         hybridSearch: appContext?.config.cross_encoders_enabled || false,
         useCustomLoaders: false,
@@ -127,7 +133,9 @@ export default function CreateWorkspaceOpenSearch() {
         allChunkingStrategyParameters[strategy.name] = paramMap;
       }
 
-      console.log("allChunkingStrategyParameters: ", allChunkingStrategyParameters);
+      if (Utils.isDevelopment()) {
+        console.log("allChunkingStrategyParameters: ", allChunkingStrategyParameters);
+      }
       onChange({
         allChunkingStrategyParameters: allChunkingStrategyParameters
       });
@@ -170,6 +178,7 @@ export default function CreateWorkspaceOpenSearch() {
         crossEncoderModelProvider: crossEncoderModel?.provider,
         crossEncoderModelName: crossEncoderModel?.name,
         languages: data.languages.map((x) => x.value ?? ""),
+        vectorSearchParameters: data.vectorSearchParameters,
         advancedRag: data.advancedRag,
         // (2025-03-18) KSH: 하이브리드 검색과 크로스인코더 옵션 분리
         // hybridSearch: data.hybridSearch && crossEncoderSelected,

@@ -20,6 +20,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AdvancedRagField } from "./advanced-rag-field.tsx";
 import { ChunkingStrategy } from "../../../API.ts";
+import { VectorSearchParametersField } from "./vector-search-parameters-field.tsx";
 
 export interface OpenSearchFormProps {
   data: OpenSearchWorkspaceCreateInput;
@@ -51,6 +52,9 @@ export function OpenSearchForm(props: OpenSearchFormProps) {
       }
     >
       <SpaceBetween size="l">
+
+        {/* 워크스페이스 이름 */}
+
         <FormField
           label={t(
             "rag.page.create-workspace.form.common.workspace-name.label"
@@ -68,38 +72,33 @@ export function OpenSearchForm(props: OpenSearchFormProps) {
             }
           />
         </FormField>
+
+        {/* 임베딩 모델 */}
+
         <EmbeddingSelector
           submitting={props.submitting}
           selectedModel={props.data.embeddingsModel}
           onChange={props.onChange}
           errors={props.errors}
         />
+
+        {/* 데이터 언어 */}
+
         <LanguageSelectorField
           errors={props.errors}
           onChange={props.onChange}
           submitting={props.submitting}
           selectedLanguages={props.data.languages}
         />
-        <FormField
-          label={t(
-            "rag.page.create-workspace.form.common.additional-settings.custom-loaders.label"
-          )}
-          description={t(
-            "rag.page.create-workspace.form.common.additional-settings.custom-loaders.description"
-          )}
-        >
-          <Toggle
-            disabled={props.submitting}
-            checked={props.data.useCustomLoaders || false}
-            onChange={({ detail: { checked } }) =>
-              props.onChange({ useCustomLoaders: checked })
-            }
-          >
-            {t(
-              "rag.page.create-workspace.form.common.additional-settings.custom-loaders.toggle"
-            )}
-          </Toggle>
-        </FormField>
+
+        {/* 벡터 검색 파라미터 목록 */}
+
+        <VectorSearchParametersField
+          data={props.data.vectorSearchParameters}
+          onChange={props.onChange}
+          submitting={props.submitting}
+          errors={props.errors}
+        />
       </SpaceBetween>
     </Container>
   );
@@ -120,6 +119,32 @@ function OpenSearchFooter(props: {
   return (
     <ExpandableSection headerText={t("rag.page.create-workspace.form.common.additional-settings.header")} variant="footer">
       <SpaceBetween size="l">
+
+        {/* 사용자 정의 로더 */}
+
+        <FormField
+          label={t(
+            "rag.page.create-workspace.form.common.additional-settings.custom-loaders.label"
+          )}
+          description={t(
+            "rag.page.create-workspace.form.common.additional-settings.custom-loaders.description"
+          )}
+        >
+          <Toggle
+            disabled={props.submitting}
+            checked={props.data.useCustomLoaders || false}
+            onChange={({ detail: { checked } }) =>
+              props.onChange({ useCustomLoaders: checked })
+            }
+          >
+            {t(
+              "rag.page.create-workspace.form.common.additional-settings.custom-loaders.toggle"
+            )}
+          </Toggle>
+        </FormField>
+
+        {/* 고급 RAG */}
+
         <AdvancedRagField
           submitting={props.submitting}
           disabled={false}
@@ -127,6 +152,8 @@ function OpenSearchFooter(props: {
           checked={props.data.advancedRag}
           onChange={props.onChange}
         />
+
+        {/* 크로스 인코더 */}
 
         <CrossEncoderSelectorField
           errors={props.errors}
@@ -139,7 +166,9 @@ function OpenSearchFooter(props: {
           }}
         />
 
+        {/* 하이브리드 검색 */}
         {/*(2025-03-18) KSH: 하이브리드 검색이 크로스인코더에 종속될 필요는 없어서 조건 분리*/}
+
         <HybridSearchField
           submitting={props.submitting}
           // disabled={!props.crossEncodingEnabled || noEncodingSelected}
@@ -151,6 +180,8 @@ function OpenSearchFooter(props: {
           checked={props.data.hybridSearch}
           onChange={props.onChange}
         />
+
+        {/* 청크 분할 전략 */}
 
         <FormField
           label={t(
@@ -172,6 +203,9 @@ function OpenSearchFooter(props: {
             }}
           />
         </FormField>
+
+        {/* 청크 분할 전략 파라미터 목록 (가변) */}
+
         {props.data.selectedChunkingStrategy && (
           <>
             <div style={{ width: "fit-content", marginBottom: "1rem" }}>

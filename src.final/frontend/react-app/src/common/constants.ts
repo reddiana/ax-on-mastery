@@ -117,9 +117,6 @@ export const useTranslatedConstants = () => {
   const openSearchWorkspaceDefaultInput: OpenSearchWorkspaceCreateInput = {
     name: "",
     selectedChunkingStrategy: "recursive",
-    // TODO 아래 2개 필드 제거
-    chunkSize: 1000,
-    chunkOverlap: 200,
     allChunkingStrategyParameters: {},
     embeddingsModel: null,
     crossEncoderModel: null,
@@ -127,6 +124,7 @@ export const useTranslatedConstants = () => {
       { value: "korean", label: t("rag.languages.korean") },
       { value: "english", label: t("rag.languages.english") }
     ],
+    vectorSearchParameters: {},
     advancedRag: false,
     hybridSearch: false,
     useCustomLoaders: false,

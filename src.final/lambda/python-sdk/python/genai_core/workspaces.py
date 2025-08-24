@@ -188,13 +188,14 @@ def create_workspace_aurora(
 def create_workspace_open_search(
     workspace_name: str,
     chunking_strategy: str,
-    chunking_strategy_parameters: list,
+    chunking_strategy_parameters: list[dict],
     embeddings_model_provider: str,
     embeddings_model_name: str,
     embeddings_model_dimensions: int,
     cross_encoder_model_provider: str,
     cross_encoder_model_name: str,
     languages: list[str],
+    vector_search_parameters: dict,
     advanced_rag: bool,
     hybrid_search: bool,
     use_custom_loaders: bool = False,
@@ -221,6 +222,7 @@ def create_workspace_open_search(
         "engine": "opensearch",
         "status": WorkspaceStatus.SUBMITTED.value,
         "chunking_strategy": chunking_strategy,
+        # See below for where chunking strategy parameters are added to this item.
         "embeddings_model_provider": embeddings_model_provider,
         "embeddings_model_name": embeddings_model_name,
         "embeddings_model_dimensions": embeddings_model_dimensions,
@@ -229,6 +231,7 @@ def create_workspace_open_search(
         "languages": languages,
         "metric": "l2",
         "aoss_engine": "nmslib",
+        # See below for where vector search parameters are added to this item.
         "advanced_rag": advanced_rag,
         "hybrid_search": hybrid_search,
         "use_custom_loaders": use_custom_loaders,
@@ -246,6 +249,11 @@ def create_workspace_open_search(
         if 'value' in d and d['value'] is not None:
             key = camel_to_snake(d['key'])
             item[key] = d['value']
+
+    # Enumerate vector search parameters and add them to the item.
+    if vector_search_parameters:
+        for key, value in vector_search_parameters.items():
+            item[key] = value
 
     # Enumerate additional parameters and add them to the item.
     for key, value in kwargs.items():

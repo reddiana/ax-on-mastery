@@ -9,9 +9,12 @@ def create_workspace_index(workspace: dict):
     index_name = workspace_id.replace("-", "")
     embeddings_model_dimensions = workspace["embeddings_model_dimensions"]
 
+    m = workspace.get("m_value", 16)
+    ef_construction = workspace.get("ef_construction", 100)
+    ef_search = workspace.get("ef_search", 100)
+
     client = get_open_search_client()
 
-    ef_search = 512
     index_body = {
         "settings": {
             "index": {
@@ -28,7 +31,10 @@ def create_workspace_index(workspace: dict):
                         "name": "hnsw",
                         "space_type": "l2",
                         "engine": "nmslib",
-                        "parameters": {"ef_construction": 512, "m": 16},
+                        "parameters": {
+                            "ef_construction": ef_construction,
+                            "m": m,
+                        },
                     },
                 },
                 "embeddings_model_provider": {"type": "keyword"},
