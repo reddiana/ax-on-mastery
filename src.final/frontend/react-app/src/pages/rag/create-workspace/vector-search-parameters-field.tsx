@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { FormField, Input, SpaceBetween } from "@cloudscape-design/components";
-import { OpenSearchWorkspaceCreateInput } from "../../../common/types.ts";
+import { OpenSearchWorkspaceCreateInput } from "../../../common/types";
 
 interface VectorSearchParametersProps {
   data: Record<string, string | number>;
