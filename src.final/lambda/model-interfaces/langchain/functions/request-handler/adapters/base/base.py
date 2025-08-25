@@ -784,6 +784,12 @@ class ModelAdapter:
                     user_groups,
                     system_prompts=system_prompts,
                 )
+            # (2025-08-26) KSH: apply_bedrock_guardrails -> bedrock.apply_guardrail 호출
+            # 자세한 apply_guardrail의 동작은 다음 문서 참조, 특히 source="OUTPUT" 부분에 주목할 것
+            # - (강추) https://aws.amazon.com/ko/blogs/tech/protecting-llm-streaming-output-with-amazon-bedrock-guardrails/ 그리고
+            # - https://github.com/kwangwl/bedrock_guardrails_streaming.git
+            # - https://boto3.amazonaws.com/v1/documentation/api/latest/reference/services/bedrock-runtime/client/apply_guardrail.html
+            # - https://builder.aws.com/content/2jMMl8bpX6u5z3MFG3qVYfUzOrr/amazon-bedrock-guardrails-api-part-1
             guardrail_response = self.apply_bedrock_guardrails(
                 source="OUTPUT", content=response.get("content")
             )
