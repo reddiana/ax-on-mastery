@@ -36,7 +36,10 @@ def main():
 
     # 4. 검색 및 시각화
     query_vec = model.encode(["고양이와 개는 친하다."])[0]
-    hnsw_federpy.searchByVec(query_vec)  # 검색/시각화
+    # hnsw_federpy.searchByVec(query_vec)  # 검색/시각화
+    search_result = hnsw_federpy.searchByVec(query_vec)
+    if hasattr(search_result, 'data'):
+        print(search_result.data)
 
     # 결과는 FederPy 시각화 UI에서 확인 가능
 
