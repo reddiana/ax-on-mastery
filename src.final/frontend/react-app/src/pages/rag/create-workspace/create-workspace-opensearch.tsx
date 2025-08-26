@@ -48,8 +48,12 @@ export default function CreateWorkspaceOpenSearch() {
         crossEncoderModel: OptionsHelper.getSelectOption(
           appContext?.config.default_cross_encoder_model
         ),
+        // DynamoDB에 그대로 저장될 필드이기 때문에 편의를 위해서 DynamoDB 컨벤션인 snake_case를 사용함
         vectorSearchParameters: {
-          // DynamoDB에 그대로 저장될 필드이기 때문에 편의를 위해서 DynamoDB 컨벤션인 snake_case를 사용함
+          similarity_metric: {
+            label: "L2",
+            value: "l2",
+          },
           m_value: 16,
           ef_construction: 100,
           ef_search: 100,
@@ -142,6 +146,10 @@ export default function CreateWorkspaceOpenSearch() {
     });
   }, [appContext, onChange]);
 
+  // --------------------------------------------------------------------------------
+  // submitForm()
+  //
+
   const submitForm = async () => {
     if (!validate()) return;
     if (!appContext) return;
@@ -149,9 +157,13 @@ export default function CreateWorkspaceOpenSearch() {
     setGlobalError(undefined);
     setSubmitting(true);
 
+    // embedding model
+
     const embeddingsModel = EmbeddingsModelHelper.parseValue(
       data.embeddingsModel?.value
     );
+
+    // cross-encoder model
 
     let crossEncoderModel;
     const crossEncoderSelected =
@@ -163,9 +175,25 @@ export default function CreateWorkspaceOpenSearch() {
       );
     }
 
+    // chunking strategy parameters
+
     // from dict from to list form
     const d = data.allChunkingStrategyParameters[data.selectedChunkingStrategy];
     const chunkingStrategyParameters = Object.entries(d).map(([key, value]) => ({ key, value: String(value) }));
+
+    // vector search parameters
+
+    // `value`의 타입이:
+    //     * `string`이거나 `number`일 경우는 그대로 복사함
+    //     * `SelectProps.Option`일 경우에는 레이블 제외하고 순수 값만 발췌하여 복사함
+    const vectorSearchParameters = Object.fromEntries(
+      Object.entries(data.vectorSearchParameters).map(([key, value]) => [
+        key,
+        typeof value === 'string' || typeof value === 'number' 
+          ? value 
+          : String(value.value)
+      ])
+    );
 
     const apiClient = new ApiClient(appContext);
     try {
@@ -178,7 +206,7 @@ export default function CreateWorkspaceOpenSearch() {
         crossEncoderModelProvider: crossEncoderModel?.provider,
         crossEncoderModelName: crossEncoderModel?.name,
         languages: data.languages.map((x) => x.value ?? ""),
-        vectorSearchParameters: data.vectorSearchParameters,
+        vectorSearchParameters: vectorSearchParameters,
         advancedRag: data.advancedRag,
         // (2025-03-18) KSH: 하이브리드 검색과 크로스인코더 옵션 분리
         // hybridSearch: data.hybridSearch && crossEncoderSelected,
@@ -194,10 +222,6 @@ export default function CreateWorkspaceOpenSearch() {
       setGlobalError(t("app.global.messages.general-error"));
     }
   };
-
-  if (Utils.isDevelopment()) {
-    console.log("re-render");
-  }
 
   return (
     <form onSubmit={(event) => event.preventDefault()}>

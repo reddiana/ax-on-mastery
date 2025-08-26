@@ -9,9 +9,15 @@ def create_workspace_index(workspace: dict):
     index_name = workspace_id.replace("-", "")
     embeddings_model_dimensions = workspace["embeddings_model_dimensions"]
 
+    # ------------------------------------------------------------
+
+    space_type = workspace.get("similarity_metric", "l2")
+
     m = workspace.get("m_value", 16)
     ef_construction = workspace.get("ef_construction", 100)
     ef_search = workspace.get("ef_search", 100)
+
+    # ------------------------------------------------------------
 
     client = get_open_search_client()
 
@@ -29,7 +35,7 @@ def create_workspace_index(workspace: dict):
                     "dimension": int(embeddings_model_dimensions),
                     "method": {
                         "name": "hnsw",
-                        "space_type": "l2",
+                        "space_type": space_type,
                         "engine": "nmslib",
                         "parameters": {
                             "ef_construction": ef_construction,

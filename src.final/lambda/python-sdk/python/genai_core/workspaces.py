@@ -229,6 +229,7 @@ def create_workspace_open_search(
         "cross_encoder_model_provider": cross_encoder_model_provider,
         "cross_encoder_model_name": cross_encoder_model_name,
         "languages": languages,
+        # TODO vector search parameter "similarity_metric"으로 대체한 후 제거 (현재 Aurora에서 사용 중)
         "metric": "l2",
         "aoss_engine": "nmslib",
         # See below for where vector search parameters are added to this item.

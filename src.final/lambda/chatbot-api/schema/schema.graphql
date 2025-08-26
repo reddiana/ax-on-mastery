@@ -6,6 +6,7 @@ input KeyValueInput {
 }
 
 input VectorSearchParametersInput {
+  similarity_metric: String
   m_value: Int
   ef_construction: Int
   ef_search: Int
