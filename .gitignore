@@ -560,7 +560,8 @@ scripts/acm/cert.pem
 
 bin/config.json
 
-tests/batch-jobs/outputs/*
+tests/batch-jobs/outputs
+book/notebooks/data/outputs
 
 fsi_smart_faq_ko_answer.csv
 
