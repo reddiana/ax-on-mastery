@@ -10,6 +10,8 @@ import hnswlib
 # (기록) PyTorch 설치
 # pip install torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
 # pip install renumics-spotlight towhee datasets
+# curl -o test_vectors_voc_17k.csv https://assets.zilliz.com/voc_vectors_e8ec5a5eae.csv
+# (혹시 설치가 안 되어 있으면) sudo yum install -y mesa-libGL
 def test_hnsw_index():
     with open("test_vectors_voc_17k.csv") as f:
         _data = csv.DictReader(f)
@@ -111,9 +113,14 @@ def main():
     # TODO: 여기에 보안 에러 발생!
     image_embedding = AutoPipes.pipeline('text_image_embedding', config=config)
     embedding = image_embedding('../../../book/notebooks/images/airplane.jpg').get()
-    print("Image embedding shape:", embedding.shape)
+    # print("Image embedding shape:", embedding.shape)
+    print("Image embedding: ", embedding)
 
     federpy_hnsw.searchByVec(embedding)
+    test_image_search_html = federpy_hnsw.searchByVec(embedding, isDisplay=False)
+    test_image_search_result_file_name = 'test_image_search.html'
+    with open(test_image_search_result_file_name, "w") as f:
+        f.write(test_image_search_html)
 
 
 if __name__ == "__main__":
