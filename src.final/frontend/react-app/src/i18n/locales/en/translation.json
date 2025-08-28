@@ -785,6 +785,11 @@
               "empty": "We can't find a match"
             },
             "vector-search-parameters": {
+              "aoss-engine": {
+                "label": "OpenSearch Vector Engine",
+                "description": "Specifies the underlying library used for vector similarity search (choices: FAISS, Lucene, nmslib). (Default: FAISS)",
+                "placeholder": "Choose the OpenSearch vector engine"
+              },
               "similarity-metric": {
                 "label": "Similarity Metric",
                 "description": "The mathematical function used to measure how close two vectors are (e.g., cosine, inner product, Euclidean). (Default: L2)",

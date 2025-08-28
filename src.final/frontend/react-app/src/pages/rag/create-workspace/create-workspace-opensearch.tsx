@@ -50,6 +50,10 @@ export default function CreateWorkspaceOpenSearch() {
         ),
         // DynamoDB에 그대로 저장될 필드이기 때문에 편의를 위해서 DynamoDB 컨벤션인 snake_case를 사용함
         vectorSearchParameters: {
+          aoss_engine: {
+            label: "FAISS",
+            value: "faiss",
+          },
           similarity_metric: {
             label: "L2",
             value: "l2",

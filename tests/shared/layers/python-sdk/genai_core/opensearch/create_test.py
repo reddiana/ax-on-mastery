@@ -65,17 +65,19 @@ def test_create_workspace_index_with_korean_language(mocker):
     assert content_complement_field["analyzer"] == "nori"
 
 
-def test_create_workspace_index_with_custom_parameters(mocker):
+def test_create_workspace_index_with_custom_parameters_nmslib(mocker):
     # Mock the OpenSearch client
     mock_client = MagicMock()
     mock_client.indices.create.return_value = {"acknowledged": True}
     mocker.patch("genai_core.opensearch.create.get_open_search_client", return_value=mock_client)
 
-    # Test workspace with custom parameters
+    # Test workspace with custom parameters using nmslib engine
     workspace = {
         "workspace_id": "custom-workspace",
         "embeddings_model_dimensions": 768,
         "languages": ["english"],
+        "aoss_engine": "nmslib",
+        "similarity_metric": "cosinesimil",
         "m_value": 32,
         "ef_construction": 200,
         "ef_search": 150
@@ -90,18 +92,56 @@ def test_create_workspace_index_with_custom_parameters(mocker):
 
     # Verify custom parameters
     knn_method = index_body["mappings"]["properties"]["content_embeddings"]["method"]
+    assert knn_method["space_type"] == "cosinesimil"
+    assert knn_method["engine"] == "nmslib"
     assert knn_method["parameters"]["m"] == 32
     assert knn_method["parameters"]["ef_construction"] == 200
     assert index_body["settings"]["index"]["knn.algo_param.ef_search"] == 150
 
 
-def test_create_workspace_index_default_parameters(mocker):
+def test_create_workspace_index_with_custom_parameters_faiss(mocker):
     # Mock the OpenSearch client
     mock_client = MagicMock()
     mock_client.indices.create.return_value = {"acknowledged": True}
     mocker.patch("genai_core.opensearch.create.get_open_search_client", return_value=mock_client)
 
-    # Test workspace without custom parameters
+    # Test workspace with custom parameters using faiss engine
+    workspace = {
+        "workspace_id": "faiss-workspace",
+        "embeddings_model_dimensions": 768,
+        "languages": ["english"],
+        "aoss_engine": "faiss",
+        "similarity_metric": "innerproduct",
+        "m_value": 24,
+        "ef_construction": 150,
+        "ef_search": 120
+    }
+
+    # Call the function
+    create_workspace_index(workspace)
+
+    # Get the call arguments
+    call_args = mock_client.indices.create.call_args
+    index_body = call_args[1]["body"]
+
+    # Verify custom parameters
+    knn_method = index_body["mappings"]["properties"]["content_embeddings"]["method"]
+    assert knn_method["space_type"] == "innerproduct"
+    assert knn_method["engine"] == "faiss"
+    assert knn_method["parameters"]["m"] == 24
+    assert knn_method["parameters"]["ef_construction"] == 150
+    assert knn_method["parameters"]["ef_search"] == 120
+    # For faiss engine, ef_search should not be in index settings
+    assert "knn.algo_param.ef_search" not in index_body["settings"]["index"]
+
+
+def test_create_workspace_index_default_parameters_faiss(mocker):
+    # Mock the OpenSearch client
+    mock_client = MagicMock()
+    mock_client.indices.create.return_value = {"acknowledged": True}
+    mocker.patch("genai_core.opensearch.create.get_open_search_client", return_value=mock_client)
+
+    # Test workspace without custom parameters (defaults to faiss engine)
     workspace = {
         "workspace_id": "default-workspace",
         "embeddings_model_dimensions": 1536,
@@ -117,9 +157,13 @@ def test_create_workspace_index_default_parameters(mocker):
 
     # Verify default parameters
     knn_method = index_body["mappings"]["properties"]["content_embeddings"]["method"]
+    assert knn_method["space_type"] == "l2"
+    assert knn_method["engine"] == "faiss"
     assert knn_method["parameters"]["m"] == 16
     assert knn_method["parameters"]["ef_construction"] == 100
-    assert index_body["settings"]["index"]["knn.algo_param.ef_search"] == 100
+    assert knn_method["parameters"]["ef_search"] == 100
+    # For faiss engine, ef_search should not be in index settings
+    assert "knn.algo_param.ef_search" not in index_body["settings"]["index"]
 
 
 def test_create_workspace_index_mappings_structure(mocker):
@@ -161,3 +205,9 @@ def test_create_workspace_index_mappings_structure(mocker):
     assert properties["content"]["type"] == "text"
     assert properties["metadata"]["type"] == "object"
     assert properties["created_at"]["type"] == "date"
+    
+    # Verify KNN vector method configuration
+    knn_method = properties["content_embeddings"]["method"]
+    assert knn_method["name"] == "hnsw"
+    assert knn_method["engine"] == "faiss"  # Default engine
+    assert "space_type" in knn_method
