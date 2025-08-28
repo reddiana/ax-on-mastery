@@ -4,7 +4,7 @@ import sys
 from typing import Callable
 
 import numpy as np
-from arize.pandas.tracing.constants import SPAN_DOCUMENT_CONTENT_MAX_STR_LENGTH
+# from arize.pandas.tracing.constants import SPAN_DOCUMENT_CONTENT_MAX_STR_LENGTH
 from botocore.config import Config
 from chonkie import BaseEmbeddings, SDPMChunker
 from chonkie.chunker.recursive import RecursiveChunker
@@ -162,7 +162,8 @@ def perform_import(file_path, custom_loader=True):
             # ),
             # threshold=0.5,  # 유사도 임계값
             # threshold="auto",   # "smart", "percentile", "0.7"
-            threshold=0.45,  # (Candidate for Bedrock Titan Embeddings) 유사도 임계값
+
+            # threshold=0.45,  # (Candidate for Bedrock Titan Embeddings) 유사도 임계값
             chunk_size=1000,  # 청크 크기
             similarity_window=3,
             min_sentences=1

@@ -97,7 +97,8 @@ def bedrock_llm_api(**kwargs) -> str:
     try:
         bedrock_llm = ChatBedrockConverse(
             client=bedrock_client,
-            model="anthropic.claude-3-5-sonnet-20241022-v2:0",
+            # model="anthropic.claude-3-5-sonnet-20241022-v2:0",
+            model="us.anthropic.claude-3-7-sonnet-20250219-v1:0",   # Testing Sonnet 3.7
             disable_streaming=True,
             **params,
         )
