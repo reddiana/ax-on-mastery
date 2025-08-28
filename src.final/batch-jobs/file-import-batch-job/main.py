@@ -55,7 +55,7 @@ def main():
             # PDF 파일이고 useCustomLoaders가 활성화된 경우 커스텀 로더 사용
             if extension == ".pdf" and use_custom_loaders:
                 # (2025-07-29) KSH: Moved the import of CustomPDFLoader to the relevant section.
-                from genai_core.document_processor.pdf_loader import CustomPDFLoader
+                from genai_core.document_parsers.pdf_loader import CustomPDFLoader
 
                 loader = CustomPDFLoader(INPUT_BUCKET_NAME, INPUT_OBJECT_KEY)
                 print(f"Using custom PDF loader: {loader}")
