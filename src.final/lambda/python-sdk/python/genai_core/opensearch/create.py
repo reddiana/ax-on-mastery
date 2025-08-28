@@ -11,11 +11,29 @@ def create_workspace_index(workspace: dict):
 
     # ------------------------------------------------------------
 
+    # OpenSearch methods and engines
+    # https://docs.opensearch.org/latest/field-types/supported-field-types/knn-methods-engines/
+
+    engine = workspace.get("aoss_engine", "faiss")
+
     space_type = workspace.get("similarity_metric", "l2")
 
     m = workspace.get("m_value", 16)
     ef_construction = workspace.get("ef_construction", 100)
     ef_search = workspace.get("ef_search", 100)
+
+    index = {
+        "knn": True,
+    }
+    if engine == "nmslib":
+        index["knn.algo_param.ef_search"] = ef_search
+
+    parameters = {
+        "ef_construction": ef_construction,
+        "m": m,
+    }
+    if engine == "faiss":
+        parameters["ef_search"] = ef_search
 
     # ------------------------------------------------------------
 
@@ -23,10 +41,7 @@ def create_workspace_index(workspace: dict):
 
     index_body = {
         "settings": {
-            "index": {
-                "knn": True,
-                "knn.algo_param.ef_search": ef_search,
-            }
+            "index": index
         },
         "mappings": {
             "properties": {
@@ -36,11 +51,8 @@ def create_workspace_index(workspace: dict):
                     "method": {
                         "name": "hnsw",
                         "space_type": space_type,
-                        "engine": "nmslib",
-                        "parameters": {
-                            "ef_construction": ef_construction,
-                            "m": m,
-                        },
+                        "engine": engine,
+                        "parameters": parameters,
                     },
                 },
                 "embeddings_model_provider": {"type": "keyword"},

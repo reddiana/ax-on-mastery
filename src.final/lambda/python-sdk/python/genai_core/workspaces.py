@@ -231,7 +231,6 @@ def create_workspace_open_search(
         "languages": languages,
         # TODO vector search parameter "similarity_metric"으로 대체한 후 제거 (현재 Aurora에서 사용 중)
         "metric": "l2",
-        "aoss_engine": "nmslib",
         # See below for where vector search parameters are added to this item.
         "advanced_rag": advanced_rag,
         "hybrid_search": hybrid_search,
@@ -253,6 +252,11 @@ def create_workspace_open_search(
 
     # Enumerate vector search parameters and add them to the item.
     if vector_search_parameters:
+        # aoss_engine: String
+        # similarity_metric: String
+        # m_value: Int
+        # ef_construction: Int
+        # ef_search: Int
         for key, value in vector_search_parameters.items():
             item[key] = value
 
