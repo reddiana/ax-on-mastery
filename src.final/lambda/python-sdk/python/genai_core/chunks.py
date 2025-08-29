@@ -1,11 +1,16 @@
 import os
 from typing import Optional, List, Dict, Any, Type
 
+import boto3
+from langchain_community.document_loaders import S3FileLoader
+
 from genai_core.chunking_strategies import ChunkingStrategyRegistry
 from genai_core.chunking_strategies.base import ChunkingStrategy
 
 # (2025-05-25) KSH: 커스텀 로더 사용 시 청크 증강 여부를 환경 변수로 설정 (기본값: false)
 AUGMENT_CHUNKS = os.environ.get("AUGMENT_CHUNKS", "false").lower() == "true"
+
+s3 = boto3.client("s3")
 
 
 def list_chunking_strategies() -> list[dict]:
@@ -35,6 +40,42 @@ def list_chunking_strategies() -> list[dict]:
     # Sort strategies by priority (lower number = higher priority)
     chunking_strategies.sort(key=lambda x: x["priority"])
     return chunking_strategies
+
+
+def parse_document(workspace: dict, s3_bucket_name: str, s3_object_key: str) -> str:
+    # S3에 저장되어 있는 문서를 로드하고 텍스트 형태로 파싱함
+
+    extension = os.path.splitext(s3_object_key)[-1].lower()
+
+    if extension == ".txt":
+        s3_object = s3.get_object(
+            Bucket=s3_bucket_name,
+            Key=s3_object_key
+        )
+        content = s3_object["Body"].read().decode("utf-8")
+
+    else:
+        # 워크스페이스의 useCustomLoaders 옵션 확인
+        use_custom_loaders = workspace.get("use_custom_loaders", False)
+
+        # PDF 파일이고 useCustomLoaders가 활성화된 경우 커스텀 로더 사용
+        if extension == ".pdf" and use_custom_loaders:
+            # (2025-07-29) KSH: Moved the import of CustomPDFLoader to the relevant section.
+            from genai_core.document_parsers.pdf_loader import CustomPDFLoader
+
+            loader = CustomPDFLoader(s3_bucket_name, s3_object_key)
+            print(f"Using custom PDF loader: {loader}")
+            docs = loader.load()
+            content = "\n".join(doc.page_content for doc in docs)
+
+        # 그 외의 경우 기존 S3FileLoader 사용
+        else:
+            loader = S3FileLoader(s3_bucket_name, s3_object_key)
+            print(f"Using default S3FileLoader: {loader}")
+            docs = loader.load()
+            content = docs[0].page_content
+
+    return content
 
 
 def split_content(workspace: dict, document: dict, content: str) -> List[str] | Dict[str, Any]:

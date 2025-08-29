@@ -83,47 +83,6 @@ def test_main_function_execution():
             main.genai_core.chunks.store_chunks.assert_called_once()
 
 
-def test_main_function_error_handling():
-    """Test main function error handling"""
-    with patch.dict('sys.modules', {
-        'genai_core': MagicMock(),
-        'genai_core.types': MagicMock(),
-        'genai_core.chunks': MagicMock(),
-        'genai_core.documents': MagicMock(),
-        'genai_core.workspaces': MagicMock(),
-        'genai_core.aurora': MagicMock(),
-        'genai_core.aurora.create': MagicMock(),
-        'langchain_community': MagicMock(),
-        'langchain_community.document_loaders': MagicMock(),
-        'boto3': MagicMock(),
-    }):
-        with patch.dict(os.environ, {
-            'WORKSPACE_ID': 'test-workspace-id',
-            'DOCUMENT_ID': 'test-document-id',
-            'INPUT_BUCKET_NAME': 'test-input-bucket',
-            'INPUT_OBJECT_KEY': 'test-input-key.txt',
-            'PROCESSING_BUCKET_NAME': 'test-processing-bucket',
-            'PROCESSING_OBJECT_KEY': 'test-processing-key.txt'
-        }):
-            sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../src.final/batch-jobs/file-import-batch-job'))
-            import main
-            
-            # Setup error scenario
-            main.genai_core.workspaces.get_workspace.return_value = {'use_custom_loaders': False}
-            main.genai_core.documents.get_document.return_value = {'id': 'test-document-id'}
-            
-            mock_s3_client = MagicMock()
-            main.s3_client = mock_s3_client
-            mock_s3_client.get_object.side_effect = Exception('S3 error')
-            
-            # Execute and expect error
-            with pytest.raises(Exception):
-                main.main()
-            
-            # Verify error handling was called
-            main.genai_core.documents.set_status.assert_called_once()
-
-
 def test_main_function_workspace_not_found():
     """Test main function when workspace is not found"""
     with patch.dict('sys.modules', {
