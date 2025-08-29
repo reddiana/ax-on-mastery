@@ -11,7 +11,7 @@ import io
 from typing import List
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
-from genai_core.document_processor.pdf_loader import CustomPDFLoader
+from genai_core.document_parsers.pdf_loader import CustomPDFLoader
 from langchain.docstore.document import Document
 
 

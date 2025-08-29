@@ -1,12 +1,12 @@
 import os
+import time
 import uuid
 from unittest.mock import MagicMock
 
 import boto3
 import pytest
 from genai_core.chunks import split_content, store_chunks, list_chunking_strategies
-from genai_core.document_processor import CustomPDFLoader
-from genai_core.types import CommonError
+from genai_core.document_parsers import CustomPDFLoader
 from langchain_community.document_loaders import S3FileLoader
 from moto import mock_aws
 
