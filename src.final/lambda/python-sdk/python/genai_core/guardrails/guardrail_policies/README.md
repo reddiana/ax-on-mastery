@@ -1,3 +1,78 @@
+# `Builtin Policies` 문서
+
+---
+
+## 1. Requirements
+* See: https://github.com/shkim4u/ax-on-mastery/issues/4
+
+현재 고객사 프로젝트에서 필요로 하는 가드레일 정책 및 프로젝트 초기 제안 내용입니다.
+
+1. 컨텐츠 필터
+    * IN / OUT
+    * LLM 미사용
+
+2. 프롬프트 보호
+   * IN
+   * LLM 사용
+   * https://hub.guardrailsai.com/validator/guardrails/detect_jailbreak
+
+3. 토픽 관리
+   * IN
+   * LLM 사용
+   * https://hub.guardrailsai.com/validator/tryolabs/restricttotopic
+
+4. 개인정보보호
+    * IN / OUT
+    * LLM 미사용
+    * https://hub.guardrailsai.com/validator/guardrails/detect_pii
+    * (Selected) https://github.com/guardrails-ai/guardrails_pii
+    * https://github.com/microsoft/presidio
+      - Presidio (Origin from Latin praesidium ‘protection, garrison’) helps to ensure sensitive data is properly managed and governed. It provides fast identification and anonymization modules for private entities in text such as credit card numbers, names, locations, social security numbers, bitcoin wallets, US phone numbers, financial data and more.
+    * `Gliner`
+      - 텍스트에서 개체명(Named Entity Recognition, NER)을 식별하는 데 특화된 딥러닝 모델입니다. Gliner는 특히 개인 식별 정보(PII)와 같은 민감한 데이터를 탐지하는 데 뛰어난 성능을 보입니다.
+
+5. 환각 관리
+   * OUT
+   * LLM 사용
+   * https://hub.guardrailsai.com/validator/arize-ai/llm_rag_evaluator
+   * https://github.com/Arize-ai/rag-llm-prompt-evaluator-guard
+
+### 1.1. `Gliner` 설치
+
+Gliner는 텍스트에서 개체명(Named Entity)을 인식하고 추출하는 NLP(자연어 처리) 라이브러리입니다.
+
+주요 특징:
+1. 한국어 특화
+- 한국어 텍스트 처리에 최적화
+- 한국어 개체명 인식에 강점
+
+2. 주요 기능
+- 개체명 인식(NER)
+- 관계 추출
+- 다양한 한국어 텍스트 분석
+
+3. 사용 분야
+- 정보 추출
+- 텍스트 마이닝
+- 데이터 분석
+
+유명도:
+- 한국어 NLP 분야에서 사용
+- 상대적으로 작은 커뮤니티
+- Presidio에 비해 덜 알려짐
+
+대안:
+- KoBERT
+- KoNLPy
+- NLTK
+- SpaCy
+
+---
+
+## 2. `Guard` 예시
+
+### 2.1. `PII` 검증 예시
+
 한국 주민등록번호의 정규표현식과 검증 로직을 Python으로 구현하면 다음과 같습니다.
 이를 사용하여 "builtin_policies.py" 파일의 PII 검증 로직을 구현할 수 있습니다.
 

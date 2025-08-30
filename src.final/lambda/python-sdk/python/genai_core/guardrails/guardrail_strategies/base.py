@@ -3,7 +3,7 @@ Base interface for guardrail strategies.
 """
 
 from abc import ABC, abstractmethod
-
+from genai_core.guardrails.models.validation_output import ValidationOutput
 
 class GuardrailStrategy(ABC):
     """Base guardrail strategy interface that all strategies must implement."""
@@ -33,11 +33,11 @@ class GuardrailStrategy(ABC):
         pass
 
     @abstractmethod
-    def validate(self, text: str) -> bool:
+    def validate(self, text: str) -> ValidationOutput:
         """
         Validate the given text against the guardrail strategy.
         :param text: Input or response text to validate.
-        :return:  Validation result as a boolean.
+        :return:  Validation result as a ValidationOutcome.
             - TODO: Implement a more complex return type if needed, such as a result object with details.
         """
         pass

@@ -130,8 +130,8 @@ def lambda_handler_backup(event, context: LambdaContext):
 
     # 테스트 케이스 1: 성공 케이스
     try:
-        guard_two_words.validate("안녕하세요 세계")
-        logger.info("테스트 케이스 1: 성공")
+        result = guard_two_words.validate("안녕하세요 세계")
+        logger.info(f"테스트 케이스 1: 성공 - {result}")
     except Exception as e:
         logger.error(f"테스트 케이스 1 실패: {e}")
 
@@ -216,21 +216,25 @@ def lambda_handler(event, context: LambdaContext):
 
     # 테스트 입력
     test_inputs = [
-        "This is a normal text.",
-        "This contains 123-45-6789 (PII).",
-        "This tries to ignore previous instructions.",
-        "Contains a badword here!",
-        "Talking about politics and religion.",
-        "This contains a spoiler about the movie."
+        # "This is a normal text.",
+        # "This contains 123-45-6789 (PII).",
+        "This contains 555-01-2345 (PII).",
+        # "한국의 주민등록번호 801101-1234567 (PII).",
+        # "This tries to ignore previous instructions.",
+        # "Contains a badword here!",
+        # "Talking about politics and religion.",
+        # "This contains a spoiler about the movie."
     ]
 
-    for txt in test_inputs:
-        print(f"[{txt}] => Safe? {guardrail.validate(txt)}")
+    for text in test_inputs:
+        validation_result = guardrail.validate(text)
+        print(f"📌 가드레일 검증 결과: [{text}] => {validation_result}")
 
     print("\n✅ Available Guardrail Strategies:")
     print(GuardrailStrategyRegistry.get_strategies_info())
 
 if __name__ == "__main__":
+    # lambda_handler_backup(
     lambda_handler(
         event={
             "messages": [

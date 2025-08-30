@@ -5,11 +5,10 @@ Policy based guardrail strategy.
 - 가드레일 정책 구현 위치: ../guardrail_policies/guardrail_builtin_policies.py
 """
 from typing import List
-
-from genai_core.guardrails.guardrail_policies.builtin_policies import Policy
-
+import uuid
 from .base import GuardrailStrategy
-
+from genai_core.guardrails.guardrail_policies.builtin_policies import Policy
+from genai_core.guardrails.models.validation_output import ValidationOutput
 
 class BuiltinGuardrailStrategy(GuardrailStrategy):
     """
@@ -41,8 +40,48 @@ class BuiltinGuardrailStrategy(GuardrailStrategy):
         """Get the display priority of the strategy (lower number = higher priority, 1-based)."""
         return 1
 
-    def validate(self, text: str) -> bool:
+    # def validate(self, text: str) -> bool:
+    #     for policy in self.policies:
+    #         if not policy.check(text):
+    #             return False
+    #     return True
+
+    def validate(self, text: str) -> ValidationOutput:
+        """모든 정책을 실행하고 통합된 ValidationOutcome 반환"""
+        all_summaries = []
+        overall_passed = True
+        validated_text = text
+        errors = []
+
         for policy in self.policies:
-            if not policy.check(text):
-                return False
-        return True
+            try:
+                policy_result = policy.validate(text)
+
+                if not policy_result.validation_passed:
+                    overall_passed = False
+
+                if policy_result.validation_summaries:
+                    all_summaries.extend(policy_result.validation_summaries)
+
+                if policy_result.validated_output and validated_text == text:
+                    validated_text = policy_result.validated_output
+
+                if policy_result.error:
+                    errors.append(policy_result.error)
+
+                if overall_passed is False:
+                    # 하나라도 실패하면 중단
+                    break
+            except Exception as e:
+                overall_passed = False
+                errors.append(f"가드레일 정책 검증 실패: {str(e)}")
+
+        uuid_str = str(uuid.uuid4())
+        return ValidationOutput(
+            callId=uuid_str,
+            rawLlmOutput=text,
+            validationSummaries=all_summaries if all_summaries else None,
+            validatedOutput=validated_text if validated_text != text else None,
+            validationPassed=overall_passed,
+            error="; ".join(errors) if errors else None
+        )

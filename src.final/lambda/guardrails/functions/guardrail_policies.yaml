@@ -15,3 +15,6 @@ policies:
     priority: 5
     params:
       forbidden_keywords: ["spoiler", "leak"]
+
+  - type: HallucinationPolicy
+    priority: 6
