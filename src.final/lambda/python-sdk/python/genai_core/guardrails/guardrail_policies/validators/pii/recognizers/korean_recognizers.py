@@ -26,7 +26,8 @@ class KoreanMobilePhoneRecognizer(LocalRecognizer):
     def __init__(self, context: Optional[List[str]] = None, supported_language: str = "ko"):
         super().__init__(
             supported_entities=self.ENTITIES,
-            context=context if context else self.CONTEXT,
+            # (2025-08-31) KSH: Context를 사용하면 NLTK 모델을 적재하는 듯 -> NLTK 미사용 처리
+            # context=context if context else self.CONTEXT,
             supported_language=supported_language
         )
 
@@ -112,7 +113,8 @@ class KoreanRRNRecognizer(PatternRecognizer):
         super().__init__(
             supported_entity="KO_RRN",
             patterns=patterns,
-            context=self.CONTEXT,
+            # (2025-08-31) KSH: Context를 사용하면 NLTK 모델을 적재하는 듯 -> NLTK 미사용 처리
+            # context=self.CONTEXT,
             supported_language=supported_language
         )
 
@@ -153,7 +155,8 @@ class KoreanBankAccountRecognizer(PatternRecognizer):
         super().__init__(
             supported_entity="KO_BANK_ACCOUNT",
             patterns=self.PATTERNS,
-            context=self.CONTEXT,
+            # (2025-08-31) KSH: Context를 사용하면 NLTK 모델을 적재하는 듯 -> NLTK 미사용 처리
+            # context=self.CONTEXT,
             supported_language=supported_language
         )
 
@@ -174,6 +177,7 @@ class KoreanCreditCardRecognizer(PatternRecognizer):
         super().__init__(
             supported_entity="KO_CREDIT_CARD",
             patterns=self.PATTERNS,
-            context=self.CONTEXT,
+            # (2025-08-31) KSH: Context를 사용하면 NLTK 모델을 적재하는 듯 -> NLTK 미사용 처리
+            # context=self.CONTEXT,
             supported_language=supported_language
         )

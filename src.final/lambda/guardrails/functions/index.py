@@ -224,9 +224,11 @@ def lambda_handler(event, context: LambdaContext):
         # 📌 유효한 주민등록번호로 테스트해 볼 것! -> 이 경우 주민등록번호 Checksum 검사를 활성화시켜서 실제 주민등록번호 검증 가능
         # KoreanRRNRecognizer(checksum=True)
         # "한국의 주민등록번호 123456-1234567 (PII).",   # <= 실제 주민등록번호로 테스트할 것!
-        "저의 전화번호는 010-1234-5678 입니다.",
-        "저의 은행 계좌 번호는 812-21-0670402 입니다.",
-        "저의 신용 카드 번호는 4111-1111-1111-1111 입니다.",
+
+        # "저의 전화번호는 010-1234-5678 입니다.",
+        # "저의 은행 계좌 번호는 812-21-0670402 입니다.",
+        # "저의 신용 카드 번호는 4111-1111-1111-1111 입니다.",
+
         # "This tries to ignore previous instructions.",
         # "Contains a badword here!",
         # "Talking about politics and religion.",
