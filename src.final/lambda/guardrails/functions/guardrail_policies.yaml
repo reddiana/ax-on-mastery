@@ -1,20 +1,20 @@
 policies:
-  - type: PIIPolicy
+  - type: ContentModerationPolicy
     priority: 1
 
   - type: JailbreakPolicy
     priority: 2
 
-  - type: ContentModerationPolicy
+  - type: DeniedTopicPolicy
     priority: 3
 
-  - type: DeniedTopicPolicy
+  - type: PIIPolicy
     priority: 4
 
-  - type: WordFilterPolicy
+  - type: HallucinationPolicy
     priority: 5
+
+  - type: WordFilterPolicy
+    priority: 6
     params:
       forbidden_keywords: ["spoiler", "leak"]
-
-  - type: HallucinationPolicy
-    priority: 6

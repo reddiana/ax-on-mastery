@@ -3,9 +3,9 @@
 Guardrails AI 의존성 없이 사용할 수 있는 표준 검증 결과 모델
 """
 from typing import Any, Dict, List, Optional
-
 from pydantic import BaseModel, Field
 import uuid
+from guardrails_api_client.models.error_span import ErrorSpan
 
 class ValidationSummary(BaseModel):
     """검증 요약 정보"""
@@ -13,6 +13,8 @@ class ValidationSummary(BaseModel):
     validator_status: str = Field(description="검증 상태 (pass/fail)", alias="validatorStatus")
     property_path: str = Field(description="검증된 속성 경로", alias="propertyPath")
     failure_reason: Optional[str] = Field(default=None, description="실패 이유", alias="failureReason")
+    # error_spans: Optional[Dict[str, Any]] = Field(default=None, description="오류 범위 정보", alias="errorSpans")
+    error_spans: Optional[List[ErrorSpan]] = Field(default=None, description="오류 범위 정보", alias="errorSpans")
 
     def to_dict(self) -> Dict[str, Any]:
         """딕셔너리로 변환 (alias 사용)"""

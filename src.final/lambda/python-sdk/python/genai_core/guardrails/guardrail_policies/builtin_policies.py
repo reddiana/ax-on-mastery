@@ -70,12 +70,15 @@ class Policy(ABC):
         summaries = []
         if hasattr(guard_result, 'validation_summaries') and guard_result.validation_summaries:
             for summary in guard_result.validation_summaries:
-                summaries.append(ValidationSummary(
-                    validatorName=summary.validator_name,
-                    validatorStatus=summary.validation_status,
-                    propertyPath=summary.property_path,
-                    failureReason=summary.error_message
-                ))
+                summaries.append(
+                    ValidationSummary(
+                        validatorName=summary.validator_name,
+                        validatorStatus=summary.validator_status,
+                        propertyPath=summary.property_path,
+                        failureReason=summary.failure_reason,
+                        errorSpans=summary.error_spans
+                    )
+                )
 
         return ValidationOutput(
             callId=call_id,
@@ -129,7 +132,6 @@ class DeniedTopicPolicy(Policy):
     def _setup_guard(self):
         pass
 
-
 class PIIPolicy(Policy):
     """
     4. PII Policy
@@ -139,63 +141,33 @@ class PIIPolicy(Policy):
     it will be considered PII and will not pass the policy check.
     """
     # def __init__(self):
-    #     self.guard = Guard().use(GuardrailsPII(entities=["EMAIL_ADDRESS", "DATE_TIME", "KR_RRN"], model_name=None, on_fail="fix"))
+    #     self.guard = Guard().use(GuardrailsPII(entities=["EMAIL_ADDRESS", "DATE_TIME", "KO_RRN"], model_name=None, on_fail="fix"))
 
     def __init__(self, entities: List[str] = None, **kwargs):
-        self.entities = entities or ["EMAIL_ADDRESS", "PHONE_NUMBER", "US_SSN", "KR_RRN"]
+        self.entities = entities or [
+            "US_SSN",
+            "EMAIL_ADDRESS",
+            "PHONE_NUMBER",
+            "KO_MOBILE_PHONE",
+            "KO_RRN",
+            "KO_BANK_ACCOUNT",
+            "KO_CREDIT_CARD"
+        ]
         super().__init__(**kwargs)
 
     def _setup_guard(self):
         from genai_core.guardrails.guardrail_policies.validators.pii import GuardrailsPII
         # self.guard = Guard().use(
-        #     GuardrailsPII(entities=["EMAIL_ADDRESS", "PHONE_NUMBER", "KR_RRN"], model_name=None, on_fail="fix")
+        #     GuardrailsPII(entities=["EMAIL_ADDRESS", "PHONE_NUMBER", "KO_RRN"], model_name=None, on_fail="fix")
         # )
         self.guard = Guard().use(
+            # 익명화 (Anonymization) 방식, 즉, 발견 시 마스킹 적용
             GuardrailsPII(entities=self.entities, model_name=None, on_fail="fix")
+            # 발견 시 예외 발생
+            # GuardrailsPII(entities=self.entities, model_name=None, on_fail="exception")
         )
         print(f"[{self.get_policy_name()}] Guard 설정 완료: entities={self.entities}")
 
-
-    # def check(self, text):
-    #     # return not self.validator.contains_pii(text)
-    #     # self.validator.validate(text)
-    #     # raw_output, guarded_output, *rest = self.guard.validate(text)
-    #     result = self.guard.validate(text)
-    #     # print(f"Checking PII for text: {text} => raw_output: {raw_output}, guarded_output: {guarded_output}, rest: {rest}")
-    #     print(f"Checking PII for text: {text} => result: {result}")
-    #     # print("raw_output:", raw_output)
-    #     # 2024-06-11 KSH: GuardrailsPII의 validate() 메서드는 예외를 발생시키므로, 예외가 발생하지 않으면 True 반환
-    #
-    #     # guard = Guard().use(
-    #     #     GuardrailsPII(entities=["DATE_TIME"], on_fail="fix")
-    #     # )
-
-    # def validate(self, text: str) -> ValidationOutcome:
-    #     try:
-    #         result = self.guard.validate(text)
-    #         return self._convert_guard_result(text, result)
-    #     except Exception as e:
-    #         return ValidationOutcome.create_error_outcome(text, str(e))
-
-    # def _convert_guard_result(self, original_text: str, guard_result) -> ValidationOutcome:
-    #     # Guard 결과를 표준 ValidationOutcome으로 변환
-    #     summaries = []
-    #     if hasattr(guard_result, 'validation_summaries'):
-    #         for summary in guard_result.validation_summaries:
-    #             summaries.append(ValidationSummary(
-    #                 validator_name=getattr(summary, 'validator_name', 'unknown'),
-    #                 property_path=getattr(summary, 'property_path', '$'),
-    #                 validation_status=getattr(summary, 'validation_status', 'fail'),
-    #                 error_message=getattr(summary, 'error_message', None)
-    #             ))
-    #
-    #     return ValidationOutcome(
-    #         call_id=str(uuid.uuid4()),
-    #         raw_llm_output=original_text,
-    #         validation_summaries=summaries if summaries else None,
-    #         validated_output=getattr(guard_result, 'validated_output', None),
-    #         validation_passed=getattr(guard_result, 'validation_passed', True)
-    #     )
 
 class HallucinationPolicy(Policy):
     """
@@ -247,6 +219,8 @@ class PolicyChainBuilder:
 
 # ===============================
 # Policy loader (YAML)
+# 이렇게 파일로 적재하는 이유는, 추후 정책을 동적으로 추가/수정/삭제할 수 있도록 하기 위함
+# 현재는 디자인 타임에 빌트인 가드레일 -> 미리 지정된 정책을 사용하는 구조이지만, (언제일지 모르지만 향후에는) 동적으로 조합가능한 구조의 가능성을 확보하기 위함
 # ===============================
 class PolicyLoader:
     POLICY_CLASSES = {

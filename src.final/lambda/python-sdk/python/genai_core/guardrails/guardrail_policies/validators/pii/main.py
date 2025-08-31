@@ -1,3 +1,9 @@
+# Microsoft Presidio가 다양한 언어별 인식기를 사전 적재하는데, 기본 등록 언어로 지정할 필요가 없음 -> 경고 발생하며 아래는 이러한 불필요한 경고를 Suppress.
+import warnings
+import logging
+warnings.filterwarnings("ignore", category=UserWarning, module="presidio-analyzer")
+logging.getLogger("presidio-analyzer").setLevel(logging.ERROR)
+
 import json
 from typing import Any, Callable, Dict, Optional, List, Tuple, Sequence, cast, Union
 
@@ -22,6 +28,13 @@ from .analyzer_engine import AnalyzerEngine
 # NER (Named Entity Recognition) model from GLiNER, which is more modern and accurate and supports Korean language.
 from .gliner_recognizer import GLiNERRecognizer
 from .constants import PRESIDIO_TO_GLINER, DEFAULT_THRESHOLDS
+from presidio_analyzer.predefined_recognizers.phone_recognizer import PhoneRecognizer
+from .recognizers.korean_recognizers import (
+    KoreanMobilePhoneRecognizer,
+    KoreanRRNRecognizer,
+    KoreanBankAccountRecognizer,
+    KoreanCreditCardRecognizer,
+)
 
 from pydantic import BaseModel
 
@@ -52,8 +65,26 @@ class InferenceOutput(BaseModel):
     results: List[InferenceOutputResult]
     anonymized_text: str
 
+###
+# Guardrails PII Validator
+# Microsoft Presidio와 GLiNER (Global Linearization Network with Embedding Representations - Named Entity Recognition 모델)
+# 모델을 (선택적) 사용하여 LLM이 생성한 텍스트에 개인식별정보(PII)가 포함되어 있지 않은지 검증합니다.
+# (참고) 현재는 GLINER 모델은 런타임 실행 중 HuggingFace 허브에서 모델을 다운로드하여야 하므로 비활성화되어 있습니다.
+# Micrisoft Presidio의 PII Recognizer 개발과 관련한 문서는 아래에서 찾을 수 있습니다.
+#   - https://microsoft.github.io/presidio/analyzer/adding_recognizers/
+###
 @register_validator(name="guardrails/guardrails_pii", data_type="string")
 class GuardrailsPII(Validator):
+    # Languages
+    SUPPORTED_LANGUAGES = ["en", "ko"]
+    # 한국어 인식기 클래스들
+    KOREAN_RECOGNIZER_CLASSES = [
+        KoreanMobilePhoneRecognizer,
+        KoreanRRNRecognizer,
+        KoreanBankAccountRecognizer,
+        KoreanCreditCardRecognizer
+    ]
+    # GLiNER (Generalized Language INstance Entity Recognizer) 모델을 사용하여
     PII_ENTITIES_MAP = {
         # PII(Personally Identifiable Information)
         "pii": [
@@ -66,14 +97,14 @@ class GuardrailsPII(Validator):
             "PERSON",
             "URL",
             # Korean PII
-            "BIRTH_DATE",
-            "GENDER",
-            "ADDRESS",
-            "MOBILE_PHONE",
-            "COMPANY_NAME",
-            "SCHOOL_NAME",
-            "DEPARTMENT_NAME",
-            "MAJOR_NAME"
+            "KO_BIRTH_DATE",
+            "KO_GENDER",
+            "KO_ADDRESS",
+            "KO_MOBILE_PHONE",
+            "KO_COMPANY_NAME",
+            "KO_SCHOOL_NAME",
+            "KO_DEPARTMENT_NAME",
+            "KO_MAJOR_NAME"
         ],
         # SPI(Sensitive Personal Information)
         "spi": [
@@ -88,22 +119,22 @@ class GuardrailsPII(Validator):
             "US_PASSPORT",
             "US_SSN",               # US Social Security Number
             # Korean SPI
-            "KR_RRN",                # 주민등록번호
-            "KR_DRIVER_LICENSE",     # 운전면허번호
-            "KR_PASSPORT",           # 여권번호
-            "KR_FOREIGNER_NUMBER",   # 외국인등록번호
-            "KR_HEALTH_INSURANCE",   # 건강보험번호
-            "KR_BANK_ACCOUNT",       # 계좌번호
-            "KR_CREDIT_CARD",        # 신용카드번호
-            "KR_BIOMETRIC",          # 바이오정보
-            "KR_MEDICAL_INFO",       # 의료/건강정보
-            "KR_CRIMINAL_RECORD",    # 범죄경력정보
-            "KR_RELIGION",           # 종교정보
-            "KR_POLITICAL_VIEW",     # 정치적견해
-            "KR_LABOR_UNION",        # 노동조합정보
-            "KR_GENETIC_INFO",       # 유전정보
-            "KR_MILITARY_INFO",      # 병역정보
-            "KR_ACADEMIC_RECORD"     # 성적정보
+            "KO_RRN",                # 주민등록번호
+            "KO_DRIVER_LICENSE",     # 운전면허번호
+            "KO_PASSPORT",           # 여권번호
+            "KO_FOREIGNER_NUMBER",   # 외국인등록번호
+            "KO_HEALTH_INSURANCE",   # 건강보험번호
+            "KO_BANK_ACCOUNT",       # 계좌번호
+            "KO_CREDIT_CARD",        # 신용카드번호
+            "KO_BIOMETRIC",          # 바이오정보
+            "KO_MEDICAL_INFO",       # 의료/건강정보
+            "KO_CRIMINAL_RECORD",    # 범죄경력정보
+            "KO_RELIGION",           # 종교정보
+            "KO_POLITICAL_VIEW",     # 정치적견해
+            "KO_LABOR_UNION",        # 노동조합정보
+            "KO_GENETIC_INFO",       # 유전정보
+            "KO_MILITARY_INFO",      # 병역정보
+            "KO_ACADEMIC_RECORD"     # 성적정보
         ],
     }
 
@@ -160,12 +191,33 @@ class GuardrailsPII(Validator):
                 supported_entities=self.entities,
                 model_name=model_name,
             ) if model_name is not None else None
-            registry = RecognizerRegistry()
-            registry.load_predefined_recognizers()
+            registry = RecognizerRegistry(supported_languages=self.SUPPORTED_LANGUAGES)
+            # 인식기에 관한 내용: README.md 참조
+            registry.load_predefined_recognizers(languages=self.SUPPORTED_LANGUAGES)
+            # 한국어 커스텀 인식기 추가
+            # 한국 모바일 번호를 포함한 PhoneRecognizer 설정 => Presidio 기본 제공 인식기는 한국 번호에 대해서 인식 실패!
+            # PhoneRecognizer(
+            #     context=["phone", "number", "telephone", "cell", "cellphone", "mobile", "call",
+            #              "전화", "번호", "핸드폰", "휴대폰", "연락처"],
+            #     supported_language="ko",
+            #     supported_regions=("KR", "US", "UK", "DE", "FE", "IL", "IN", "CA", "BR"),
+            #     # 더 관대한 매칭을 위해 0으로 설정
+            #     leniency=0
+            # ),
+            # 리스트 컴프리헨션을 사용하여 인식기 생성
+            korean_recognizers = [
+                recognizer(supported_language=lang)
+                for recognizer in self.KOREAN_RECOGNIZER_CLASSES
+                for lang in self.SUPPORTED_LANGUAGES
+            ]
+            for recognizer in korean_recognizers:
+                registry.add_recognizer(recognizer)
+            # GLiNER 인식기 추가 (모델 이름이 None이 아닌 경우에만 선택적)
             if model_name is not None:
                 registry.add_recognizer(self.gliner_recognizer)
             self.pii_analyzer = AnalyzerEngine(
-                registry=registry, supported_languages=["en"]
+                registry=registry,
+                supported_languages=self.SUPPORTED_LANGUAGES,
             )
             self.pii_anonymizer = AnonymizerEngine()
 
@@ -175,7 +227,7 @@ class GuardrailsPII(Validator):
 
         results = self.pii_analyzer.analyze(
             text=text,
-            language="en",
+            language="en",      # 기본 인식기도 지원하기 위하여 "en"로 설정
             entities=entities,
             deduplicate=False,
         )
@@ -244,19 +296,25 @@ class GuardrailsPII(Validator):
     #   - https://www.guardrailsai.com/docs/hub/api_reference_markdown/validation_outcome
     #   - https://www.guardrailsai.com/docs/hub/concepts/validators
     def _validate(self, value: Any, metadata: Dict = {}) -> ValidationResult:
-        entities = metadata.get("entities", self.entities)
-        if entities is None:
-            raise ValueError(
-                "`entities` must be set in order to use the `GlinerPII` validator."
-            )
+        try:
+            entities = metadata.get("entities", self.entities)
+            if entities is None:
+                raise ValueError(
+                    "`entities` must be set in order to use the `GlinerPII` validator."
+                )
 
-        anonymized_text, error_spans = self.anonymize(text=value, entities=entities)
+            anonymized_text, error_spans = self.anonymize(text=value, entities=entities)
 
-        if len(error_spans) == 0:
-            return PassResult()
-        else:
-            return FailResult(
-                error_message=f"The following text contains PII:\n{value}",
-                fix_value=anonymized_text,
-                error_spans=error_spans,
-            )
+            if len(error_spans) == 0:
+                return PassResult()
+            else:
+                return FailResult(
+                    error_message=f"The following text contains PII:\n{value}",
+                    fix_value=anonymized_text,
+                    error_spans=error_spans,
+                )
+        except Exception as e:
+            # TODO: 정리할 것
+            # Print stack trace for debugging
+            import traceback
+            traceback.print_exc()
