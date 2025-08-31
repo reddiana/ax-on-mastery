@@ -5,6 +5,10 @@ RUN yum update -y && yum install -y gcc
 COPY functions/requirements.txt .
 RUN pip install -r requirements.txt --no-cache-dir
 
+# For Guardrails PII: Microsoft Presidio -> spaCy
+# See: https://microsoft.github.io/presidio/installation/
+RUN python -m spacy download en_core_web_lg
+
 # genai_core 모듈 복사 (/var/runtime/genai_core로)
 COPY genai_core/ ${LAMBDA_RUNTIME_DIR}/genai_core/
 

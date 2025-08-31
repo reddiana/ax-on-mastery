@@ -8,6 +8,7 @@ import yaml
 from guardrails import Guard
 from genai_core.guardrails.models.validation_output import ValidationOutput
 from genai_core.guardrails.models.validation_output import ValidationSummary
+from guardrails.types import OnFailAction
 
 # =============================================================================
 # Policy interface and concrete policy implementations.
@@ -143,7 +144,7 @@ class PIIPolicy(Policy):
     # def __init__(self):
     #     self.guard = Guard().use(GuardrailsPII(entities=["EMAIL_ADDRESS", "DATE_TIME", "KO_RRN"], model_name=None, on_fail="fix"))
 
-    def __init__(self, entities: List[str] = None, **kwargs):
+    def __init__(self, entities: List[str] = None, mode: str = "mask", **kwargs):
         self.entities = entities or [
             "US_SSN",
             "EMAIL_ADDRESS",
@@ -153,6 +154,7 @@ class PIIPolicy(Policy):
             "KO_BANK_ACCOUNT",
             "KO_CREDIT_CARD"
         ]
+        self.mode = mode
         super().__init__(**kwargs)
 
     def _setup_guard(self):
@@ -162,7 +164,7 @@ class PIIPolicy(Policy):
         # )
         self.guard = Guard().use(
             # 익명화 (Anonymization) 방식, 즉, 발견 시 마스킹 적용
-            GuardrailsPII(entities=self.entities, model_name=None, on_fail="fix")
+            GuardrailsPII(entities=self.entities, model_name=None, on_fail=OnFailAction.FIX if self.mode == "mask" else OnFailAction.EXCEPTION)
             # 발견 시 예외 발생
             # GuardrailsPII(entities=self.entities, model_name=None, on_fail="exception")
         )
@@ -234,6 +236,11 @@ class PolicyLoader:
 
     @staticmethod
     def load_from_yaml(path: str, builder: PolicyChainBuilder):
+        """
+        Load policies from a YAML file and add them to the policy chain builder.
+        YAML 파일로부터 정책을 로드하여 PolicyChainBuilder에 추가
+        TODO: Refactor to standalone module file.
+        """
         with open(path, "r", encoding="utf-8") as f:
             config = yaml.safe_load(f)
 

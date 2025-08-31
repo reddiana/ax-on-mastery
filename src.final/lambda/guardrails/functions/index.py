@@ -205,6 +205,8 @@ def lambda_handler_backup(event, context: LambdaContext):
     return {"ok": True}
 
 def lambda_handler(event, context: LambdaContext):
+    # Builtin 가드레일을 위한 기본 Policy 로드
+    # TODO: 추후 확장 시 S3, 혹은 DynamoDB에 YAML로 저장된 Custom Policy를 적재하여 동적으로 가드레일 적용 가능
     # Builder + YAML 로딩
     builder = PolicyChainBuilder()
     PolicyLoader.load_from_yaml("guardrail_policies.yaml", builder)

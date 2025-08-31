@@ -26,7 +26,7 @@ from presidio_analyzer import (
 )
 from .analyzer_engine import AnalyzerEngine
 # NER (Named Entity Recognition) model from GLiNER, which is more modern and accurate and supports Korean language.
-from .gliner_recognizer import GLiNERRecognizer
+# from .gliner_recognizer import GLiNERRecognizer
 from .constants import PRESIDIO_TO_GLINER, DEFAULT_THRESHOLDS
 from presidio_analyzer.predefined_recognizers.phone_recognizer import PhoneRecognizer
 from .recognizers.korean_recognizers import (
@@ -187,10 +187,10 @@ class GuardrailsPII(Validator):
         self.get_entity_threshold = get_entity_threshold
 
         if self.use_local:
-            self.gliner_recognizer = GLiNERRecognizer(
-                supported_entities=self.entities,
-                model_name=model_name,
-            ) if model_name is not None else None
+            # self.gliner_recognizer = GLiNERRecognizer(
+            #     supported_entities=self.entities,
+            #     model_name=model_name,
+            # ) if model_name is not None else None
             registry = RecognizerRegistry(supported_languages=self.SUPPORTED_LANGUAGES)
             # 인식기에 관한 내용: README.md 참조
             registry.load_predefined_recognizers(languages=self.SUPPORTED_LANGUAGES)
@@ -213,8 +213,8 @@ class GuardrailsPII(Validator):
             for recognizer in korean_recognizers:
                 registry.add_recognizer(recognizer)
             # GLiNER 인식기 추가 (모델 이름이 None이 아닌 경우에만 선택적)
-            if model_name is not None:
-                registry.add_recognizer(self.gliner_recognizer)
+            # if model_name is not None:
+            #     registry.add_recognizer(self.gliner_recognizer)
             self.pii_analyzer = AnalyzerEngine(
                 registry=registry,
                 supported_languages=self.SUPPORTED_LANGUAGES,
@@ -235,14 +235,16 @@ class GuardrailsPII(Validator):
         results = [
             r
             for r in results
-            if (
-                r.entity_type in PRESIDIO_TO_GLINER
-                and self.gliner_recognizer is not None
-                and r.recognition_metadata[AnalyzerRecognizerResult.RECOGNIZER_NAME_KEY]
-                == self.gliner_recognizer.name
-            )
-            # or (r.entity_type not in PRESIDIO_TO_GLINER and r.entity_type in entities)
-            or (r.entity_type in entities)
+            # Disabled for now due to GLiNER is quite large with no significant benefits.
+            # if (
+            #     r.entity_type in PRESIDIO_TO_GLINER
+            #     and self.gliner_recognizer is not None
+            #     and r.recognition_metadata[AnalyzerRecognizerResult.RECOGNIZER_NAME_KEY]
+            #     == self.gliner_recognizer.name
+            # )
+            # # or (r.entity_type not in PRESIDIO_TO_GLINER and r.entity_type in entities)
+            # or (r.entity_type in entities)
+            if r.entity_type
         ]
 
         results = [
