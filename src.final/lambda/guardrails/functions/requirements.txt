@@ -1,6 +1,10 @@
 guardrails-ai==0.6.6
+langchain==0.3.24
+langchain-core==0.3.56
+langchain-community==0.3.24
 langchain-aws==0.2.22
 aws-lambda-powertools==3.19.0
+tenacity==9.1.2
 # For PII guardrails
 #gliner==0.2.22
 presidio-analyzer==2.2.359

@@ -586,3 +586,7 @@ book/notebooks/fine-tuning/configs/config.yaml
 **/test*.png
 
 **/test*.html
+
+# Profiling
+**/profile*.prof
+**/cprofile*.prof

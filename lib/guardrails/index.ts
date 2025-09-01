@@ -80,6 +80,20 @@ export class Guardrails extends Construct {
           },
         }
       );
+
+      // Provisioned Concurrency 고려할 것.
+      // // 개발/스테이징 환경에서만 Provisioned Concurrency 사용
+      // if (props.config.environment !== "production") {
+      //   new lambda.ProvisionedConcurrencyConfig(
+      //     this,
+      //     "GuardrailsProvisionedConcurrency",
+      //     {
+      //       function: guardrailsFunction,
+      //       provisionedConcurrentExecutions: 1,  // 최소 1개만
+      //     }
+      //   );
+      // }
+
       guardrailsFunction.addToRolePolicy(
         new iam.PolicyStatement({
           actions: [

@@ -145,6 +145,7 @@ class GuardrailsPII(Validator):
             get_entity_threshold: Callable = get_entity_threshold,
             on_fail: Optional[Callable] = None,
             use_local: bool = True,
+            validate_checksum: bool = False,
             **kwargs,
     ):
         """LLM이 생성한 텍스트에 개인식별정보(PII)가 포함되어 있지 않은지 검증합니다.
@@ -185,6 +186,7 @@ class GuardrailsPII(Validator):
             self.entities = entities
         self.model_name = model_name
         self.get_entity_threshold = get_entity_threshold
+        self.validate_checksum = validate_checksum
 
         if self.use_local:
             # self.gliner_recognizer = GLiNERRecognizer(
@@ -206,7 +208,7 @@ class GuardrailsPII(Validator):
             # ),
             # 리스트 컴프리헨션을 사용하여 인식기 생성
             korean_recognizers = [
-                recognizer(supported_language=lang)
+                recognizer(supported_language=lang, validate_checksum=self.validate)
                 for recognizer in self.KOREAN_RECOGNIZER_CLASSES
                 for lang in self.SUPPORTED_LANGUAGES
             ]
@@ -221,7 +223,7 @@ class GuardrailsPII(Validator):
             )
             self.pii_anonymizer = AnonymizerEngine()
 
-    def _inference_local(self, model_input: InferenceInput):
+    def _inference_local(self, model_input: InferenceInput) -> InferenceOutput:
         text = model_input.text
         entities = model_input.entities
 
@@ -274,7 +276,7 @@ class GuardrailsPII(Validator):
 
         return InferenceOutput(anonymized_text=anonymized_text, results=results)
 
-    def _inference_remote(self, model_input: InferenceInput):
+    def _inference_remote(self, model_input: InferenceInput) -> InferenceOutput:
         request_body = {
             "text": model_input.text,
             "entities": model_input.entities,

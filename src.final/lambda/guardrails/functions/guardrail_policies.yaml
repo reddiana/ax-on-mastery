@@ -12,7 +12,9 @@ policies:
     priority: 4
     params:
       entities: ["EMAIL_ADDRESS", "PHONE_NUMBER", "KO_MOBILE_PHONE", "KO_RRN", "KO_BANK_ACCOUNT", "KO_CREDIT_CARD"]
-      mode: "mask"  # Options: "mask", "block", "log" (Reserved for future use)
+      # "mode" options: "mask", "block", "log" (Reserved for future use)
+      mode: "mask"
+      validate_checksum: False
 
   - type: HallucinationPolicy
     priority: 5

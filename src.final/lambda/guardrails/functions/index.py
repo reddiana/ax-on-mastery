@@ -22,6 +22,23 @@ from genai_core.clients import get_bedrock_client
 
 logger = Logger()
 
+# 글로벌 캐시 추가 - 초기화 이후 Warm Call시 객체 재사용
+_cached_guardrail = None
+
+def get_guardrail():
+    """싱글톤 가드레일 인스턴스"""
+    global _cached_guardrail
+    
+    if _cached_guardrail is None:
+        builder = PolicyChainBuilder()
+        PolicyLoader.load_from_yaml("guardrail_policies.yaml", builder)
+        policies = builder.build()
+        
+        strategy_cls = GuardrailStrategyRegistry.get_strategy("builtin")
+        _cached_guardrail = strategy_cls(policies=policies)
+    
+    return _cached_guardrail
+
 @register_validator(name="korean_two_words", data_type="string")
 class KoreanTwoWords(Validator):
     """정확히 두 단어인지 검증하는 유효성 검사기 (한국어 오류 메시지)"""
@@ -205,16 +222,19 @@ def lambda_handler_backup(event, context: LambdaContext):
     return {"ok": True}
 
 def lambda_handler(event, context: LambdaContext):
-    # Builtin 가드레일을 위한 기본 Policy 로드
-    # TODO: 추후 확장 시 S3, 혹은 DynamoDB에 YAML로 저장된 Custom Policy를 적재하여 동적으로 가드레일 적용 가능
-    # Builder + YAML 로딩
-    builder = PolicyChainBuilder()
-    PolicyLoader.load_from_yaml("guardrail_policies.yaml", builder)
-    policies = builder.build()
+    # # Builtin 가드레일을 위한 기본 Policy 로드
+    # # TODO: 추후 확장 시 S3, 혹은 DynamoDB에 YAML로 저장된 Custom Policy를 적재하여 동적으로 가드레일 적용 가능
+    # # Builder + YAML 로딩
+    # builder = PolicyChainBuilder()
+    # PolicyLoader.load_from_yaml("guardrail_policies.yaml", builder)
+    # policies = builder.build()
 
-    # Guardrail 전략 인스턴스 생성
-    strategy_cls = GuardrailStrategyRegistry.get_strategy("builtin")
-    guardrail = strategy_cls(policies=policies)
+    # # Guardrail 전략 인스턴스 생성
+    # strategy_cls = GuardrailStrategyRegistry.get_strategy("builtin")
+    # guardrail = strategy_cls(policies=policies)
+
+    # (2025-09-01) KSH: 글로벌 캐시 가드레일 사용
+    guardrail = get_guardrail()
 
     # 테스트 입력
     test_inputs = [

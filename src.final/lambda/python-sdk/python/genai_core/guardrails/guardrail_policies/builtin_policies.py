@@ -144,7 +144,7 @@ class PIIPolicy(Policy):
     # def __init__(self):
     #     self.guard = Guard().use(GuardrailsPII(entities=["EMAIL_ADDRESS", "DATE_TIME", "KO_RRN"], model_name=None, on_fail="fix"))
 
-    def __init__(self, entities: List[str] = None, mode: str = "mask", **kwargs):
+    def __init__(self, entities: List[str] = None, mode: str = "mask", validate_checksum: bool = False, **kwargs):
         self.entities = entities or [
             "US_SSN",
             "EMAIL_ADDRESS",
@@ -155,6 +155,7 @@ class PIIPolicy(Policy):
             "KO_CREDIT_CARD"
         ]
         self.mode = mode
+        self.validate_checksum = validate_checksum
         super().__init__(**kwargs)
 
     def _setup_guard(self):

@@ -23,13 +23,14 @@ class KoreanMobilePhoneRecognizer(LocalRecognizer):
     ]
     CONTEXT = ["전화", "번호", "핸드폰", "휴대폰", "연락처", "phone", "mobile", "cell", "telephone"]
 
-    def __init__(self, context: Optional[List[str]] = None, supported_language: str = "ko"):
+    def __init__(self, context: Optional[List[str]] = None, supported_language: str = "ko", validate_checksum: bool = False):
         super().__init__(
             supported_entities=self.ENTITIES,
-            # (2025-08-31) KSH: Context를 사용하면 NLTK 모델을 적재하는 듯 -> NLTK 미사용 처리
-            # context=context if context else self.CONTEXT,
+            context=context if context else self.CONTEXT,
             supported_language=supported_language
         )
+        # Reserved.
+        self.validate_checksum = validate_checksum
 
     def analyze(self, text: str, entities: Optional[List[str]] = None, nlp_artifacts=None, **kwargs):
         """
@@ -108,15 +109,13 @@ class KoreanRRNRecognizer(PatternRecognizer):
     CONTEXT = ["주민등록번호", "주민번호", "생년월일", "RRN"]
 
     def __init__(self, supported_language="ko", validate_checksum=False):
-        patterns = self.PATTERNS
-        self.validate_checksum = validate_checksum
         super().__init__(
             supported_entity="KO_RRN",
-            patterns=patterns,
-            # (2025-08-31) KSH: Context를 사용하면 NLTK 모델을 적재하는 듯 -> NLTK 미사용 처리
-            # context=self.CONTEXT,
+            patterns=self.PATTERNS,
+            context=self.CONTEXT,
             supported_language=supported_language
         )
+        self.validate_checksum = validate_checksum
 
     def validate_result(self, pattern_text):
         """주민등록번호 유효성 검사"""
@@ -151,14 +150,14 @@ class KoreanBankAccountRecognizer(PatternRecognizer):
 
     CONTEXT = ["계좌번호", "계좌", "은행", "예금", "적금", "account"]
 
-    def __init__(self, supported_language="ko"):
+    def __init__(self, supported_language="ko", validate_checksum: bool = False):
         super().__init__(
             supported_entity="KO_BANK_ACCOUNT",
             patterns=self.PATTERNS,
-            # (2025-08-31) KSH: Context를 사용하면 NLTK 모델을 적재하는 듯 -> NLTK 미사용 처리
-            # context=self.CONTEXT,
+            context=self.CONTEXT,
             supported_language=supported_language
         )
+        self.validate_checksum = validate_checksum
 
 class KoreanCreditCardRecognizer(PatternRecognizer):
     """한국 신용카드번호 인식기"""
@@ -173,11 +172,11 @@ class KoreanCreditCardRecognizer(PatternRecognizer):
 
     CONTEXT = ["신용카드", "카드번호", "신용", "card"]
 
-    def __init__(self, supported_language="ko"):
+    def __init__(self, supported_language="ko", validate_checksum: bool = False):
         super().__init__(
             supported_entity="KO_CREDIT_CARD",
             patterns=self.PATTERNS,
-            # (2025-08-31) KSH: Context를 사용하면 NLTK 모델을 적재하는 듯 -> NLTK 미사용 처리
-            # context=self.CONTEXT,
+            context=self.CONTEXT,
             supported_language=supported_language
         )
+        self.validate_checksum = validate_checksum
