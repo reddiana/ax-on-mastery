@@ -29,7 +29,7 @@ export class Guardrails extends Construct {
 
       // 임시 빌드 디렉토리 생성
       const buildDir = path.join(__dirname, "./.build");
-      
+
       // 빌드 디렉토리 정리 및 생성
       if (fs.existsSync(buildDir)) {
         fs.rmSync(buildDir, { recursive: true, force: true });
@@ -76,23 +76,37 @@ export class Guardrails extends Construct {
           environment: {
             ...props.shared.defaultEnvironmentVariables,
             GUARDRAILS_TABLE_NAME: "GUARDRAILS_TABLE_RESERVED",
-            CONFIG_PARAMETER_NAME: props.shared.configParameter.parameterName
+            CONFIG_PARAMETER_NAME: props.shared.configParameter.parameterName,
+            API_KEY_SECRET_NAME: props.shared.apiKeysSecret.secretName,
+            LANGSMITH_TRACING: "false",
+            LANGSMITH_ENDPOINT: "https://api.smith.langchain.com",
+            LANGSMITH_API_KEY_IN_SECRETS_MANAGER:
+              "<Should be set in the AWS Secrets Manager>",
+            // 현재는 고정값, 추후 Parameter Store로 분리하여 변경 가능하게 수정하면 좋을 듯
+            LANGSMITH_PROJECT: "ax-on-mastery",
+            VERSION_ID: Date.now().toString(),
           },
         }
       );
 
-      // Provisioned Concurrency 고려할 것.
-      // // 개발/스테이징 환경에서만 Provisioned Concurrency 사용
-      // if (props.config.environment !== "production") {
-      //   new lambda.ProvisionedConcurrencyConfig(
-      //     this,
-      //     "GuardrailsProvisionedConcurrency",
-      //     {
-      //       function: guardrailsFunction,
-      //       provisionedConcurrentExecutions: 1,  // 최소 1개만
-      //     }
-      //   );
-      // }
+      // Provisioned Concurrency 설정
+      // 몇몇 가드레일은 NLP 모델을 호출하므로 콜드 스타트가 발생하면 지연이 클 수 있음
+      // 이에 대응하기 위하여 Provisioned Concurrency 설정
+      const alias = new lambda.Alias(this, "GuardrailsFunctionAlias", {
+        aliasName: "prod",
+        version: guardrailsFunction.currentVersion,
+        provisionedConcurrentExecutions: 1,
+      });
+      // new lambda.CfnVersion(this, "GuardrailsFunctionVersion", {
+      //   functionName: guardrailsFunction.functionName,
+      //   provisionedConcurrencyConfig: {
+      //     provisionedConcurrentExecutions: 1,
+      //     qualifier: alias.aliasName,
+      //   },
+      // });
+
+      // 권한 부여
+      // Guardrails AI 관련 권한
 
       guardrailsFunction.addToRolePolicy(
         new iam.PolicyStatement({

@@ -126,12 +126,27 @@ class DeniedTopicPolicy(Policy):
     For example, if the text contains words like "politics" or "religion",
     it will be considered inappropriate and will not pass the policy check.
     """
-    # def check(self, text):
-    #     denied_topics = ["politics", "religion"]
-    #     return not any(topic in text.lower() for topic in denied_topics)
+    def __init__(self,
+                 valid_topics: List[str] = None,
+                 invalid_topics: List[str] = None,
+                 model: str = "anthropic.claude-3-5-haiku-20241022-v1:0",
+                 **kwargs):
+        self.valid_topics = valid_topics or []
+        self.invalid_topics = invalid_topics or []
+        self.model = model
+        super().__init__(**kwargs)
 
     def _setup_guard(self):
-        pass
+        from genai_core.guardrails.guardrail_policies.validators.denied_topics import DeniedTopics
+        self.guard = Guard().use(
+            DeniedTopics(
+                valid_topics=self.valid_topics,
+                invalid_topics=self.invalid_topics,
+                model=self.model,
+                on_fail=OnFailAction.EXCEPTION
+            )
+        )
+        print(f"[{self.get_policy_name()}] Guard 설정 완료: valid_topics={self.valid_topics}, invalid_topics={self.invalid_topics}, model={self.model}")
 
 class PIIPolicy(Policy):
     """
@@ -141,9 +156,6 @@ class PIIPolicy(Policy):
     For example, if the text contains a pattern like "123-45-6789",
     it will be considered PII and will not pass the policy check.
     """
-    # def __init__(self):
-    #     self.guard = Guard().use(GuardrailsPII(entities=["EMAIL_ADDRESS", "DATE_TIME", "KO_RRN"], model_name=None, on_fail="fix"))
-
     def __init__(self, entities: List[str] = None, mode: str = "mask", validate_checksum: bool = False, **kwargs):
         self.entities = entities or [
             "US_SSN",
@@ -160,9 +172,6 @@ class PIIPolicy(Policy):
 
     def _setup_guard(self):
         from genai_core.guardrails.guardrail_policies.validators.pii import GuardrailsPII
-        # self.guard = Guard().use(
-        #     GuardrailsPII(entities=["EMAIL_ADDRESS", "PHONE_NUMBER", "KO_RRN"], model_name=None, on_fail="fix")
-        # )
         self.guard = Guard().use(
             # 익명화 (Anonymization) 방식, 즉, 발견 시 마스킹 적용
             GuardrailsPII(entities=self.entities, model_name=None, on_fail=OnFailAction.FIX if self.mode == "mask" else OnFailAction.EXCEPTION)

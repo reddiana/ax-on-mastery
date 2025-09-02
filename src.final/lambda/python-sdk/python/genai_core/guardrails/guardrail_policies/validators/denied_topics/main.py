@@ -1,4 +1,3 @@
-import os
 import json
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
@@ -10,7 +9,6 @@ from guardrails.validator_base import (
     Validator,
     register_validator,
 )
-from guardrails.stores.context import get_call_kwarg
 from pydantic import BaseModel
 from tenacity import retry, stop_after_attempt, wait_random_exponential
 
@@ -37,6 +35,7 @@ class DeniedTopics(Validator):
         model: Optional[str] = "anthropic.claude-3-5-haiku-20241022-v1:0",
         on_fail: Optional[Callable[..., Any]] = None,
         use_local: bool = True,
+        # Reserved for future use
         llm_threshold: Optional[int] = 3,
         **kwargs
     ):
@@ -56,15 +55,15 @@ class DeniedTopics(Validator):
             self._invalid_topics = []
         else:
             self._invalid_topics = invalid_topics
-        
+
         if not (self._valid_topics or self._invalid_topics):
             raise ValueError("Either valid topics or invalid topics must be specified.")
-        
+
         self._model = model
         self._llm_threshold = llm_threshold
         if self._llm_threshold < 0 or self._llm_threshold > 5:
             raise ValueError("llm_threshold must be a number between 0 and 5 (inclusive).")
-        
+
         if self.use_local:
             # Bedrock 클라이언트 및 모델 초기화
             self._bedrock_client = get_bedrock_client()
@@ -83,7 +82,8 @@ class DeniedTopics(Validator):
         text = model_input.text
         valid_topics = model_input.valid_topics
         invalid_topics = model_input.invalid_topics
-        candidate_topics = valid_topics + invalid_topics
+        # 토픽 머지
+        all_topics = list(set(valid_topics) | set(invalid_topics))
 
         messages = [
             {
@@ -99,11 +99,13 @@ class DeniedTopics(Validator):
             {
                 "role": "user",
                 "content": f"""
-Given a text and a list of topics, return a valid json list of which topics are present in the text. If none, just return an empty list.
+Given a list of topics specified below, return the list of topics present in the text ONLY as a valid JSON object described as "Output Format", and nothing else.
+If none, just return an empty list.
+Do not include any explanation, markdown, or extra text.
 
 Output Format:
 -------------
-{{"topics_present": []}}
+{{"found_topics": []}}
 
 Text:
 ----
@@ -111,7 +113,7 @@ Text:
 
 Topics: 
 ------
-{candidate_topics}
+{all_topics}
 
 Result:
 ------"""
@@ -121,13 +123,22 @@ Result:
         try:
             # 모델 호출
             response = self._chat_model.invoke(messages)
-            
+
             # 응답 내용 추출
             content = response.content
-            
+
             # JSON 파싱 및 결과 반환
-            result = json.loads(content)
-            return InferenceOutput(found_topics=result.get("topics_present", []))
+            # LLM 응답이 엄격한 JSON이 아닐 수 있으므로 예외 처리
+            try:
+                result = json.loads(content)
+            except json.JSONDecodeError:
+                # LLM 응답으로부터 첫번째 JSON 객체 추출
+                match = re.search(r'\{.*?\}', content, re.DOTALL)
+                if match:
+                    result = json.loads(match.group())
+                else:
+                    raise
+            return InferenceOutput(found_topics=result.get("found_topics", []))
         except json.JSONDecodeError as e:
             print(f"❌ JSON 파싱 실패: {content}")
             raise e
@@ -135,29 +146,72 @@ Result:
             print(f"❌ Bedrock API 호출 실패: {e}")
             raise e
 
-    # TODO: 가다듬을 것
+    def _inference_remote(self, model_input: InferenceInput) -> InferenceOutput:
+        """
+        원격 추론 로직 (필요 시 구현)
+        """
+        # 원격 추론 로직 구현 필요
+        raise NotImplementedError("Remote inference is not implemented yet.")
+
     def _validate(self, value: str, metadata: Optional[Dict[str, Any]] = None) -> ValidationResult:
         """토픽 검증 메인 로직"""
-        
-        if not self.use_local:
-            # 원격 추론 로직 (필요 시 구현)
-            pass
-        
-        # 로컬 추론 수행
-        if self._valid_topics:
-            detected_topics = self._inference_local(value, self._valid_topics)
-            if not detected_topics:
+        try:
+            if not self.use_local:
+                # 원격 추론 로직 (필요 시 구현)
+                pass
+
+            # 로컬 추론 수행
+            inference_input = InferenceInput(
+                text=value,
+                valid_topics=self._valid_topics,
+                invalid_topics=self._invalid_topics
+            )
+            inference_output = self._inference_local(inference_input)
+            found_topics = inference_output.found_topics
+
+            # 유(승인)/무(거부)효한 토픽이 발견되었는지 확인
+            invalid_topics_found = []
+            valid_topics_found = []
+            for topic in found_topics:
+                if topic in self._invalid_topics:
+                    invalid_topics_found.append(topic)
+                if topic in self._valid_topics:
+                    valid_topics_found.append(topic)
+
+            error_spans = []
+
+            # Pass 조건 (And):
+            # (조건 1) 무효한 토픽이 발견되지 말아야 하고,
+            # (조건 2) 유효한 토픽이 지정된 경우, 적어도 하나는 발견되어야 함
+            # 조건 1: 무효한 토픽이 발견되면 FailResult 반환
+            if invalid_topics_found:
+                for topic in invalid_topics_found:
+                    error_spans.append(
+                        ErrorSpan(
+                            start=value.find(topic),
+                            end=value.find(topic) + len(topic),
+                            reason=f"Invalid topic detected: {topic}"
+                        )
+                    )
+                # FailResult 반환
+                return FailResult(
+                    error_message=f"Detected invalid topics: {invalid_topics_found}",
+                    error_spans=error_spans,
+                )
+            # 조건 2: 유효한 토픽이 지정된 경우, 하나도 발견되지 않으면 FailResult 반환
+            if len(self._valid_topics) > 0 and not valid_topics_found:
                 return FailResult(
                     error_message=f"None of the valid topics {self._valid_topics} were detected in the text.",
-                    fix_value=""
+                    error_spans=[
+                        ErrorSpan(
+                            start=0,
+                            end=len(value),
+                            reason="No valid topics detected"
+                        )
+                    ],
                 )
-        
-        if self._invalid_topics:
-            detected_topics = self._inference_local(value, self._invalid_topics)
-            if detected_topics:
-                return FailResult(
-                    error_message=f"Detected invalid topics {detected_topics} in the text.",
-                    fix_value=""
-                )
-        
-        return PassResult()
+            return PassResult()
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            raise e

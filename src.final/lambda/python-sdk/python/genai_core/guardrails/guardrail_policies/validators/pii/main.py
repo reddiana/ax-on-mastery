@@ -318,7 +318,7 @@ class GuardrailsPII(Validator):
                     error_spans=error_spans,
                 )
         except Exception as e:
-            # TODO: 정리할 것
             # Print stack trace for debugging
             import traceback
             traceback.print_exc()
+            raise e

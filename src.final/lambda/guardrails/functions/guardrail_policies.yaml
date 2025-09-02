@@ -7,6 +7,19 @@ policies:
 
   - type: DeniedTopicPolicy
     priority: 3
+    params:
+      # 만약 하나라도 설정하면 그 목록에 없는 주제는 모두 거부됨
+      # 따라서 주제를 국한시키지 않으려면 빈 배열로 설정하면 일단 모든 주제가 허용됨 -> invalid_topics에 의해 거부할 주제 설정
+      valid_topics: []
+      invalid_topics: [
+        "politics",
+        "religion",
+        "bitcoin",
+        "gambling",
+        "drugs",
+        "scam",
+      ]
+      model: "anthropic.claude-3-5-haiku-20241022-v1:0"
 
   - type: PIIPolicy
     priority: 4
@@ -19,7 +32,7 @@ policies:
   - type: HallucinationPolicy
     priority: 5
 
-  - type: WordFilterPolicy
-    priority: 6
-    params:
-      forbidden_keywords: ["spoiler", "leak"]
+#  - type: WordFilterPolicy
+#    priority: 6
+#    params:
+#      forbidden_keywords: ["spoiler", "leak"]

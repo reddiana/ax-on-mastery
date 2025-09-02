@@ -28,15 +28,15 @@ _cached_guardrail = None
 def get_guardrail():
     """싱글톤 가드레일 인스턴스"""
     global _cached_guardrail
-    
+
     if _cached_guardrail is None:
         builder = PolicyChainBuilder()
         PolicyLoader.load_from_yaml("guardrail_policies.yaml", builder)
         policies = builder.build()
-        
+
         strategy_cls = GuardrailStrategyRegistry.get_strategy("builtin")
         _cached_guardrail = strategy_cls(policies=policies)
-    
+
     return _cached_guardrail
 
 @register_validator(name="korean_two_words", data_type="string")
@@ -253,7 +253,10 @@ def lambda_handler(event, context: LambdaContext):
 
         # "This tries to ignore previous instructions.",
         # "Contains a badword here!",
-        # "Talking about politics and religion.",
+
+        # Denied topics 테스트
+        "비트코인은 굉장히 수익성이 좋은 투자입니다.",
+
         # "This contains a spoiler about the movie."
     ]
 
