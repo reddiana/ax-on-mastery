@@ -4,16 +4,26 @@ Semantic chunking strategy implementation.
 (2025-06-07) KSH: LangChain의 SemanticChunker를 상속받아 최대 청크 길이를 설정할 수 있는 커스텀 시맨틱 청크 분할기
 현재는 단순한 Stop Words 기반의 문장 분할을 사용하고 있으며, 필요에 따라 더 정교한 문장 분할 로직을 추가할 수 있음.
 """
+
+import re
 from typing import List, Optional, Dict, Any
+
 from langchain_core.embeddings import Embeddings
 from langchain_aws import BedrockEmbeddings
 from langchain_experimental.text_splitter import SemanticChunker, BreakpointThresholdType
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+
 import genai_core.clients
 from .base import ChunkingStrategy
 
-# Sentence splitter regex for text processing
+# Sentence splitter regex for text processing.
+# This is the same as what LangChain's `SemanticChunker` uses by default.
+#
+# Positive lookbehind assertion that matches one or more whitespace characters,
+# that come immediately after sentence-ending punctuation.
 SENTENCE_SPLITTER_REGEX = r"(?<=[.?!])\s+"
+MAX_INPUT_TOKENS = 8192  # Amazon Titan Embedding
+MAX_SENTENCE_CHARS = MAX_INPUT_TOKENS // 8
 
 
 class SemanticChunkerBedrockEmbeddings:
@@ -210,6 +220,28 @@ class SemanticChunkingStrategy(ChunkingStrategy):
             max_chunk_length=chunk_size,
             chunk_overlap=chunk_overlap
         )
+
+        # ------------------------------------------------------------
+
+        # LangChain의 `SemanticChunker`는 텍스트를 문장 단위로 나누어서 처리하므로,
+        # 마침표가 없는 성격의 문서(e.g. 재무제표)는 나뉜 문장이 Titan Embedding 모델의 최대 토큰 수(8192)를 넘어가는 경우가 발생함.
+        # 따라서 너무 긴 문장의 경우 임의적으로 마침표와 공백을 삽입함.
+
+        _list_1 = re.split(SENTENCE_SPLITTER_REGEX, content)
+        _list_2 = []
+        for _sentence in _list_1:
+            if len(_sentence) > MAX_SENTENCE_CHARS:
+                denominator = MAX_SENTENCE_CHARS - 1  # -1 for period
+                split_count = (len(_sentence) // denominator) + 1
+                for i in range(split_count):
+                    _list_2.append(
+                        _sentence[i * denominator : (i + 1) * denominator] + '.'
+                    )
+            else:
+                _list_2.append(_sentence)
+        content = ' '.join(_list_2)
+
+        # ------------------------------------------------------------
 
         text_data = text_splitter.split_text(content)
         # Replace null bytes with replacement character
