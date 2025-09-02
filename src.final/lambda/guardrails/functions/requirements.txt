@@ -1,7 +1,8 @@
 guardrails-ai==0.6.6
 langchain==0.3.24
 langchain-core==0.3.56
-langchain-community==0.3.24
+# (Caution) 아래 langchain-community는 numpy 네이티브 컴파일 중 에러 발생 -> 추후 필요할 경우 Wheel 파일을 설치하는 등으로 우회할 것
+# langchain-community==0.3.23
 langchain-aws==0.2.22
 aws-lambda-powertools==3.19.0
 tenacity==9.1.2
