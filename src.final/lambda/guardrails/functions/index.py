@@ -22,21 +22,35 @@ from genai_core.clients import get_bedrock_client
 
 logger = Logger()
 
-# 글로벌 캐시 추가 - 초기화 이후 Warm Call시 객체 재사용
-_cached_guardrail = None
-
-def get_guardrail():
-    """싱글톤 가드레일 인스턴스"""
-    global _cached_guardrail
-
-    if _cached_guardrail is None:
+# 모듈 레벨에서 가드레일 초기화 (컨테이너 시작 시 즉시 실행)
+def _initialize_guardrail():
+    """가드레일 초기화 함수"""
+    try:
+        logger.info("가드레일 초기화 시작...")
         builder = PolicyChainBuilder()
         PolicyLoader.load_from_yaml("guardrail_policies.yaml", builder)
         policies = builder.build()
 
         strategy_cls = GuardrailStrategyRegistry.get_strategy("builtin")
-        _cached_guardrail = strategy_cls(policies=policies)
+        guardrail = strategy_cls(policies=policies)
+        logger.info("가드레일 초기화 완료")
+        return guardrail
+    except Exception as e:
+        logger.error(f"가드레일 초기화 실패: {e}")
+        raise e
 
+# 모듈 레벨에서 즉시 초기화 (람다 초기화 및 컨테이너 시작 시 실행)
+_cached_guardrail = _initialize_guardrail()
+
+def get_guardrail():
+    """초기화된 가드레일 인스턴스 반환"""
+    global _cached_guardrail
+    
+    if _cached_guardrail is None:
+        # 만약을 위한 fallback (일반적으로 실행되지 않음)
+        logger.warning("가드레일이 초기화되지 않았습니다. 재초기화 중...")
+        _cached_guardrail = _initialize_guardrail()
+    
     return _cached_guardrail
 
 @register_validator(name="korean_two_words", data_type="string")
