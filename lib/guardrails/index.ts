@@ -92,18 +92,20 @@ export class Guardrails extends Construct {
       // Provisioned Concurrency 설정
       // 몇몇 가드레일은 NLP 모델을 호출하므로 콜드 스타트가 발생하면 지연이 클 수 있음
       // 이에 대응하기 위하여 Provisioned Concurrency 설정
-      const alias = new lambda.Alias(this, "GuardrailsFunctionAlias", {
+      const guardrailsFunctionVersion = new lambda.Version(
+        this,
+        `GuardrailsFunctionVersion-${Date.now()}`,
+        {
+          lambda: guardrailsFunction,
+          removalPolicy: cdk.RemovalPolicy.DESTROY,
+          description: "Guardrails Function Version with Provisioned Concurrency",
+        }
+      )
+      const guardrailsFunctionAlias = new lambda.Alias(this, "GuardrailsFunctionAlias", {
         aliasName: "prod",
-        version: guardrailsFunction.currentVersion,
+        version: guardrailsFunctionVersion,
         provisionedConcurrentExecutions: 1,
       });
-      // new lambda.CfnVersion(this, "GuardrailsFunctionVersion", {
-      //   functionName: guardrailsFunction.functionName,
-      //   provisionedConcurrencyConfig: {
-      //     provisionedConcurrentExecutions: 1,
-      //     qualifier: alias.aliasName,
-      //   },
-      // });
 
       // 권한 부여
       // Guardrails AI 관련 권한
