@@ -3,6 +3,8 @@ Base interface for guardrail strategies.
 """
 
 from abc import ABC, abstractmethod
+from typing import Union, List, Literal
+
 from genai_core.guardrails.models.validation_output import ValidationOutput
 
 class GuardrailStrategy(ABC):
@@ -33,7 +35,7 @@ class GuardrailStrategy(ABC):
         pass
 
     @abstractmethod
-    def validate(self, text: str) -> ValidationOutput:
+    def validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'input', **kwargs) -> ValidationOutput:
         """
         Validate the given text against the guardrail strategy.
         :param text: Input or response text to validate.

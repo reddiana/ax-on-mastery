@@ -2,7 +2,7 @@
 Default policies for guardrails.
 """
 from abc import ABC, abstractmethod
-from typing import List, Optional
+from typing import List, Optional, Union, Literal
 import uuid
 import yaml
 from guardrails import Guard
@@ -31,7 +31,7 @@ class Policy(ABC):
         # Return class name as policy name
         return self.__class__.__name__
 
-    def validate(self, text: str) -> ValidationOutput:
+    def validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'input', **kwargs) -> ValidationOutput:
         """텍스트를 검증하고 ValidationOutcome 반환"""
         if self.guard is None:
             return ValidationOutput(

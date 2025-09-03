@@ -4,7 +4,7 @@ Policy based guardrail strategy.
 (2025-08-18) KSH: 이 가드레일 전략은 Ahead-of-time, Predefined, Built-in 가드레일 정책에 따라 가드레일을 구현한다.
 - 가드레일 정책 구현 위치: ../guardrail_policies/guardrail_builtin_policies.py
 """
-from typing import List
+from typing import List, Union, Literal
 import uuid
 from .base import GuardrailStrategy
 from genai_core.guardrails.guardrail_policies.builtin_policies import Policy
@@ -46,7 +46,7 @@ class BuiltinGuardrailStrategy(GuardrailStrategy):
     #             return False
     #     return True
 
-    def validate(self, text: str) -> ValidationOutput:
+    def validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'input', **kwargs) -> ValidationOutput:
         """모든 정책을 실행하고 통합된 ValidationOutcome 반환"""
         all_summaries = []
         overall_passed = True
@@ -55,7 +55,7 @@ class BuiltinGuardrailStrategy(GuardrailStrategy):
 
         for policy in self.policies:
             try:
-                policy_result = policy.validate(text)
+                policy_result = policy.validate(text, context=context, source=source, **kwargs)
 
                 if not policy_result.validation_passed:
                     overall_passed = False
