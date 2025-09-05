@@ -44,16 +44,7 @@ class Policy(ABC):
             )
 
         try:
-            # Test for kwargs passthrough.
-            if kwargs is None:
-                # Add metadata to kwargs if not provided
-                kwargs = {
-                    'metadata': {
-                        "user_message": "Test"
-                    }
-                }
             # Guard를 사용하여 검증 실행
-            # result = self.guard.validate(text, context=context, source=source, **kwargs)
             if kwargs is None:
                 kwargs = {}
 
@@ -68,7 +59,7 @@ class Policy(ABC):
             elif context is None:
                 context_value = ''  # None인 경우 빈 문자열로 처리
 
-            # metadata 업데이트 - 모든 값을 문자열로 변환
+            # metadata 업데이트
             metadata.update({
                 "context": str(context_value),
                 "source": str(source)

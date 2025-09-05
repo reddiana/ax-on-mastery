@@ -10,11 +10,11 @@ from typing import Any, Callable, Dict, Optional, List, Tuple, Sequence, cast, U
 from guardrails.validator_base import (
     FailResult,
     PassResult,
+    ErrorSpan,
     ValidationResult,
     Validator,
     register_validator,
 )
-from guardrails.validator_base import ErrorSpan
 from presidio_anonymizer import (
     AnonymizerEngine,
     RecognizerResult as AnonymizerRecognizerResult
@@ -38,6 +38,9 @@ from .recognizers.korean_recognizers import (
 
 from pydantic import BaseModel
 
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
 def get_entity_threshold(entity: str) -> float:
     if entity in DEFAULT_THRESHOLDS:
         return DEFAULT_THRESHOLDS[entity]
@@ -48,21 +51,21 @@ def get_entity_threshold(entity: str) -> float:
 
 # Class to extract entities from input
 # 입력으로부터 엔터티를 추출하기 위한 메타 클래스
-class InferenceInput(BaseModel):
+class EntityInferenceInput(BaseModel):
     text: str
     entities: List[str]
 
 # Class to represent each detected entity
 # 감지된 각 엔터티를 나타내는 클래스
-class InferenceOutputResult(BaseModel):
+class EntityInferenceOutputResult(BaseModel):
     entity_type: str
     start: int
     end: int
     score: float
 
 # 익명화된 텍스트를 포함하는 추론 출력 클래스
-class InferenceOutput(BaseModel):
-    results: List[InferenceOutputResult]
+class EntityInferenceOutput(BaseModel):
+    results: List[EntityInferenceOutputResult]
     anonymized_text: str
 
 ###
@@ -223,7 +226,7 @@ class GuardrailsPII(Validator):
             )
             self.pii_anonymizer = AnonymizerEngine()
 
-    def _inference_local(self, model_input: InferenceInput) -> InferenceOutput:
+    def _inference_local(self, model_input: EntityInferenceInput) -> EntityInferenceOutput:
         text = model_input.text
         entities = model_input.entities
 
@@ -268,28 +271,30 @@ class GuardrailsPII(Validator):
 
         # covert to simpler pydantic schema which is json serializable and used in remote endpoint
         results = [
-            InferenceOutputResult(
+            EntityInferenceOutputResult(
                 entity_type=r.entity_type, start=r.start, end=r.end, score=r.score
             )
             for r in results
         ]
 
-        return InferenceOutput(anonymized_text=anonymized_text, results=results)
+        logger.info(f"엔터티 감지 결과: {results}, 익명화된 텍스트: {anonymized_text}")
 
-    def _inference_remote(self, model_input: InferenceInput) -> InferenceOutput:
+        return EntityInferenceOutput(anonymized_text=anonymized_text, results=results)
+
+    def _inference_remote(self, model_input: EntityInferenceInput) -> EntityInferenceOutput:
         request_body = {
             "text": model_input.text,
             "entities": model_input.entities,
         }
         response = self._hub_inference_request(json.dumps(request_body), self.validation_endpoint)  # type: ignore
 
-        return InferenceOutput.model_validate(response)
+        return EntityInferenceOutput.model_validate(response)
 
     def anonymize(self, text: str, entities: list[str]) -> Tuple[str, list[ErrorSpan]]:
-        input_request = InferenceInput(text=text, entities=entities)
+        input_request = EntityInferenceInput(text=text, entities=entities)
         output = self._inference(input_request)
 
-        output = cast(InferenceOutput, output)
+        output = cast(EntityInferenceOutput, output)
         error_spans = [
             ErrorSpan(start=r.start, end=r.end, reason=r.entity_type) for r in output.results
         ]

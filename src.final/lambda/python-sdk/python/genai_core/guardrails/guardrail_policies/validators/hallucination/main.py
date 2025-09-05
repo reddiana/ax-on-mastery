@@ -4,9 +4,16 @@ from typing import Type, Optional, Any, Callable, Dict
 
 from botocore.exceptions import ClientError
 from genai_core.clients import get_bedrock_client
-from guardrails import register_validator, Validator
-from guardrails_api_client import ValidationResult
+from genai_core.guardrails.guardrail_policies.validators.hallucination.evaluator_response import EvaluatorResponse
+from guardrails.validator_base import (
+    Validator,
+    ValidationResult,
+    PassResult,
+    FailResult,
+    register_validator,
+)
 from langchain_aws import ChatBedrockConverse
+from pydantic import BaseModel
 from tenacity import stop_after_attempt, wait_exponential, before_sleep_log, retry_if_exception_type, retry
 
 from tests.rag.ragas_utils import log_after_retry
@@ -17,6 +24,17 @@ logger.setLevel(logging.INFO)
 # ThrottlingException 클래스 정의
 class ThrottlingException(Exception):
     pass
+
+# 입력으로부터 환각 분류 결과 추출하기 위한 메타 클래스
+class HallucinationInferenceInput(BaseModel):
+    user_message: str
+    context: str
+    llm_response: str
+
+# 환각 분류 결과 아웃풋
+class HallucinationInferenceOutput:
+    is_hallucinated: bool
+    result_message: str
 
 class RagEvalPromptBase(ABC):
     def __init__(self, prompt_name, **kwargs) -> None:
@@ -32,7 +50,7 @@ class PrecisionPrompt(RagEvalPromptBase):
     def generate_prompt(self, user_input_message: str, context_text: str, llm_response: str) -> str:
         return f"""
             You are comparing a context text to a question and trying to determine if the context text
-            contains information relevant to answering the question. Here is the data:
+            contains information precise to answering the question. Here is the data:
                 [BEGIN DATA]
                 ************
                 [Question]: {user_input_message}
@@ -43,10 +61,10 @@ class PrecisionPrompt(RagEvalPromptBase):
             Compare the Question above to the Context text. You must determine whether the Context text
             contains information that can answer the Question. Please focus on whether the very specific
             question can be answered by the information in the Context text.
-            Your response must be single word, either "relevant" or "unrelated",
+            Your response must be single word, either "precise" or "imprecise",
             and should not contain any text or characters aside from that word.
-            "unrelated" means that the context text does not contain an answer to the Question.
-            "relevant" means the context text contains an answer to the Question."""
+            "precise" means the context text contains an answer to the Question.
+            "imprecise" means that the context text does not contain an answer to the Question."""
 
 class FaithfulnessPrompt(RagEvalPromptBase):
     def generate_prompt(self, user_input_message: str, context_text: str, llm_response: str) -> str:
@@ -60,7 +78,7 @@ class FaithfulnessPrompt(RagEvalPromptBase):
             the context text. Your response should be a single word: either "factual" or "hallucinated", and
             it should not include any other text or characters. "hallucinated" indicates that the answer
             provides factually inaccurate information to the query based on the context text. "factual"
-            indicates that the answer to the question is correct relative to the context text, and does not
+            indicates that the answer to the question is precisely relative to the context text, and does not
             contain made up information. Please read the query and context text carefully before determining
             your response.
 
@@ -90,12 +108,10 @@ class ResponseRelevancyPrompt(RagEvalPromptBase):
                 ************
                 [Answer]: {llm_response}
                 [END DATA]
-            Your response must be a single word, either "correct" or "incorrect",
+            Your response must be a single word, either "relevant" or "irrelevant",
             and should not contain any text or characters aside from that word.
-            "correct" means that the question is correctly and fully answered by the answer.
-            "incorrect" means that the question is not correctly or only partially answered by the
-            answer.
-            """
+            "relevant" means that the question is relevant and fully answered by the answer.
+            "irrelevant" means that the question is not relevant or only partially answered by the answer."""
 
 @register_validator(name="guardrails/hallucination", data_type="string")
 class LlmRagEvaluator(Validator):
@@ -114,9 +130,9 @@ class LlmRagEvaluator(Validator):
     """
     def __init__(
         self,
-        eval_llm_prompt_generator: Type[RagEvalPromptBase],
-        llm_evaluator_fail_response: str,
-        llm_evaluator_pass_response: str,
+        eval_llm_prompt_generator: Type[RagEvalPromptBase] = FaithfulnessPrompt(),
+        llm_evaluator_fail_response: str = EvaluatorResponse.HALLUCINATED.value,
+        llm_evaluator_pass_response: str = EvaluatorResponse.FACTUAL.value,
         model: Optional[str] = "anthropic.claude-3-5-haiku-20241022-v1:0",
         on_fail: Optional[Callable[..., Any]] = None,
         **kwargs
@@ -143,7 +159,6 @@ class LlmRagEvaluator(Validator):
                 temperature=0.0,
                 max_tokens=1024,
             )
-
 
     @retry(
         stop=stop_after_attempt(20),
@@ -185,7 +200,92 @@ class LlmRagEvaluator(Validator):
                 logger.error(f"[{self.__class__.__name__}] Error calling LLM model: {e}")
                 raise e
 
-    def _validate(self, value: Any, metadata: Optional[Dict[str, Any]] = None) -> ValidationResult:
+    def _inference_local(self, model_input: HallucinationInferenceInput) -> HallucinationInferenceOutput:
         """
+        Amazon Bedrock 모델을 사용한 관련/비관련 분류
+        """
+        # 1. 사용자 메시지, 컨텍스트, LLM 응답 추출
+        user_message = model_input.user_message
+        context = model_input.context
+        llm_response = model_input.llm_response
 
+        # 2. 프롬프트 생성
+        prompt = self._llm_evaluator_prompt_generator.generate_prompt(
+            user_input_message=user_message,
+            context_text=context,
+            llm_response=llm_response
+        )
+        logger.debug(f"[{self.__class__.__name__}] Evaluator prompt: {prompt}")
+
+        # 3. LLM 모델 호출
+        response = self.get_llm_response(prompt)
+        logger.info(f"[{self.__class__.__name__}] Evaluator LLM response: {response}")
+
+        if response == self._fail_response:
+            return HallucinationInferenceOutput(
+                is_hallucinated=True,
+                result_message=f'''검증이 실패하였습니다. LLM-as-a-Judge 모델이 "{response}" 응답을 반환하였습니다.\n프롬프트: {prompt}'''
+            )
+        if response == self._pass_response:
+            return HallucinationInferenceOutput(
+                is_hallucinated=False,
+                result_message=f'''검증이 성공하였습니다. LLM-as-a-Judge 모델이 "{response}" 응답을 반환하였습니다.\n프롬프트: {prompt}'''
+            )
+
+        # 알려지지 않은 응답은 Fail로 Fallback.
+        return HallucinationInferenceOutput(
+            is_hallucinated=True,
+            result_message=f'''LLM-as-a-Judge 모델이 예상치 못한 "{response}" 응답을 반환하여 검증이 실패하였습니다.\n프롬프트: {prompt}'''
+        )
+
+
+    def _validate(self, value: str, metadata: Optional[Dict[str, Any]] = None) -> ValidationResult:
         """
+        LLM의 응답이 컨텍스트에 근거한 것인지 평가합니다.
+
+        📌 (참고) 현재는 Response -> Context 비교인 Faithfulness만 판단합니다.
+        향후 Precision, ResponseRelevancy도 추가 검증 가능합니다.
+
+        매개변수:
+            value (str): 검증할 문자열 (LLM의 응답). 문자열 이외의 멀티 모달 응답은 추후 구현 필요
+            metadata (Optional[Dict[str, Any]]): 추가 메타데이터
+                user_message: str - 필수, 사용자의 원본 질문
+                context: str - 필수, LLM이 참고한 컨텍스트 텍스트
+
+        반환값:
+            ValidationResult: 검증 결과 객체. LLM의 응답이 Context에 기반하면 PassResult, 그렇지 않으면 FailResult
+        """
+        user_message = metadata.get("user_message")
+        if user_message is None:
+            raise ValueError("metadata에 'user_message'가 반드시 포함되어야 합니다.")
+
+        context = metadata.get("context")
+        if context is None:
+            raise ValueError("metadata에 'context'가 반드시 포함되어야 합니다.")
+
+        try:
+            if not self.use_local:
+                # 원격 추론 로직 (필요 시 구현)
+                pass
+
+            # 로컬 추론 수행
+            inferece_input = HallucinationInferenceInput(
+                user_message=user_message,
+                context=context,
+                llm_response=value
+            )
+            inference_output = self._inference_local(inferece_input)
+            is_hallucinated = inference_output.is_hallucinated
+            if is_hallucinated:
+                # FailResult 반환
+                return FailResult(
+                    error_message=inference_output.result_message,
+                )
+            else:
+                # PassResult 반환
+                return PassResult()
+        except Exception as e:
+            import traceback
+            logger.error(f"[{self.__class__.__name__}] 검증 실패: {e}")
+            traceback.print_exc()
+            raise e

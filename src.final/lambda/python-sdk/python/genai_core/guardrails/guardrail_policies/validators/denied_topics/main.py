@@ -20,14 +20,14 @@ from langchain_aws import ChatBedrockConverse
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
-# 입력으로부터 엔터티를 추출하기 위한 메타 클래스
-class InferenceInput(BaseModel):
+# 입력으로부터 토픽을 추출하기 위한 메타 클래스
+class TopicInferenceInput(BaseModel):
     text: str
     valid_topics: List[str]
     invalid_topics: List[str]
 
 # 최종 추론 아웃풋
-class InferenceOutput(BaseModel):
+class TopicInferenceOutput(BaseModel):
     found_topics: List[str]
 
 @register_validator(name="guardrails/denied_topics", data_type="string")
@@ -79,7 +79,7 @@ class DeniedTopics(Validator):
             )
 
     @retry(wait=wait_random_exponential(min=1, max=60), stop=stop_after_attempt(5), reraise=True)
-    def _inference_local(self, model_input: InferenceInput) -> InferenceOutput:
+    def _inference_local(self, model_input: TopicInferenceInput) -> TopicInferenceOutput:
         """
         Amazon Bedrock 모델을 사용한 토픽 분류
         """
@@ -143,7 +143,7 @@ Result:
                     result = json.loads(match.group())
                 else:
                     raise
-            return InferenceOutput(found_topics=result.get("found_topics", []))
+            return TopicInferenceOutput(found_topics=result.get("found_topics", []))
         except json.JSONDecodeError as e:
             logger.error(f"❌ JSON 파싱 실패: {content}")
             raise e
@@ -151,7 +151,7 @@ Result:
             logger.error(f"❌ Bedrock API 호출 실패: {e}")
             raise e
 
-    def _inference_remote(self, model_input: InferenceInput) -> InferenceOutput:
+    def _inference_remote(self, model_input: TopicInferenceInput) -> TopicInferenceOutput:
         """
         원격 추론 로직 (필요 시 구현)
         """
@@ -166,7 +166,7 @@ Result:
                 pass
 
             # 로컬 추론 수행
-            inference_input = InferenceInput(
+            inference_input = TopicInferenceInput(
                 text=value,
                 valid_topics=self._valid_topics,
                 invalid_topics=self._invalid_topics
@@ -218,5 +218,6 @@ Result:
             return PassResult()
         except Exception as e:
             import traceback
+            logger.error(f"[{self.__class__.__name__}] 검증 실패: {e}")
             traceback.print_exc()
             raise e
