@@ -44,8 +44,41 @@ class Policy(ABC):
             )
 
         try:
+            # Test for kwargs passthrough.
+            if kwargs is None:
+                # Add metadata to kwargs if not provided
+                kwargs = {
+                    'metadata': {
+                        "user_message": "Test"
+                    }
+                }
             # Guard를 사용하여 검증 실행
-            result = self.guard.validate(text)
+            # result = self.guard.validate(text, context=context, source=source, **kwargs)
+            if kwargs is None:
+                kwargs = {}
+
+            # "Validator"로 파라미터를 전달하기 위하여 metadata 업데이트
+            # 기존 metadata 가져오기
+            metadata = kwargs.pop('metadata', {})
+
+            # context 처리
+            context_value = context
+            if isinstance(context, list):
+                context_value = ','.join(context)  # 리스트인 경우 문자열로 변환
+            elif context is None:
+                context_value = ''  # None인 경우 빈 문자열로 처리
+
+            # metadata 업데이트 - 모든 값을 문자열로 변환
+            metadata.update({
+                "context": str(context_value),
+                "source": str(source)
+            })
+
+            # kwargs에 metadata 재설정
+            kwargs['metadata'] = metadata
+
+            # Guard를 사용하여 검증 실행
+            result = self.guard.validate(text, **kwargs)
             print(f"[{self.get_policy_name()}] 검증 결과: {result}")
             # ValidationOutput으로 변환
             return self._convert_to_validation_output(text, result)

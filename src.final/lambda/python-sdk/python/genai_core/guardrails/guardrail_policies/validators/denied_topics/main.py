@@ -1,4 +1,5 @@
 import json
+import logging
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 from guardrails.validator_base import (
@@ -15,6 +16,9 @@ from tenacity import retry, stop_after_attempt, wait_random_exponential
 # genai_core 모듈 import
 from genai_core.clients import get_bedrock_client
 from langchain_aws import ChatBedrockConverse
+
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
 # 입력으로부터 엔터티를 추출하기 위한 메타 클래스
 class InferenceInput(BaseModel):
@@ -132,6 +136,7 @@ Result:
             try:
                 result = json.loads(content)
             except json.JSONDecodeError:
+                import re
                 # LLM 응답으로부터 첫번째 JSON 객체 추출
                 match = re.search(r'\{.*?\}', content, re.DOTALL)
                 if match:
@@ -140,10 +145,10 @@ Result:
                     raise
             return InferenceOutput(found_topics=result.get("found_topics", []))
         except json.JSONDecodeError as e:
-            print(f"❌ JSON 파싱 실패: {content}")
+            logger.error(f"❌ JSON 파싱 실패: {content}")
             raise e
         except Exception as e:
-            print(f"❌ Bedrock API 호출 실패: {e}")
+            logger.error(f"❌ Bedrock API 호출 실패: {e}")
             raise e
 
     def _inference_remote(self, model_input: InferenceInput) -> InferenceOutput:

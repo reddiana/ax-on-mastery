@@ -1,10 +1,22 @@
 import logging
 from abc import ABC, abstractmethod
-from typing import Type, Optional, Any, Callable
+from typing import Type, Optional, Any, Callable, Dict
 
-from guardrails import register_validator
+from botocore.exceptions import ClientError
+from genai_core.clients import get_bedrock_client
+from guardrails import register_validator, Validator
+from guardrails_api_client import ValidationResult
+from langchain_aws import ChatBedrockConverse
+from tenacity import stop_after_attempt, wait_exponential, before_sleep_log, retry_if_exception_type, retry
 
-logger = logging.getLogger()
+from tests.rag.ragas_utils import log_after_retry
+
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+# ThrottlingException 클래스 정의
+class ThrottlingException(Exception):
+    pass
 
 class RagEvalPromptBase(ABC):
     def __init__(self, prompt_name, **kwargs) -> None:
@@ -86,7 +98,7 @@ class ResponseRelevancyPrompt(RagEvalPromptBase):
             """
 
 @register_validator(name="guardrails/hallucination", data_type="string")
-class LlmRagEvaluator:
+class LlmRagEvaluator(Validator):
     """이 클래스는 생헝 LLM 모델의 출력을 다른 LLM 모델을 통해 평가하여 검증합니다.
 
     **주요 속성**
@@ -122,4 +134,58 @@ class LlmRagEvaluator:
         self._fail_response = llm_evaluator_fail_response
         self._pass_response = llm_evaluator_pass_response
 
+        if self.use_local:
+            # Bedrock 클라이언트 및 모델 초기화
+            self._bedrock_client = get_bedrock_client()
+            self._chat_model = ChatBedrockConverse(
+                client=self._bedrock_client,
+                model=self._model,
+                temperature=0.0,
+                max_tokens=1024,
+            )
 
+
+    @retry(
+        stop=stop_after_attempt(20),
+        wait=wait_exponential(multiplier=1, min=4, max=120),
+        retry=retry_if_exception_type(ThrottlingException),
+        before_sleep=before_sleep_log(logger, logging.WARNING),
+        after=log_after_retry
+    )
+    def get_llm_response(self, prompt: str) -> str:
+        """LLM 모델을 호출하여 응답을 얻습니다.
+        매개변수:
+            prompt (str): LLM 모델에 전달할 프롬프트 문자열.
+        반환값:
+            str: LLM 모델의 응답 문자열.
+        """
+        # 1. 메시지 생성
+        messages = [{"role": "user", "content": prompt}]
+
+        # 2. LLM 모델 호출
+        # 공백을 제거하고 소문자로 변환
+        try:
+            response = self._chat_model.invoke(messages)
+
+            content = response.content.strip().lower()
+            logger.info(f"[{self.__class__.__name__}] LLM response: {content}")
+            return content
+        except ClientError as e:
+            if e.response['Error']['Code'] == 'ThrottlingException':
+                logger.warning(f"[{self.__class__.__name__}] ThrottlingException encountered: {e}")
+                raise ThrottlingException from e
+            else:
+                logger.error(f"[{self.__class__.__name__}] ClientError: {e}")
+                raise e
+        except Exception as e:
+            if 'ThrottlingException' in str(e):
+                logger.warning(f"[{self.__class__.__name__}] ThrottlingException encountered: {e}")
+                raise ThrottlingException from e
+            else:
+                logger.error(f"[{self.__class__.__name__}] Error calling LLM model: {e}")
+                raise e
+
+    def _validate(self, value: Any, metadata: Optional[Dict[str, Any]] = None) -> ValidationResult:
+        """
+
+        """

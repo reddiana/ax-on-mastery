@@ -22,7 +22,7 @@ from genai_core.clients import get_bedrock_client
 
 logger = Logger()
 
-# 모듈 레벨에서 가드레일 초기화 (컨테이너 시작 시 즉시 실행)
+# 모듈 레벨에서 가드레일 초기화 (람다 Provisioned Concurrency 설정 시 호출하지 않아도 INIT 단계에서 실행 -> 정책 Preload -> Cold Start 시간 단축)
 def _initialize_builtin_guardrail():
     """가드레일 초기화 함수"""
     try:

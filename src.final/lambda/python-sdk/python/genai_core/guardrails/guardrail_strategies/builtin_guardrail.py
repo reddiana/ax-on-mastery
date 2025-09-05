@@ -40,12 +40,6 @@ class BuiltinGuardrailStrategy(GuardrailStrategy):
         """Get the display priority of the strategy (lower number = higher priority, 1-based)."""
         return 1
 
-    # def validate(self, text: str) -> bool:
-    #     for policy in self.policies:
-    #         if not policy.check(text):
-    #             return False
-    #     return True
-
     def validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'input', **kwargs) -> ValidationOutput:
         """모든 정책을 실행하고 통합된 ValidationOutcome 반환"""
         all_summaries = []
