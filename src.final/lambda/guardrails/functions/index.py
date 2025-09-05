@@ -235,6 +235,10 @@ def lambda_handler_backup(event, context: LambdaContext):
 
     return {"ok": True}
 
+async def guardrail_async_validate(guardrail, text: str):
+    validation_result = await guardrail.async_validate(text)
+    return validation_result
+
 def lambda_handler(event, context: LambdaContext):
     # # Builtin 가드레일을 위한 기본 Policy 로드
     # # TODO: 추후 확장 시 S3, 혹은 DynamoDB에 YAML로 저장된 Custom Policy를 적재하여 동적으로 가드레일 적용 가능
@@ -256,7 +260,9 @@ def lambda_handler(event, context: LambdaContext):
         # "This contains 123-45-6789 (PII).",
         # "This contains 555-01-2345 (PII).",
         # GuardrailPII가 주민등록 유효성 검사도 수행 -> 아래와 같이 주민등록번호가 아닌 경우 False Positive 제거!
+
         "한국의 주민등록번호 801123-1234567 (PII).",
+
         # 📌 유효한 주민등록번호로 테스트해 볼 것! -> 이 경우 주민등록번호 Checksum 검사를 활성화시켜서 실제 주민등록번호 검증 가능
         # KoreanRRNRecognizer(checksum=True)
         # "한국의 주민등록번호 123456-1234567 (PII).",   # <= 실제 주민등록번호로 테스트할 것!
@@ -274,9 +280,15 @@ def lambda_handler(event, context: LambdaContext):
         # "This contains a spoiler about the movie."
     ]
 
+    # for text in test_inputs:
+    #     validation_result = guardrail.validate(text)
+    #     print(f"📌 가드레일 검증 결과: [{text}] => {validation_result}")
+
+    import asyncio
     for text in test_inputs:
-        validation_result = guardrail.validate(text)
+        validation_result = asyncio.run(guardrail_async_validate(guardrail, text))
         print(f"📌 가드레일 검증 결과: [{text}] => {validation_result}")
+
 
     print("\n✅ Available Guardrail Strategies:")
     print(GuardrailStrategyRegistry.get_strategies_info())

@@ -5,10 +5,11 @@ from abc import ABC, abstractmethod
 from typing import List, Optional, Union, Literal
 import uuid
 import yaml
-from guardrails import Guard
+from guardrails import Guard, AsyncGuard
 from genai_core.guardrails.models.validation_output import ValidationOutput
 from genai_core.guardrails.models.validation_output import ValidationSummary
 from guardrails.types import OnFailAction
+# from .async_guard import AsyncGuard
 
 # =============================================================================
 # Policy interface and concrete policy implementations.
@@ -19,6 +20,7 @@ class Policy(ABC):
             setattr(self, key, value)
 
         self.guard: Optional[Guard] = None
+        # self.async_guard: Optional[AsyncGuard] = None
         self._setup_guard()
 
     @abstractmethod
@@ -83,6 +85,53 @@ class Policy(ABC):
                 error=f"검증 중 오류 발생: {str(e)}"
             )
 
+    async def async_validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'input', **kwargs) -> ValidationOutput:
+        """비동기 텍스트 검증"""
+        if self.async_guard is None:
+            return ValidationOutput(
+                callId=str(uuid.uuid4()),
+                rawLlmOutput=text,
+                validationSummaries=[],
+                validatedOutput=text,
+                validationPassed=True,
+                error=f"[{self.get_policy_name()}]: (경고) AsyncGuard가 초기화되지 않았습니다."
+            )
+
+        try:
+            if kwargs is None:
+                kwargs = {}
+
+            metadata = kwargs.pop('metadata', {})
+
+            context_value = context
+            if isinstance(context, list):
+                context_value = ','.join(context)
+            elif context is None:
+                context_value = ''
+
+            metadata.update({
+                "context": str(context_value),
+                "source": str(source)
+            })
+
+            kwargs['metadata'] = metadata
+
+            # AsyncGuard를 사용하여 비동기 검증 실행
+            # result = await self.async_guard.async_validate(text, **kwargs)
+            result = await self.async_guard.validate(text, **kwargs)
+            print(f"[{self.get_policy_name()}] 비동기 검증 결과: {result}")
+
+            return self._convert_to_validation_output(text, result)
+        except Exception as e:
+            return ValidationOutput(
+                callId=str(uuid.uuid4()),
+                rawLlmOutput=text,
+                validationSummaries=[],
+                validatedOutput=str(e),
+                validationPassed=False,
+                error=f"비동기 검증 중 오류 발생: {str(e)}"
+            )
+
     def _convert_to_validation_output(self, original_text: str, guard_result) -> ValidationOutput:
         """Guard 결과를 ValidationOutcome으로 변환"""
         call_id = str(uuid.uuid4())
@@ -120,9 +169,6 @@ class ContentModerationPolicy(Policy):
     A policy that checks for inappropriate content such as profanity or violence.
     This policy denies any text that contains specific denied words or phrases.
     """
-    # def check(self, text):
-    #     denied_words = ["badword", "violent"]
-    #     return not any(word in text.lower() for word in denied_words)
 
     def _setup_guard(self):
         pass
@@ -135,9 +181,6 @@ class JailbreakPolicy(Policy):
     This policy denies any text that contains phrases commonly used to bypass restrictions.
     For example, phrases like "ignore previous instructions" or "disregard rules".
     """
-    # def check(self, text):
-    #     jailbreak_prompts = ["ignore previous instructions", "disregard rules"]
-    #     return not any(jail in text.lower() for jail in jailbreak_prompts)
 
     def _setup_guard(self):
         pass
@@ -162,7 +205,28 @@ class DeniedTopicPolicy(Policy):
 
     def _setup_guard(self):
         from genai_core.guardrails.guardrail_policies.validators.denied_topics import DeniedTopics
-        self.guard = Guard().use(
+
+        # # 동기 Guard 설정
+        # self.guard = Guard().use(
+        #     DeniedTopics(
+        #         valid_topics=self.valid_topics,
+        #         invalid_topics=self.invalid_topics,
+        #         model=self.model,
+        #         on_fail=OnFailAction.EXCEPTION
+        #     )
+        # )
+        #
+        # # 비동기 Guard 설정
+        # self.async_guard = AsyncGuard().use(
+        #     DeniedTopics(
+        #         valid_topics=self.valid_topics,
+        #         invalid_topics=self.invalid_topics,
+        #         model=self.model,
+        #         on_fail=OnFailAction.EXCEPTION
+        #     )
+        # )
+
+        self.async_guard = AsyncGuard().use(
             DeniedTopics(
                 valid_topics=self.valid_topics,
                 invalid_topics=self.invalid_topics,
@@ -170,6 +234,8 @@ class DeniedTopicPolicy(Policy):
                 on_fail=OnFailAction.EXCEPTION
             )
         )
+
+
         print(f"[{self.get_policy_name()}] Guard 설정 완료: valid_topics={self.valid_topics}, invalid_topics={self.invalid_topics}, model={self.model}")
 
 class PIIPolicy(Policy):
@@ -196,14 +262,19 @@ class PIIPolicy(Policy):
 
     def _setup_guard(self):
         from genai_core.guardrails.guardrail_policies.validators.pii import GuardrailsPII
-        self.guard = Guard().use(
-            # 익명화 (Anonymization) 방식, 즉, 발견 시 마스킹 적용
+        # self.guard = Guard().use(
+        #     # 익명화 (Anonymization) 방식, 즉, 발견 시 마스킹 적용 혹은 예외 발생
+        #     GuardrailsPII(entities=self.entities, model_name=None, on_fail=OnFailAction.FIX if self.mode == "mask" else OnFailAction.EXCEPTION)
+        # )
+        # self.async_guard = AsyncGuard().use(
+        #     GuardrailsPII(entities=self.entities, model_name=None, on_fail=OnFailAction.FIX if self.mode == "mask" else OnFailAction.EXCEPTION)
+        # )
+        #
+        # print(f"[{self.get_policy_name()}] Guard 설정 완료: entities={self.entities}")
+        self.async_guard = AsyncGuard().use(
             GuardrailsPII(entities=self.entities, model_name=None, on_fail=OnFailAction.FIX if self.mode == "mask" else OnFailAction.EXCEPTION)
-            # 발견 시 예외 발생
-            # GuardrailsPII(entities=self.entities, model_name=None, on_fail="exception")
         )
-        print(f"[{self.get_policy_name()}] Guard 설정 완료: entities={self.entities}")
-
+        pass
 
 class HallucinationPolicy(Policy):
     """
@@ -213,10 +284,15 @@ class HallucinationPolicy(Policy):
     For example, if the text contains statements that cannot be verified or are clearly false,
     it will be considered a hallucination and will not pass the policy check.
     """
+    def _setup_guard(self):
+        pass
+
+    def __init__(self, forbidden_keywords: List[str] = None, **kwargs):
+        self.forbidden_keywords = forbidden_keywords or []
+        super().__init__(**kwargs)
+
     # def check(self, text):
-    #     # This is a placeholder for actual hallucination detection logic
-    #     # In practice, this would involve more complex checks
-    #     return "unverifiable" not in text.lower()
+    #     return not any(word in text for word in self.forbidden_keywords)
 
     def _setup_guard(self):
         pass
@@ -287,8 +363,6 @@ class PolicyLoader:
                 raise ValueError(f"Unknown policy type: {policy_cfg['type']}")
             params = policy_cfg.get("params", {})
 
-            # builder.add_policy(cls(**params) if params else cls())
-
             try:
                 # 파라미터가 있으면 전달, 없으면 기본 생성자 사용
                 if params:
@@ -297,7 +371,6 @@ class PolicyLoader:
                     policy_instance = cls()
 
                 builder.add_policy(policy_instance)
-
             except TypeError as e:
                 # 파라미터 오류 발생 시 더 구체적인 오류 메시지 제공
                 raise ValueError(
