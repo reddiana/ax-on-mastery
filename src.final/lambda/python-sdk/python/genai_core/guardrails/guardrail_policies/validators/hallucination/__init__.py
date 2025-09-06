@@ -1,3 +1,6 @@
-from .main import LlmRagEvaluator
+from .hallucination_validator_main import LlmRagEvaluator, FaithfulnessPrompt
 
-__all__ = ["LlmRagEvaluator"]
+__all__ = [
+    "LlmRagEvaluator",
+    "FaithfulnessPrompt"
+]

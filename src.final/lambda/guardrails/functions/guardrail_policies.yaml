@@ -31,6 +31,8 @@ policies:
 
   - type: HallucinationPolicy
     priority: 5
+    params:
+      model: "anthropic.claude-3-5-haiku-20241022-v1:0"
 
 #  - type: WordFilterPolicy
 #    priority: 6

@@ -6,7 +6,7 @@ from aws_lambda_powertools.utilities.typing import LambdaContext
 
 import traceback
 
-from genai_core.guardrails.guardrail_policies.builtin_policies import PolicyChainBuilder, PolicyLoader
+from genai_core.guardrails.guardrail_policies import PolicyChainBuilder, PolicyLoader
 from genai_core.guardrails.guardrail_strategies.registry import GuardrailStrategyRegistry
 from guardrails import Guard
 from guardrails.validator_base import (

@@ -1,3 +1,3 @@
-from .main import GuardrailsPII
+from .pii_validator_main import PII
 
-__all__ = ["GuardrailsPII"]
+__all__ = ["PII"]

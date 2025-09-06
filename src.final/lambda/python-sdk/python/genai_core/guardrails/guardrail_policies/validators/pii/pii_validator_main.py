@@ -77,7 +77,7 @@ class EntityInferenceOutput(BaseModel):
 #   - https://microsoft.github.io/presidio/analyzer/adding_recognizers/
 ###
 @register_validator(name="guardrails/guardrails_pii", data_type="string")
-class GuardrailsPII(Validator):
+class PII(Validator):
     # Languages
     SUPPORTED_LANGUAGES = ["en", "ko"]
     # 한국어 인식기 클래스들
