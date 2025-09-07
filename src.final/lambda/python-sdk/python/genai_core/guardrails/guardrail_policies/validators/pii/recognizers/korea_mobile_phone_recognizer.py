@@ -13,7 +13,10 @@ class KoreaMobilePhoneRecognizer(PatternRecognizer):
     PATTERNS = [
         Pattern(
             "KO_MOBILE_GENERAL",
-            r"(\d{2,3}[ ,-]-?\d{2,4}[ ,-]-?\d{4})",
+            # 🚨 (주의)
+            # - 숫자와 "-" (Hyphen)아 앞뒤로 있을 경우 매칭되지 않음.
+            # - 그 이외의 문자(공백, 콤마 등) 앞뒤로 있을 경우 매칭됨.
+            r"(?<![0-9-])(\d{2,3}[ ,-]-?\d{2,4}[ ,-]-?\d{4})(?![0-9-])",
             0.7
         ),
     ]

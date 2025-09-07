@@ -88,8 +88,8 @@ class PII(Validator):
     KOREAN_RECOGNIZER_CLASSES = [
         KoreaMobilePhoneRecognizer,
         KoreaRRNRecognizer,
-        KoreaBankAccountRecognizer,
         KoreaCreditCardRecognizer,
+        KoreaBankAccountRecognizer,
         KoreaDriverLicenseRecognizer,
         KoreaAddressRecognizer,
         KoreaPassportRecognizer,
@@ -209,7 +209,6 @@ class PII(Validator):
             # ) if model_name is not None else None
             registry = RecognizerRegistry(supported_languages=self.SUPPORTED_LANGUAGES)
             # 인식기에 관한 내용: README.md 참조
-            registry.load_predefined_recognizers(languages=self.SUPPORTED_LANGUAGES)
             # 한국어 커스텀 인식기 추가
             korean_recognizers = [
                 recognizer(supported_language=lang, validate_checksum=self.validate_checksum)
@@ -218,6 +217,7 @@ class PII(Validator):
             ]
             for recognizer in korean_recognizers:
                 registry.add_recognizer(recognizer)
+            registry.load_predefined_recognizers(languages=self.SUPPORTED_LANGUAGES)
             # GLiNER 인식기 추가 (모델 이름이 None이 아닌 경우에만 선택적)
             # if model_name is not None:
             #     registry.add_recognizer(self.gliner_recognizer)

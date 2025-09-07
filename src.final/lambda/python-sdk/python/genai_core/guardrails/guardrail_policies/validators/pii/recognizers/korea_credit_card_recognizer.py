@@ -12,7 +12,7 @@ class KoreaCreditCardRecognizer(PatternRecognizer):
     PATTERNS = [
         Pattern(
             "KO_CREDIT_CARD_PATTERN",
-            r"[34569][0-9]{3}[-~.[ ]][0-9]{4}[-~.[ ]][0-9]{4}[-~.[ ]][0-9]{4}",
+            r"([0-9]{4}[-\s]?){3}[0-9]{4}",
             0.8
         ),
     ]

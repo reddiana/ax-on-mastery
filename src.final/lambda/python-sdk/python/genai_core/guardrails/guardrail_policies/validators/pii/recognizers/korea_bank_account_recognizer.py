@@ -12,7 +12,7 @@ class KoreaBankAccountRecognizer(PatternRecognizer):
     PATTERNS = [
         Pattern(
             "KO_BANK_ACCOUNT_PATTERN",
-            r"([0-9,\-]{3,6}\-[0-9,\-]{2,6}\-[0-9,\-])",
+            r"(\d{10,14}|(\d{1,6}(-\d{1,6}){1,3}))",
             0.6
         ),
     ]
