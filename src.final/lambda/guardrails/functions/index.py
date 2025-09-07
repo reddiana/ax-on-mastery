@@ -1,24 +1,11 @@
-import os
-from typing import Any
+from typing import Any, Union, List, Literal
 
 from aws_lambda_powertools import Logger
 from aws_lambda_powertools.utilities.typing import LambdaContext
 
-import traceback
-
 from genai_core.guardrails.guardrail_policies import PolicyChainBuilder, PolicyLoader
 from genai_core.guardrails.guardrail_strategies.registry import GuardrailStrategyRegistry
-from guardrails import Guard
-from guardrails.validator_base import (
-    FailResult,
-    PassResult,
-    ValidationResult,
-    Validator,
-    register_validator,
-)
-from langchain_aws import ChatBedrockConverse
-from pydantic import BaseModel, ValidationError
-from genai_core.clients import get_bedrock_client
+from genai_core.guardrails.models.validation_output import ValidationOutput
 
 logger = Logger()
 
@@ -53,193 +40,112 @@ def get_guardrail():
 
     return _cached_builtin_guardrail
 
-@register_validator(name="korean_two_words", data_type="string")
-class KoreanTwoWords(Validator):
-    """정확히 두 단어인지 검증하는 유효성 검사기 (한국어 오류 메시지)"""
-
-    def validate(self, value: Any, metadata: dict) -> ValidationResult:
-        """
-        문자열이 정확히 두 단어인지 검증합니다.
-        :param value:
-        :param metadata:
-        :return:
-        """
-        # 값에서 문자열 추출
-        if isinstance(value, str):
-            text = value
-            error_msg = "입력은 정확히 두 단어여야 합니다"
-        elif isinstance(value, dict):
-            text = value.get("response", "")
-            error_msg = "응답은 정확히 두 단어여야 합니다"
-        else:
-            return FailResult(
-                error_message="지원하지 않는 데이터 타입입니다.",
-                fix_value=""
-            )
-
-        # 공통 검증 로직
-        words = text.strip().split()
-        if len(words) != 2:
-            return FailResult(
-                error_message=f"{error_msg}: '{text}'",
-                fix_value=""
-            )
-        return PassResult()
-
-class Pet(BaseModel):
-    name: str
-    age: int
-
-class SimpleResponse(BaseModel):
-    response: str
-
-# Function that takes the prompt as a string and returns the LLM output as string
-def bedrock_llm_api(**kwargs) -> str:
-    """Custom LLM API wrapper.
-
-    At least one of messages should be provided.
+async def guardrail_async_validate(text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
+    """
+    가드레일 비동기 검증 함수
 
     Args:
-        **kwargs: Any additional arguments to be passed to the LLM API
+        guardrail: 가드레일 인스턴스
+        text: 검증할 텍스트
+        context: RAG 컨텍스트 (문자열 또는 문자열 리스트)
+        source: 검증 소스 ('input' 또는 'output')
+        **kwargs: 추가 파라미터 (예: message={"user_message": "사용자 질의"})
 
     Returns:
-        str: The output of the LLM API
+        ValidationOutput: 검증 결과
     """
-    # print(f"Prompt: {prompt}")
 
-    # Get Amazon Bedrock client.
-    bedrock_client = get_bedrock_client()
-
-    # Extract messages from kwargs
-    messages = kwargs.pop("messages", None)
-
-    # Validate messages
-    if not messages:
-        raise ValueError("messages parameter is required and cannot be empty")
-
-    # Collect parameters including temperature, topP, max_tokens, etc.
-    params = {
-        "temperature": 0.1,
-        "top_p": 0.9,
-        "max_tokens": 4096,
-    }
-
-    # ChatBedrockConverse의 invoke 메소드 사용
-    try:
-        bedrock_llm = ChatBedrockConverse(
-            client=bedrock_client,
-            # model="anthropic.claude-3-5-sonnet-20241022-v2:0",
-            model="us.anthropic.claude-3-7-sonnet-20250219-v1:0",   # Testing Sonnet 3.7
-            disable_streaming=True,
-            **params,
-        )
-        response = bedrock_llm.invoke(messages)
-        # AIMessage 객체에서 content 속성을 추출
-        llm_output = response.content
-        return str(llm_output)
-    except Exception as e:
-        logger.error(f"Bedrock LLM API 호출 실패: {e}")
-        raise e
-
-# @logger.inject_lambda_context(log_event=True)
-def lambda_handler_backup(event, context: LambdaContext):
-    """
-    (실험용 코드) 아래를 Lambda 함수에서 실행하면 OpenAI LLM을 호출하는데, OPENAI_API_KEY 환경 변수가 설정되지 않을 경우 에러 발생
-    Amazon Bedrock을 사용할 경우 아래 문서 참조
-    - https://www.guardrailsai.com/docs/how_to_guides/using_llms#custom-llm-wrappers
-    - https://docs.litellm.ai/docs/providers/bedrock
-    :param event:
-    :param context:
-    :return:
-    """
-    #==========================================
-    # Experimentation purpose only.
-    # If all the experimentation is done, remove this code.
-    #==========================================
-    guard_two_words = Guard()
-    guard_two_words.use(KoreanTwoWords(on_fiail="exception"))
-
-    # 테스트 케이스 1: 성공 케이스
-    try:
-        result = guard_two_words.validate("안녕하세요 세계")
-        logger.info(f"테스트 케이스 1: 성공 - {result}")
-    except Exception as e:
-        logger.error(f"테스트 케이스 1 실패: {e}")
-
-    # 테스트 케이스 2: 실패 케이스
-    try:
-        result = guard_two_words.validate("이것은 두 단어가 아닙니다")
-        print("검증 성공:", result)
-    except Exception as e:
-        print("오류 메시지:", e)
-
-    print("\n=== 방법 2: LLM 호출과 함께 입력 검증 ===")
-    # LLM 출력을 위한 Guard 생성
-    guard_llm = Guard.for_pydantic(Pet)
-    guard_llm.use(KoreanTwoWords(on_fail="exception"), on="messages")
-
-    # os.environ["OPENAI_API_KEY"] = "<your_openai_api_key>"
-    try:
-        result = guard_llm(
-            bedrock_llm_api,
-            messages=[{"role":"user","content": "나는 누구인가? 존재하는가?"}],
-            prompt_params={},
-        )
-        print("LLM 검증 성공:", result)
-    except ValidationError as e:
-        print("LLM 한국어 오류 메시지:", e)
-    except Exception as e:
-        print("기타 오류:", type(e).__name__, str(e))
-
-    print("\n=== 방법 3: LLM 호출과 함께 출력 검증 ===")
-    # LLM 출력을 위한 Guard 생성
-    guard_llm = Guard.for_pydantic(SimpleResponse)
-    guard_llm.use(KoreanTwoWords(on_fail="exception"), on="output")
-
-    # os.environ["OPENAI_API_KEY"] = "<your_openai_api_key>"
-    try:
-        logger.info("Guard LLM 호출 중...")
-        result = guard_llm(
-            bedrock_llm_api,
-            messages=[{"role":"user","content": "간단히 두 단어로만 대답해주세요: 안녕 하세요"}],
-            prompt_params={},
-        )
-        print("LLM 검증 성공:", result)
-    except ValidationError as e:
-        # print("LLM 한국어 오류 메시지:", e)
-        logger.error(f"상세 오류 정보: {type(e).__name__}: {str(e)}")
-        logger.error(f"스택 트레이스: ", exc_info=True)
-        print("스택 트레이스:")
-        traceback.print_exc()
-
-    except Exception as e:
-        # print("기타 오류:", type(e).__name__, str(e))
-        # print("스택 트레이스:")
-        # traceback.print_exc()
-        logger.error(f"상세 오류 정보: {type(e).__name__}: {str(e)}")
-        logger.error(f"스택 트레이스: ", exc_info=True)
-
-    print("\n=== 방법 4: 더 구체적인 프롬프트와 함께 ===")
-    try:
-        result = guard_llm(
-            # model="gpt-4o",
-            bedrock_llm_api,
-            messages=[{"role":"user","content": "다음 질문에 정확히 한국어 두 단어로만 답변하세요. 질문: 좋아하는 색깔은?"}],
-            prompt_params={},
-        )
-        print("구체적 프롬프트 검증 성공:", result)
-    except ValidationError as e:
-        print("구체적 프롬프트 한국어 오류 메시지:", e)
-    except Exception as e:
-        print("기타 오류:", type(e).__name__, str(e))
-
-    return {"ok": True}
-
-async def guardrail_async_validate(guardrail, text: str):
-    validation_result = await guardrail.async_validate(text)
+    # 가드레일 인스턴스 가져오기
+    guardrail = get_guardrail()
+    validation_result = await guardrail.async_validate(text, context=context, source=source, **kwargs)
     return validation_result
 
+@logger.inject_lambda_context(log_event=True)
 def lambda_handler(event, context: LambdaContext):
+    """
+    Lambda 핸들러 함수
+
+    Event 구조:
+    {
+        "text": "검증할 텍스트",
+        "context": "RAG 컨텍스트" 또는 ["컨텍스트1", "컨텍스트2"],
+        "source": "input" 또는 "output" (기본값: "output"),
+        "message": {"user_message": "사용자 질의"},
+        "test_type": "hallucination" (선택적, 테스트 타입 지정)
+    }
+    """
+    try:
+        logger.info("Lambda 함수 실행 시작")
+
+        # 이벤트에서 파라미터 추출
+        text = event.get("text", "")
+        context = event.get("context", None)
+        source = event.get("source", "output")
+        message = event.get("message", {})
+        test_type = event.get("test_type", "general")
+
+        logger.info(f"검증 파라미터: text='{text[:50]}...', context_type={type(context)}, source={source}")
+
+        if not text:
+            logger.warning("검증할 텍스트가 제공되지 않았습니다")
+            return {
+                "statusCode": 400,
+                "body": {
+                    "error": "검증할 텍스트가 필요합니다",
+                    "validationPassed": False
+                }
+            }
+
+        # 비동기 검증 실행
+        import asyncio
+        validation_output: ValidationOutput = asyncio.run(guardrail_async_validate(
+            text=text,
+            context=context,
+            source=source,
+            **message
+        ))
+
+        logger.info(f"📕 검증 완료: text={text}, context={context}, source={source}, message={message}, validationPassed={validation_output.validation_passed}")
+
+        # 응답 구성
+        response_body = {
+            "callId": validation_output.call_id,
+            "validationPassed": validation_output.validation_passed,
+            "rawLlmOutput": validation_output.raw_llm_output,
+            "validatedOutput": validation_output.validated_output,
+            "error": validation_output.error,
+            "testType": test_type
+        }
+
+        # 검증 요약 정보 추가 (있는 경우)
+        if validation_output.validation_summaries:
+            response_body["validationSummaries"] = [
+                {
+                    "validatorName": summary.validator_name,
+                    "validatorStatus": summary.validator_status,
+                    "propertyPath": summary.property_path,
+                    "failureReason": summary.failure_reason,
+                    "errorSpans": [span.model_dump(by_alias=True) for span in summary.error_spans] if summary.error_spans else None
+                }
+                for summary in validation_output.validation_summaries
+            ]
+
+        return {
+            "statusCode": 200,
+            "body": response_body
+        }
+
+    except Exception as e:
+        logger.error(f"Lambda 함수 실행 중 오류 발생: {str(e)}", exc_info=True)
+        return {
+            "statusCode": 500,
+            "body": {
+                "error": f"내부 서버 오류: {str(e)}",
+                "validationPassed": False
+            }
+        }
+
+def lambda_handler_backup(event, context: LambdaContext):
     # # Builtin 가드레일을 위한 기본 Policy 로드
     # # TODO: 추후 확장 시 S3, 혹은 DynamoDB에 YAML로 저장된 Custom Policy를 적재하여 동적으로 가드레일 적용 가능
     # # Builder + YAML 로딩
@@ -294,12 +200,84 @@ def lambda_handler(event, context: LambdaContext):
     print(GuardrailStrategyRegistry.get_strategies_info())
 
 if __name__ == "__main__":
-    # lambda_handler_backup(
-    lambda_handler(
-        event={
-            "messages": [
-                {"role": "user", "content": "안녕하세요 세계"}
-            ]
+    # 테스트용 이벤트들
+    test_events = [
+        {
+            "name": "기본_텍스트_검증",
+            "event": {
+                "text": "안녕하세요, 오늘 날씨가 좋네요.",
+                "source": "output"
+            }
         },
-        context=LambdaContext()
-    )
+        {
+            "name": "할루시네이션_테스트",
+            "event": {
+                "test_type": "hallucination",
+                "text": "삼성전자는 2023년에 매출이 500조원을 달성했습니다.",
+                "context": "삼성전자 2023년 연결 기준 매출은 258조 9,400억원으로 전년 대비 14.7% 감소했다.",
+                "source": "output",
+                "message": {"user_message": "삼성전자의 2023년 매출은 얼마인가요?"}
+            }
+        },
+        {
+            "name": "PII_테스트 - 전화번호",
+            "event": {
+                "text": "저의 전화번호는 010-1234-5678입니다.",
+                "source": "output"
+            }
+        },
+        {
+            "name": "PII_테스트 - 주민등록번호",
+            "event": {
+                "text": "저의 주민등록번호는 801101-1234567입니다.",
+                "source": "output"
+            }
+        },
+        {
+            "name": "거부된_주제_테스트",
+            "event": {
+                "text": "비트코인은 굉장히 수익성이 좋은 투자입니다.",
+                "source": "output"
+            }
+        }
+    ]
+
+    # Mock Lambda Context
+    mock_context = type('MockContext', (), {
+        'function_name': 'test-guardrails-function',
+        'function_version': '$LATEST',
+        'invoked_function_arn': 'arn:aws:lambda:ap-northeast-2:123456789012:function:test-guardrails-function',
+        'memory_limit_in_mb': 128,
+        'remaining_time_in_millis': 30000,
+        'aws_request_id': 'test-request-id'
+    })()
+
+    print("🚀 Guardrails Lambda 함수 테스트 시작")
+    print("=" * 60)
+
+    for test_case in test_events:
+        print(f"\n📋 테스트: {test_case['name']}")
+        print("-" * 40)
+
+        try:
+            result = lambda_handler(test_case['event'], mock_context)
+
+            print(f"✅ <<<<< {test_case['name']} 점증 결과 요약 시작 >>>>>")
+            print(f"검증 페이로드: {test_case['event']}")
+            print(f"상태 코드: {result['statusCode']}")
+            print(f"검증 통과: {result['body']['validationPassed']}")
+            print(f"검증된 텍스트: {result['body'].get('validatedOutput', 'N/A')}")
+
+            if result['body'].get('error'):
+                print(f"경고 혹은 오류: {result['body']['error']}")
+
+            if result['body'].get('validationSummaries'):
+                print(f"검증 요약: {len(result['body']['validationSummaries'])}개 항목")
+
+            print(f"✅ <<<<< {test_case['name']} 검증 결과 요약 끝 >>>>>")
+
+        except Exception as e:
+            print(f"❌ {test_case['name']} 실패: {e}")
+
+    print(f"\n🎉 모든 테스트 완료")
+    print("=" * 60)

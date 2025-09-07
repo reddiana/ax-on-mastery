@@ -9,17 +9,17 @@ class KoreanMobilePhoneRecognizer(LocalRecognizer):
     ENTITIES = ["KO_MOBILE_PHONE"]
     PATTERNS = [
         # 010-XXXX-XXXX 형태
-        re.compile(r'\b010-\d{4}-\d{4}\b'),
+        re.compile(r'010-\d{4}-\d{4}'),
         # 010XXXXXXXX 형태 (하이픈 없음)
-        re.compile(r'\b010\d{8}\b'),
+        re.compile(r'010\d{8}'),
         # +82-10-XXXX-XXXX 형태
-        re.compile(r'\+82-10-\d{4}-\d{4}\b'),
+        re.compile(r'\+82-10-\d{4}-\d{4}'),
         # 82-10-XXXX-XXXX 형태
-        re.compile(r'\b82-10-\d{4}-\d{4}\b'),
+        re.compile(r'82-10-\d{4}-\d{4}'),
         # +8210XXXXXXXX 형태 (하이픈 없음)
-        re.compile(r'\+8210\d{8}\b'),
+        re.compile(r'\+8210\d{8}'),
         # 8210XXXXXXXX 형태 (하이픈 없음)
-        re.compile(r'\b8210\d{8}\b'),
+        re.compile(r'8210\d{8}'),
     ]
     CONTEXT = ["전화", "번호", "핸드폰", "휴대폰", "연락처", "phone", "mobile", "cell", "telephone"]
 
@@ -101,7 +101,7 @@ class KoreanRRNRecognizer(PatternRecognizer):
     PATTERNS = [
         Pattern(
             "KO_RRN_PATTERN",
-            r"\b\d{6}[-\s]?[1-4]\d{6}\b",
+            r"\d{6}[-\s]?[1-4]\d{6}",
             0.8
         ),
     ]
@@ -142,8 +142,8 @@ class KoreanBankAccountRecognizer(PatternRecognizer):
     PATTERNS = [
         Pattern(
             "KO_BANK_ACCOUNT_PATTERN",
-            # 전화번호와 겹치는 부분에 대해 Negative Lookahead 패턴 사용
-            r"\b(?!010[-\s]?\d{4}[-\s]?\d{4}\b)(?!\+?82[-\s]?10[-\s]?\d{4}[-\s]?\d{4}\b)\d{3,4}[-\s]?\d{2,6}[-\s]?\d{4,8}\b",
+            # 전화번호, 주민등록번호와 겹치는 부분에 대해 Negative Lookahead 패턴 사용
+            r"(?!010[-\s]?\d{4}[-\s]?\d{4})(?!\+?82[-\s]?10[-\s]?\d{4}[-\s]?\d{4})(?!\d{6}[-\s]?[1-4]\d{6})\d{3,4}[-\s]?\d{2,6}[-\s]?\d{4,8}",
             0.7
         ),
     ]
@@ -165,7 +165,7 @@ class KoreanCreditCardRecognizer(PatternRecognizer):
     PATTERNS = [
         Pattern(
             "KO_CREDIT_CARD_PATTERN",
-            r"\b(?:4\d{3}|5[1-5]\d{2}|3[47]\d{2})[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}\b",
+            r"(?:4\d{3}|5[1-5]\d{2}|3[47]\d{2})[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}",
             0.8
         ),
     ]

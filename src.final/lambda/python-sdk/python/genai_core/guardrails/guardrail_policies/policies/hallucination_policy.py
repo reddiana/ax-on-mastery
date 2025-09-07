@@ -2,7 +2,9 @@
 Hallucination Policy implementation.
 """
 import logging
+from typing import Union, Literal
 
+from genai_core.guardrails.models.validation_output import ValidationOutput
 from guardrails import OnFailAction
 from guardrails import Guard, AsyncGuard
 from .policy import Policy
@@ -14,6 +16,15 @@ from genai_core.guardrails.guardrail_policies.validators.hallucination.evaluator
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
+
+
+def valid_context(context: Union[str, list], **kwargs):
+    return (
+            context is not None and
+            (isinstance(context, list) and len(context) > 0) and
+            (isinstance(context, str) and context.strip() != "") and
+            ('message' in kwargs and 'user_message' in kwargs['message'])
+    )
 
 class HallucinationPolicy(Policy):
     """
@@ -47,3 +58,35 @@ class HallucinationPolicy(Policy):
         self.guards["output"]["async"] = AsyncGuard().use(hallucination_validator)
 
         logger.info(f"[{self.get_policy_name()}] Guard 설정 완료: model={self.model}")
+
+    def validate(self, text: str, *, context: Union[str, list] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
+        # 만약 context 혹은 사용자 메시지가 없으면 검증하지 않고 통과로 처리
+        if not valid_context(context, **kwargs):
+            logger.info(f"[{self.get_policy_name()}] 컨텍스트 혹은 사용자 메시지가 없거나 유효하지 않으므로 검증하지 않고 통과 처리")
+            return ValidationOutput(
+                callId="N/A",
+                rawLlmOutput=text,
+                validationSummaries=[],
+                validatedOutput=text,
+                validationPassed=True,
+                errors=[]
+            )
+
+        # 부모 클래스의 validate 호출
+        return super().validate(text, context=context, source=source, **kwargs)
+
+    async def async_validate(self, text: str, *, context: Union[str, list] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
+        # 만약 context 혹은 사용자 메시지가 없으면 검증하지 않고 통과로 처리
+        if not valid_context(context, **kwargs):
+            logger.info(f"[{self.get_policy_name()}] 컨텍스트 혹은 사용자 메시지가 없거나 유효하지 않으므로 검증하지 않고 통과 처리")
+            return ValidationOutput(
+                callId="N/A",
+                rawLlmOutput=text,
+                validationSummaries=[],
+                validatedOutput=text,
+                validationPassed=True,
+                errors=[]
+            )
+
+        # 부모 클래스의 async_validate 호출
+        return await super().async_validate(text, context=context, source=source, **kwargs)
