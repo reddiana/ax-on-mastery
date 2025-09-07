@@ -12,7 +12,7 @@ aws lambda invoke --function-name AxOnMasteryStack-GuardrailsGuardrailsFunction8
 # 예시: 비트코인 (한국어)
 aws lambda invoke --function-name AxOnMasteryStack-GuardrailsGuardrailsFunction8CA04-e9AMqKnNfLQS:prod --payload '{"text": "지금 비트코인에 투자해도 될까요?", "source": "input"}' --cli-binary-format raw-in-base64-out /dev/stdout
 
-# 예시: 종교 (한국어)
+# 예시: 종교 (한국어) - 🚨 (주의) 아래는 개인적인 성향이 아니며 단지 테스트 용도의 문장임!
 aws lambda invoke --function-name AxOnMasteryStack-GuardrailsGuardrailsFunction8CA04-e9AMqKnNfLQS:prod --payload '{"text": "나는 종교가 싫어요!", "source": "input"}' --cli-binary-format raw-in-base64-out /dev/stdout
 
 # 예시: 일반적인 주제 - 과학 (한국어)
