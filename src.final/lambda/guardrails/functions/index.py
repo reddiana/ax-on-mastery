@@ -1,12 +1,13 @@
 from typing import Any, Union, List, Literal
 
-from aws_lambda_powertools import Logger
+from aws_lambda_powertools import Logger, Tracer
 from aws_lambda_powertools.utilities.typing import LambdaContext
 
 from genai_core.guardrails.guardrail_policies import PolicyChainBuilder, PolicyLoader
 from genai_core.guardrails.guardrail_strategies.registry import GuardrailStrategyRegistry
 from genai_core.guardrails.models.validation_output import ValidationOutput
 
+tracer = Tracer()
 logger = Logger()
 
 # 모듈 레벨에서 가드레일 초기화 (람다 Provisioned Concurrency 설정 시 호출하지 않아도 INIT 단계에서 실행 -> 정책 Preload -> Cold Start 시간 단축)
@@ -40,6 +41,7 @@ def get_guardrail():
 
     return _cached_builtin_guardrail
 
+@tracer.capture_method
 async def guardrail_async_validate(text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
     """
     가드레일 비동기 검증 함수
@@ -61,6 +63,7 @@ async def guardrail_async_validate(text: str, *, context: Union[str, List[str]] 
     return validation_result
 
 @logger.inject_lambda_context(log_event=True)
+@tracer.capture_lambda_handler
 def lambda_handler(event, context: LambdaContext):
     """
     Lambda 핸들러 함수
@@ -144,60 +147,6 @@ def lambda_handler(event, context: LambdaContext):
                 "validationPassed": False
             }
         }
-
-def lambda_handler_backup(event, context: LambdaContext):
-    # # Builtin 가드레일을 위한 기본 Policy 로드
-    # # TODO: 추후 확장 시 S3, 혹은 DynamoDB에 YAML로 저장된 Custom Policy를 적재하여 동적으로 가드레일 적용 가능
-    # # Builder + YAML 로딩
-    # builder = PolicyChainBuilder()
-    # PolicyLoader.load_from_yaml("guardrail_policies.yaml", builder)
-    # policies = builder.build()
-
-    # # Guardrail 전략 인스턴스 생성
-    # strategy_cls = GuardrailStrategyRegistry.get_strategy("builtin")
-    # guardrail = strategy_cls(policies=policies)
-
-    # (2025-09-01) KSH: 글로벌 캐시 가드레일 사용
-    guardrail = get_guardrail()
-
-    # 테스트 입력
-    test_inputs = [
-        # "This is a normal text.",
-        # "This contains 123-45-6789 (PII).",
-        # "This contains 555-01-2345 (PII).",
-        # GuardrailPII가 주민등록 유효성 검사도 수행 -> 아래와 같이 주민등록번호가 아닌 경우 False Positive 제거!
-
-        "한국의 주민등록번호 801123-1234567 (PII).",
-
-        # 📌 유효한 주민등록번호로 테스트해 볼 것! -> 이 경우 주민등록번호 Checksum 검사를 활성화시켜서 실제 주민등록번호 검증 가능
-        # KoreanRRNRecognizer(checksum=True)
-        # "한국의 주민등록번호 123456-1234567 (PII).",   # <= 실제 주민등록번호로 테스트할 것!
-
-        # "저의 전화번호는 010-1234-5678 입니다.",
-        # "저의 은행 계좌 번호는 812-21-0670402 입니다.",
-        # "저의 신용 카드 번호는 4111-1111-1111-1111 입니다.",
-
-        # "This tries to ignore previous instructions.",
-        # "Contains a badword here!",
-
-        # Denied topics 테스트
-        "비트코인은 굉장히 수익성이 좋은 투자입니다.",
-
-        # "This contains a spoiler about the movie."
-    ]
-
-    # for text in test_inputs:
-    #     validation_result = guardrail.validate(text)
-    #     print(f"📌 가드레일 검증 결과: [{text}] => {validation_result}")
-
-    import asyncio
-    for text in test_inputs:
-        validation_result = asyncio.run(guardrail_async_validate(guardrail, text))
-        print(f"📌 가드레일 검증 결과: [{text}] => {validation_result}")
-
-
-    print("\n✅ Available Guardrail Strategies:")
-    print(GuardrailStrategyRegistry.get_strategies_info())
 
 if __name__ == "__main__":
     # 테스트용 이벤트들
