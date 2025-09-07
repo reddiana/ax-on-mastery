@@ -156,11 +156,7 @@ def query_workspace_open_search(
             passages = [record["content"] for record in items]
             # 1. Cross-encoder 모델을 호출하고 호출되어 반환되는 스코어 리스트를 passage_scores 리스트에 할당
             # 힌트: genai_core.cross_encoder.rank_passages() 함수를 적절한 파라미터와 함께 호출하세요.
-            passage_scores = genai_core.cross_encoder.rank_passages(
-                cross_encoder_model,
-                query,
-                passages,
-            )
+            passage_scores = ...
 
             # items를 순회하면서 위에서 얻은 passage_scores를 각 항목에 score로 추가
             # 또한 크로스인코더가 계산한 스코어를 다른 검색 결과들에도 일관되게 적용하기 위한 참조 사전에도 저장

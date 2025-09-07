@@ -1,6 +1,7 @@
 # Microsoft Presidio가 다양한 언어별 인식기를 사전 적재하는데, 기본 등록 언어로 지정할 필요가 없음 -> 경고 발생하며 아래는 이러한 불필요한 경고를 Suppress.
 import warnings
 import logging
+
 warnings.filterwarnings("ignore", category=UserWarning, module="presidio-analyzer")
 logging.getLogger("presidio-analyzer").setLevel(logging.ERROR)
 
@@ -22,18 +23,21 @@ from presidio_anonymizer import (
 from presidio_analyzer import (
     RecognizerRegistry,
     EntityRecognizer,
-    RecognizerResult as AnalyzerRecognizerResult,
 )
 from .analyzer_engine import AnalyzerEngine
 # NER (Named Entity Recognition) model from GLiNER, which is more modern and accurate and supports Korean language.
 # from .gliner_recognizer import GLiNERRecognizer
 from .constants import PRESIDIO_TO_GLINER, DEFAULT_THRESHOLDS
-from presidio_analyzer.predefined_recognizers.phone_recognizer import PhoneRecognizer
-from .recognizers.korean_recognizers import (
-    KoreanMobilePhoneRecognizer,
-    KoreanRRNRecognizer,
-    KoreanBankAccountRecognizer,
-    KoreanCreditCardRecognizer,
+from .recognizers import (
+    KoreaMobilePhoneRecognizer,
+    KoreaRRNRecognizer,
+    KoreaBankAccountRecognizer,
+    KoreaCreditCardRecognizer,
+    KoreaDriverLicenseRecognizer,
+    KoreaAddressRecognizer,
+    KoreaPassportRecognizer,
+    KoreaHealthInsuranceRecognizer,
+    KoreaForeignResidentRegistrationRecognizer,
 )
 
 from pydantic import BaseModel
@@ -82,10 +86,15 @@ class PII(Validator):
     SUPPORTED_LANGUAGES = ["en", "ko"]
     # 한국어 인식기 클래스들
     KOREAN_RECOGNIZER_CLASSES = [
-        KoreanMobilePhoneRecognizer,
-        KoreanRRNRecognizer,
-        KoreanBankAccountRecognizer,
-        KoreanCreditCardRecognizer
+        KoreaMobilePhoneRecognizer,
+        KoreaRRNRecognizer,
+        KoreaBankAccountRecognizer,
+        KoreaCreditCardRecognizer,
+        KoreaDriverLicenseRecognizer,
+        KoreaAddressRecognizer,
+        KoreaPassportRecognizer,
+        KoreaHealthInsuranceRecognizer,
+        KoreaForeignResidentRegistrationRecognizer,
     ]
     # GLiNER (Generalized Language INstance Entity Recognizer) 모델을 사용하여
     PII_ENTITIES_MAP = {
@@ -125,7 +134,7 @@ class PII(Validator):
             "KO_RRN",                # 주민등록번호
             "KO_DRIVER_LICENSE",     # 운전면허번호
             "KO_PASSPORT",           # 여권번호
-            "KO_FOREIGNER_NUMBER",   # 외국인등록번호
+            "KO_FOREIGN_RESIDENT_REGISTRATION",   # 외국인등록번호
             "KO_HEALTH_INSURANCE",   # 건강보험번호
             "KO_BANK_ACCOUNT",       # 계좌번호
             "KO_CREDIT_CARD",        # 신용카드번호
@@ -137,7 +146,9 @@ class PII(Validator):
             "KO_LABOR_UNION",        # 노동조합정보
             "KO_GENETIC_INFO",       # 유전정보
             "KO_MILITARY_INFO",      # 병역정보
-            "KO_ACADEMIC_RECORD"     # 성적정보
+            "KO_ACADEMIC_RECORD",    # 성적정보
+            "KO_ADDRESS",            # 주소 (개인주소, 회사주소 등)
+            "KO_PASSPORT",           # 여권번호
         ],
     }
 
@@ -200,18 +211,8 @@ class PII(Validator):
             # 인식기에 관한 내용: README.md 참조
             registry.load_predefined_recognizers(languages=self.SUPPORTED_LANGUAGES)
             # 한국어 커스텀 인식기 추가
-            # 한국 모바일 번호를 포함한 PhoneRecognizer 설정 => Presidio 기본 제공 인식기는 한국 번호에 대해서 인식 실패!
-            # PhoneRecognizer(
-            #     context=["phone", "number", "telephone", "cell", "cellphone", "mobile", "call",
-            #              "전화", "번호", "핸드폰", "휴대폰", "연락처"],
-            #     supported_language="ko",
-            #     supported_regions=("KR", "US", "UK", "DE", "FE", "IL", "IN", "CA", "BR"),
-            #     # 더 관대한 매칭을 위해 0으로 설정
-            #     leniency=0
-            # ),
-            # 리스트 컴프리헨션을 사용하여 인식기 생성
             korean_recognizers = [
-                recognizer(supported_language=lang, validate_checksum=self.validate)
+                recognizer(supported_language=lang, validate_checksum=self.validate_checksum)
                 for recognizer in self.KOREAN_RECOGNIZER_CLASSES
                 for lang in self.SUPPORTED_LANGUAGES
             ]

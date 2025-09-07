@@ -42,7 +42,8 @@ class PIIPolicy(Policy):
         pii_validator = PII(
             entities=self.entities,
             model_name=None,
-            on_fail=OnFailAction.FIX if self.mode == "mask" else OnFailAction.EXCEPTION
+            on_fail=OnFailAction.FIX if self.mode == "mask" else OnFailAction.EXCEPTION,
+            validate_checksum=self.validate_checksum
         )
 
         # Output용 동기/비동기 Guard 설정
