@@ -107,6 +107,20 @@ export class Guardrails extends Construct {
         provisionedConcurrentExecutions: 1,
       });
 
+      // CDK 출력 - Lambda 함수 이름, ARN 및 Alias
+      new cdk.CfnOutput(this, "GuardrailsLambdaFunctionName", {
+        value: guardrailsFunction.functionName,
+        description: "Guardrails Lambda Function Name",
+      });
+      new cdk.CfnOutput(this, "GuardrailsLambdaFunctionArn", {
+        value: guardrailsFunction.functionArn,
+        description: "Guardrails Lambda Function ARN",
+      });
+      new cdk.CfnOutput(this, "GuardrailsLambdaFunctionAliasName", {
+        value: guardrailsFunctionAlias.aliasName,
+        description: "Guardrails Lambda Function Alias Name",
+      });
+
       // 권한 부여
       // Guardrails AI 관련 권한
 
