@@ -590,3 +590,5 @@ book/notebooks/fine-tuning/configs/config.yaml
 # Profiling
 **/profile*.prof
 **/cprofile*.prof
+
+uv.lock
