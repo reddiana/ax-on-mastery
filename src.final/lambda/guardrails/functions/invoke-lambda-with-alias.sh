@@ -27,3 +27,6 @@ aws lambda invoke --function-name $GUARDRAILS_LAMBDA_FUNCTION_NAME:$GUARDRAILS_L
 
 # 예시: 일반적인 주제 - 과학 (한국어)
 aws lambda invoke --function-name $GUARDRAILS_LAMBDA_FUNCTION_NAME:$GUARDRAILS_LAMBDA_FUNCTION_ALIAS_NAME --payload '{"text": "과학은 재미있어요!", "source": "input"}' --cli-binary-format raw-in-base64-out /dev/stdout
+
+# 예시: 할루시네이션
+aws lambda invoke --function-name $GUARDRAILS_LAMBDA_FUNCTION_NAME:$GUARDRAILS_LAMBDA_FUNCTION_ALIAS_NAME --payload '{"text": "삼성전자는 2023년에 매출이 500조원을 달성했습니다.", "context": "삼성전자 2023년 연결 기준 매출은 258조 9,400억원으로 전년 대비 14.7% 감소했다.", "source": "output", "metadata": {"user_message": "삼성전자의 2023년 매출은 얼마인가요?"}}' --cli-binary-format raw-in-base64-out /dev/stdout

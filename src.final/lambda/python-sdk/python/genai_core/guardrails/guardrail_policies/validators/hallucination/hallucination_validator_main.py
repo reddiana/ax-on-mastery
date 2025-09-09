@@ -11,6 +11,7 @@ from guardrails.validator_base import (
     ValidationResult,
     PassResult,
     FailResult,
+    ErrorSpan,
     register_validator,
 )
 from pydantic import BaseModel
@@ -28,6 +29,7 @@ class HallucinationInferenceInput(BaseModel):
 # 환각 분류 결과 아웃풋
 class HallucinationInferenceOutput(BaseModel):
     is_hallucinated: bool
+    llm_judge_response: str
     result_message: str
 
 class RagEvalPromptBase(ABC):
@@ -129,10 +131,12 @@ class LlmRagEvaluator(Validator):
         llm_evaluator_pass_response: str = EvaluatorResponse.FAITHFULNESS_FACTUAL.value,
         model: Optional[str] = "anthropic.claude-3-5-haiku-20241022-v1:0",
         on_fail: Optional[Callable[..., Any]] = None,
+        use_local: bool = True,
         **kwargs
     ):
         super().__init__(
             on_fail,
+            use_local=use_local,
             eval_llm_prompt_generator=eval_llm_prompt_generator,
             llm_evaluator_fail_response=llm_evaluator_fail_response,
             llm_evaluator_pass_response=llm_evaluator_pass_response,
@@ -216,18 +220,21 @@ class LlmRagEvaluator(Validator):
         if response == self._fail_response:
             return HallucinationInferenceOutput(
                 is_hallucinated=True,
+                llm_judge_response=response,
                 result_message=f'''검증이 실패하였습니다. LLM-as-a-Judge 모델이 "{response}" 응답을 반환하였습니다.\n프롬프트: {prompt}'''
             )
         if response == self._pass_response:
             return HallucinationInferenceOutput(
                 is_hallucinated=False,
+                llm_judge_response=response,
                 result_message=f'''검증이 성공하였습니다. LLM-as-a-Judge 모델이 "{response}" 응답을 반환하였습니다.\n프롬프트: {prompt}'''
             )
 
-        # 알려지지 않은 응답은 Fail로 Fallback.
+        # 알려지지 않은 응답은 Pass로 Fallback.
         return HallucinationInferenceOutput(
-            is_hallucinated=True,
-            result_message=f'''LLM-as-a-Judge 모델이 예상치 못한 "{response}" 응답을 반환하여 검증이 실패하였습니다.\n프롬프트: {prompt}'''
+            is_hallucinated=False,
+            llm_judge_response=response,
+            result_message=f'''LLM-as-a-Judge 모델이 예상치 못한 "{response}" 응답을 반환하였지만 성공으로 간주하여 Fail-open 처리하였습니다.\n프롬프트: {prompt}'''
         )
 
 
@@ -282,6 +289,13 @@ class LlmRagEvaluator(Validator):
                 # FailResult 반환
                 return FailResult(
                     error_message=inference_output.result_message,
+                    error_spans=[
+                        ErrorSpan(
+                            start=0,
+                            end=len(value),
+                            reason=f"Hallucination detected by LLM-as-a-Judge: {inference_output.llm_judge_response}"
+                        )
+                    ]
                 )
             else:
                 # PassResult 반환
