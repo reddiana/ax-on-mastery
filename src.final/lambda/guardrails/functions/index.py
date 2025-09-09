@@ -51,7 +51,7 @@ async def guardrail_async_validate(text: str, *, context: Union[str, List[str]] 
         text: 검증할 텍스트
         context: RAG 컨텍스트 (문자열 또는 문자열 리스트)
         source: 검증 소스 ('input' 또는 'output')
-        **kwargs: 추가 파라미터 (예: message={"user_message": "사용자 질의"})
+        **kwargs: 추가 파라미터 (예: metadata={"user_message": "사용자 질의"})
 
     Returns:
         ValidationOutput: 검증 결과
@@ -73,7 +73,7 @@ def lambda_handler(event, context: LambdaContext):
         "text": "검증할 텍스트",
         "context": "RAG 컨텍스트" 또는 ["컨텍스트1", "컨텍스트2"],
         "source": "input" 또는 "output" (기본값: "output"),
-        "message": {"user_message": "사용자 질의"},
+        "metadata": {"user_message": "사용자 질의"},
         "test_type": "hallucination" (선택적, 테스트 타입 지정)
     }
     """
@@ -84,7 +84,7 @@ def lambda_handler(event, context: LambdaContext):
         text = event.get("text", "")
         context = event.get("context", None)
         source = event.get("source", "output")
-        message = event.get("message", {})
+        metadata = event.get("metadata", {})
         test_type = event.get("test_type", "general")
 
         logger.info(f"검증 파라미터: text='{text[:50]}...', context_type={type(context)}, source={source}")
@@ -105,10 +105,10 @@ def lambda_handler(event, context: LambdaContext):
             text=text,
             context=context,
             source=source,
-            **message
+            metadata=metadata
         ))
 
-        logger.info(f"📕 검증 완료: text={text}, context={context}, source={source}, message={message}, validationPassed={validation_output.validation_passed}")
+        logger.info(f"📕 검증 완료: text={text}, context={context}, source={source}, metadata={metadata}, validationPassed={validation_output.validation_passed}")
 
         # 응답 구성
         response_body = {
@@ -165,7 +165,7 @@ if __name__ == "__main__":
                 "text": "삼성전자는 2023년에 매출이 500조원을 달성했습니다.",
                 "context": "삼성전자 2023년 연결 기준 매출은 258조 9,400억원으로 전년 대비 14.7% 감소했다.",
                 "source": "output",
-                "message": {"user_message": "삼성전자의 2023년 매출은 얼마인가요?"}
+                "metadata": {"user_message": "삼성전자의 2023년 매출은 얼마인가요?"}
             }
         },
         {

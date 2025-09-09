@@ -21,9 +21,8 @@ logger.setLevel(logging.INFO)
 def valid_context(context: Union[str, list], **kwargs):
     return (
             context is not None and
-            (isinstance(context, list) and len(context) > 0) and
-            (isinstance(context, str) and context.strip() != "") and
-            ('message' in kwargs and 'user_message' in kwargs['message'])
+            ((isinstance(context, list) and len(context) > 0) or (isinstance(context, str) and context.strip() != "")) and
+            ('metadata' in kwargs and 'user_message' in kwargs['metadata'])
     )
 
 class HallucinationPolicy(Policy):

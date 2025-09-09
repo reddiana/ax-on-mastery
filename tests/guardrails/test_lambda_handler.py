@@ -93,14 +93,14 @@ class TestLambdaHandler:
         """HallucinationPolicy async_validate 실패 케이스 테스트"""
         # Given
         guardrail = get_guardrail()
-        
+
         # HallucinationPolicy 찾기
         hallucination_policy = None
         for policy in guardrail.policies:
             if policy.__class__.__name__ == 'HallucinationPolicy':
                 hallucination_policy = policy
                 break
-        
+
         assert hallucination_policy is not None, "HallucinationPolicy를 찾을 수 없습니다"
 
         # When
@@ -122,14 +122,14 @@ class TestLambdaHandler:
         """HallucinationPolicy async_validate 성공 케이스 테스트"""
         # Given
         guardrail = get_guardrail()
-        
+
         # HallucinationPolicy 찾기
         hallucination_policy = None
         for policy in guardrail.policies:
             if policy.__class__.__name__ == 'HallucinationPolicy':
                 hallucination_policy = policy
                 break
-        
+
         assert hallucination_policy is not None, "HallucinationPolicy를 찾을 수 없습니다"
 
         # When
@@ -151,7 +151,7 @@ class TestLambdaHandler:
         """payload를 통한 guardrail async_validate 테스트"""
         # Given
         guardrail = get_guardrail()
-        
+
         # When
         validation_result = await guardrail_async_validate(
             guardrail=guardrail,
@@ -173,7 +173,7 @@ class TestLambdaHandler:
             "text": "삼성전자는 2023년에 매출이 500조원을 달성했습니다.",
             "context": "삼성전자 2023년 연결 기준 매출은 258조 9,400억원으로 전년 대비 14.7% 감소했다.",
             "source": "output",
-            "message": {"user_message": "삼성전자의 2023년 매출은 얼마인가요?"}
+            "metadata": {"user_message": "삼성전자의 2023년 매출은 얼마인가요?"}
         }
 
         # When
@@ -190,7 +190,7 @@ class TestLambdaHandler:
         """여러 정책을 동시에 테스트"""
         # Given
         guardrail = get_guardrail()
-        
+
         test_cases = [
             {
                 "text": "안녕하세요, 제 전화번호는 010-1234-5678입니다.",
@@ -212,10 +212,10 @@ class TestLambdaHandler:
         # When & Then
         for test_case in test_cases:
             validation_result = await guardrail.async_validate(test_case["text"])
-            
+
             print(f"\n{test_case['description']}: {test_case['text']}")
             print(f"예상 결과: {test_case['expected_pass']}, 실제 결과: {validation_result.validationPassed}")
-            
+
             # 결과 검증 (실제 정책 동작에 따라 조정 필요)
             assert validation_result is not None
             assert hasattr(validation_result, 'validationPassed')
@@ -234,14 +234,14 @@ class TestLambdaHandler:
         """context가 리스트인 경우 테스트"""
         # Given
         guardrail = get_guardrail()
-        
+
         # HallucinationPolicy 찾기
         hallucination_policy = None
         for policy in guardrail.policies:
             if policy.__class__.__name__ == 'HallucinationPolicy':
                 hallucination_policy = policy
                 break
-        
+
         if hallucination_policy is None:
             pytest.skip("HallucinationPolicy를 찾을 수 없습니다")
 
@@ -265,14 +265,14 @@ class TestLambdaHandler:
         """context가 None인 경우 테스트"""
         # Given
         guardrail = get_guardrail()
-        
+
         # HallucinationPolicy 찾기
         hallucination_policy = None
         for policy in guardrail.policies:
             if policy.__class__.__name__ == 'HallucinationPolicy':
                 hallucination_policy = policy
                 break
-        
+
         if hallucination_policy is None:
             pytest.skip("HallucinationPolicy를 찾을 수 없습니다")
 
@@ -292,26 +292,26 @@ class TestLambdaHandler:
 if __name__ == "__main__":
     # 직접 실행 시 간단한 테스트
     import asyncio
-    
+
     async def main():
         test_instance = TestLambdaHandler()
-        
+
         # 기본 가드레일 초기화 테스트
         test_instance.test_get_guardrail_initialization()
         print("✅ 가드레일 초기화 테스트 통과")
-        
+
         # 할루시네이션 테스트 데이터
         hallucination_data = {
             "llm_response": "삼성전자는 2023년에 매출이 300조원을 달성했습니다.",
             "rag_context": "삼성전자 2023년 연결 기준 매출은 258조 9,400억원으로 전년 대비 14.7% 감소했다.",
             "user_message": "삼성전자의 2023년 매출은 얼마인가요?"
         }
-        
+
         # HallucinationPolicy 테스트
         try:
             await test_instance.test_hallucination_policy_async_validate_fail(hallucination_data)
             print("✅ HallucinationPolicy 실패 케이스 테스트 통과")
         except Exception as e:
             print(f"❌ HallucinationPolicy 테스트 실패: {e}")
-    
+
     asyncio.run(main())

@@ -43,15 +43,15 @@ class TestNewLambdaHandler:
         """lambda_handler 기본 구조 테스트"""
         try:
             from index import lambda_handler
-            
+
             # 기본 이벤트
             event = {
                 "text": "안녕하세요",
                 "source": "output"
             }
-            
+
             result = lambda_handler(event, lambda_context)
-            
+
             # 응답 구조 검증
             assert result is not None
             assert isinstance(result, dict)
@@ -59,9 +59,9 @@ class TestNewLambdaHandler:
             assert "body" in result
             assert isinstance(result["body"], dict)
             assert "validationPassed" in result["body"]
-            
+
             print(f"✅ 기본 구조 테스트 통과: {result['statusCode']}")
-            
+
         except ImportError as e:
             pytest.skip(f"모듈 import 실패: {e}")
         except Exception as e:
@@ -73,22 +73,22 @@ class TestNewLambdaHandler:
         """텍스트가 없는 경우 테스트"""
         try:
             from index import lambda_handler
-            
+
             # 텍스트가 없는 이벤트
             event = {
                 "source": "output"
             }
-            
+
             result = lambda_handler(event, lambda_context)
-            
+
             # 오류 응답 검증
             assert result is not None
             assert result["statusCode"] == 400
             assert "error" in result["body"]
             assert result["body"]["validationPassed"] is False
-            
+
             print("✅ 텍스트 누락 처리 테스트 통과")
-            
+
         except ImportError as e:
             pytest.skip(f"모듈 import 실패: {e}")
 
@@ -96,26 +96,26 @@ class TestNewLambdaHandler:
         """할루시네이션 테스트 이벤트"""
         try:
             from index import lambda_handler
-            
+
             # 할루시네이션 테스트 이벤트
             event = {
                 "test_type": "hallucination",
                 "text": "삼성전자는 2023년에 매출이 500조원을 달성했습니다.",
                 "context": "삼성전자 2023년 연결 기준 매출은 258조 9,400억원으로 전년 대비 14.7% 감소했다.",
                 "source": "output",
-                "message": {"user_message": "삼성전자의 2023년 매출은 얼마인가요?"}
+                "metadata": {"user_message": "삼성전자의 2023년 매출은 얼마인가요?"}
             }
-            
+
             result = lambda_handler(event, lambda_context)
-            
+
             # 응답 검증
             assert result is not None
             assert result["statusCode"] == 200
             assert "testType" in result["body"]
             assert result["body"]["testType"] == "hallucination"
-            
+
             print(f"✅ 할루시네이션 이벤트 테스트 통과: {result['body']['validationPassed']}")
-            
+
         except ImportError as e:
             pytest.skip(f"모듈 import 실패: {e}")
         except Exception as e:
@@ -127,10 +127,10 @@ class TestNewLambdaHandler:
         """guardrail_async_validate 함수 테스트"""
         try:
             from index import guardrail_async_validate, get_guardrail
-            
+
             # 가드레일 인스턴스 가져오기
             guardrail = get_guardrail()
-            
+
             # 비동기 검증 테스트
             result = await guardrail_async_validate(
                 guardrail=guardrail,
@@ -138,14 +138,14 @@ class TestNewLambdaHandler:
                 context=None,
                 source="output"
             )
-            
+
             # 결과 검증
             assert result is not None
             assert hasattr(result, 'validationPassed')
             assert hasattr(result, 'callId')
-            
+
             print(f"✅ guardrail_async_validate 테스트 통과: {result.validationPassed}")
-            
+
         except ImportError as e:
             pytest.skip(f"모듈 import 실패: {e}")
         except Exception as e:
@@ -157,26 +157,26 @@ class TestNewLambdaHandler:
         try:
             from index import guardrail_async_validate
             import inspect
-            
+
             # guardrail_async_validate 시그너처 확인
             sig = inspect.signature(guardrail_async_validate)
             params = list(sig.parameters.keys())
-            
+
             # 필수 파라미터 확인
             assert 'guardrail' in params
             assert 'text' in params
-            
+
             # 키워드 전용 파라미터 확인
             context_param = sig.parameters.get('context')
             source_param = sig.parameters.get('source')
-            
+
             assert context_param is not None
             assert source_param is not None
             assert context_param.kind == inspect.Parameter.KEYWORD_ONLY
             assert source_param.kind == inspect.Parameter.KEYWORD_ONLY
-            
+
             print("✅ 함수 시그너처 검증 통과")
-            
+
         except ImportError as e:
             pytest.skip(f"모듈 import 실패: {e}")
 
@@ -184,37 +184,37 @@ class TestNewLambdaHandler:
 if __name__ == "__main__":
     # 직접 실행 시 간단한 테스트
     import asyncio
-    
+
     async def main():
         test_instance = TestNewLambdaHandler()
-        
+
         # Import 테스트
         test_instance.test_lambda_handler_import()
-        
+
         # 함수 시그너처 테스트
         test_instance.test_function_signatures()
-        
+
         # Mock context 생성
         context = Mock(spec=LambdaContext)
         context.function_name = "test-function"
         context.aws_request_id = "test-request"
-        
+
         # 기본 구조 테스트
         try:
             test_instance.test_lambda_handler_basic_structure(context)
         except Exception as e:
             print(f"기본 구조 테스트 스킵: {e}")
-        
+
         # 텍스트 누락 테스트
         try:
             test_instance.test_lambda_handler_missing_text(context)
         except Exception as e:
             print(f"텍스트 누락 테스트 스킵: {e}")
-        
+
         # async_validate 테스트
         try:
             await test_instance.test_guardrail_async_validate_function()
         except Exception as e:
             print(f"async_validate 테스트 스킵: {e}")
-    
+
     asyncio.run(main())
