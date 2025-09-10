@@ -185,7 +185,7 @@ class ModelAdapter:
             return {
                 "internalGuardrailsLambdaFunctionName": os.environ["INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_NAME"],
                 "internalGuardrailsLambdaFunctionAlias": os.environ.get(
-                    "INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_ALIAS", "$LATEST"
+                    "INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_ALIAS_NAME", "$LATEST"
                 ),
             }
         return {}
