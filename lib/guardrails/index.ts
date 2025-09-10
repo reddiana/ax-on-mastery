@@ -16,10 +16,13 @@ export interface GuardrailsProps {
 }
 
 export class Guardrails extends Construct {
+  readonly guardrailsLambdaFunction: lambda.Function;
+  readonly guardrailsLambdaFunctionAlias: lambda.Alias;
+
   constructor(scope: Construct, id: string, props: GuardrailsProps) {
     super(scope, id);
 
-    if (props.config.guardrailsAI?.enabled) {
+    if (props.config.internalGuardrails?.enabled) {
       // // ECR 리포지터리 생성
       // const guardrailsRepo = new ecr.Repository(this, "GuardrailsRepo", {
       //   repositoryName: "ax-on-mastery-guardrails",
@@ -151,6 +154,9 @@ export class Guardrails extends Construct {
 
       // ECR Repository에 대한 권한
       guardrailsImage.repository.grantPull(guardrailsFunction);
+
+      this.guardrailsLambdaFunction = guardrailsFunction;
+      this.guardrailsLambdaFunctionAlias = guardrailsFunctionAlias;
     }
   }
 }

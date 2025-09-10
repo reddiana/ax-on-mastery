@@ -37,6 +37,7 @@ export class AxOnMasteryStack extends cdk.Stack {
       "Authentication",
       props.config
     );
+
     // (Terraform conversion) Skipped for now.
     const models = new Models(this, "Models", {
       config: props.config,
@@ -67,6 +68,15 @@ export class AxOnMasteryStack extends cdk.Stack {
       (model) => model.interface === ModelInterface.LangChain
     );
 
+    // (2025-08-14) KSH: 가드레일
+    let guardrails: Guardrails | undefined = undefined;
+    if (props.config.internalGuardrails?.enabled) {
+      guardrails = new Guardrails(this, "Guardrails", {
+        shared,
+        config: props.config,
+      });
+    }
+
     // check if any deployed model requires langchain interface or if bedrock is enabled from config
     let langchainInterface: LangChainInterface | undefined;
     // (Terrafom conversion) langchainModels.length == 0 but, bedrock is enabled.
@@ -80,6 +90,8 @@ export class AxOnMasteryStack extends cdk.Stack {
         byUserIdIndex: chatBotApi.byUserIdIndex,
         applicationTable: chatBotApi.applicationTable,
         chatbotFilesBucket: chatBotApi.filesBucket,
+        guardrailsLambdaFunction: guardrails?.guardrailsLambdaFunction,
+        guardrailsLambdaFunctionAlias: guardrails?.guardrailsLambdaFunctionAlias
       });
 
       // Route all incoming messages targeted to langchain to the langchain model interface queue
@@ -116,14 +128,6 @@ export class AxOnMasteryStack extends cdk.Stack {
         model.interface === ModelInterface.MultiModal &&
         model.name.toLocaleLowerCase().includes("idefics")
     );
-
-    // (2025-08-14) KSH: 가드레일
-    const guardrails = new Guardrails(this, "Guardrails",
-      {
-        shared,
-        config: props.config,
-      }
-    )
 
     // (2025-03-14) KSH: 테라폼 전환 제외
     // check if any deployed model requires idefics interface

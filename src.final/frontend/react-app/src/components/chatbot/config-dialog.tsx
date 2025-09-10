@@ -27,6 +27,7 @@ interface ChatConfigDialogData {
   streaming: boolean;
   showMetadata: boolean;
   useSemanticSearch: boolean;
+  applyGuardrailsIfConfigured: boolean;
   contextDocumentLimit: number;
   maxTokens: number;
   temperature: number;
@@ -45,6 +46,7 @@ export default function ConfigDialog(props: ConfigDialogProps) {
         streaming: props.configuration.streaming,
         showMetadata: props.configuration.showMetadata,
         useSemanticSearch: props.configuration.useSemanticSearch,
+        applyGuardrailsIfConfigured: props.configuration.applyGuardrailsIfConfigured,
         contextDocumentLimit: props.configuration.contextDocumentLimit,
         maxTokens: props.configuration.maxTokens,
         temperature: props.configuration.temperature,
@@ -81,6 +83,7 @@ export default function ConfigDialog(props: ConfigDialogProps) {
     localStorage.setItem('showMetadata', data.showMetadata.toString());
     localStorage.setItem('maxTokens', data.maxTokens.toString());
     localStorage.setItem('useSemanticSearch', data.useSemanticSearch.toString());
+    localStorage.setItem('applyGuardrailsIfConfigured', data.applyGuardrailsIfConfigured.toString());
     localStorage.setItem('contextDocumentLimit', data.contextDocumentLimit.toString());
 
     props.setVisible(false);
@@ -149,6 +152,16 @@ export default function ConfigDialog(props: ConfigDialogProps) {
               }
             >
               {t('chatbot.chat.config.use-semantic-search')}
+            </Toggle>
+          </FormField>
+          <FormField label={t('chatbot.chat.config.apply-guardrails-if-configured-label')} errorText={errors.applyGuardrailsIfConfigured}>
+            <Toggle
+              checked={data.applyGuardrailsIfConfigured}
+              onChange={({ detail: { checked } }) =>
+                onChange({ applyGuardrailsIfConfigured: checked })
+              }
+            >
+              {t('chatbot.chat.config.apply-guardrails-if-configured')}
             </Toggle>
           </FormField>
           <FormField label={t('chatbot.chat.config.context-document-limit-label')} errorText={errors.contextDocumentLimit}>

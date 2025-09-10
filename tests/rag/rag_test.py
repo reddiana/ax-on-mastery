@@ -50,6 +50,8 @@ def handle_run(detail):
     workspace_id = data.get("workspaceId", None)
     # (2025-05-23) KSH: 의미론적 검색 사용 설정 위한 파라미터
     use_semantic_search = data.get("useSemanticSearch", True)
+    # (2025-09-10) KSH: 가드레일 활성화 시 사용을 위한 파라미터
+    apply_guardrails_if_configured = data.get("applyGuardrailsIfConfigured", True)
     context_document_limit = data.get("context_document_limit", 3)
     session_id = data.get("sessionId")
     images = data.get("images", [])
@@ -87,7 +89,8 @@ def handle_run(detail):
         system_prompts=system_prompts,
         advanced_rag=advanced_rag,
         use_semantic_search=use_semantic_search,
-        context_document_limit=context_document_limit
+        context_document_limit=context_document_limit,
+        apply_guardrails_if_configured=apply_guardrails_if_configured
     )
 
     # logger.debug(response)
@@ -119,6 +122,7 @@ def perform_rag(query, workspace_id, use_semantic_search=True, context_document_
             "videos": [],
             "workspaceId": workspace_id,
             "useSemanticSearch": use_semantic_search,
+            "applyGuardrailsIfConfigured": True,
             "contextDocumentLimit": context_document_limit,
             "modelKwargs": {
                 "streaming": True,
