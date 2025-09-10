@@ -507,6 +507,9 @@ const ChatInputPanel = forwardRef((props: ChatInputPanelProps, ref) => {
       ));
     }
 
+    // 전송 전 설정값 콘솔에 출력
+    console.log('질의 설정값:', JSON.stringify(props.configuration, null, 2));
+
     const value = state.value.trim();
     const request: ChatBotRunRequest = props.applicationId
       ? {

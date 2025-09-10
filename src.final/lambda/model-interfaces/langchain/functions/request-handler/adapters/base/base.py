@@ -875,6 +875,7 @@ class ModelAdapter:
         #   - 고객이 직접 정의한 커스텀 가드레일 (Custom 가드레일) - 추후 개발 예정
         # (권장) 위의 Amazon Bedrock 가드레일과 혼용하지 말 것
         apply_guardrails_if_configured=kwargs.get("apply_guardrails_if_configured", False),
+        logger.info(f"📌 Apply internal guardrails? {apply_guardrails_if_configured}")
         if apply_guardrails_if_configured:
             internal_guardrail_response = self.apply_internal_guardrails(
                 # (참고) "source": 대소문자 구별없이 사용가능하지만 Bedrock 가드레일과의 일관성을 위해 대문자를 사용 -> 내부적으로는 소문자로 변환됨
