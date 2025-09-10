@@ -2,6 +2,8 @@
 Content Moderation Policy implementation.
 """
 
+from guardrails import Guard
+
 from .policy import Policy
 
 
@@ -13,5 +15,5 @@ class ContentModerationPolicy(Policy):
     """
 
     def _setup_guard(self):
-        # TODO: Implement content moderation guard setup
-        pass
+        from genai_core.guardrails.guardrail_policies.validators.content_moderation import ContentModerationValidator
+        self.guard = Guard().use(ContentModerationValidator())
