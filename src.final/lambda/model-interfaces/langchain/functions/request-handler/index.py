@@ -82,6 +82,9 @@ def handle_heartbeat(record):
 
 
 def handle_run(record):
+    # (2025-09-10) KSH: For troubleshooting
+    # 🚨 TODO: Remove this log after verification
+    logger.info(f"handle_run record: {record}")
     user_id = record["userId"]
     user_groups = record["userGroups"]
     data = record["data"]
