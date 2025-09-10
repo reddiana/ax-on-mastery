@@ -91,7 +91,8 @@ def handle_run(record):
     prompt = data["text"]
     workspace_id = data.get("workspaceId", None)
     # (2025-05-23) KSH: 의미론적 검색 사용 지정을 위한 파라미터
-    use_semantic_search = data.get("useSemanticSearch", False)
+    use_semantic_search = data.get("useSemanticSearch", True)
+    apply_guardrails_if_configured = data.get("applyGuardrailsIfConfigured", False)
     context_document_limit = data.get("contextDocumentLimit", 3)
     session_id = data.get("sessionId")
     images = data.get("images", [])
@@ -145,6 +146,7 @@ def handle_run(record):
         system_prompts=system_prompts,
         advanced_rag=advanced_rag,
         use_semantic_search=use_semantic_search,
+        apply_guardrails_if_configured=apply_guardrails_if_configured,
         context_document_limit=context_document_limit
     )
 

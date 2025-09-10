@@ -160,6 +160,7 @@ export class LangChainInterface extends Construct {
       }
 
       if (props.guardrailsLambdaFunction) {
+        requestHandler.addEnvironment("INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_NAME", props.guardrailsLambdaFunction.functionName);
         requestHandler.addEnvironment("INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_ARN", props.guardrailsLambdaFunction.functionArn);
         requestHandler.addToRolePolicy(
           new iam.PolicyStatement({

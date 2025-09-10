@@ -181,9 +181,9 @@ class ModelAdapter:
             return None
 
     def get_internal_guardrails(self) -> dict:
-        if "INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_ARN" in os.environ:
+        if "INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_NAME" in os.environ:
             return {
-                "internalGuardrailsLambdaFunctionArn": os.environ["INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_ARN"],
+                "internalGuardrailsLambdaFunctionName": os.environ["INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_NAME"],
                 "internalGuardrailsLambdaFunctionAlias": os.environ.get(
                     "INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_ALIAS", "$LATEST"
                 ),
@@ -202,14 +202,14 @@ class ModelAdapter:
         - 고객이 직접 정의한 커스텀 가드레일 (Custom 가드레일) - 추후 개발 예정
     (권장) Amazon Bedrock 가드레일과 혼용하지 말 것
     """
-    def apply_internal_guardrails(self, text: str, context: Union[str, List[str]], source: Literal['INPUT', 'OUTPUT'] = 'OUTPUT', **kwargs):
+    def apply_internal_guardrails(self, text: str, context: Union[str, List[str]] = None, source: Literal['INPUT', 'OUTPUT'] = 'OUTPUT', **kwargs):
         if self.should_call_apply_internal_guardrails():
             try:
                 internal_guardrails = self.get_internal_guardrails()
-                internal_guardrails_lambda_function_arn = internal_guardrails.get("internalGuardrailsLambdaFunctionArn")
+                internal_guardrails_lambda_function_name = internal_guardrails.get("internalGuardrailsLambdaFunctionName")
                 internal_guardrails_lambda_function_alias = internal_guardrails.get("internalGuardrailsLambdaFunctionAlias")
 
-                if not internal_guardrails_lambda_function_arn:
+                if not internal_guardrails_lambda_function_name:
                     print("Internal guardrails Lambda function ARN is not set")
                     return None
 
@@ -238,7 +238,7 @@ class ModelAdapter:
                     payload["metadata"] = kwargs
 
                 # 함수 이름: ARN:alias 형태로 구성
-                function_name = f"{internal_guardrails_lambda_function_arn}:{internal_guardrails_lambda_function_alias}"
+                function_name = f"{internal_guardrails_lambda_function_name}:{internal_guardrails_lambda_function_alias}"
 
                 # Lambda 함수 호출
                 response = lambda_client.invoke(
@@ -874,14 +874,16 @@ class ModelAdapter:
         #   - 5개의 범주에서 기본적인 기능이 구현된 내장 가드레일 (Built-in 가드레일)
         #   - 고객이 직접 정의한 커스텀 가드레일 (Custom 가드레일) - 추후 개발 예정
         # (권장) 위의 Amazon Bedrock 가드레일과 혼용하지 말 것
-        internal_guardrail_response = self.apply_internal_guardrails(
-            # (참고) "source": 대소문자 구별없이 사용가능하지만 Bedrock 가드레일과의 일관성을 위해 대문자를 사용 -> 내부적으로는 소문자로 변환됨
-            text=prompt,
-            source="INPUT"
-        )
-        if internal_guardrail_response is not None:
-            logger.info("Blocking input message using Internal Guardrails")
-            return internal_guardrail_response
+        apply_guardrails_if_configured=kwargs.get("apply_guardrails_if_configured", False),
+        if apply_guardrails_if_configured:
+            internal_guardrail_response = self.apply_internal_guardrails(
+                # (참고) "source": 대소문자 구별없이 사용가능하지만 Bedrock 가드레일과의 일관성을 위해 대문자를 사용 -> 내부적으로는 소문자로 변환됨
+                text=prompt,
+                source="INPUT"
+            )
+            if internal_guardrail_response is not None:
+                logger.info("Blocking input message using Internal Guardrails")
+                return internal_guardrail_response
 
         if self._mode == ChatbotMode.CHAIN.value:
             if isinstance(self.llm, ChatBedrockConverse):
