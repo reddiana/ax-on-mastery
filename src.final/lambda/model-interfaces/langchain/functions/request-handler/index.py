@@ -84,7 +84,7 @@ def handle_heartbeat(record):
 def handle_run(record):
     # (2025-09-10) KSH: For troubleshooting
     # 🚨 TODO: Remove this log after verification
-    logger.info(f"handle_run record: {record}")
+    # logger.info(f"handle_run record: {record}")
     user_id = record["userId"]
     user_groups = record["userGroups"]
     data = record["data"]
@@ -94,8 +94,9 @@ def handle_run(record):
     prompt = data["text"]
     workspace_id = data.get("workspaceId", None)
     # (2025-05-23) KSH: 의미론적 검색 사용 지정을 위한 파라미터
-    use_semantic_search = data.get("useSemanticSearch", True)
-    apply_guardrails_if_configured = data.get("applyGuardrailsIfConfigured", False)
+    use_semantic_search: bool = bool(data.get("useSemanticSearch", True))
+    apply_guardrails_if_configured: bool = bool(data.get("applyGuardrailsIfConfigured", False))
+    logger.info(f"use_semantic_search: {use_semantic_search}, apply_guardrails_if_configured: {apply_guardrails_if_configured}")
     context_document_limit = data.get("contextDocumentLimit", 3)
     session_id = data.get("sessionId")
     images = data.get("images", [])
