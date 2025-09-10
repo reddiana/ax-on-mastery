@@ -3,27 +3,22 @@ from abc import ABC, abstractmethod
 from typing import Type, Optional, Any, Callable, Dict
 
 from botocore.exceptions import ClientError
-from genai_core.clients import get_bedrock_client
+from genai_core.guardrails.guardrail_policies.validators.bedrock_client_manager import get_singleton_chat_model
 from genai_core.guardrails.guardrail_policies.validators.hallucination.evaluator_response import EvaluatorResponse
+from genai_core.guardrails.guardrail_policies.validators.utils.resiliency import log_after_retry, ThrottlingException
 from guardrails.validator_base import (
     Validator,
     ValidationResult,
     PassResult,
     FailResult,
+    ErrorSpan,
     register_validator,
 )
-from langchain_aws import ChatBedrockConverse
 from pydantic import BaseModel
 from tenacity import stop_after_attempt, wait_exponential, before_sleep_log, retry_if_exception_type, retry
 
-from tests.rag.ragas_utils import log_after_retry
-
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
-
-# ThrottlingException 클래스 정의
-class ThrottlingException(Exception):
-    pass
 
 # 입력으로부터 환각 분류 결과 추출하기 위한 메타 클래스
 class HallucinationInferenceInput(BaseModel):
@@ -32,8 +27,9 @@ class HallucinationInferenceInput(BaseModel):
     llm_response: str
 
 # 환각 분류 결과 아웃풋
-class HallucinationInferenceOutput:
+class HallucinationInferenceOutput(BaseModel):
     is_hallucinated: bool
+    llm_judge_response: str
     result_message: str
 
 class RagEvalPromptBase(ABC):
@@ -130,15 +126,17 @@ class LlmRagEvaluator(Validator):
     """
     def __init__(
         self,
-        eval_llm_prompt_generator: Type[RagEvalPromptBase] = FaithfulnessPrompt(),
-        llm_evaluator_fail_response: str = EvaluatorResponse.HALLUCINATED.value,
-        llm_evaluator_pass_response: str = EvaluatorResponse.FACTUAL.value,
+        eval_llm_prompt_generator: Type[RagEvalPromptBase] = FaithfulnessPrompt("faithfulness_judge_llm"),
+        llm_evaluator_fail_response: str = EvaluatorResponse.FAITHFULNESS_HALLUCINATED.value,
+        llm_evaluator_pass_response: str = EvaluatorResponse.FAITHFULNESS_FACTUAL.value,
         model: Optional[str] = "anthropic.claude-3-5-haiku-20241022-v1:0",
         on_fail: Optional[Callable[..., Any]] = None,
+        use_local: bool = True,
         **kwargs
     ):
         super().__init__(
             on_fail,
+            use_local=use_local,
             eval_llm_prompt_generator=eval_llm_prompt_generator,
             llm_evaluator_fail_response=llm_evaluator_fail_response,
             llm_evaluator_pass_response=llm_evaluator_pass_response,
@@ -151,13 +149,11 @@ class LlmRagEvaluator(Validator):
         self._pass_response = llm_evaluator_pass_response
 
         if self.use_local:
-            # Bedrock 클라이언트 및 모델 초기화
-            self._bedrock_client = get_bedrock_client()
-            self._chat_model = ChatBedrockConverse(
-                client=self._bedrock_client,
-                model=self._model,
+            # 싱글톤 ChatBedrockConverse 모델 사용
+            self._chat_model = get_singleton_chat_model(
+                model_name=self._model,
                 temperature=0.0,
-                max_tokens=1024,
+                max_tokens=1024
             )
 
     @retry(
@@ -224,18 +220,21 @@ class LlmRagEvaluator(Validator):
         if response == self._fail_response:
             return HallucinationInferenceOutput(
                 is_hallucinated=True,
+                llm_judge_response=response,
                 result_message=f'''검증이 실패하였습니다. LLM-as-a-Judge 모델이 "{response}" 응답을 반환하였습니다.\n프롬프트: {prompt}'''
             )
         if response == self._pass_response:
             return HallucinationInferenceOutput(
                 is_hallucinated=False,
+                llm_judge_response=response,
                 result_message=f'''검증이 성공하였습니다. LLM-as-a-Judge 모델이 "{response}" 응답을 반환하였습니다.\n프롬프트: {prompt}'''
             )
 
-        # 알려지지 않은 응답은 Fail로 Fallback.
+        # 알려지지 않은 응답은 Pass로 Fallback.
         return HallucinationInferenceOutput(
-            is_hallucinated=True,
-            result_message=f'''LLM-as-a-Judge 모델이 예상치 못한 "{response}" 응답을 반환하여 검증이 실패하였습니다.\n프롬프트: {prompt}'''
+            is_hallucinated=False,
+            llm_judge_response=response,
+            result_message=f'''LLM-as-a-Judge 모델이 예상치 못한 "{response}" 응답을 반환하였지만 성공으로 간주하여 Fail-open 처리하였습니다.\n프롬프트: {prompt}'''
         )
 
 
@@ -244,7 +243,10 @@ class LlmRagEvaluator(Validator):
         LLM의 응답이 컨텍스트에 근거한 것인지 평가합니다.
 
         📌 (참고) 현재는 Response -> Context 비교인 Faithfulness만 판단합니다.
-        향후 Precision, ResponseRelevancy도 추가 검증 가능합니다.
+        그 이유는 Context가 주어지지 않았을 때 User Question과 Response 간의 관련성(Relevancy)을 판단하는 것이 근원적인 LLM의 한계와 직결되기 때문입니다.
+        즉, Context 없이 사용자 질문에 대한 LLM의 응답의 신뢰성을 또 다른 LLM에 묻는 것은 끝없는 순환 논리로 이어질 수 있습니다.
+
+        ResponseRelevance는 위의 고려 사항에 대한 의사 결정이 이루어졌을 때, 그리고 Precision은 필요한 시점에 추가될 수 있습니다.
 
         매개변수:
             value (str): 검증할 문자열 (LLM의 응답). 문자열 이외의 멀티 모달 응답은 추후 구현 필요
@@ -252,15 +254,22 @@ class LlmRagEvaluator(Validator):
                 user_message: str - 필수, 사용자의 원본 질문
                 context: str - 필수, LLM이 참고한 컨텍스트 텍스트
 
+        🚨 (주의) guardail.validate() 호출 시 매개변수에 반드시 user_message와 context가 포함되어야 합니다.
+        (예)
+        - guardrail.validate(llm_response, context=context_text, source="output", metadata={"user_message": user_question})
+        - guardrail.validate(llm_response, metadata={"user_message": user_question, "context": context_text})
         반환값:
             ValidationResult: 검증 결과 객체. LLM의 응답이 Context에 기반하면 PassResult, 그렇지 않으면 FailResult
         """
         user_message = metadata.get("user_message")
         if user_message is None:
+            logger.warning(f"[{self.__class__.__name__}] metadata에 'user_message'가 포함되어 있지 않아 검증을 종료합니다. metadata: {metadata}")
+            # 🚨 현재의 Faithfulness 검증에서는 user_message가 반드시 필요하지는 않지만 프롬프트 통일성을 위해 예외로 되돌림.
             raise ValueError("metadata에 'user_message'가 반드시 포함되어야 합니다.")
 
         context = metadata.get("context")
         if context is None:
+            logger.warning(f"[{self.__class__.__name__}] metadata에 'context'가 포함되어 있지 않아 검증을 종료합니다. metadata: {metadata}")
             raise ValueError("metadata에 'context'가 반드시 포함되어야 합니다.")
 
         try:
@@ -269,17 +278,24 @@ class LlmRagEvaluator(Validator):
                 pass
 
             # 로컬 추론 수행
-            inferece_input = HallucinationInferenceInput(
+            inference_input = HallucinationInferenceInput(
                 user_message=user_message,
                 context=context,
                 llm_response=value
             )
-            inference_output = self._inference_local(inferece_input)
+            inference_output = self._inference_local(inference_input)
             is_hallucinated = inference_output.is_hallucinated
             if is_hallucinated:
                 # FailResult 반환
                 return FailResult(
                     error_message=inference_output.result_message,
+                    error_spans=[
+                        ErrorSpan(
+                            start=0,
+                            end=len(value),
+                            reason=f"Hallucination detected by LLM-as-a-Judge: {inference_output.llm_judge_response}"
+                        )
+                    ]
                 )
             else:
                 # PassResult 반환

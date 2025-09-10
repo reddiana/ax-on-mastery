@@ -37,9 +37,25 @@ class GuardrailStrategy(ABC):
     @abstractmethod
     def validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'input', **kwargs) -> ValidationOutput:
         """
-        Validate the given text against the guardrail strategy.
-        :param text: Input or response text to validate.
-        :return:  Validation result as a ValidationOutcome.
-            - TODO: Implement a more complex return type if needed, such as a result object with details.
+        Validate the given text against the guardrail strategy (Synchronous).
+        가드레일 전략에 따라 주어진 텍스트를 검증합니다 (동기 방식).
+        :param text: 검증할 텍스트, 사용자 입력 혹은 LLM 출력, LLM 출력일 경우 kwargs로 message={"user_message": "..."} 포함 가능
+        :param context: 켄텍스트 (RAG 등에서 사용), 문자열 혹은 문자열 리스트
+        :param source: 입력 혹은 출력 검증 여부, 'input' 혹은 'output'
+        :param kwargs: 추가 파라미터
+        :return:
+        """
+        pass
+
+    @abstractmethod
+    async def async_validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'input', **kwargs) -> ValidationOutput:
+        """
+        Validate the given text against the guardrail strategy (Asynchronous).
+        가드레일 전략에 따라 주어진 텍스트를 검증합니다 (비동기 방식).
+        :param text: 검증할 텍스트, 사용자 입력 혹은 LLM 출력, LLM 출력일 경우 kwargs로 message={"user_message": "..."} 포함 가능
+        :param context: 켄텍스트 (RAG 등에서 사용), 문자열 혹은 문자열 리스트
+        :param source: 입력 혹은 출력 검증 여부, 'input' 혹은 'output'
+        :param kwargs: 추가 파라미터
+        :return:
         """
         pass

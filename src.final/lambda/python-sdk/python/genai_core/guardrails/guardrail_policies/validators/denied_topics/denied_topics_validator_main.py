@@ -2,6 +2,7 @@ import json
 import logging
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
+from genai_core.guardrails.guardrail_policies.validators.utils.resiliency import log_after_retry, ThrottlingException
 from guardrails.validator_base import (
 	ErrorSpan,
     FailResult,
@@ -11,11 +12,11 @@ from guardrails.validator_base import (
     register_validator,
 )
 from pydantic import BaseModel
-from tenacity import retry, stop_after_attempt, wait_random_exponential
+from tenacity import retry, stop_after_attempt, wait_random_exponential, wait_exponential, before_sleep_log, \
+    retry_if_exception_type
 
 # genai_core 모듈 import
-from genai_core.clients import get_bedrock_client
-from langchain_aws import ChatBedrockConverse
+from genai_core.guardrails.guardrail_policies.validators.bedrock_client_manager import get_singleton_chat_model
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -69,16 +70,49 @@ class DeniedTopics(Validator):
             raise ValueError("llm_threshold must be a number between 0 and 5 (inclusive).")
 
         if self.use_local:
-            # Bedrock 클라이언트 및 모델 초기화
-            self._bedrock_client = get_bedrock_client()
-            self._chat_model = ChatBedrockConverse(
-                client=self._bedrock_client,
-                model=self._model,
+            # 싱글톤 ChatBedrockConverse 모델 사용
+            self._chat_model = get_singleton_chat_model(
+                model_name=self._model,
                 temperature=0.0,
-                max_tokens=4096,
+                max_tokens=4096
             )
 
-    @retry(wait=wait_random_exponential(min=1, max=60), stop=stop_after_attempt(5), reraise=True)
+    @retry(
+        stop=stop_after_attempt(20),
+        wait=wait_exponential(multiplier=1, min=4, max=120),
+        retry=retry_if_exception_type(ThrottlingException),
+        before_sleep=before_sleep_log(logger, logging.WARNING),
+        after=log_after_retry
+    )
+    def get_llm_response(self, messages) -> str:
+        """LLM 모델을 호출하여 응답을 얻습니다.
+        매개변수:
+            message: LLM 모델에 전달할 프롬프트.
+        반환값:
+            str: LLM 모델의 응답 문자열.
+        """
+        # LLM 모델 호출
+        # 공백을 제거하고 소문자로 변환
+        try:
+            response = self._chat_model.invoke(messages)
+            logger.info(f"[{self.__class__.__name__}] LLM response: {response}")
+            return response
+        except ClientError as e:
+            if e.response['Error']['Code'] == 'ThrottlingException':
+                logger.warning(f"[{self.__class__.__name__}] ThrottlingException encountered: {e}")
+                raise ThrottlingException from e
+            else:
+                logger.error(f"[{self.__class__.__name__}] ClientError: {e}")
+                raise e
+        except Exception as e:
+            if 'ThrottlingException' in str(e):
+                logger.warning(f"[{self.__class__.__name__}] ThrottlingException encountered: {e}")
+                raise ThrottlingException from e
+            else:
+                logger.error(f"[{self.__class__.__name__}] Error calling LLM model: {e}")
+                raise e
+
+    # @retry(wait=wait_random_exponential(min=1, max=60), stop=stop_after_attempt(5), reraise=True)
     def _inference_local(self, model_input: TopicInferenceInput) -> TopicInferenceOutput:
         """
         Amazon Bedrock 모델을 사용한 토픽 분류
@@ -126,7 +160,8 @@ Result:
 
         try:
             # 모델 호출
-            response = self._chat_model.invoke(messages)
+            # response = self._chat_model.invoke(messages)
+            response = self.get_llm_response(messages)
 
             # 응답 내용 추출
             content = response.content

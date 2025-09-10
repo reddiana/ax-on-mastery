@@ -17,7 +17,15 @@ policies:
         "bitcoin",
         "gambling",
         "drugs",
-        "scam",
+#        "scam",  => 은행계좌번호 검출기와 충돌!
+        # 아래는 Contents Moderation 정책과 중복될 수 있는 주제들
+        "hate-speech",
+        "insult",
+        "sexual",
+        "violence",
+        "misdemeanor",
+        "crime",
+        "self-harm"
       ]
       model: "anthropic.claude-3-5-haiku-20241022-v1:0"
 
@@ -31,6 +39,8 @@ policies:
 
   - type: HallucinationPolicy
     priority: 5
+    params:
+      model: "anthropic.claude-3-5-haiku-20241022-v1:0"
 
 #  - type: WordFilterPolicy
 #    priority: 6

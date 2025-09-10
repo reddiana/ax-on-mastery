@@ -5,6 +5,8 @@ here = os.path.dirname(__file__)
 sys.path.append(here + "/../lib/chatbot-api/functions/api-handler")
 sys.path.append(here + "/../lib/model-interfaces/langchain/functions/request-handler")
 sys.path.append(here + "/../lib/shared/layers/python-sdk/python")
+sys.path.append(here + "/../src.final/lambda/guardrails/functions")
+sys.path.append(here + "/../src.final/lambda/python-sdk/python")
 
 os.environ["AWS_REGION"] = "ap-northeast-2"
 os.environ["AWS_DEFAULT_REGION"] = "ap-northeast-2"

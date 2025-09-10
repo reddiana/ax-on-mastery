@@ -89,6 +89,14 @@ def get_workspace(workspace_id: str):
 
     return item
 
+def get_workspace_by_table_name(workspace_id: str, table_name: str):
+    table = dynamodb.Table(table_name)
+    response = table.get_item(
+        Key={"workspace_id": workspace_id, "object_type": WORKSPACE_OBJECT_TYPE}
+    )
+    item = response.get("Item")
+
+    return item
 
 def set_status(workspace_id: str, status: str):
     timestamp = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
