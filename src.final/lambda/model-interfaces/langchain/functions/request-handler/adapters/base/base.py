@@ -874,7 +874,7 @@ class ModelAdapter:
         #   - 5개의 범주에서 기본적인 기능이 구현된 내장 가드레일 (Built-in 가드레일)
         #   - 고객이 직접 정의한 커스텀 가드레일 (Custom 가드레일) - 추후 개발 예정
         # (권장) 위의 Amazon Bedrock 가드레일과 혼용하지 말 것
-        apply_guardrails_if_configured=kwargs.get("apply_guardrails_if_configured", False),
+        apply_guardrails_if_configured = kwargs.get("apply_guardrails_if_configured", False)
         logger.info(f"📌 Apply internal guardrails? {apply_guardrails_if_configured}")
         if apply_guardrails_if_configured:
             internal_guardrail_response = self.apply_internal_guardrails(
