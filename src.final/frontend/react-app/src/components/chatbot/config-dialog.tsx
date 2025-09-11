@@ -27,6 +27,7 @@ interface ChatConfigDialogData {
   streaming: boolean;
   showMetadata: boolean;
   useSemanticSearch: boolean;
+  applyGuardrailsIfConfigured: boolean;
   contextDocumentLimit: number;
   maxTokens: number;
   temperature: number;
@@ -45,6 +46,7 @@ export default function ConfigDialog(props: ConfigDialogProps) {
         streaming: props.configuration.streaming,
         showMetadata: props.configuration.showMetadata,
         useSemanticSearch: props.configuration.useSemanticSearch,
+        applyGuardrailsIfConfigured: props.configuration.applyGuardrailsIfConfigured,
         contextDocumentLimit: props.configuration.contextDocumentLimit,
         maxTokens: props.configuration.maxTokens,
         temperature: props.configuration.temperature,
@@ -69,19 +71,43 @@ export default function ConfigDialog(props: ConfigDialogProps) {
     setOutputModality(props.outputModality);
   }, [props.outputModality]);
 
+  useEffect(() => {
+    console.log('설정값이 변경됨:', JSON.stringify(props.configuration, null, 2));
+  }, [props.configuration]);
+
   const saveConfig = () => {
     if (!validate()) return;
 
-    props.setConfiguration({
+    // props.setConfiguration({
+    //   ...props.configuration,
+    //   ...data,
+    // });
+
+    const newConfiguration = {
       ...props.configuration,
       ...data,
-    });
+    };
+
+    props.setConfiguration(newConfiguration);
+
+    // 설정값 콘솔에 출력
+    console.log('저장된 설정값:', JSON.stringify(newConfiguration, null, 2));
 
     // Local storage에 저장
     localStorage.setItem('showMetadata', data.showMetadata.toString());
     localStorage.setItem('maxTokens', data.maxTokens.toString());
     localStorage.setItem('useSemanticSearch', data.useSemanticSearch.toString());
+    localStorage.setItem('applyGuardrailsIfConfigured', data.applyGuardrailsIfConfigured.toString());
     localStorage.setItem('contextDocumentLimit', data.contextDocumentLimit.toString());
+
+    // (2025-09-10) KSH
+    // 📌 TODO: (참고) 적절한 시점에 위 코드는 아래로 대체할 것
+    // Local storage 저장도 새로운 값 사용
+    // Object.entries(newConfiguration).forEach(([key, value]) => {
+    //   if (typeof value === 'boolean' || typeof value === 'number') {
+    //     localStorage.setItem(key, value.toString());
+    //   }
+    // });
 
     props.setVisible(false);
   };
@@ -149,6 +175,16 @@ export default function ConfigDialog(props: ConfigDialogProps) {
               }
             >
               {t('chatbot.chat.config.use-semantic-search')}
+            </Toggle>
+          </FormField>
+          <FormField label={t('chatbot.chat.config.apply-guardrails-if-configured-label')} errorText={errors.applyGuardrailsIfConfigured}>
+            <Toggle
+              checked={data.applyGuardrailsIfConfigured}
+              onChange={({ detail: { checked } }) =>
+                onChange({ applyGuardrailsIfConfigured: checked })
+              }
+            >
+              {t('chatbot.chat.config.apply-guardrails-if-configured')}
             </Toggle>
           </FormField>
           <FormField label={t('chatbot.chat.config.context-document-limit-label')} errorText={errors.contextDocumentLimit}>

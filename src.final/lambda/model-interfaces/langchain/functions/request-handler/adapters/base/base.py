@@ -5,6 +5,7 @@ from enum import Enum
 import logging
 import threading
 import time
+import json
 from aws_lambda_powertools import Logger
 from langchain.callbacks.base import BaseCallbackHandler
 from langchain.chains.conversation.base import ConversationChain
@@ -22,7 +23,7 @@ from langchain.schema.runnable import (
     RunnableMap,
     RunnableLambda
 )
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Union, Literal
 
 from genai_core.langchain import (
     WorkspaceRetriever,
@@ -32,7 +33,7 @@ from genai_core.langchain import (
 )
 from genai_core.types import ChatbotMode
 from genai_core.types import CommonError
-from genai_core.clients import get_bedrock_client
+from genai_core.clients import get_bedrock_client, get_lambda_client
 
 from langchain_core.runnables.history import RunnableWithMessageHistory
 from langchain_core.outputs import LLMResult, ChatGeneration
@@ -176,6 +177,114 @@ class ModelAdapter:
                         else "I cannot answer this question."
                     ),
                 }
+        else:
+            return None
+
+    def get_internal_guardrails(self) -> dict:
+        if "INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_NAME" in os.environ:
+            return {
+                "internalGuardrailsLambdaFunctionName": os.environ["INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_NAME"],
+                "internalGuardrailsLambdaFunctionAlias": os.environ.get(
+                    "INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_ALIAS_NAME", "$LATEST"
+                ),
+            }
+        return {}
+
+    def should_call_apply_internal_guardrails(self) -> bool:
+        internal_guardrails = self.get_internal_guardrails()
+        return len(internal_guardrails.keys()) > 0
+
+
+    """
+    (2025-09-10) KSH: 내부 (Internal) (Guardrails AI 기반) 가드레일 적용
+    내부 가드레일에는 두 종류가 있음
+        - 5개의 범주에서 기본적인 기능이 구현된 내장 가드레일 (Built-in 가드레일)
+        - 고객이 직접 정의한 커스텀 가드레일 (Custom 가드레일) - 추후 개발 예정
+    (권장) Amazon Bedrock 가드레일과 혼용하지 말 것
+    """
+    def apply_internal_guardrails(self, text: str, context: Union[str, List[str]] = None, source: Literal['INPUT', 'OUTPUT'] = 'OUTPUT', **kwargs):
+        if self.should_call_apply_internal_guardrails():
+            try:
+                internal_guardrails = self.get_internal_guardrails()
+                internal_guardrails_lambda_function_name = internal_guardrails.get("internalGuardrailsLambdaFunctionName")
+                internal_guardrails_lambda_function_alias = internal_guardrails.get("internalGuardrailsLambdaFunctionAlias")
+
+                if not internal_guardrails_lambda_function_name:
+                    print("Internal guardrails Lambda function ARN is not set")
+                    return None
+
+                # Lambda 클라이언트 생성
+                lambda_client = get_lambda_client()
+
+                # Lambda 함수 호출을 위한 페이로드 구성
+                payload = {
+                    "text": text,
+                    "source": source.lower()
+                }
+
+                # 컨텍스트 적용
+                if context:
+                    if isinstance(context, list):
+                        payload["context"] = "\n\n".join(context)
+                    else:
+                        payload["context"] = context
+
+                # 메타데이터 적용
+                if kwargs:
+                    # (참고) metadata만 추출하여 전달 -> 현재는 아래처럼 전체 kwargs를 전달
+                    # metadata = kwargs.get('metadata', {})
+                    # if metadata:
+                    #     payload["metadata"] = metadata
+                    payload["metadata"] = kwargs
+
+                # 함수 이름: ARN:alias 형태로 구성
+                function_name = f"{internal_guardrails_lambda_function_name}:{internal_guardrails_lambda_function_alias}"
+
+                # Lambda 함수 호출
+                response = lambda_client.invoke(
+                    FunctionName=function_name,
+                    InvocationType='RequestResponse',
+                    Payload=json.dumps(payload)
+                )
+
+                # Lambda 응답 파싱
+                # 응답 페이로드
+                response_payload = json.loads(response['Payload'].read().decode('utf-8'))
+                response_body = response_payload.get('body', '{}')
+                # 호출 메타데이터
+                response_status_code = response['StatusCode']
+                response_executed_version = response['ExecutedVersion']
+
+                # 가드레일의 Passed 여부
+                validation_passed = response_body.get('validationPassed', True) # Fail-open
+                raw_llm_output = response_body.get('rawLlmOutput', text)
+                validated_output = response_body.get('validatedOutput')
+
+                # 검증 결과 Block을 해야하는 경우 (Validation Failed)
+                if not validation_passed:
+                    logger.info(f"Internal guardrails blocked the contexts: source={source}, text={text}, context={context}, metadata={kwargs}, response_status_code={response_status_code}, response_executed_version={response_executed_version}")
+                    return {
+                        "sessionId": self.session_id,
+                        "type": "text",
+                        "content": validated_output if validated_output else "I cannot answer this question."
+                    }
+
+                # 검증 결과 Masking을 해야하는 경우 (Validation Passed + Validated Output이 원본 text와 다름)
+                if validated_output and validated_output != text:
+                    logger.info(f"Internal guardrails modified the output: source={source}, original_text={text}, validated_output={validated_output}, context={context}, metadata={kwargs}, response_status_code={response_status_code}, response_executed_version={response_executed_version}")
+                    return {
+                        "sessionId": self.session_id,
+                        "type": "text",
+                        "content": validated_output
+                    }
+
+                # 가드레일이 개입하지 않은 경우 None 반환 (통과)
+                return None
+
+            except Exception as e:
+                logger.warning(f"Error calling internal guardrails Lambda function: {str(e)}. Returning None to continue the original process.")
+                # 에러 발생 시에도 None 반환하여 원래 프로세스 계속 진행
+                return None
         else:
             return None
 
@@ -759,6 +868,23 @@ class ModelAdapter:
         if guardrail_response is not None:
             logger.info("Blocking intput message using Guardrails")
             return guardrail_response
+
+        # (2025-09-10) KSH: 내부 (Internal) (Guardrails AI 기반) 가드레일 적용
+        # 내부 가드레일에는 두 종류가 있음
+        #   - 5개의 범주에서 기본적인 기능이 구현된 내장 가드레일 (Built-in 가드레일)
+        #   - 고객이 직접 정의한 커스텀 가드레일 (Custom 가드레일) - 추후 개발 예정
+        # (권장) 위의 Amazon Bedrock 가드레일과 혼용하지 말 것
+        apply_guardrails_if_configured = kwargs.get("apply_guardrails_if_configured", False)
+        logger.info(f"📌 Apply internal guardrails? {apply_guardrails_if_configured}")
+        if apply_guardrails_if_configured:
+            internal_guardrail_response = self.apply_internal_guardrails(
+                # (참고) "source": 대소문자 구별없이 사용가능하지만 Bedrock 가드레일과의 일관성을 위해 대문자를 사용 -> 내부적으로는 소문자로 변환됨
+                text=prompt,
+                source="INPUT"
+            )
+            if internal_guardrail_response is not None:
+                logger.info("Blocking input message using Internal Guardrails")
+                return internal_guardrail_response
 
         if self._mode == ChatbotMode.CHAIN.value:
             if isinstance(self.llm, ChatBedrockConverse):

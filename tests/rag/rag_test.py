@@ -33,11 +33,32 @@ import pytz
 UTC = pytz.UTC
 current_time = datetime.now(UTC)
 
+# def on_llm_new_token(user_id, session_id, *args, chunk: str, **kwargs) -> None:
+#     """LLM 스트리밍 토큰을 처리하는 콜백"""
+#     logger.debug("Streaming is disabled, ignoring token")
+#     return
 
-def on_llm_new_token(user_id, session_id, *args, **kwargs) -> None:
-    """LLM 스트리밍 토큰을 처리하는 콜백"""
-    logger.debug("Streaming is disabled, ignoring token")
-    return
+# (2025-09-10) KSH: Streaming 지원
+def on_llm_new_token(
+        user_id, session_id, self, token, run_id, chunk, parent_run_id, *args, **kwargs
+):
+    try:
+        if isinstance(token, list):
+            # When using the newer Chat objects from Langchain.
+            # Token is not a string
+            text = ""
+            for t in token:
+                if "text" in t:
+                    text = text + t.get("text")
+        else:
+            text = token
+        if text is None or len(text) == 0:
+            return
+
+        print(f"{text}", end='', flush=True)
+    except Exception as e:
+        # Silently ignore any exceptions in the callback to avoid disrupting the main flow.
+        pass
 
 def handle_run(detail):
     user_id = detail["userId"]
@@ -50,6 +71,8 @@ def handle_run(detail):
     workspace_id = data.get("workspaceId", None)
     # (2025-05-23) KSH: 의미론적 검색 사용 설정 위한 파라미터
     use_semantic_search = data.get("useSemanticSearch", True)
+    # (2025-09-10) KSH: 가드레일 활성화 시 사용을 위한 파라미터
+    apply_guardrails_if_configured = data.get("applyGuardrailsIfConfigured", False)
     context_document_limit = data.get("context_document_limit", 3)
     session_id = data.get("sessionId")
     images = data.get("images", [])
@@ -59,15 +82,17 @@ def handle_run(detail):
     advanced_rag = data.get("advancedRag", False)
     if not session_id:
         session_id = str(uuid.uuid4())
+    streaming = data.get("modelKwargs", {}).get("streaming", True)
 
     adapter = registry.get_adapter(f"{provider}.{model_id}")
 
-    adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
-        user_id, session_id, *args, **kwargs
-    )
-    # adapter.on_chain_end = lambda *args, **kwargs: on_chain_end(
-    #     user_id, session_id, *args, **kwargs
-    # )
+    if streaming is True:
+        adapter.on_llm_new_token = lambda *args, **kwargs: on_llm_new_token(
+            user_id, session_id, *args, **kwargs
+        )
+        # adapter.on_chain_end = lambda *args, **kwargs: on_chain_end(
+        #     user_id, session_id, *args, **kwargs
+        # )
 
     model = adapter(
         model_id=model_id,
@@ -87,7 +112,8 @@ def handle_run(detail):
         system_prompts=system_prompts,
         advanced_rag=advanced_rag,
         use_semantic_search=use_semantic_search,
-        context_document_limit=context_document_limit
+        context_document_limit=context_document_limit,
+        apply_guardrails_if_configured=apply_guardrails_if_configured
     )
 
     # logger.debug(response)
@@ -119,6 +145,7 @@ def perform_rag(query, workspace_id, use_semantic_search=True, context_document_
             "videos": [],
             "workspaceId": workspace_id,
             "useSemanticSearch": use_semantic_search,
+            "applyGuardrailsIfConfigured": True,
             "contextDocumentLimit": context_document_limit,
             "modelKwargs": {
                 "streaming": True,

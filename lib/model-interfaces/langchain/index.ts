@@ -24,6 +24,8 @@ interface LangChainInterfaceProps {
   readonly byUserIdIndex: string;
   readonly applicationTable: dynamodb.Table;
   readonly chatbotFilesBucket: s3.Bucket;
+  readonly guardrailsLambdaFunction?: lambda.Function;
+  readonly guardrailsLambdaFunctionAlias?: lambda.Alias;
 }
 
 export class LangChainInterface extends Construct {
@@ -149,6 +151,24 @@ export class LangChainInterface extends Construct {
         "BEDROCK_GUARDRAILS_VERSION",
         props.config.bedrock.guardrails.version
       );
+    }
+
+    // (2025-09-10) KSH: Internal 가드레일 설정 추가
+    if (props.config.internalGuardrails?.enabled) {
+      if (props.guardrailsLambdaFunctionAlias) {
+        requestHandler.addEnvironment("INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_ALIAS_NAME", props.guardrailsLambdaFunctionAlias.aliasName);
+      }
+
+      if (props.guardrailsLambdaFunction) {
+        requestHandler.addEnvironment("INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_NAME", props.guardrailsLambdaFunction.functionName);
+        requestHandler.addEnvironment("INTERNAL_GUARDRAILS_LAMBDA_FUNCTION_ARN", props.guardrailsLambdaFunction.functionArn);
+        requestHandler.addToRolePolicy(
+          new iam.PolicyStatement({
+            actions: ["lambda:InvokeFunction"],
+            resources: [`${props.guardrailsLambdaFunction.functionArn}:${props.guardrailsLambdaFunctionAlias?.aliasName ?? "*"}`],
+          })
+        );
+      }
     }
 
     if (props.ragEngines?.auroraPgVector) {
