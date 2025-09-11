@@ -1,7 +1,10 @@
 services:
   neo4j:
     container_name: neo4j-server
-    image: neo4j
+    # image: neo4j
+    # image: public.ecr.aws/docker/library/neo4j:community
+    # image: public.ecr.aws/docker/library/neo4j:5.26.12-community
+    image: public.ecr.aws/docker/library/neo4j:5.26.10-community
     ports:
       - 7474:7474
       - 7687:7687
