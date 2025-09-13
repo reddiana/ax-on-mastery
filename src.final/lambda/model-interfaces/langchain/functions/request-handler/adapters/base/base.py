@@ -437,6 +437,21 @@ class ModelAdapter:
                     # None 결과 필터링
                     return [f.result() for f in future_results if f.result() is not None]
 
+            # 쿼리 확장 함수 - Explicit 함수로 정의하여 디버깅 시 브레이크포인트 설정 가능
+            def _expanded_queries(x):
+                # 여기에 브레이크포인트 찍기
+                return query_expander.run(
+                    query=x["input"],
+                    number=num_query_expansions
+                )
+
+            # 디버그 용 래퍼 함수
+            def debug_wrapper(fn):
+                def inner(*args, **kwargs):
+                    breakpoint()  # VS Code에서 자동으로 디버거 중단
+                    return fn(*args, **kwargs)
+                return inner
+
             # KSH: 심화 과제 2번
             # 아래 코드는 쿼리 확장 모델을 사용하여 쿼리를 확장하는 체인입니다.
             # 체인 구성을 완성해 주세요.
@@ -445,10 +460,11 @@ class ModelAdapter:
             # 추후 오픈서치의 Multi-Search 기능을 활용하여 병렬 검색을 최적화할 수 있습니다. - https://docs.opensearch.org/docs/latest/api-reference/search-apis/multi-search/
             retrieval_chain = (
                     RunnableMap({
-                        "expanded_queries": lambda x: query_expander.run(
-                            query=x["input"],
-                            number=num_query_expansions
-                        ),
+                        # "expanded_queries": debug_wrapper(lambda x: query_expander.run(
+                        #     query=x["input"],
+                        #     number=num_query_expansions
+                        # )),
+                        "expanded_queries": _expanded_queries,
                         "chat_history": lambda x: x.get("chat_history", [])  # chat_history가 없을 경우 빈 리스트 반환
                     })
                     # | debug_input
@@ -641,6 +657,7 @@ class ModelAdapter:
                 "sessionId": self.session_id,
             }
 
+        # (2025-09-13) KSH: (TODO) Guardrail 검증을 위해 metadata 포함하여 전달
         return response
 
     def run_with_chain(
@@ -725,6 +742,7 @@ class ModelAdapter:
                 response["metadata"] = {
                     "sessionId": self.session_id,
                 }
+            # (2025-09-13) KSH: (TODO) Guardrail 검증을 위해 metadata 포함하여 전달
             return response
 
         ################################
@@ -776,6 +794,7 @@ class ModelAdapter:
         if is_admin_role(user_groups) and metadata is not None:
             response["metadata"] = metadata
 
+        # (2025-09-13) KSH: (TODO) Guardrail 검증을 위해 metadata 포함하여 전달
         return response
 
     def run_with_media_generation_chain(
@@ -926,6 +945,8 @@ class ModelAdapter:
                     guardrail_response.get("content")
                 )
                 return guardrail_response
+
+            # (2025-09-13) KSH: TODO 내부 (Internal) (Guardrails AI 기반) 가드레일 적용
 
             return response
 

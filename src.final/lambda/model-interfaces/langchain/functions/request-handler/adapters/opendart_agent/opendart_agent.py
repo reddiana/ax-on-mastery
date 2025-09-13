@@ -10,7 +10,7 @@ from langgraph.graph import Graph
 import requests
 import genai_core.clients
 from genai_core.registry import registry
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import HumanMessage, SystemMessage, AIMessageChunk
 from .avp import is_authorized
 import traceback
 
@@ -171,10 +171,23 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
                 Only return the JSON format.""")
             ]
 
-            logger.info(f"사용자의 입력을 분석하고 회사 정보를 조회하고 있습니다: {last_message}")
-            response = self.llm.invoke(input=messages)
-            logger.info(response.content)
-            extracted = json.loads(response.content)
+            logger.info(f"❓ 사용자의 입력을 분석하고 회사 정보를 조회하고 있습니다: {last_message}")
+
+            is_streaming = hasattr(self.llm, "stream") and callable(getattr(self.llm, "stream"))
+            if not is_streaming:
+                response = self.llm.invoke(input=messages)
+            else:
+                for chunk in self.llm.stream(input=messages):
+                    # response_parts.append(chunk)
+                    if "answer" in chunk:
+                        answer = answer + chunk["answer"] if "answer" in locals() else chunk["answer"]
+                    elif isinstance(chunk, AIMessageChunk):
+                        for c in chunk.content:
+                            if "text" in c:
+                                answer = answer + c.get("text") if "answer" in locals() else c.get("text")
+                response = answer
+            logger.info(f"[process_user_input] LLM 응답: {response}")
+            extracted = json.loads(response)
             if not extracted.get("company") or not extracted.get("year"):
                 state["messages"].append(SystemMessage(content="권한이 없거나 회사명 또는 연도를 데이터베이스에서 조회할 수 없습니다."))
                 return state
@@ -223,15 +236,24 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
 
             if state.get("financial_data"):
                 financial_data_str = json.dumps(state["financial_data"], ensure_ascii=False)
-                logger.info(f"조회된 정보를 요약하고 있습니다: {financial_data_str[:200]}...")
-                response = self.llm.invoke(
-                    f"""{SYSTEM_INSTRUCTION}
-                    
+                logger.info(f"📝 조회된 정보를 요약하고 있습니다: {financial_data_str[:200]}...")
+                prompt = f"""{SYSTEM_INSTRUCTION}
                     사용자 요청: {initial_user_message}
-                    
                     다음의 재무 데이터를 시스템 지침에 따라 분석하고 요약해주세요:
                     {financial_data_str}"""
-                )
+                is_streaming = hasattr(self.llm, "stream") and callable(getattr(self.llm, "stream"))
+                if not is_streaming:
+                    response = self.llm.invoke(input=prompt)
+                else:
+                    for chunk in self.llm.stream(input=prompt):
+                        if "answer" in chunk:
+                            answer = answer + chunk["answer"] if "answer" in locals() else chunk["answer"]
+                        elif isinstance(chunk, AIMessageChunk):
+                            for c in chunk.content:
+                                if "text" in c:
+                                    answer = answer + c.get("text") if "answer" in locals() else c.get("text")
+                    response = answer
+                logger.info(f"[summarize_data] LLM 응답: {response}")
                 state["messages"].append(SystemMessage(content=response.content))
             else:
                 state["messages"].append(SystemMessage(content="권한이 없거나 해당 질의에 대한 재무 데이터가 조회되지 않았습니다."))
