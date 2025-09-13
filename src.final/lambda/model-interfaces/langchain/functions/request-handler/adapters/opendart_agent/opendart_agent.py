@@ -254,7 +254,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
                                     answer = answer + c.get("text") if "answer" in locals() else c.get("text")
                     response = answer
                 logger.info(f"[summarize_data] LLM 응답: {response}")
-                state["messages"].append(SystemMessage(content=response.content))
+                state["messages"].append(SystemMessage(content=response))
             else:
                 state["messages"].append(SystemMessage(content="권한이 없거나 해당 질의에 대한 재무 데이터가 조회되지 않았습니다."))
         except Exception as e:
