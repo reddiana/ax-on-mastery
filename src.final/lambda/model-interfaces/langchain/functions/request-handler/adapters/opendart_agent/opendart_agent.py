@@ -175,7 +175,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
 
             is_streaming = hasattr(self.llm, "stream") and callable(getattr(self.llm, "stream"))
             if not is_streaming:
-                response = self.llm.invoke(input=messages)
+                response = self.llm.invoke(input=messages).content
             else:
                 for chunk in self.llm.stream(input=messages):
                     # response_parts.append(chunk)
@@ -243,7 +243,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
                     {financial_data_str}"""
                 is_streaming = hasattr(self.llm, "stream") and callable(getattr(self.llm, "stream"))
                 if not is_streaming:
-                    response = self.llm.invoke(input=prompt)
+                    response = self.llm.invoke(input=prompt).content
                 else:
                     for chunk in self.llm.stream(input=prompt):
                         if "answer" in chunk:
