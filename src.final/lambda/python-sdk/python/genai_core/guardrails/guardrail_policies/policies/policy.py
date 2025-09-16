@@ -136,7 +136,7 @@ class Policy(ABC):
 
             context_value = context
             if isinstance(context, list):
-                context_value = ','.join(context)
+                context_value = '\n\n'.join(context)
             elif context is None:
                 context_value = ''
 

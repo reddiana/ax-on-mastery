@@ -75,6 +75,7 @@ function createNewSession(): ChatSession {
       streaming: true,
       showMetadata: (localStorage.getItem('showMetadata') || 'false') === 'true',
       useSemanticSearch: (localStorage.getItem('useSemanticSearch') || 'true') === 'true',
+      applyGuardrailsIfConfigured: (localStorage.getItem('applyGuardrailsIfConfigured') || 'false') === 'true',
       contextDocumentLimit: parseInt(localStorage.getItem('contextDocumentLimit') || '3', 10),
       maxTokens: parseInt(localStorage.getItem("maxTokens") || "512", 10),
       temperature: 0.1,
@@ -221,6 +222,7 @@ export default function MultiChat() {
           videos: [],
           workspaceId: chatSession.workspace?.value,
           useSemanticSearch: chatSession.configuration.useSemanticSearch,
+          applyGuardrailsIfConfigured: chatSession.configuration.applyGuardrailsIfConfigured,
           contextDocumentLimit: chatSession.configuration.contextDocumentLimit,
           modelKwargs: {
             streaming: chatSession.configuration.streaming,

@@ -84,6 +84,8 @@ def lambda_handler(event, context: LambdaContext):
         text = event.get("text", "")
         context = event.get("context", None)
         source = event.get("source", "output")
+        # 소문자로 통일
+        source = source.lower()
         metadata = event.get("metadata", {})
         test_type = event.get("test_type", "general")
 

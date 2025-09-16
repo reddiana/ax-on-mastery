@@ -78,10 +78,32 @@ def get_user_groups(user_pool_id, user_id):
         print(f"Error getting user groups: {e}")
         return []
 
-def on_llm_new_token(user_id, session_id, *args, **kwargs) -> None:
-    """LLM 스트리밍 토큰을 처리하는 콜백"""
-    logger.debug("Streaming is disabled, ignoring token")
-    return
+# def on_llm_new_token(user_id, session_id, *args, **kwargs) -> None:
+#     """LLM 스트리밍 토큰을 처리하는 콜백"""
+#     logger.debug("Streaming is disabled, ignoring token")
+#     return
+
+# (2025-09-10) KSH: Streaming 지원
+def on_llm_new_token(
+        user_id, session_id, self, token, run_id, chunk, parent_run_id, *args, **kwargs
+):
+    try:
+        if isinstance(token, list):
+            # When using the newer Chat objects from Langchain.
+            # Token is not a string
+            text = ""
+            for t in token:
+                if "text" in t:
+                    text = text + t.get("text")
+        else:
+            text = token
+        if text is None or len(text) == 0:
+            return
+
+        print(f"{text}", end='', flush=True)
+    except Exception as e:
+        # Silently ignore any exceptions in the callback to avoid disrupting the main flow.
+        pass
 
 def handle_run(detail):
     user_id = detail["userId"]
@@ -178,7 +200,7 @@ def perform_agent(user_id, query, workspace_id=None, **kwargs):
             "videos": [],
             "workspaceId": workspace_id,
             "modelKwargs": {
-                "streaming": False,
+                "streaming": True,
                 "maxTokens": 4096,
                 "temperature": 0.1,
                 "topP": 0.9,

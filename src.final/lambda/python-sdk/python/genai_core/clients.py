@@ -84,3 +84,11 @@ def get_bedrock_client(service_name="bedrock-runtime"):
         bedrock_config_data["aws_session_token"] = credentials["SessionToken"]
 
     return boto3.client(**bedrock_config_data)
+
+def get_lambda_client():
+    _ensure_langsmith_key()
+    config = Config(retries={"max_attempts": 15, "mode": "adaptive"})
+
+    client = boto3.client("lambda", config=config)
+
+    return client

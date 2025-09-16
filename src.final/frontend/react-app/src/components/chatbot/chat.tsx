@@ -34,6 +34,7 @@ const Chat = forwardRef((props: { sessionId?: string; applicationId?: string }, 
       streaming: true,
       showMetadata: (localStorage.getItem('showMetadata') || 'false') === 'true',
       useSemanticSearch: (localStorage.getItem('useSemanticSearch') || 'true') === 'true',
+      applyGuardrailsIfConfigured: (localStorage.getItem('applyGuardrailsIfConfigured') || 'false') === 'true',
       contextDocumentLimit: parseInt(localStorage.getItem('contextDocumentLimit') || '3', 10),
       maxTokens: parseInt(localStorage.getItem('maxTokens') || '512', 10), // 로컬 스토리지에서 읽기
       temperature: 0.6,

@@ -15,7 +15,7 @@
       "version": "DRAFT"
     }
   },
-  "guardrailsAI": {
+  "internalGuardrails": {
     "enabled": false
   },
   "llms": {

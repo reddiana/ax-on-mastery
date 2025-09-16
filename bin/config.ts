@@ -114,7 +114,7 @@ export function getConfig(): SystemConfig {
       enabled: true,
       region: SupportedRegion.US_EAST_1,
     },
-    guardrailsAI: {
+    internalGuardrails: {
       enabled: false
     },
     llms: {

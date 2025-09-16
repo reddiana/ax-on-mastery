@@ -164,7 +164,7 @@ def set_document_vectors(
             },
         )
 
-    logger.info("Response for set_document_vectors", response=response)
+    logger.info(f"Response for set_document_vectors: workspace_id={workspace_id}, document_id={document_id}, vectors={vectors}, replace={replace}, response={response}")
 
     return response
 

@@ -26,6 +26,7 @@ interface LLMConfigDialogData {
   streaming: boolean;
   showMetadata: boolean;
   useSemanticSearch: boolean;
+  applyGuardrailsIfConfigured: boolean;
   contextDocumentLimit: number;
   maxTokens: number;
   temperature: number;
@@ -42,6 +43,7 @@ export default function LLMConfigDialog(props: LLMConfigDialogProps) {
         streaming: props.session.configuration.streaming,
         showMetadata: props.session.configuration.showMetadata,
         useSemanticSearch: props.session.configuration.useSemanticSearch,
+        applyGuardrailsIfConfigured: props.session.configuration.applyGuardrailsIfConfigured,
         contextDocumentLimit: props.session.configuration.contextDocumentLimit,
         maxTokens: props.session.configuration.maxTokens,
         temperature: props.session.configuration.temperature,
@@ -134,6 +136,16 @@ export default function LLMConfigDialog(props: LLMConfigDialogProps) {
               }
             >
               {t('chatbot.multichat.config.use-semantic-search')}
+            </Toggle>
+          </FormField>
+          <FormField label={t('chatbot.multichat.config.apply-guardrails-if-configured-label')} errorText={errors.applyGuardrailsIfConfigured}>
+            <Toggle
+              checked={data.applyGuardrailsIfConfigured}
+              onChange={({ detail: { checked } }) =>
+                onChange({ applyGuardrailsIfConfigured: checked })
+              }
+            >
+              {t('chatbot.multichat.config.apply-guardrails-if-configured')}
             </Toggle>
           </FormField>
           <FormField label={t('chatbot.multichat.config.context-document-limit-label')} errorText={errors.contextDocumentLimit}>

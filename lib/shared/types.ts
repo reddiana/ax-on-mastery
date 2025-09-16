@@ -121,7 +121,7 @@ export interface SystemConfig {
       version: string;
     };
   };
-  guardrailsAI?: {
+  internalGuardrails?: {
     enabled?: boolean;
   };
   llms: {
