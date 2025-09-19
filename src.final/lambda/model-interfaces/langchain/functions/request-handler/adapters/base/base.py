@@ -98,6 +98,19 @@ class LLMStartHandler(BaseCallbackHandler):
                                 + generation.message.usage_metadata.get("total_tokens", 0),
             }
 
+    def send_status_message(self, message: str):
+        """상태 메시지를 클라이언트로 전송"""
+        if hasattr(self, 'on_llm_new_token') and callable(getattr(self, 'on_llm_new_token')):
+            try:
+                # 상태 메시지를 특별한 형태로 전송
+                self.on_llm_new_token(f"[STATUS]{message}")
+                logger.debug(f"상태 메시지 전송 완료: {message}")
+            except Exception as e:
+                logger.warning(f"상태 메시지 전송 실패: {message}, 오류: {str(e)}")
+        else:
+            logger.debug(f"on_llm_new_token 메서드가 없어 상태 메시지를 전송하지 않음: {message}")
+
+
     # def send_status_message(self, message: str, on_llm_new_token: Callable=None):
     #     """상태 메시지를 클라이언트로 전송"""
     #     # 매개변수로 전달된 callable 우선 사용
