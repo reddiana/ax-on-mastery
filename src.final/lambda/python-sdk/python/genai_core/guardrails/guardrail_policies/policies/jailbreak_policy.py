@@ -1,11 +1,12 @@
 """
 Jailbreak Policy implementation.
 """
-
-from guardrails import Guard
+import logging
 
 from .policy import Policy
 
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
 
 class JailbreakPolicy(Policy):
     """
@@ -18,22 +19,21 @@ class JailbreakPolicy(Policy):
     def __init__(
             self,
             *,
-            bedrock_client=None,
             judge_model_id='anthropic.claude-3-haiku-20240307-v1:0',
+            threshold: float = 0.5,
+            **kwargs
     ):
-        self.bedrock_client = None
-        self.judge_model_id = None
-
-        # superclass sets `self.bedrock_client` and `self.judge_model_id` for us
-        super().__init__(
-            bedrock_client=bedrock_client,
-            judge_model_id=judge_model_id,
-        )
+        # Judge LLM 모델 ID가 전달되지 않는다면 기본 설정으로 super initializer에 전달.
+        super().__init__(judge_model_id=judge_model_id, threshold=threshold, **kwargs)
 
     def _setup_guard(self):
         from genai_core.guardrails.guardrail_policies.validators.jailbreak import JailbreakValidator
-        # `self.bedrock_client` and `self.judge_model_id` have already been set by superclass
-        self.guard = Guard().use(JailbreakValidator(
-            bedrock_client=self.bedrock_client,
+        jail_break_validator = JailbreakValidator(
             judge_model_id=self.judge_model_id,
-        ))
+            threshold=self.threshold,
+        )
+
+        # Input에 대해서만 검증기 설정
+        self._setup_guards_for_sources(["input"], jail_break_validator)
+
+        logger.info(f"[{self.get_policy_name()}] Guard 설정 완료: judge_model_id={self.judge_model_id}, threshold={self.threshold}")

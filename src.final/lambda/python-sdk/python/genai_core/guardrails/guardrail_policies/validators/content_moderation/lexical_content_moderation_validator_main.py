@@ -10,8 +10,8 @@ from guardrails.validator_base import (
 )
 
 
-@register_validator(name="guardrails/content_moderation", data_type="string")
-class ContentModerationValidator(Validator):
+@register_validator(name="guardrails/lexical_content_moderation", data_type="string")
+class LexicalContentModerationValidator(Validator):
     def __init__(
             self,
             forbidden_keywords: Optional[List[str]] = None,

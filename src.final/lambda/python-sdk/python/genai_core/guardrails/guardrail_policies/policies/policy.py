@@ -14,7 +14,11 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 class Policy(ABC):
-    def __init__(self, **kwargs):
+    def __init__(self, priority: int, **kwargs):
+        # 정책 우선순위 설정
+        # (중요) 다수의 정책에 의하여 검증이 실패할 경우 우선 순위가 높은 정책의 검증 결과를 최종 결과로 반환
+        self._priority = priority
+
         for key, value in kwargs.items():
             setattr(self, key, value)
 
@@ -41,10 +45,25 @@ class Policy(ABC):
         """Guard 설정을 위한 추상 메서드"""
         pass
 
+    def _setup_guards_for_sources(self, sources: List[str], validator):
+        """지정된 소스들에 대해 sync/async Guard 설정"""
+        for source in sources:
+            self.guards[source]["sync"] = Guard().use(validator)
+            self.guards[source]["async"] = AsyncGuard().use(validator)
+
+    def _setup_guards_for_all_sources(self, validator):
+        """모든 소스(input, output)에 대해 Guard 설정"""
+        self._setup_guards_for_sources(["input", "output"], validator)
+
+
     def get_policy_name(self) -> str:
         """정책 이름 반환"""
         # Return class name as policy name
         return self.__class__.__name__
+
+    def get_priority(self) -> int:
+        """정책 우선순위 반환 (낮은 숫자 = 높은 우선순위, 1부터 시작)"""
+        return self._priority
 
     def validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
         """텍스트를 검증하고 ValidationOutcome 반환"""
@@ -59,7 +78,7 @@ class Policy(ABC):
                 validationSummaries=[],
                 validatedOutput=text,
                 validationPassed=True,     # Fail-safe: 검증 통과로 간주
-                error=f"[{self.get_policy_name()}]: (경고) {source.capitalize()} Guard가 초기화되지 않았습니다."
+                error=f"[{self.get_policy_name()}]: (경고) 소스 [{source.lower()}]에 대해 Guard가 초기화되지 않았습니다. 정책이 해당 소스를 검증할 필요가 없다면 이 메시지는 무시하여도 됩니다."
             )
 
         # Sync 가드에 할당된 Validator 로그 출력.
@@ -104,7 +123,7 @@ class Policy(ABC):
                 validationSummaries=[],
                 validatedOutput=str(e),
                 validationPassed=False,
-                error=f"{source} 검증 중 오류 발생: {str(e)}"
+                error=f"[{self.get_policy_name()}]: 검증 대상 데이터={text}, 컨텍스트={context}, 소스={source.lower()}, kwargs={kwargs} 검증 (Sync) 중 오류 발생: {str(e)}"
             )
 
     async def async_validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
@@ -120,7 +139,7 @@ class Policy(ABC):
                 validationSummaries=[],
                 validatedOutput=text,
                 validationPassed=True,
-                error=f"[{self.get_policy_name()}]: (경고) {source.capitalize()} AsyncGuard가 초기화되지 않았습니다."
+                error=f"[{self.get_policy_name()}]: (경고) 소스 [{source.lower()}]에 대해 AsyncGuard가 초기화되지 않았습니다. 정책이 해당 소스를 검증할 필요가 없다면 이 메시지는 무시하여도 됩니다.",
             )
 
         # Async 가드에 할당된 Validator 로그 출력.
@@ -159,7 +178,7 @@ class Policy(ABC):
                 validationSummaries=[],
                 validatedOutput=str(e),
                 validationPassed=False,
-                error=f"{source} 비동기 검증 중 오류 발생: {str(e)}"
+                error=f"[{self.get_policy_name()}]: 검증 대상 데이터={text}, 컨텍스트={context}, 소스={source.lower()}, kwargs={kwargs} 검증 (Async) 중 오류 발생: {str(e)}"
             )
 
     def _convert_to_validation_output(self, original_text: str, guard_result: Any) -> ValidationOutput:

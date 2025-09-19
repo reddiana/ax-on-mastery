@@ -38,25 +38,30 @@ class HallucinationPolicy(Policy):
     ResponseRelevance는 위의 고려 사항에 대한 의사 결정이 이루어졌을 때, 그리고 Precision은 필요한 시점에 추가될 수 있습니다.
     """
 
-    def __init__(self, model="anthropic.claude-3-5-haiku-20241022-v1:0", **kwargs):
-        self.model = model
-        super().__init__(**kwargs)
+    def __init__(self,
+                 judge_model_id="anthropic.claude-3-5-haiku-20241022-v1:0",
+                 **kwargs):
+        # Judge LLM 모델 ID가 전달되지 않는다면 기본 설정으로 super initializer에 전달.
+        super().__init__(judge_model_id=judge_model_id, **kwargs)
 
     def _setup_guard(self):
         hallucination_validator = LlmRagEvaluator(
             evaluation_type=FaithfulnessPrompt("faithfulness_judge_llm"),
             llm_evaluator_fail_response=EvaluatorResponse.FAITHFULNESS_HALLUCINATED.value,
             llm_evaluator_pass_response=EvaluatorResponse.FAITHFULNESS_FACTUAL.value,
-            model=self.model,
+            judge_model_id=self.judge_model_id,
             on_fail=OnFailAction.EXCEPTION
         )
 
-        # Output용 동기/비동기 Guard 설정
-        # (참고) Input에 대해서는 평가하지 않음
-        self.guards["output"]["sync"] = Guard().use(hallucination_validator)
-        self.guards["output"]["async"] = AsyncGuard().use(hallucination_validator)
+        # # Output용 동기/비동기 Guard 설정
+        # # (참고) Input에 대해서는 평가하지 않음
+        # self.guards["output"]["sync"] = Guard().use(hallucination_validator)
+        # self.guards["output"]["async"] = AsyncGuard().use(hallucination_validator)
 
-        logger.info(f"[{self.get_policy_name()}] Guard 설정 완료: model={self.model}")
+        # Output에 대해서만 검증기 설정
+        self._setup_guards_for_sources(["output"], hallucination_validator)
+
+        logger.info(f"[{self.get_policy_name()}] Guard 설정 완료: judge_model_id={self.judge_model_id}")
 
     def validate(self, text: str, *, context: Union[str, list] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
         # 만약 context 혹은 사용자 메시지가 없으면 검증하지 않고 통과로 처리

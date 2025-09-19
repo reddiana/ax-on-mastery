@@ -85,45 +85,117 @@ class BuiltinGuardrailStrategy(GuardrailStrategy):
             error="; ".join(errors) if errors else None
         )
 
-    def validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
-        """모든 정책을 실행하고 통합된 ValidationOutcome 반환"""
+    def _collect_policy_results(self, policy_results: List, text: str) -> tuple:
+        """정책 결과들을 수집하고 분석하여 통합 결과를 반환"""
         all_summaries = []
-        overall_passed = True
-        validated_text = text
         errors = []
+        blocked_policies = []  # (priority, policy, policy_result) 튜플들
+        modified_outputs = []  # validated_output이 있는 결과들
 
-        for i, policy in enumerate(self.policies):
+        for i, policy_result in enumerate(policy_results):
+            policy = self.policies[i]
+
+            # 예외 처리 - 통과로 간주
+            if isinstance(policy_result, Exception):
+                logger.warning(f"정책 {policy.get_policy_name()} 실행 실패, 통과로 간주: {str(policy_result)}")
+                continue
+
+            # 요약 정보 수집
+            if hasattr(policy_result, 'validation_summaries') and policy_result.validation_summaries:
+                all_summaries.extend(policy_result.validation_summaries)
+
+            # 에러 정보 수집
+            if hasattr(policy_result, 'error') and policy_result.error:
+                errors.append(policy_result.error)
+
+            # 블록된 정책 수집 (validation_passed가 False이거나 None)
+            if not getattr(policy_result, 'validation_passed', True):
+                priority = policy.get_priority()
+                blocked_policies.append((priority, policy, policy_result))
+
+            # validated_output이 있는 결과 수집
+            validated_output = getattr(policy_result, 'validated_output', None)
+            if validated_output and validated_output != text:
+                modified_outputs.append(validated_output)
+
+        return all_summaries, errors, blocked_policies, modified_outputs
+
+    def _determine_final_result(self, text: str, blocked_policies: List, modified_outputs: List) -> tuple:
+        """블록된 정책과 수정된 출력을 기반으로 최종 결과를 결정"""
+        if blocked_policies:
+            # 블록된 정책이 있는 경우: 가장 높은 우선순위(낮은 숫자) 정책의 결과 사용
+            blocked_policies.sort(key=lambda x: x[0])  # priority로 정렬
+            highest_priority_policy = blocked_policies[0]
+            _, policy, policy_result = highest_priority_policy
+
+            validated_text = getattr(policy_result, 'validated_output', None) or text
+            overall_passed = False
+
+            logger.info(f"정책 '{policy.get_policy_name()}' (우선순위: {policy.get_priority()})에 의해 블록됨")
+        else:
+            # 블록된 정책이 없는 경우: 수정된 출력이 있으면 사용
+            validated_text = modified_outputs[0] if modified_outputs else text
+            overall_passed = True
+
+        return validated_text, overall_passed
+
+    def _execute_policies_sync(self, text: str, context: Union[str, List[str]], source: str, **kwargs) -> List:
+        """동기적으로 모든 정책을 실행하고 결과 반환"""
+        policy_results = []
+
+        for policy in self.policies:
             try:
-                policy_result = policy.validate(text, context=context, source=source, **kwargs)
-                overall_passed, validated_text = self._process_policy_result(
-                    policy_result, i, all_summaries, overall_passed, validated_text, text, errors, is_async=False
-                )
+                result = policy.validate(text, context=context, source=source, **kwargs)
+                policy_results.append(result)
             except Exception as e:
-                overall_passed, validated_text = self._process_policy_result(
-                    e, i, all_summaries, overall_passed, validated_text, text, errors, is_async=False
-                )
+                policy_results.append(e)
 
-        return self._create_validation_output(text, all_summaries, validated_text, overall_passed, errors)
+        return policy_results
 
-    async def async_validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
-        """모든 정책을 병렬로 실행하고 통합된 ValidationOutput 반환"""
+    def validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
+        """모든 정책을 실행하고 통합된 ValidationOutput 반환"""
+        try:
+            # 정책들을 동기적으로 실행
+            policy_results = self._execute_policies_sync(text, context, source, **kwargs)
+
+            # 결과 수집 및 분석
+            all_summaries, errors, blocked_policies, modified_outputs = self._collect_policy_results(policy_results, text)
+
+            # 최종 결과 결정
+            validated_text, overall_passed = self._determine_final_result(text, blocked_policies, modified_outputs)
+
+            return self._create_validation_output(text, all_summaries, validated_text, overall_passed, errors)
+
+        except Exception as e:
+            return ValidationOutput(
+                callId=str(uuid.uuid4()),
+                rawLlmOutput=text,
+                validationSummaries=[],
+                validatedOutput=text,
+                validationPassed=False,
+                error=f"동기 검증 실행 중 오류 발생: {str(e)}"
+            )
+
+    async def _execute_policies_async(self, text: str, context: Union[str, List[str]], source: str, **kwargs) -> List:
+        """비동기적으로 모든 정책을 병렬 실행하고 결과 반환"""
         async_tasks = [
             policy.async_validate(text, context=context, source=source, **kwargs)
             for policy in self.policies
         ]
 
+        return await asyncio.gather(*async_tasks, return_exceptions=True)
+
+    async def async_validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
+        """모든 정책을 병렬로 실행하고 통합된 ValidationOutput 반환"""
         try:
-            policy_results = await asyncio.gather(*async_tasks, return_exceptions=True)
+            # 정책들을 비동기적으로 병렬 실행
+            policy_results = await self._execute_policies_async(text, context, source, **kwargs)
 
-            all_summaries = []
-            overall_passed = True
-            validated_text = text
-            errors = []
+            # 결과 수집 및 분석
+            all_summaries, errors, blocked_policies, modified_outputs = self._collect_policy_results(policy_results, text)
 
-            for i, policy_result in enumerate(policy_results):
-                overall_passed, validated_text = self._process_policy_result(
-                    policy_result, i, all_summaries, overall_passed, validated_text, text, errors, is_async=True
-                )
+            # 최종 결과 결정
+            validated_text, overall_passed = self._determine_final_result(text, blocked_policies, modified_outputs)
 
             return self._create_validation_output(text, all_summaries, validated_text, overall_passed, errors)
 

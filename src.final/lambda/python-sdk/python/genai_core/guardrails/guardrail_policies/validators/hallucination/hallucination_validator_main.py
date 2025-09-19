@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from typing import Type, Optional, Any, Callable, Dict
 
 from botocore.exceptions import ClientError
-from genai_core.guardrails.guardrail_policies.validators.bedrock_client_manager import get_singleton_chat_model
+from genai_core.guardrails.guardrail_policies.validators.bedrock_client_manager import get_chat_model
 from genai_core.guardrails.guardrail_policies.validators.hallucination.evaluator_response import EvaluatorResponse
 from genai_core.guardrails.guardrail_policies.validators.utils.resiliency import log_after_retry, ThrottlingException
 from guardrails.validator_base import (
@@ -121,7 +121,7 @@ class LlmRagEvaluator(Validator):
     | 수정 작업         | 해당 없음                         |
 
     매개변수:
-        model (str, 선택사항): 검증에 사용할 LLM 모델의 이름. 기본값은 "anthropic.claude-3-5-haiku-20241022-v1:0".
+        judge_model_id (str, 선택사항): 검증에 사용할 LLM 모델의 이름. 기본값은 "anthropic.claude-3-5-haiku-20241022-v1:0".
         on_fail (Callable, 선택사항): 검증 실패 시 호출될 함수. 기본값은 "noop".
     """
     def __init__(
@@ -129,7 +129,7 @@ class LlmRagEvaluator(Validator):
         eval_llm_prompt_generator: Type[RagEvalPromptBase] = FaithfulnessPrompt("faithfulness_judge_llm"),
         llm_evaluator_fail_response: str = EvaluatorResponse.FAITHFULNESS_HALLUCINATED.value,
         llm_evaluator_pass_response: str = EvaluatorResponse.FAITHFULNESS_FACTUAL.value,
-        model: Optional[str] = "anthropic.claude-3-5-haiku-20241022-v1:0",
+        judge_model_id: Optional[str] = "anthropic.claude-3-5-haiku-20241022-v1:0",
         on_fail: Optional[Callable[..., Any]] = None,
         use_local: bool = True,
         **kwargs
@@ -140,20 +140,22 @@ class LlmRagEvaluator(Validator):
             eval_llm_prompt_generator=eval_llm_prompt_generator,
             llm_evaluator_fail_response=llm_evaluator_fail_response,
             llm_evaluator_pass_response=llm_evaluator_pass_response,
-            model=model,
+            judge_model_id=judge_model_id,
             **kwargs
         )
         self._llm_evaluator_prompt_generator = eval_llm_prompt_generator
-        self._model = model
+        self._judge_model_id = judge_model_id
         self._fail_response = llm_evaluator_fail_response
         self._pass_response = llm_evaluator_pass_response
 
         if self.use_local:
-            # 싱글톤 ChatBedrockConverse 모델 사용
-            self._chat_model = get_singleton_chat_model(
-                model_name=self._model,
+            # 명확한 이진 분류를 위해 temperature=0.0, top_p=0.1, top_k=2, max_tokens=1024로 설정
+            self._chat_model = get_chat_model(
+                model_name=self._judge_model_id,
                 temperature=0.0,
-                max_tokens=1024
+                top_p=0.1,
+                max_tokens=1024,
+                top_k=2
             )
 
     @retry(

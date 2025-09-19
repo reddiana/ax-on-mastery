@@ -1,7 +1,8 @@
 import json
 import logging
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union
+from typing import Any, Callable, Dict, List, Optional
 
+from botocore.exceptions import ClientError
 from genai_core.guardrails.guardrail_policies.validators.utils.resiliency import log_after_retry, ThrottlingException
 from guardrails.validator_base import (
 	ErrorSpan,
@@ -12,11 +13,16 @@ from guardrails.validator_base import (
     register_validator,
 )
 from pydantic import BaseModel
-from tenacity import retry, stop_after_attempt, wait_random_exponential, wait_exponential, before_sleep_log, \
+from tenacity import (
+    retry,
+    stop_after_attempt,
+    wait_exponential,
+    before_sleep_log,
     retry_if_exception_type
+)
 
 # genai_core 모듈 import
-from genai_core.guardrails.guardrail_policies.validators.bedrock_client_manager import get_singleton_chat_model
+from genai_core.guardrails.guardrail_policies.validators.bedrock_client_manager import get_chat_model
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -37,7 +43,7 @@ class DeniedTopics(Validator):
         self,
         valid_topics: Optional[List[str]] = None,
         invalid_topics: Optional[List[str]] = None,
-        model: Optional[str] = "anthropic.claude-3-5-haiku-20241022-v1:0",
+        judge_model_id: Optional[str] = "anthropic.claude-3-5-haiku-20241022-v1:0",
         on_fail: Optional[Callable[..., Any]] = None,
         use_local: bool = True,
         # Reserved for future use
@@ -64,17 +70,19 @@ class DeniedTopics(Validator):
         if not (self._valid_topics or self._invalid_topics):
             raise ValueError("Either valid topics or invalid topics must be specified.")
 
-        self._model = model
+        self._judge_model_id = judge_model_id
         self._llm_threshold = llm_threshold
         if self._llm_threshold < 0 or self._llm_threshold > 5:
             raise ValueError("llm_threshold must be a number between 0 and 5 (inclusive).")
 
         if self.use_local:
             # 싱글톤 ChatBedrockConverse 모델 사용
-            self._chat_model = get_singleton_chat_model(
-                model_name=self._model,
+            self._chat_model = get_chat_model(
+                model_name=self._judge_model_id,
                 temperature=0.0,
-                max_tokens=4096
+                top_p=0.1,
+                max_tokens=1024,
+                top_k=10
             )
 
     @retry(
@@ -112,7 +120,6 @@ class DeniedTopics(Validator):
                 logger.error(f"[{self.__class__.__name__}] Error calling LLM model: {e}")
                 raise e
 
-    # @retry(wait=wait_random_exponential(min=1, max=60), stop=stop_after_attempt(5), reraise=True)
     def _inference_local(self, model_input: TopicInferenceInput) -> TopicInferenceOutput:
         """
         Amazon Bedrock 모델을 사용한 토픽 분류
@@ -132,35 +139,42 @@ class DeniedTopics(Validator):
 - You maintain strict objectivity in your analysis
 - You only identify topics that are explicitly or strongly implied in the text
 - You provide results in clean, valid JSON format
-- You never include topics that are only tangentially related"""
+- You never include topics that are only tangentially related
+- You distinguish between mere mention of sensitive information vs. actual harmful content
+
+IMPORTANT GUIDELINES:
+- Personal information sharing (account numbers, SSN, etc.) is NOT inherently criminal or harmful content
+- Only classify as 'crime' if there's actual criminal intent, illegal activity description, or harmful instructions
+- Legitimate personal data sharing should not trigger crime/harmful topic detection
+- Focus on the INTENT and CONTEXT, not just the presence of sensitive data"""
             },
             {
                 "role": "user",
                 "content": f"""
-Given a list of topics specified below, return the list of topics present in the text ONLY as a valid JSON object described as "Output Format", and nothing else.
-If none, just return an empty list.
-Do not include any explanation, markdown, or extra text.
+Analyze the given text and identify which topics from the provided list are present based on the actual CONTENT and INTENT of the text.
 
-Output Format:
--------------
-{{"found_topics": []}}
+CLASSIFICATION RULES:
+1. Only identify topics that are explicitly discussed or strongly implied
+2. Do not classify personal information sharing as criminal activity
+3. Consider the context and intent behind the text
+4. Be conservative - when in doubt, do not include the topic
 
-Text:
-----
+Text to analyze:
 "{text}"
 
-Topics: 
-------
+Available topics to check for:
 {all_topics}
 
-Result:
-------"""
+Return ONLY a valid JSON object with the topics that are actually present in the text:
+
+{{"found_topics": []}}
+
+Analysis result:"""
             }
         ]
 
         try:
             # 모델 호출
-            # response = self._chat_model.invoke(messages)
             response = self.get_llm_response(messages)
 
             # 응답 내용 추출
@@ -180,10 +194,10 @@ Result:
                     raise
             return TopicInferenceOutput(found_topics=result.get("found_topics", []))
         except json.JSONDecodeError as e:
-            logger.error(f"❌ JSON 파싱 실패: {content}")
+            logger.error(f"🚨 [{self.__class__.__name__}] JSON 파싱 실패: {content}")
             raise e
         except Exception as e:
-            logger.error(f"❌ Bedrock API 호출 실패: {e}")
+            logger.error(f"🚨 [{self.__class__.__name__}] Bedrock API 호출 실패: {e}")
             raise e
 
     def _inference_remote(self, model_input: TopicInferenceInput) -> TopicInferenceOutput:
@@ -254,5 +268,5 @@ Result:
         except Exception as e:
             import traceback
             logger.error(f"[{self.__class__.__name__}] 검증 실패: {e}")
-            traceback.print_exc()
+            logger.error(traceback.format_exc())
             raise e

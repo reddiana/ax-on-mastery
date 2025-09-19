@@ -2,7 +2,7 @@ import json
 import logging
 import boto3
 
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 codebuild = boto3.client("codebuild")

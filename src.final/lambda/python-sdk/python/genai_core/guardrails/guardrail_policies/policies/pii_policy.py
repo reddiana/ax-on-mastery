@@ -46,8 +46,11 @@ class PIIPolicy(Policy):
             validate_checksum=self.validate_checksum
         )
 
-        # Output용 동기/비동기 Guard 설정
-        self.guards["output"]["sync"] = Guard().use(pii_validator)
-        self.guards["output"]["async"] = AsyncGuard().use(pii_validator)
+        # # Output용 동기/비동기 Guard 설정
+        # self.guards["output"]["sync"] = Guard().use(pii_validator)
+        # self.guards["output"]["async"] = AsyncGuard().use(pii_validator)
+
+        # Output에 대해서만 검증기 설정
+        self._setup_guards_for_sources(["output"], pii_validator)
 
         logger.info(f"[{self.get_policy_name()}] Guard 설정 완료: entities={self.entities}")
