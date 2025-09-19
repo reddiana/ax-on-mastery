@@ -23,7 +23,7 @@ from langchain.schema.runnable import (
     RunnableMap,
     RunnableLambda
 )
-from typing import Dict, List, Any, Union, Literal
+from typing import Dict, List, Any, Union, Literal, Callable
 
 from genai_core.langchain import (
     WorkspaceRetriever,
@@ -97,6 +97,27 @@ class LLMStartHandler(BaseCallbackHandler):
                 "total_tokens": self.usage.get("total_tokens", 0)
                                 + generation.message.usage_metadata.get("total_tokens", 0),
             }
+
+    # def send_status_message(self, message: str, on_llm_new_token: Callable=None):
+    #     """상태 메시지를 클라이언트로 전송"""
+    #     # 매개변수로 전달된 callable 우선 사용
+    #     token_callback = on_llm_new_token if on_llm_new_token else getattr(self, 'on_llm_new_token', None)
+    #
+    #     if token_callback is callable(token_callback):
+    #         # 스트리밍 응답과 동일한 형태로 상태 메시지 전송
+    #         status_chunk = {
+    #             "type": "status",
+    #             "content": message,
+    #             "timestamp": time.time()
+    #         }
+    #         try:
+    #             # 실제 토큰이 아닌 상태 메시지임을 표시
+    #             token_callback(f"[STATUS]{message}")
+    #             logger.debug(f"상태 메시지 전송 완료: {message}")
+    #         except Exception as e:
+    #             logger.warning(f"상태 메시지 전송 실패: {message}, 오류: {str(e)}")
+    #     else:
+    #         logger.debug(f"on_llm_new_token 메서드가 없어 상태 메시지를 전송하지 않음: {message}")
 
 
 class ModelAdapter:
@@ -899,14 +920,22 @@ class ModelAdapter:
         apply_guardrails_if_configured = kwargs.get("apply_guardrails_if_configured", False)
         logger.info(f"📌 Apply internal guardrails? {apply_guardrails_if_configured}")
         if apply_guardrails_if_configured:
+            # 가드레일 검증 시작 알림
+            self.callback_handler.send_status_message("가드레일이 입력을 검증하고 있습니다...")
+
             internal_guardrail_response = self.apply_internal_guardrails(
                 # (참고) "source": 대소문자 구별없이 사용가능하지만 Bedrock 가드레일과의 일관성을 위해 대문자를 사용 -> 내부적으로는 소문자로 변환됨
                 text=prompt,
                 source="INPUT"
             )
             if internal_guardrail_response is not None:
+                # 차단 알림
+                self.callback_handler.send_status_message("입력이 가드레일에 의해 차단되었습니다.")
                 logger.info("Blocking input message using Internal Guardrails")
                 return internal_guardrail_response
+            else:
+                # 검증 완료 알림
+                self.callback_handler.send_status_message("가드레일 검증이 완료되었습니다.")
 
         if self._mode == ChatbotMode.CHAIN.value:
             if isinstance(self.llm, ChatBedrockConverse):
