@@ -109,10 +109,9 @@ class LLMStartHandler(BaseCallbackHandler):
                 # lambda에서 user_id, session_id는 이미 바인딩되어 있음
                 # 따라서 self, token, run_id, chunk, parent_run_id만 전달
                 self.on_llm_new_token(
-                    self,  # self 매개변수
                     f"[STATUS]{message}",   # token 매개변수
                     temp_run_id,            # run_id 매개변수
-                    f"[STATUS]{message}",   # chunk 매개변수
+                    f"[STATUS]{message}",   # chunk 매개변수 (실제 langchain index.py의 on_llm_new_token 메서드에 전달되는 chunk는 샤용되지 않으므로 생략 가능)
                     temp_parent_run_id      # parent_run_id 매개변수
                 )
                 logger.debug(f"상태 메시지 전송 완료: {message}")
