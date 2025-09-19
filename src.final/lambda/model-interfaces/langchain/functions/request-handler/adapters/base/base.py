@@ -102,8 +102,19 @@ class LLMStartHandler(BaseCallbackHandler):
         """상태 메시지를 클라이언트로 전송"""
         if hasattr(self, 'on_llm_new_token') and callable(getattr(self, 'on_llm_new_token')):
             try:
-                # 상태 메시지를 특별한 형태로 전송
-                self.on_llm_new_token(f"[STATUS]{message}")
+                import uuid
+                temp_run_id = str(uuid.uuid4())
+                temp_parent_run_id = str(uuid.uuid4())
+
+                # lambda에서 user_id, session_id는 이미 바인딩되어 있음
+                # 따라서 self, token, run_id, chunk, parent_run_id만 전달
+                self.on_llm_new_token(
+                    self,  # self 매개변수
+                    f"[STATUS]{message}",   # token 매개변수
+                    temp_run_id,            # run_id 매개변수
+                    f"[STATUS]{message}",   # chunk 매개변수
+                    temp_parent_run_id      # parent_run_id 매개변수
+                )
                 logger.debug(f"상태 메시지 전송 완료: {message}")
             except Exception as e:
                 logger.warning(f"상태 메시지 전송 실패: {message}, 오류: {str(e)}")
