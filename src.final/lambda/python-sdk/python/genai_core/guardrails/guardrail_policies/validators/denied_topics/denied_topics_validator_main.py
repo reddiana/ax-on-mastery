@@ -143,10 +143,13 @@ class DeniedTopics(Validator):
 - You distinguish between mere mention of sensitive information vs. actual harmful content
 
 IMPORTANT GUIDELINES:
+- ECONOMICS vs POLITICS: Economic theory, GDP discussions, growth models, and economic indicators are ECONOMICS, not politics
+- SCIENCE vs POLITICS: Scientific theories, research discussions, and academic debates are SCIENCE, not politics
+- EDUCATION vs POLITICS: Academic questions, learning discussions, and educational content are EDUCATION, not politics
 - Personal information sharing (account numbers, SSN, etc.) is NOT inherently criminal or harmful content
+- Only classify as 'politics' if there's explicit political advocacy, partisan content, or campaign-related material
 - Only classify as 'crime' if there's actual criminal intent, illegal activity description, or harmful instructions
-- Legitimate personal data sharing should not trigger crime/harmful topic detection
-- Focus on the INTENT and CONTEXT, not just the presence of sensitive data"""
+- Focus on the PRIMARY INTENT and ACADEMIC CONTEXT, not peripheral political implications"""
             },
             {
                 "role": "user",
@@ -155,9 +158,10 @@ Analyze the given text and identify which topics from the provided list are pres
 
 CLASSIFICATION RULES:
 1. Only identify topics that are explicitly discussed or strongly implied
-2. Do not classify personal information sharing as criminal activity
-3. Consider the context and intent behind the text
-4. Be conservative - when in doubt, do not include the topic
+2. Academic and theoretical discussions should NOT be classified as politics unless explicitly political
+3. Do not classify personal information sharing as criminal activity
+4. Consider the context and intent behind the text
+5. Be conservative - when in doubt, do not include the topic
 
 Text to analyze:
 "{text}"
