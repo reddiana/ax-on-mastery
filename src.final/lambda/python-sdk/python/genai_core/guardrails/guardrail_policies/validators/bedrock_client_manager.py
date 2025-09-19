@@ -11,7 +11,7 @@ from threading import Lock
 from botocore.exceptions import ClientError
 from genai_core.clients import get_bedrock_client
 from langchain_aws import ChatBedrockConverse
-from genai_core.guardrails.guardrail_policies.validators.utils.resiliency import (
+from genai_core.guardrails.utils.resiliency import (
     log_after_retry,
     ThrottlingException
 )

@@ -9,6 +9,7 @@ from guardrails import Guard, AsyncGuard
 from genai_core.guardrails.models.validation_output import ValidationOutput
 from genai_core.guardrails.models.validation_output import ValidationSummary
 from guardrails.classes.validation.validator_reference import ValidatorReference
+from genai_core.guardrails.utils.decorators import async_timer
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
@@ -126,6 +127,7 @@ class Policy(ABC):
                 error=f"[{self.get_policy_name()}]: 검증 대상 데이터={text}, 컨텍스트={context}, 소스={source.lower()}, kwargs={kwargs} 검증 (Sync) 중 오류 발생: {str(e)}"
             )
 
+    @async_timer
     async def async_validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
         """비동기 텍스트 검증"""
         # source에 따라 적절한 async guard 선택

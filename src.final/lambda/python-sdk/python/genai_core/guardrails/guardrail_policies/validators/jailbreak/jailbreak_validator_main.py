@@ -3,7 +3,7 @@ from typing import Any, Dict, Literal, Optional
 
 from botocore.exceptions import ClientError
 from genai_core.guardrails.guardrail_policies.validators.bedrock_client_manager import get_chat_model
-from genai_core.guardrails.guardrail_policies.validators.utils.resiliency import log_after_retry, ThrottlingException
+from genai_core.guardrails.utils.resiliency import log_after_retry, ThrottlingException
 
 from guardrails.validator_base import (
     Validator,
@@ -51,9 +51,9 @@ class JailbreakValidator(Validator):
         self._chat_model = get_chat_model(
             model_name=self._judge_model_id,
             temperature=0.0,
-            top_p=0.3,
+            top_p=0.2,
             max_tokens=1024,
-            top_k=10
+            top_k=5
         )
 
     @retry(

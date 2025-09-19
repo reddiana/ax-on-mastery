@@ -5,7 +5,7 @@ from typing import Type, Optional, Any, Callable, Dict
 from botocore.exceptions import ClientError
 from genai_core.guardrails.guardrail_policies.validators.bedrock_client_manager import get_chat_model
 from genai_core.guardrails.guardrail_policies.validators.hallucination.evaluator_response import EvaluatorResponse
-from genai_core.guardrails.guardrail_policies.validators.utils.resiliency import log_after_retry, ThrottlingException
+from genai_core.guardrails.utils.resiliency import log_after_retry, ThrottlingException
 from guardrails.validator_base import (
     Validator,
     ValidationResult,

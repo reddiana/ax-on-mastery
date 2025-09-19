@@ -3,7 +3,7 @@ import logging
 from typing import Any, Callable, Dict, List, Optional
 
 from botocore.exceptions import ClientError
-from genai_core.guardrails.guardrail_policies.validators.utils.resiliency import log_after_retry, ThrottlingException
+from genai_core.guardrails.utils.resiliency import log_after_retry, ThrottlingException
 from guardrails.validator_base import (
 	ErrorSpan,
     FailResult,

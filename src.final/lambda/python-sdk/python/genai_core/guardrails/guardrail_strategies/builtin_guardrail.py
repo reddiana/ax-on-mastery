@@ -4,6 +4,7 @@ Policy based guardrail strategy.
 (2025-08-18) KSH: 이 가드레일 전략은 Ahead-of-time, Predefined, Built-in 가드레일 정책에 따라 가드레일을 구현한다.
 - 가드레일 정책 구현 위치: ../guardrail_policies/guardrail_builtin_policies.py
 """
+import time
 import asyncio
 import logging
 from typing import List, Union, Literal
@@ -188,8 +189,11 @@ class BuiltinGuardrailStrategy(GuardrailStrategy):
     async def async_validate(self, text: str, *, context: Union[str, List[str]] = None, source: Literal['input', 'output'] = 'output', **kwargs) -> ValidationOutput:
         """모든 정책을 병렬로 실행하고 통합된 ValidationOutput 반환"""
         try:
+            start_time = time.time()
             # 정책들을 비동기적으로 병렬 실행
             policy_results = await self._execute_policies_async(text, context, source, **kwargs)
+            execution_time = time.time() - start_time
+            logger.info(f"비동기 정책 실행 완료: {len(self.policies)}개 정책, 실행시간: {execution_time:.3f}초")
 
             # 결과 수집 및 분석
             all_summaries, errors, blocked_policies, modified_outputs = self._collect_policy_results(policy_results, text)
