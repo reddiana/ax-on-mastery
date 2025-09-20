@@ -1,8 +1,9 @@
 from aws_lambda_powertools import Logger
 import genai_core.semantic_search
 from genai_core.langchain.query_transformation import QueryExpander
-from typing import List
+from typing import List, Optional
 from langchain.callbacks.manager import CallbackManagerForRetrieverRun
+from langchain_core.callbacks.base import BaseCallbackHandler
 from langchain.schema import BaseRetriever, Document
 from langchain.load import dumps, loads
 
@@ -30,6 +31,12 @@ class WorkspaceRetriever(BaseRetriever):
     documents_found: List[Document] = []
     context_document_limit: int = 3
     use_semantic_search: bool = True
+    callback_handler: Optional[BaseCallbackHandler] = None
+
+    def _send_status_message(self, message: str):
+        """상태 메시지를 클라이언트로 전송"""
+        if self.callback_handler and hasattr(self.callback_handler, 'send_status_message'):
+            self.callback_handler.send_status_message(message)
 
     def get_last_search_documents(self) -> List[Document]:
         return self.documents_found
@@ -38,14 +45,26 @@ class WorkspaceRetriever(BaseRetriever):
         self, query: str, *, run_manager: CallbackManagerForRetrieverRun
     ) -> List[Document]:
         logger.debug("SearchRequest", query=query)
-        result = genai_core.semantic_search.semantic_search(
-            self.workspace_id, query, limit=self.context_document_limit, full_response=False, use_semantic_search=self.use_semantic_search
-        )
+        # 검색 시작 알림
+        self._send_status_message("🔍 관련 문서를 검색하고 있습니다...")
+        try:
+            result = genai_core.semantic_search.semantic_search(
+                self.workspace_id, query, limit=self.context_document_limit, full_response=False, use_semantic_search=self.use_semantic_search
+            )
 
-        self.documents_found = [
-            self._get_document(item) for item in result.get("items", [])
-        ]
-        return self.documents_found
+            self.documents_found = [
+                self._get_document(item) for item in result.get("items", [])
+            ]
+
+            # 검색 완료 알림
+            self._send_status_message(f"✅ {len(self.documents_found)}개의 관련 문서를 찾았습니다.")
+
+            return self.documents_found
+        except Exception as e:
+            logger.error(f"Document search error: {str(e)}", exc_info=True)
+            # 검색 실패 알림
+            self._send_status_message("❌ 문서 검색 중 오류가 발생했습니다.")
+            raise e
 
     def _get_document(self, item):
         content = item["content"]

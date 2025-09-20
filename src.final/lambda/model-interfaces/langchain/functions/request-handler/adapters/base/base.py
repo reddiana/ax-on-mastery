@@ -385,14 +385,19 @@ class ModelAdapter:
         advanced_rag = kwargs.get('advanced_rag', False)
 
         # 기본 WorkspaceRetriever 설정
-        base_retriever = WorkspaceRetriever(workspace_id=workspace_id, context_document_limit=kwargs.get('context_document_limit', 3), use_semantic_search=kwargs.get("use_semantic_search", True))
+        base_retriever = WorkspaceRetriever(
+            workspace_id=workspace_id,
+            context_document_limit=kwargs.get('context_document_limit', 3),
+            use_semantic_search=kwargs.get("use_semantic_search", True),
+            callback_handler=self.callback_handler
+        )
         history_aware_retriever = create_history_aware_retriever(
             llm_without_streaming,
             base_retriever,
             self.get_condense_question_prompt(
                 custom_prompt=system_prompts.get("condenseSystemPrompt")
             ),
-        )
+        ).with_config(callbacks=[self.callback_handler])
 
         # 디버깅을 위한 로그 추가
         def debug_input(x):
