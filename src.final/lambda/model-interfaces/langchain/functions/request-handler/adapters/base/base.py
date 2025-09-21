@@ -582,6 +582,7 @@ class ModelAdapter:
         config = {"configurable": {"session_id": self.session_id}}
         self.add_files_to_message_history(images, sessions_documents, videos)
         try:
+            # self.callback_handler.send_status_message("🤖 검색된 문서로 사용자 입력을 증강하여 모델에 응답을 요청하였습니다..." if workspace_id else "🤖 모델이 응답을 생성하고 있습니다...", append_new_line=True)
             if (
                     not self.disable_streaming
                     and not self.should_call_apply_bedrock_guardrails()
@@ -613,6 +614,7 @@ class ModelAdapter:
                 else:
                     answer = response.content
         except Exception as e:
+            self.callback_handler.send_status_message("🚨 오류가 발생하여 응답을 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.", append_new_line=True)
             if SUPPRESS_TRACE_BACK:
                 logger.error(f"🚨 Error in run_with_chain_v2 🚨: {e}")
             else:

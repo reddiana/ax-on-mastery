@@ -5,7 +5,6 @@ from typing import List, Optional
 from langchain.callbacks.manager import CallbackManagerForRetrieverRun
 from langchain_core.callbacks.base import BaseCallbackHandler
 from langchain.schema import BaseRetriever, Document
-from langchain.load import dumps, loads
 
 logger = Logger()
 
