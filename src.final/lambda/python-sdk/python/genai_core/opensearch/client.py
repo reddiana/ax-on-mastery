@@ -34,6 +34,8 @@ def get_open_search_client():
         verify_certs=True,
         connection_class=RequestsHttpConnection,
         timeout=timeout,
+        # (2025-09-21) KSH: (Experimental) 연결 풀 크기 증가
+        pool_maxsize=10
     )
 
     return opensearch

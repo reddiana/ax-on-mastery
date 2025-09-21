@@ -480,6 +480,56 @@ class ModelAdapter:
                     # None 결과 필터링
                     return [f.result() for f in future_results if f.result() is not None]
 
+            def parallel_retrieve_optimized(queries, max_workers=3, max_retries=2):
+                """OpenSearch 최적화된 병렬 검색"""
+
+                # 상태 메시지 전송
+                self.callback_handler.send_status_message(
+                    f"⚡ {len(queries)}개의 쿼리를 병렬로 검색 중입니다...",
+                    append_new_line=True
+                )
+
+                def _invoke_with_retry(query, retries_left):
+                    try:
+                        return history_aware_retriever.invoke(query)
+                    except Exception as e:
+                        if retries_left > 0:
+                            time.sleep(0.5 * (max_retries - retries_left + 1))
+                            return _invoke_with_retry(query, retries_left - 1)
+                        logger.warning(f"검색 실패 after {max_retries} retries: {str(e)}")
+                        return []  # None 대신 빈 리스트 반환
+
+                actual_max_workers = min(max_workers, len(queries), 2)
+
+                with ThreadPoolExecutor(max_workers=actual_max_workers) as executor:
+                    future_to_query = {
+                        executor.submit(_invoke_with_retry, query, max_retries): query
+                        for query in queries
+                    }
+
+                    results = []
+                    completed = 0
+                    for future in future_to_query:
+                        try:
+                            result = future.result(timeout=30)
+                            if result:  # None이나 빈 리스트가 아닌 경우에만 추가
+                                results.append(result)
+                            completed += 1
+
+                            self.callback_handler.send_status_message(
+                                f"📊 검색 진행률: {completed}/{len(queries)} 완료",
+                                append_new_line=False
+                            )
+                        except Exception as e:
+                            logger.warning(f"Future 실행 실패: {str(e)}")
+                            completed += 1
+
+                # 빈 결과 처리: 최소 하나의 빈 리스트라도 반환하여 체인이 계속 진행되도록 함
+                if not results:
+                    results = [[]]  # 빈 문서 리스트 하나라도 반환
+
+                return results
+
             # 쿼리 확장 함수 - Explicit 함수로 정의하여 디버깅 시 브레이크포인트 설정 가능
             def _expanded_queries(x):
                 # 여기에 브레이크포인트 찍기
@@ -512,10 +562,11 @@ class ModelAdapter:
                     })
                     # | debug_input
                     | RunnableLambda(format_for_history_aware_retriever)
-                    | history_aware_retriever.map()
+                    | RunnableLambda(lambda x: parallel_retrieve_optimized(x, max_workers=2, max_retries=2))
+                    # | history_aware_retriever.map()
                     # 아래는 Langchain Runnable Each 병렬 기능을 사용하지 않고 별도의 커스텀 병렬화 로직을 적용합니다.
                     # | RunnableLambda(lambda x: parallel_retrieve(x, max_workers=num_query_expansions + 1, max_retries=3))
-                    | flatten_and_dedup_docs
+                    | RunnableLambda(lambda x: flatten_and_dedup_docs(x, callback_handler=self.callback_handler))
                     | RunnableLambda(collect_search_results)
             )
 

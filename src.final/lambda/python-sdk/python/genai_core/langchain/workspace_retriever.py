@@ -6,12 +6,19 @@ from langchain.callbacks.manager import CallbackManagerForRetrieverRun
 from langchain_core.callbacks.base import BaseCallbackHandler
 from langchain.schema import BaseRetriever, Document
 
-logger = Logger()
+logger = Logger(__name__)
 
-def flatten_and_dedup_docs(documents: list[list]):
+def flatten_and_dedup_docs(documents: list[list], callback_handler: Optional[BaseCallbackHandler] = None):
     # 중첩 리스트를 평탄화
     flattened_docs = [doc for sublist in documents for doc in sublist]
-    print(f"FLATTENED DOCS: {len(flattened_docs)}")
+    print(f"\nFLATTENED DOCS: {len(flattened_docs)}")
+
+    # 상태 메시지: 평탄화 완료
+    if callback_handler and hasattr(callback_handler, 'send_status_message'):
+        callback_handler.send_status_message(
+            f"📋 총 {len(flattened_docs)}개의 문서를 평탄화했습니다.",
+            append_new_line=True
+        )
 
     # chunk_id를 키로 사용하여 딕셔너리 생성 (자동으로 중복 제거)
     deduped_dict = {
@@ -19,7 +26,14 @@ def flatten_and_dedup_docs(documents: list[list]):
         for doc in flattened_docs
         if doc.metadata.get('chunk_id')
     }
-    print(f"DEDUPED DOCS: {len(deduped_dict.values())}")
+    print(f"\nDEDUPED DOCS: {len(deduped_dict.values())}")
+
+    # 상태 메시지: 중복 제거 완료
+    if callback_handler and hasattr(callback_handler, 'send_status_message'):
+        callback_handler.send_status_message(
+            f"🔧 중복 제거 후 {len(deduped_dict.values())}개의 고유 문서가 남았습니다.",
+            append_new_line=True
+        )
 
     # 딕셔너리의 값들을 리스트로 변환
     return list(deduped_dict.values())
