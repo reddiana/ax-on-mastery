@@ -98,7 +98,7 @@ class LLMStartHandler(BaseCallbackHandler):
                                 + generation.message.usage_metadata.get("total_tokens", 0),
             }
 
-    def send_status_message(self, message: str):
+    def send_status_message(self, message: str, append_new_line: bool = False):
         """상태 메시지를 클라이언트로 전송"""
         if hasattr(self, 'on_llm_new_token') and callable(getattr(self, 'on_llm_new_token')):
             try:
@@ -106,12 +106,15 @@ class LLMStartHandler(BaseCallbackHandler):
                 temp_run_id = str(uuid.uuid4())
                 temp_parent_run_id = str(uuid.uuid4())
 
+                # append_new_line이 True이면 개행 문자 추가
+                formatted_message = f"{message}\n" if append_new_line else message
+
                 # lambda에서 user_id, session_id는 이미 바인딩되어 있음
                 # 따라서 self, token, run_id, chunk, parent_run_id만 전달
                 self.on_llm_new_token(
-                    f"{message}",   # token 매개변수
+                    formatted_message,   # token 매개변수
                     temp_run_id,            # run_id 매개변수
-                    f"{message}",   # chunk 매개변수 (실제 langchain index.py의 on_llm_new_token 메서드에 전달되는 chunk는 샤용되지 않으므로 생략 가능)
+                    formatted_message,   # chunk 매개변수 (실제 langchain index.py의 on_llm_new_token 메서드에 전달되는 chunk는 샤용되지 않으므로 생략 가능)
                     temp_parent_run_id      # parent_run_id 매개변수
                 )
                 logger.debug(f"상태 메시지 전송 완료: {message}")
@@ -926,7 +929,7 @@ class ModelAdapter:
         logger.info(f"📌 Apply internal guardrails? {apply_guardrails_if_configured}")
         if apply_guardrails_if_configured:
             # 가드레일 검증 시작 알림
-            self.callback_handler.send_status_message("📌 가드레일이 입력을 검증하고 있습니다...")
+            self.callback_handler.send_status_message("📌 가드레일이 입력을 검증하고 있습니다...", append_new_line=True)
 
             internal_guardrail_response = self.apply_internal_guardrails(
                 # (참고) "source": 대소문자 구별없이 사용가능하지만 Bedrock 가드레일과의 일관성을 위해 대문자를 사용 -> 내부적으로는 소문자로 변환됨
@@ -935,12 +938,12 @@ class ModelAdapter:
             )
             if internal_guardrail_response is not None:
                 # 차단 알림
-                self.callback_handler.send_status_message("🚨 입력이 가드레일에 의해 차단되었습니다.")
+                self.callback_handler.send_status_message("🚨 입력이 가드레일에 의해 차단되었습니다.", append_new_line=True)
                 logger.info("Blocking input message using Internal Guardrails")
                 return internal_guardrail_response
             else:
                 # 검증 완료 알림
-                self.callback_handler.send_status_message("✅ 가드레일 검증이 완료되었습니다.")
+                self.callback_handler.send_status_message("✅ 가드레일 검증이 완료되었습니다.", append_new_line=True)
 
         if self._mode == ChatbotMode.CHAIN.value:
             if isinstance(self.llm, ChatBedrockConverse):
