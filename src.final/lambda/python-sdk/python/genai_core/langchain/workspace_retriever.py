@@ -45,7 +45,9 @@ class WorkspaceRetriever(BaseRetriever):
     ) -> List[Document]:
         logger.debug("SearchRequest", query=query)
         # 검색 시작 알림
-        self._send_status_message("🔍 관련 문서를 검색하고 있습니다...", append_new_line=True)
+        # query를 메시지에 포함하고 100자로 제한
+        truncated_query = query[:100] if len(query) > 100 else query
+        self._send_status_message(f"🔍 사용자 입력 [{truncated_query}] 관련 문서를 검색하고 있습니다...", append_new_line=True)
         try:
             result = genai_core.semantic_search.semantic_search(
                 self.workspace_id, query, limit=self.context_document_limit, full_response=False, use_semantic_search=self.use_semantic_search
@@ -56,13 +58,13 @@ class WorkspaceRetriever(BaseRetriever):
             ]
 
             # 검색 완료 알림
-            self._send_status_message(f"✅ {len(self.documents_found)}개의 관련 문서를 찾았습니다.", append_new_line=True)
+            self._send_status_message(f"✅ 사용자 입력 [{truncated_query}]에 대해 {len(self.documents_found)}개의 관련 문서를 찾았습니다.", append_new_line=True)
 
             return self.documents_found
         except Exception as e:
             logger.error(f"Document search error: {str(e)}", exc_info=True)
             # 검색 실패 알림
-            self._send_status_message("❌ 문서 검색 중 오류가 발생했습니다.", append_new_line=True)
+            self._send_status_message(f"❌ 사용자 입력 [{truncated_query}] 관련 문서 검색 중 오류가 발생했습니다.", append_new_line=True)
             raise e
 
     def _get_document(self, item):

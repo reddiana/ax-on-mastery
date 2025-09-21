@@ -412,6 +412,20 @@ class ModelAdapter:
             expanded_queries = expanded_queries_and_history["expanded_queries"]
             chat_history = expanded_queries_and_history["chat_history"]
 
+            try:
+                # 각 쿼리를 100자로 제한하여 표시
+                truncated_queries = [query[:100] + "..." if len(query) > 100 else query for query in expanded_queries]
+                queries_text = ", ".join([f"'{q}'" for q in truncated_queries])
+
+                # 확장된 쿼리 수와 내용을 포함한 상태 메시지 전송
+                self.callback_handler.send_status_message(
+                    f"🔄 {len(expanded_queries)}개의 확장된 쿼리로 문서 검색을 시작합니다: {queries_text}",
+                    append_new_line=True
+                )
+            except Exception as e:
+                logger.warning(f"Error while sending status message for expanded queries: {str(e)}")
+
+
             # 각 쿼리를 history_aware_retriever가 기대하는 형식으로 변환
             return [{
                 "input": query,  # history_aware_retriever가 기대하는 키
