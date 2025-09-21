@@ -1,7 +1,7 @@
 # Build stage - genai_core 준비
 FROM public.ecr.aws/lambda/python:3.11
 
-RUN yum update -y && yum install -y gcc
+RUN yum update -y && yum install -y gcc gcc-c++
 COPY functions/requirements.txt .
 RUN pip install -r requirements.txt --compile --no-cache-dir
 
