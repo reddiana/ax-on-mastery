@@ -499,7 +499,7 @@ class ModelAdapter:
                         logger.warning(f"검색 실패 after {max_retries} retries: {str(e)}")
                         return []  # None 대신 빈 리스트 반환
 
-                actual_max_workers = min(max_workers, len(queries), 2)
+                actual_max_workers = min(max_workers, len(queries))
 
                 with ThreadPoolExecutor(max_workers=actual_max_workers) as executor:
                     future_to_query = {
@@ -562,7 +562,7 @@ class ModelAdapter:
                     })
                     # | debug_input
                     | RunnableLambda(format_for_history_aware_retriever)
-                    | RunnableLambda(lambda x: parallel_retrieve_optimized(x, max_workers=2, max_retries=2))
+                    | RunnableLambda(lambda x: parallel_retrieve_optimized(x, max_workers=4, max_retries=2))
                     # | history_aware_retriever.map()
                     # 아래는 Langchain Runnable Each 병렬 기능을 사용하지 않고 별도의 커스텀 병렬화 로직을 적용합니다.
                     # | RunnableLambda(lambda x: parallel_retrieve(x, max_workers=num_query_expansions + 1, max_retries=3))

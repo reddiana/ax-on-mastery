@@ -18,6 +18,9 @@
   "internalGuardrails": {
     "enabled": false
   },
+  "securityAddons": {
+    "enabled": true,
+  },
   "llms": {
     "enableSagemakerModels": false,
     "sagemaker": [],

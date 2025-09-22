@@ -124,6 +124,9 @@ export interface SystemConfig {
   internalGuardrails?: {
     enabled?: boolean;
   };
+  securityAddons?: {
+    enabled?: boolean;
+  }
   llms: {
     rateLimitPerIP?: number;
     sagemaker: SupportedSageMakerModels[];

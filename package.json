@@ -68,6 +68,7 @@
     "vitepress": "^1.6.3"
   },
   "dependencies": {
+    "@cdklabs/cdk-verified-permissions": "^0.3.0",
     "@cdklabs/generative-ai-cdk-constructs": "^0.1.305",
     "aws-cdk-lib": "^2.191.0",
     "cdk-monitoring-constructs": "9.7.1",

@@ -19,6 +19,7 @@ import { NagSuppressions } from "cdk-nag";
 import { LogGroup } from "aws-cdk-lib/aws-logs";
 import { SageMakerNotebook } from "./sagemaker-notebook";
 import { Guardrails } from "./guardrails";
+import { SecurityAddonsStack } from "./security-addons";
 
 export interface AxOnMasteryStackProps extends cdk.StackProps {
   readonly config: SystemConfig;
@@ -319,6 +320,14 @@ export class AxOnMasteryStack extends cdk.Stack {
       new SageMakerNotebook(this, "SageMakerNotebook", {
         instanceType: props.config.sagemakerNotebook?.instanceType,
         volumeSizeInGb: props.config.sagemakerNotebook?.volumeSizeInGb,
+      });
+    }
+
+    // (2025-09-22) KSH: Security Addons including Amazon Verified Permissions.
+    if (props.config.securityAddons?.enabled) {
+      new SecurityAddonsStack(this, "SecurityAddons", {
+        config: props.config,
+        shared: shared
       });
     }
 
