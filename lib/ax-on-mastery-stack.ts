@@ -325,7 +325,10 @@ export class AxOnMasteryStack extends cdk.Stack {
 
     // (2025-09-22) KSH: Security Addons including Amazon Verified Permissions.
     if (props.config.securityAddons?.enabled) {
-      new SecurityAddonsStack(this, "SecurityAddons", {
+      const securityAddonsNestedStack = new cdk.NestedStack(this, "SecurityAddonsNestedStack");
+      const securityAddonsStack = new SecurityAddonsStack(
+        securityAddonsNestedStack,
+        "SecurityAddonsStack", {
         config: props.config,
         shared: shared
       });
