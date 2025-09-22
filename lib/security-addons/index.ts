@@ -5,7 +5,7 @@
 
 import * as cdk from 'aws-cdk-lib';
 import { Construct } from 'constructs';
-import { VerifiedPermissionsStack } from './avp/index.ts';
+import { VerifiedPermissionsStack } from './avp/index';
 import { Shared } from "../shared";
 import { SystemConfig } from "../shared/types";
 

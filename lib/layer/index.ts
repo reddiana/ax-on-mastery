@@ -52,8 +52,36 @@ export class Layer extends Construct {
       },
     });
 
+    // const layer = new lambda.LayerVersion(this, "Layer", {
+    //   code: lambda.Code.fromBucket(layerAsset.bucket, layerAsset.s3ObjectKey, layerAsset.s3ObjectVersion),
+    //   // code: lambda.Code.fromAsset(path),
+    //   compatibleRuntimes: [runtime],
+    //   compatibleArchitectures: [architecture],
+    //   removalPolicy: cdk.RemovalPolicy.DESTROY,
+    // });
+
     const layer = new lambda.LayerVersion(this, "Layer", {
-      code: lambda.Code.fromBucket(layerAsset.bucket, layerAsset.s3ObjectKey),
+      code: lambda.Code.fromAsset(path, {
+        bundling: {
+          image: runtime.bundlingImage,
+          platform: architecture.dockerPlatform,
+          command: command ?? [
+            "bash",
+            "-c",
+            [
+              `pip install -r requirements.txt ${args.join(" ")}`,
+              `cd /asset-output/python`,
+              `rm -rf sqlalchemy*`,
+              `find . -name "*.pyc" -type f -delete`,
+              `cd -`,
+            ].join(" && "),
+          ],
+          outputType: cdk.BundlingOutput.AUTO_DISCOVER,
+          ...(user && { user: user }),
+          securityOpt: "no-new-privileges:true",
+          network: "host",
+        },
+      }),
       compatibleRuntimes: [runtime],
       compatibleArchitectures: [architecture],
       removalPolicy: cdk.RemovalPolicy.DESTROY,

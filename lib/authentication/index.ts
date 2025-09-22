@@ -140,7 +140,16 @@ export class Authentication extends Construct {
           ),
           description: "Updates the user pool client",
           role: lambdaRoleUpdateClient,
+          // TODO: (2025-09-22) https://github.com/aws/aws-cdk/pull/28783
+          // logRetention -> logGroup으로 변경 필요 -> 아래 메시지 표출됨
+          // [WARNING] aws - cdk - lib.aws_lambda.FunctionOptions#logRetention is deprecated. use`logGroup` instead
+          // This API will be removed in the next major release.
+          // 이 부분을...
           logRetention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          // 아래와 같이 변경 필요
+          // logGroup: new logs.LogGroup(this, "LogGroup", {
+          //   retention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          // }),
           loggingFormat: lambda.LoggingFormat.JSON,
           environment: {
             USER_POOL_ID: userPool.userPoolId,

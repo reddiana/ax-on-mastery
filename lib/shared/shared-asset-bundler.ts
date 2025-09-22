@@ -82,8 +82,36 @@ export class SharedAssetBundler extends Construct {
     return asset;
   }
 
-  bundleWithLambdaAsset(assetPath: string): S3Code {
-    const asset = this.bundleWithAsset(assetPath);
-    return Code.fromBucket(asset.bucket, asset.s3ObjectKey);
+  // bundleWithLambdaAsset(assetPath: string): S3Code {
+  // // bundleWithLambdaAsset(assetPath: string): Code {
+  //   const asset = this.bundleWithAsset(assetPath);
+  //   return Code.fromBucket(asset.bucket, asset.s3ObjectKey);
+  //   // return Code.fromAsset(asset.assetPath);
+  // }
+
+  // Alternative: Remove the separate Asset creation and use Code.fromAsset directly
+  bundleWithLambdaAsset(assetPath: string): Code {
+    return Code.fromAsset(assetPath, {
+      bundling: {
+        image: process.env.NODE_ENV === "test"
+          ? DockerImage.fromRegistry("dummy-skip-build-in-test")
+          : DockerImage.fromBuild(path.posix.join(__dirname, "alpine-zip")),
+        command: [
+          "zip",
+          "-r",
+          "-9",
+          path.posix.join("/asset-output", "asset.zip"),
+          ".",
+        ],
+        volumes: this.sharedAssets.map((f) => ({
+          containerPath: path.posix.join(this.WORKING_PATH, path.basename(f)),
+          hostPath: f,
+        })),
+        workingDirectory: this.WORKING_PATH,
+        outputType: BundlingOutput.ARCHIVED,
+      },
+      assetHash: calculateHash([assetPath, ...this.sharedAssets]),
+      assetHashType: AssetHashType.CUSTOM,
+    });
   }
 }
