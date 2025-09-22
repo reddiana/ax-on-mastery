@@ -19,7 +19,7 @@
     "enabled": false
   },
   "securityAddons": {
-    "enabled": true,
+    "enabled": true
   },
   "llms": {
     "enableSagemakerModels": false,
