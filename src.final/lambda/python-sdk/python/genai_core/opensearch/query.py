@@ -5,7 +5,7 @@ from .client import get_open_search_client
 from aws_lambda_powertools import Logger
 from genai_core.types import CommonError, Task
 
-logger = Logger()
+logger = Logger(__name__)
 
 def apply_rrf(records: List[dict], weight: float = 1.0, k: int = 60):
     rrf_scores = {}

@@ -47,7 +47,7 @@ from genai_core.langchain import (
 import warnings
 warnings.filterwarnings("ignore", category=PendingDeprecationWarning)
 
-logger = Logger()
+logger = Logger(__name__)
 
 # (2025-05-25) KSH: RAGAS 평가 수행이나 기타 터미널에서 실행 시 예외 트레이스가 실행 창의 가독성을 방해하므로 로깅 설정을 통해 간결하게 출력합니다.
 SUPPRESS_TRACE_BACK = os.getenv("SUPPRESS_TRACE_BACK", "false").lower() == "true"
@@ -72,6 +72,12 @@ class LLMStartHandler(BaseCallbackHandler):
     ) -> Any:
         for prompt in prompts:
             self.prompts.append(prompt)
+
+        # Send status message.
+        try:
+            self.send_status_message("💬 모델을 호출하고 있습니다...", append_new_line=True)
+        except Exception as e:
+            pass
 
     def on_llm_end(
             self, response: LLMResult, *, run_id, parent_run_id, **kwargs: Any
@@ -290,6 +296,7 @@ class ModelAdapter:
                     return {
                         "sessionId": self.session_id,
                         "type": "text",
+                        "validateionPassed": False,
                         "content": validated_output if validated_output else "I cannot answer this question."
                     }
 
@@ -299,6 +306,7 @@ class ModelAdapter:
                     return {
                         "sessionId": self.session_id,
                         "type": "text",
+                        "validateionPassed": True,
                         "content": validated_output
                     }
 
@@ -964,6 +972,43 @@ class ModelAdapter:
 
         return response
 
+    def _process_internal_guardrails_input_complete(self, prompt):
+        """내부 가드레일을 사용하여 입력을 검증하고 처리합니다."""
+        # 가드레일 검증 시작 알림
+        self.callback_handler.send_status_message("📌 가드레일이 입력을 검증하고 있습니다...", append_new_line=True)
+
+        internal_guardrail_response = self.apply_internal_guardrails(
+            # (참고) "source": 대소문자 구별없이 사용가능하지만 Bedrock 가드레일과의 일관성을 위해 대문자를 사용 -> 내부적으로는 소문자로 변환됨
+            text=prompt,
+            source="INPUT"
+        )
+
+        if internal_guardrail_response is not None:
+            validation_passed: bool = internal_guardrail_response.get("validationPassed", True)
+            if validation_passed:
+                logger.info("Internal guardrail returned a validated response with validationPassed as True."
+                            "This typically happens when the response includes PII-related information to be masked.")
+                # (주의) "INPUT"에 대해서는 대화 히스토리에 추가하지 않음.
+                # TODO: 검토할 것!
+                # # Replace the last message in the history with the masked content
+                # self.chat_history.replace_last_message(
+                #     internal_guardrail_response.get("content")
+                # )
+                # Replace the prompt to be used with the masked content.
+                modified_prompt = internal_guardrail_response["content"]
+                # 프롬프트가 변경되었음을 포함한 검증 완료 알림
+                self.callback_handler.send_status_message(f"⚠️ 가드레일 검증이 완료되었지만 입력을 변경하여 처리합니다. 변경된 입력: [{modified_prompt}]", append_new_line=True)
+                return modified_prompt, None
+            else:
+                # 차단 알림
+                self.callback_handler.send_status_message("🚨 가드레일에 의해 차단되었습니다.", append_new_line=True)
+                logger.info("Blocking input message using Internal Guardrails")
+                return prompt, internal_guardrail_response
+        else:
+            # 검증 완료 알림
+            self.callback_handler.send_status_message("✅ 가드레일 검증이 완료되었습니다.", append_new_line=True)
+            return prompt, None
+
     def run(
             self,
             prompt,
@@ -995,22 +1040,9 @@ class ModelAdapter:
         apply_guardrails_if_configured = kwargs.get("apply_guardrails_if_configured", False)
         logger.info(f"📌 Apply internal guardrails? {apply_guardrails_if_configured}")
         if apply_guardrails_if_configured:
-            # 가드레일 검증 시작 알림
-            self.callback_handler.send_status_message("📌 가드레일이 입력을 검증하고 있습니다...", append_new_line=True)
-
-            internal_guardrail_response = self.apply_internal_guardrails(
-                # (참고) "source": 대소문자 구별없이 사용가능하지만 Bedrock 가드레일과의 일관성을 위해 대문자를 사용 -> 내부적으로는 소문자로 변환됨
-                text=prompt,
-                source="INPUT"
-            )
-            if internal_guardrail_response is not None:
-                # 차단 알림
-                self.callback_handler.send_status_message("🚨 입력이 가드레일에 의해 차단되었습니다.", append_new_line=True)
-                logger.info("Blocking input message using Internal Guardrails")
-                return internal_guardrail_response
-            else:
-                # 검증 완료 알림
-                self.callback_handler.send_status_message("✅ 가드레일 검증이 완료되었습니다.", append_new_line=True)
+            prompt, blocked_response = self._process_internal_guardrails_input_complete(prompt)
+            if blocked_response is not None:
+                return blocked_response
 
         if self._mode == ChatbotMode.CHAIN.value:
             if isinstance(self.llm, ChatBedrockConverse):
@@ -1050,7 +1082,11 @@ class ModelAdapter:
                 )
                 return guardrail_response
 
-            # (2025-09-13) KSH: TODO 내부 (Internal) (Guardrails AI 기반) 가드레일 적용
+            # (2025-09-13) KSH: 내부 (Internal) (Guardrails AI 기반) 가드레일 적용
+            if apply_guardrails_if_configured:
+                guardrail_result = self._process_internal_guardrails_output(response, prompt)
+                if guardrail_result is not None:
+                    return guardrail_result
 
             return response
 
@@ -1068,6 +1104,58 @@ class ModelAdapter:
             )
 
         raise ValueError(f"unknown mode {self._mode}")
+
+    def _process_internal_guardrails_output(self, response, prompt):
+        """내부 가드레일을 사용하여 출력을 검증하고 처리합니다."""
+        llm_response = response.get("content")
+
+        # 문서에서 컨텍스트 추출
+        context = []
+        try:
+            documents = response.get('metadata', {}).get('documents', [])
+            if isinstance(documents, list):
+                context = [
+                    doc.get('page_content', '')
+                    for doc in documents
+                    if isinstance(doc, dict) and 'page_content' in doc
+                ]
+            logger.debug(f"Extracted {len(context)} page_content items from documents")
+        except Exception as e:
+            logger.warning(f"Error extracting page_content from documents: {str(e)}")
+            context = []
+
+        user_message = prompt
+
+        # 내부 가드레일 적용
+        internal_guardrail_response = self.apply_internal_guardrails(
+            text=llm_response,
+            source="OUTPUT",
+            context=context,
+            user_message=user_message
+        )
+
+        if internal_guardrail_response is not None:
+            validation_passed: bool = internal_guardrail_response.get("validationPassed", True)
+            if validation_passed:
+                logger.info("Internal guardrail returned a validated response with validationPassed as True. "
+                            "This happens when the response includes PII-related information to be masked.")
+                # Replace the last message in the history with the masked content
+                self.chat_history.replace_last_message(
+                    internal_guardrail_response.get("content")
+                )
+                # Replace the response.content to be returned with the masked content.
+                response["content"] = internal_guardrail_response["content"]
+                return response
+            else:
+                logger.info("Blocking output message using Internal Guardrails")
+                # Replace the last message in the history
+                self.chat_history.replace_last_message(
+                    internal_guardrail_response.get("content")
+                )
+                return internal_guardrail_response
+        else:
+            logger.info("No issues found by Internal Guardrails on output message")
+            return None
 
 
 def is_admin_role(user_groups):
