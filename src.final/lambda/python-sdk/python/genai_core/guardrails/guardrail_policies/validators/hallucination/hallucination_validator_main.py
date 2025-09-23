@@ -261,7 +261,7 @@ class LlmRagEvaluator(Validator):
                 is_hallucinated=True,
                 llm_judge_response=response,
                 # result_message=f'''검증이 실패하였습니다. LLM-as-a-Judge 모델이 "{response}" 응답을 반환하였습니다.\n프롬프트: {prompt}'''
-                result_message=f'''(🚨 주의 - 할루시네이션 감지됨)\n{response}'''
+                result_message=f'''(🚨 주의 - 할루시네이션 감지됨)\n{llm_response}'''
             )
         if response == self._pass_response:
             return HallucinationInferenceOutput(
