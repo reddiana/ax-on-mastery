@@ -78,3 +78,7 @@ stop-neo4j:
 	@echo "Stopping Neo4j container..."
 	cd misc/neo4j && docker compose stop && cd -
 	@echo "Neo4j container stopped successfully."
+
+monitor:
+	@echo "Monitoring various status such as disk size pressure..."
+	watch -n 3 'df -h; echo ""; '
