@@ -38,7 +38,13 @@ export class CreateAuroraWorkspace extends Construct {
         handler: "index.lambda_handler",
         layers: [props.shared.powerToolsLayer, props.shared.commonLayer],
         timeout: cdk.Duration.minutes(5),
-        logRetention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+        logGroup: new logs.LogGroup(
+          this,
+          "CreateAuroraWorkspaceFunctionLogGroup",
+          {
+            retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          }
+        ),
         loggingFormat: lambda.LoggingFormat.JSON,
         environment: {
           ...props.shared.defaultEnvironmentVariables,

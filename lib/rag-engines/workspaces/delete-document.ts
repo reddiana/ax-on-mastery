@@ -42,7 +42,13 @@ export class DeleteDocument extends Construct {
       layers: [props.shared.powerToolsLayer, props.shared.commonLayer],
       timeout: cdk.Duration.minutes(15),
       memorySize: 512,
-      logRetention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+      logGroup: new logs.LogGroup(
+        this,
+        "DeleteDocumentFunctionLogGroup",
+        {
+          retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+        }
+      ),
       loggingFormat: lambda.LoggingFormat.JSON,
       environment: {
         ...props.shared.defaultEnvironmentVariables,

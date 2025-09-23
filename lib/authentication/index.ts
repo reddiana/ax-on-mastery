@@ -243,7 +243,13 @@ export class Authentication extends Construct {
             ),
             description: "Updates OIDC secret",
             role: lambdaRoleUpdateOidcSecret,
-            logRetention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+            logGroup: new logs.LogGroup(
+              this,
+              "UpdateOIDCSecretLambdaLogGroup",
+              {
+                retention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+              }
+            ),
             loggingFormat: lambda.LoggingFormat.JSON,
             environment: {
               USER_POOL_ID: userPool.userPoolId,
@@ -335,7 +341,13 @@ export class Authentication extends Construct {
           description:
             "Add federated user to Cognito user group defined in custom:chatbot_role attribute.",
           role: lambdaRoleAddUserToGroup,
-          logRetention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          logGroup: new logs.LogGroup(
+            this,
+            "AddFederatedUserToUserGroupLogGroup",
+            {
+              retention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+            }
+          ),
           loggingFormat: lambda.LoggingFormat.JSON,
         }
       );

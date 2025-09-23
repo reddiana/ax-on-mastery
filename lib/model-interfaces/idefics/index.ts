@@ -58,7 +58,13 @@ export class IdeficsInterface extends Construct {
           : lambda.Tracing.DISABLED,
         timeout: cdk.Duration.minutes(lambdaDurationInMinutes),
         memorySize: 1024,
-        logRetention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+        logGroup: new logs.LogGroup(
+          this,
+          "MultiModalInterfaceRequestHandlerLogGroup",
+          {
+            retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          }
+        ),
         loggingFormat: lambda.LoggingFormat.JSON,
         environment: {
           ...props.shared.defaultEnvironmentVariables,

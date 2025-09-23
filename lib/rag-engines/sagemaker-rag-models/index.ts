@@ -30,6 +30,7 @@ export class SageMakerRagModels extends Construct {
       (sageMakerEmbeddingsModelIds?.length > 0 ||
         sageMakerCrossEncoderModelIds?.length > 0)
     ) {
+      // 내부적으로 logRetention -> logGroup으로 변경 생성됨.
       const model = new SageMakerModel(this, "Model", {
         vpc: props.shared.vpc,
         region: cdk.Aws.REGION,

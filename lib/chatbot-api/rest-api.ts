@@ -57,7 +57,13 @@ export class ApiResolvers extends Construct {
         tracing: props.config.advancedMonitoring
           ? lambda.Tracing.ACTIVE
           : lambda.Tracing.DISABLED,
-        logRetention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+        logGroup: new logs.LogGroup(
+          this,
+          "GraphQLApiHandlerLogGroup",
+          {
+            retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          }
+        ),
         loggingFormat: lambda.LoggingFormat.JSON,
         layers: [props.shared.powerToolsLayer, props.shared.commonLayer],
         vpc: props.shared.vpc,

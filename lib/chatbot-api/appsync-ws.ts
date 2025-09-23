@@ -20,7 +20,7 @@ import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
 import * as path from "path";
 import { IKey } from "aws-cdk-lib/aws-kms";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
-
+import * as logs from "aws-cdk-lib/aws-logs";
 
 interface RealtimeResolversProps {
   readonly queue: IQueue;
@@ -66,7 +66,15 @@ export class RealtimeResolvers extends Construct {
         APPLICATIONS_TABLE_NAME: props.applicationTable.tableName,
         VERSION_ID: Date.now().toString(),
       },
-      logRetention: props.logRetention,
+      // (2025-09-23) KSH: logRetention deprecated -> logGroup
+      // logRetention: props.logRetention,
+      logGroup: new logs.LogGroup(
+        this,
+        "ResolverFunctionLogGroup",
+        {
+          retention: props.logRetention
+        }
+      ),
       loggingFormat: LoggingFormat.JSON,
       layers: [props.shared.powerToolsLayer],
       vpc: props.shared.vpc,
@@ -103,7 +111,13 @@ export class RealtimeResolvers extends Construct {
         memorySize: 1024,
         loggingFormat: LoggingFormat.JSON,
         tracing: props.advancedMonitoring ? Tracing.ACTIVE : Tracing.DISABLED,
-        logRetention: props.logRetention,
+        logGroup: new logs.LogGroup(
+          this,
+          "OutgoingMessageHandlerLogGroup",
+          {
+            retention: props.logRetention
+          }
+        ),  
         environment: {
           ...props.shared.defaultEnvironmentVariables,
           GRAPHQL_ENDPOINT: props.api.graphqlUrl,

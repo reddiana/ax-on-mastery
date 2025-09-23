@@ -44,7 +44,13 @@ export class DeleteWorkspace extends Construct {
         handler: "index.lambda_handler",
         layers: [props.shared.powerToolsLayer, props.shared.commonLayer],
         timeout: cdk.Duration.minutes(15),
-        logRetention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+        logGroup: new logs.LogGroup(
+          this,
+          "DeleteWorkspaceFunctionLogGroup",
+          {
+            retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          }
+        ),
         loggingFormat: lambda.LoggingFormat.JSON,
         environment: {
           ...props.shared.defaultEnvironmentVariables,

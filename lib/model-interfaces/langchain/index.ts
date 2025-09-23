@@ -50,7 +50,13 @@ export class LangChainInterface extends Construct {
       timeout: cdk.Duration.minutes(15),
       // (2025-03-09) KSH (실험): 메모리 크기 = 2048MB
       memorySize: 2048,
-      logRetention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+      logGroup: new logs.LogGroup(
+        this,
+        "LangChainRequestHandlerLogGroup",
+        {
+          retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+        }
+      ),
       loggingFormat: lambda.LoggingFormat.JSON,
       layers: [props.shared.powerToolsLayer, props.shared.commonLayer],
       environment: {

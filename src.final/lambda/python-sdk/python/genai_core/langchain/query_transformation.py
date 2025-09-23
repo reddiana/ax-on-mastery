@@ -56,22 +56,30 @@ class QueryExpander:
             You expand a given query into {number} queries that are similar in meaning.
             Retain the form of the original query.
             Keep the exact meaning of the original query as maximum as possible, and DO NOT induce any new information.
-            Return the expanded queries seperated by newlines without any markup character.
+            
+            IMPORTANT: Return ONLY the expanded queries, each on a separate line, without any additional text, comments, or markup characters.
 
             Structure:
             Follow the structure shown below in examples to generate expanded queries.
             Examples:
             1. Example Query 1: "climate change effects"
-            Example Expanded Queries: ["impact of climate change", "consequences of global warming", "effects of environmental changes"]
+            Example Expanded Queries: 
+            impact of climate change
+            consequences of global warming
+            effects of environmental changes
 
             2. Example Query 2: "machine learning algorithms"
-            Example Expanded Queries: ["neural networks", "clustering", "supervised learning", "deep learning"]
+            Example Expanded Queries:
+            neural networks
+            clustering
+            supervised learning
+            deep learning
 
             Your Task:
             Query: "{query}"
-            Example Expanded Queries:
+            
+            Generate {number} expanded queries (one per line, no additional text):
             """
-
         # LangChain 컴포넌트 설정
         self.prompt = PromptTemplate(
             template=prompt,

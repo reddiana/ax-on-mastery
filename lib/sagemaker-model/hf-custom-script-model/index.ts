@@ -209,7 +209,13 @@ export class HuggingFaceCustomScriptModel extends Construct {
       runtime: lambda.Runtime.PYTHON_3_11,
       architecture: lambda.Architecture.ARM_64,
       loggingFormat: lambda.LoggingFormat.JSON,
-      logRetention: props.logRetention ?? logs.RetentionDays.ONE_WEEK,
+      logGroup: new logs.LogGroup(
+        this,
+        "HuggingFaceModelOnEventHandlerLogGroup",
+        {
+          retention: props.logRetention ?? logs.RetentionDays.ONE_WEEK,
+        }
+      ),
       code: lambda.Code.fromAsset(path.join(__dirname, "./build-function")),
       handler: "index.on_event",
     });
@@ -228,7 +234,13 @@ export class HuggingFaceCustomScriptModel extends Construct {
       runtime: lambda.Runtime.PYTHON_3_11,
       architecture: lambda.Architecture.ARM_64,
       loggingFormat: lambda.LoggingFormat.JSON,
-      logRetention: props.logRetention ?? logs.RetentionDays.ONE_WEEK,
+      logGroup: new logs.LogGroup(
+        this,
+        "HuggingFaceModelIsCompleteHandlerLogGroup",
+        {
+          retention: props.logRetention ?? logs.RetentionDays.ONE_WEEK,
+        }
+      ),
       code: lambda.Code.fromAsset(path.join(__dirname, "./build-function")),
       handler: "index.is_complete",
     });
