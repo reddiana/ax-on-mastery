@@ -63,6 +63,7 @@ policies:
     priority: 3
     params:
       judge_model_id: "anthropic.claude-3-5-haiku-20241022-v1:0"
+      threshold: 0.5
 
 #  - type: WordFilterPolicy
 #    priority: 6

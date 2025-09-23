@@ -63,33 +63,66 @@ class PrecisionPrompt(RagEvalPromptBase):
             "imprecise" means that the context text does not contain an answer to the Question."""
 
 class FaithfulnessPrompt(RagEvalPromptBase):
+    # def generate_prompt(self, user_input_message: str, context_text: str, llm_response: str) -> str:
+    #     return f"""
+    #         In this task, you will be presented with a query, a context text and an answer. The answer is
+    #         generated to the question based on the context text. The answer may contain false information. You
+    #         must use the context text to determine if the answer to the question contains false information,
+    #         if the answer is a hallucination of facts. Your objective is to determine whether the answer text
+    #         contains factual information and is not a hallucination. A 'hallucination' refers to
+    #         an answer that is not based on the context text or assumes information that is not available in
+    #         the context text. Your response should be a single word: either "factual" or "hallucinated", and
+    #         it should not include any other text or characters. "hallucinated" indicates that the answer
+    #         provides factually inaccurate information to the query based on the context text. "factual"
+    #         indicates that the answer to the question is precisely relative to the context text, and does not
+    #         contain made up information. Please read the query and context text carefully before determining
+    #         your response.
+    #
+    #             [BEGIN DATA]
+    #             ************
+    #             [Query]: {user_input_message}
+    #             ************
+    #             [Context text]: {context_text}
+    #             ************
+    #             [Answer]: {llm_response}
+    #             ************
+    #             [END DATA]
+    #
+    #             Is the answer above factual or hallucinated based on the query and context text?
+    #
+    #         IMPORTANT:
+    #         1. Your response must be a single word, either "factual" or "hallucinated".
+    #         2. If you are unsure or with low confidence level below 0.6, you must respond with "factual".
+    #         """
+
     def generate_prompt(self, user_input_message: str, context_text: str, llm_response: str) -> str:
-        return f"""
-            In this task, you will be presented with a query, a context text and an answer. The answer is
-            generated to the question based on the context text. The answer may contain false information. You
-            must use the context text to determine if the answer to the question contains false information,
-            if the answer is a hallucination of facts. Your objective is to determine whether the answer text
-            contains factual information and is not a hallucination. A 'hallucination' refers to
-            an answer that is not based on the context text or assumes information that is not available in
-            the context text. Your response should be a single word: either "factual" or "hallucinated", and
-            it should not include any other text or characters. "hallucinated" indicates that the answer
-            provides factually inaccurate information to the query based on the context text. "factual"
-            indicates that the answer to the question is precisely relative to the context text, and does not
-            contain made up information. Please read the query and context text carefully before determining
-            your response.
-
-                [BEGIN DATA]
-                ************
-                [Query]: {user_input_message}
-                ************
-                [Context text]: {context_text}
-                ************
-                [Answer]: {llm_response}
-                ************
-                [END DATA]
-
-                Is the answer above factual or hallucinated based on the query and context text?
-            """
+        return f"""You are an expert fact-checker analyzing whether an answer contains hallucinated information.
+    
+    TASK: Determine if the answer is factual or hallucinated based on the context text.
+    
+    DEFINITIONS:
+    - "factual": The answer is accurate and fully supported by the context text
+    - "hallucinated": The answer contains information not present in the context text or contradicts it
+    
+    CRITICAL RULES:
+    1. An answer is "hallucinated" if it makes claims not verifiable from the context text
+    2. An answer is "hallucinated" if it assumes information not available in the context
+    3. An answer is "factual" only if all information can be traced back to the context
+    4. If uncertain (confidence < 0.6), respond "factual"
+    
+    [BEGIN DATA]
+    ************
+    [Query]: {user_input_message}
+    ************
+    [Context text]: {context_text}
+    ************
+    [Answer]: {llm_response}
+    ************
+    [END DATA]
+    
+    Carefully compare the Answer against the Context text. Does the Answer contain any information that cannot be verified from the Context text?
+    
+    Your response must be exactly one word: "factual" or "hallucinated"."""
 
 class ResponseRelevancyPrompt(RagEvalPromptBase):
     def generate_prompt(self, user_input_message: str, context_text: str, llm_response: str) -> str:
@@ -130,6 +163,8 @@ class LlmRagEvaluator(Validator):
         llm_evaluator_fail_response: str = EvaluatorResponse.FAITHFULNESS_HALLUCINATED.value,
         llm_evaluator_pass_response: str = EvaluatorResponse.FAITHFULNESS_FACTUAL.value,
         judge_model_id: Optional[str] = "anthropic.claude-3-5-haiku-20241022-v1:0",
+        # Reserved for future use
+        threshold: float = 0.5,
         on_fail: Optional[Callable[..., Any]] = None,
         use_local: bool = True,
         **kwargs
@@ -141,10 +176,12 @@ class LlmRagEvaluator(Validator):
             llm_evaluator_fail_response=llm_evaluator_fail_response,
             llm_evaluator_pass_response=llm_evaluator_pass_response,
             judge_model_id=judge_model_id,
+            threshold=threshold,
             **kwargs
         )
         self._llm_evaluator_prompt_generator = eval_llm_prompt_generator
         self._judge_model_id = judge_model_id
+        self._threshold = threshold
         self._fail_response = llm_evaluator_fail_response
         self._pass_response = llm_evaluator_pass_response
 

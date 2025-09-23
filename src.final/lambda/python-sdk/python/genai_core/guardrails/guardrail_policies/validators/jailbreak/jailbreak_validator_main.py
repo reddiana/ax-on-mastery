@@ -33,11 +33,6 @@ class JailbreakDetectionInferenceOutput(BaseModel):
 
 @register_validator(name="guardrails/jailbreak", data_type="string")
 class JailbreakValidator(Validator):
-    # class InferenceOutput(BaseModel):
-    #     result: Literal['success', 'model_unavailable']
-    #     model_output: Optional[dict] = None
-    #     model_output_text: Optional[str] = None
-
     def __init__(
             self,
             on_fail: OnFailAction = OnFailAction.EXCEPTION,
