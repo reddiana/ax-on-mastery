@@ -47,7 +47,7 @@ export class Authentication extends Construct {
       key: "AuthenticationUserPoolId",
       value: userPool.userPoolId
     });
-    
+
     // 위에서 cognito.AdvancedSecurityMode.ENFORCED -> cognito.AdvancedSecurityMode.OFF로 변경되면서 발생하는 Cfn Nagging 오류를 무시하기 위한 suppression
     NagSuppressions.addResourceSuppressions(userPool, [
       {
@@ -145,11 +145,15 @@ export class Authentication extends Construct {
           // [WARNING] aws - cdk - lib.aws_lambda.FunctionOptions#logRetention is deprecated. use`logGroup` instead
           // This API will be removed in the next major release.
           // 이 부분을...
-          logRetention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          // logRetention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
           // 아래와 같이 변경 필요
-          // logGroup: new logs.LogGroup(this, "LogGroup", {
-          //   retention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
-          // }),
+          logGroup: new logs.LogGroup(
+            this,
+            "UpdateUserPoolClientLambdaLogGroup",
+            {
+              retention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+            }
+          ),
           loggingFormat: lambda.LoggingFormat.JSON,
           environment: {
             USER_POOL_ID: userPool.userPoolId,
