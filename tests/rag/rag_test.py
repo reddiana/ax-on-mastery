@@ -100,6 +100,7 @@ def handle_run(detail):
         session_id=session_id,
         user_id=user_id,
         model_kwargs=data.get("modelKwargs", {}),
+        apply_guardrails_if_configured=apply_guardrails_if_configured
     )
 
     response = model.run(
@@ -113,7 +114,7 @@ def handle_run(detail):
         advanced_rag=advanced_rag,
         use_semantic_search=use_semantic_search,
         context_document_limit=context_document_limit,
-        apply_guardrails_if_configured=apply_guardrails_if_configured
+        # apply_guardrails_if_configured=apply_guardrails_if_configured
     )
 
     # logger.debug(response)

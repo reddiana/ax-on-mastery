@@ -4,7 +4,7 @@
 
 ### 1. Docker 이미지 및 컨테이너 관련
 
-현재 코드에서 발견된 문제점:
+현재 코드:
 typescript
 // lib/shared/shared-asset-bundler.ts
 DockerImage.fromBuild(path.posix.join(__dirname, "alpine-zip"))
@@ -33,12 +33,17 @@ const installCommand = props.config.airgapped
   ? `pip install -r requirements.txt ${args.join(" ")} --index-url http://internal-pypi.company.com/simple/ --trusted-host internal-pypi.company.com`
   : `pip install -r requirements.txt ${args.join(" ")}`;
 
+혹은 단일 ZIP 파일로 모든 패키지 포함한 후 이를 지정
+관련 내용: 
+- https://aws.amazon.com/blogs/big-data/amazon-mwaa-best-practices-for-managing-python-dependencies/
+- https://spectrum20.tistory.com/entry/python-%ED%8C%8C%EC%9D%B4%EC%8D%AC-%ED%8C%A8%ED%82%A4%EC%A7%80-Offline-%EC%84%A4%EC%B9%98-%EC%88%98%EB%8F%99-%EC%84%A4%EC%B9%98
+
 
 ### 3. ECR 이미지 참조
 
 현재 발견된 ECR 사용:
 typescript
-// 여러 파일에서 ECR 이미지 참조 발견
+// 여러 파일에서 ECR 이미지 참조
 // 프라이빗 ECR 레지스트리로 변경 필요
 
 
@@ -106,6 +111,7 @@ cdk bootstrap --toolkit-stack-name CDKToolkit-Private \
 ### 7. 환경 변수 및 프록시 설정
 
 Lambda 함수에 프록시 설정 추가:
+(이 부분은 NAT 게이트웨이 없이 VPC 내에서 인터넷 접근이 불가능한 경우에 필요)
 typescript
 // 모든 Lambda 함수에 추가
 environment: {
@@ -149,6 +155,3 @@ export interface SystemConfig {
     proxyUrl: string;
   };
 }
-
-
-이러한 변경사항들을 통해 AX on Mastery 프로젝트를 폐쇄망 환경에서 안전하게 배포할 수 있습니다. 특히 금융권의 보안 요구사항을 충족하면서도 생성형 AI 기능을 유지할 수 있습니다.

@@ -6,6 +6,8 @@ import logging
 import threading
 import time
 import json
+from uuid import UUID
+
 from aws_lambda_powertools import Logger
 from langchain.callbacks.base import BaseCallbackHandler
 from langchain.chains.conversation.base import ConversationChain
@@ -23,7 +25,7 @@ from langchain.schema.runnable import (
     RunnableMap,
     RunnableLambda
 )
-from typing import Dict, List, Any, Union, Literal, Callable
+from typing import Dict, List, Any, Union, Literal, Callable, Optional
 
 from genai_core.langchain import (
     WorkspaceRetriever,
@@ -62,8 +64,11 @@ class Mode(Enum):
 
 
 class LLMStartHandler(BaseCallbackHandler):
-    prompts = []
-    usage = None
+    def __init__(self, apply_guardrails_if_configured=False):
+        super().__init__()
+        self.prompts = []
+        self.usage = None
+        self.apply_guardrails_if_configured = apply_guardrails_if_configured
 
     # Langchain callbacks
     # https://python.langchain.com/v0.2/docs/concepts/#callbacks
@@ -104,13 +109,19 @@ class LLMStartHandler(BaseCallbackHandler):
                                 + generation.message.usage_metadata.get("total_tokens", 0),
             }
 
-    def send_status_message(self, message: str, append_new_line: bool = False):
+        if self.apply_guardrails_if_configured:
+            try:
+                self.send_status_message("\n(🔐 모델 응답에 대한 최종 가드레일 검사를 수행하고 있습니다...)", run_id, parent_run_id, append_new_line=True)
+            except Exception as e:
+                pass
+
+    def send_status_message(self, message: str, run_id: Optional[UUID] = None, parent_run_id: Optional[UUID] = None, append_new_line: bool = False):
         """상태 메시지를 클라이언트로 전송"""
         if hasattr(self, 'on_llm_new_token') and callable(getattr(self, 'on_llm_new_token')):
             try:
                 import uuid
-                temp_run_id = str(uuid.uuid4())
-                temp_parent_run_id = str(uuid.uuid4())
+                temp_run_id = str(uuid.uuid4()) if run_id is None else str(run_id)
+                temp_parent_run_id = str(uuid.uuid4()) if parent_run_id is None else str(parent_run_id)
 
                 # append_new_line이 True이면 개행 문자 추가
                 formatted_message = f"{message}\n" if append_new_line else message
@@ -137,6 +148,8 @@ class ModelAdapter:
             mode=ChatbotMode.CHAIN.value,
             disable_streaming=False,
             model_kwargs={},
+            *args,
+            **kwargs
     ):
         self.session_id = session_id
         self.user_id = user_id
@@ -147,8 +160,9 @@ class ModelAdapter:
         self.disable_streaming = (
                 disable_streaming or self.should_call_apply_bedrock_guardrails()
         )
+        self.apply_guardrails_if_configured = kwargs.get("apply_guardrails_if_configured", False)
 
-        self.callback_handler = LLMStartHandler()
+        self.callback_handler = LLMStartHandler(apply_guardrails_if_configured=self.apply_guardrails_if_configured)
         self.__bind_callbacks()
 
         self.chat_history = self.get_chat_history()
@@ -1037,7 +1051,8 @@ class ModelAdapter:
         #   - 5개의 범주에서 기본적인 기능이 구현된 내장 가드레일 (Built-in 가드레일)
         #   - 고객이 직접 정의한 커스텀 가드레일 (Custom 가드레일) - 추후 개발 예정
         # (권장) 위의 Amazon Bedrock 가드레일과 혼용하지 말 것
-        apply_guardrails_if_configured = kwargs.get("apply_guardrails_if_configured", False)
+        # apply_guardrails_if_configured = kwargs.get("apply_guardrails_if_configured", False)
+        apply_guardrails_if_configured = self.apply_guardrails_if_configured
         logger.info(f"📌 Apply internal guardrails? {apply_guardrails_if_configured}")
         if apply_guardrails_if_configured:
             prompt, blocked_response = self._process_internal_guardrails_input_complete(prompt)
