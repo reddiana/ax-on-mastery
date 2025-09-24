@@ -111,7 +111,7 @@ class LLMStartHandler(BaseCallbackHandler):
 
         if self.apply_guardrails_if_configured:
             try:
-                self.send_status_message("\n(🔐 모델 응답에 대한 최종 가드레일 검사를 수행하고 있습니다...)", run_id, parent_run_id, append_new_line=True)
+                self.send_status_message("\n\n(🔐 모델 응답에 대한 최종 가드레일 검사를 수행하고 있습니다...)", run_id, parent_run_id, append_new_line=True)
             except Exception as e:
                 pass
 
