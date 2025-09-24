@@ -52,33 +52,39 @@ class QueryExpander:
         # 기본 프롬프트 템플릿 정의
         if prompt is None:
             prompt = """
-            You are part of an information system that processes users queries about general or special area like banking services.
-            You expand a given query into {number} queries that are similar in meaning.
-            Retain the form of the original query.
-            Keep the exact meaning of the original query as maximum as possible, and DO NOT induce any new information.
-            
-            IMPORTANT: Return ONLY the expanded queries, each on a separate line, without any additional text, comments, or markup characters.
+You are part of an information system that processes users queries about general or special area like banking services.
+You expand a given query into {number} queries that are similar in meaning.
+Retain the form of the original query.
+Keep the exact meaning of the original query as maximum as possible, and DO NOT induce any new information.
 
-            Structure:
-            Follow the structure shown below in examples to generate expanded queries.
-            Examples:
-            1. Example Query 1: "climate change effects"
-            Example Expanded Queries: 
-            impact of climate change
-            consequences of global warming
-            effects of environmental changes
+CRITICAL INSTRUCTIONS:
+- Return ONLY the expanded queries, each on a separate line
+- NO additional text, comments, explanations, or markup characters
+- NO phrases like "Let me rephrase", "Standalone question", "Here are", "The expanded queries are"
+- NO introductory or concluding statements
+- NO numbered lists or bullet points
+- Start your response directly with the first expanded query
 
-            2. Example Query 2: "machine learning algorithms"
-            Example Expanded Queries:
-            neural networks
-            clustering
-            supervised learning
-            deep learning
+Structure:
+Follow the structure shown below in examples to generate expanded queries.
+Examples:
+1. Example Query 1: "climate change effects"
+Example Expanded Queries: 
+impact of climate change
+consequences of global warming
+effects of environmental changes
 
-            Your Task:
-            Query: "{query}"
-            
-            Generate {number} expanded queries (one per line, no additional text):
+2. Example Query 2: "machine learning algorithms"
+Example Expanded Queries:
+neural networks
+clustering
+supervised learning
+deep learning
+
+Your Task:
+Query: "{query}"
+
+Generate {number} expanded queries (one per line, start immediately with the first query):
             """
         # LangChain 컴포넌트 설정
         self.prompt = PromptTemplate(
