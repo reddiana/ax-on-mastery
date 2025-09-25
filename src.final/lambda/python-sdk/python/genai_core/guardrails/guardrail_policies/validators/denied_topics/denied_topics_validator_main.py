@@ -1,6 +1,7 @@
 import json
 import logging
 from typing import Any, Callable, Dict, List, Optional
+from aws_lambda_powertools import Tracer
 
 from botocore.exceptions import ClientError
 from genai_core.guardrails.utils.resiliency import log_after_retry, ThrottlingException
@@ -26,6 +27,8 @@ from genai_core.guardrails.guardrail_policies.validators.bedrock_client_manager 
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
+
+tracer = Tracer()
 
 # 입력으로부터 토픽을 추출하기 위한 메타 클래스
 class TopicInferenceInput(BaseModel):
@@ -120,6 +123,7 @@ class DeniedTopics(Validator):
                 logger.error(f"[{self.__class__.__name__}] Error calling LLM model: {e}")
                 raise e
 
+    @tracer.capture_method
     def _inference_local(self, model_input: TopicInferenceInput) -> TopicInferenceOutput:
         """
         Amazon Bedrock 모델을 사용한 토픽 분류
@@ -211,6 +215,7 @@ Analysis result:"""
         # 원격 추론 로직 구현 필요
         raise NotImplementedError("Remote inference is not implemented yet.")
 
+    @tracer.capture_method
     def _validate(self, value: str, metadata: Optional[Dict[str, Any]] = None) -> ValidationResult:
         """토픽 검증 메인 로직"""
         try:

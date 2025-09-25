@@ -17,7 +17,7 @@ from genai_core.workspaces import get_workspace
 
 processor = BatchProcessor(event_type=EventType.SQS)
 tracer = Tracer()
-logger = Logger()
+logger = Logger(__name__)
 
 AWS_REGION = os.environ["AWS_REGION"]
 API_KEYS_SECRETS_ARN = os.environ["API_KEYS_SECRETS_ARN"]

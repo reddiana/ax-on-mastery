@@ -1,4 +1,4 @@
-from typing import Any, Union, List, Literal
+from typing import Union, List, Literal
 
 from aws_lambda_powertools import Logger, Tracer
 from aws_lambda_powertools.utilities.typing import LambdaContext
@@ -8,7 +8,7 @@ from genai_core.guardrails.guardrail_strategies.registry import GuardrailStrateg
 from genai_core.guardrails.models.validation_output import ValidationOutput
 
 tracer = Tracer()
-logger = Logger()
+logger = Logger(__name__)
 
 # 모듈 레벨에서 가드레일 초기화 (람다 Provisioned Concurrency 설정 시 호출하지 않아도 INIT 단계에서 실행 -> 정책 Preload -> Cold Start 시간 단축)
 def _initialize_builtin_guardrail():

@@ -61,12 +61,6 @@ class PolicyLoader:
             params = policy_cfg.get("params", {})
 
             try:
-                # # 파라미터가 있으면 전달, 없으면 기본 생성자 사용
-                # if params:
-                #     policy_instance = cls(**params)
-                # else:
-                #     policy_instance = cls()
-
                 priority = policy_cfg.get("priority", 100)  # 기본 우선순위는 100
                 # 파라미터 전달 (빈 딕셔너리면 기본 생성자와 동일)
                 policy_instance = cls(priority=priority, **params)
