@@ -9,6 +9,16 @@ here = os.path.dirname(__file__)
 sys.path.append(here + "/../../src/batch-jobs/file-import-batch-job")
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
 
+# IaC (CloudFormation)로 생성된 리소스의 이름을 가져오기 위한 유틸리티 함수
+def get_cloudformation_output(stack_name, output_key, region):
+    cf_client = boto3.client('cloudformation', region_name=region)
+    response = cf_client.describe_stacks(StackName=stack_name)
+    outputs = response['Stacks'][0].get('Outputs', [])
+    for output in outputs:
+        if output['OutputKey'] == output_key:
+            return output['OutputValue']
+    return None
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="File Import Batch Job Test")
 
@@ -26,7 +36,7 @@ if __name__ == "__main__":
         "-f",
         "--file_path",
         type=str,
-        default="./WON_PLM_P010002385_DA001_20250121135656000610.pdf",
+        default="./YOUTH_PLM_P010002293_DA001_20241230185846000064.pdf",
         help="임포트할 파일의 경로 (필수)",
     )
 
@@ -85,7 +95,7 @@ if __name__ == "__main__":
         Filename=file_path,
         Key=file_upload_object_key
     )
-    print(f"File uploaded successfully at: s3://{upload_bucket_name}/{file_upload_object_key}")        
+    print(f"File uploaded successfully at: s3://{upload_bucket_name}/{file_upload_object_key}")
 
     # Set the environment variable as needed by the file import batch job main.py.
     # os.environ["WORKSPACE_ID"]    # Already set from command line argument or .env file.
