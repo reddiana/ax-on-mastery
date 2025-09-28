@@ -186,6 +186,29 @@ class WorkspaceIdEnsurer:
             print("Workspace ID setting failed: ", str(e))
             raise e
 
+class CognitoAuthManager:
+    def __init__(self):
+        self.username = None
+        self.password = None
+
+    def ensure_cognito_auth(self, reset=False):
+        try:
+            if not reset and "COGNITO_USERNAME" in os.environ and "COGNITO_PASSWORD" in os.environ:
+                print(f"Using existing Cognito username: {os.environ['COGNITO_USERNAME']}")
+                self.username = os.environ['COGNITO_USERNAME']
+                self.password = os.environ['COGNITO_PASSWORD']
+                return self.username, self.password
+            else:
+                self.username = input("사용자를 ID 입력하세요 (예: user1@example.com): ")
+                self.password = getpass("사용자 비밀번호를 입력하세요 (예: mypassword): ")
+                os.environ['COGNITO_USERNAME'] = self.username
+                os.environ['COGNITO_PASSWORD'] = self.password
+                print("Cognito credentials set successfully for user: ", self.username)
+                return self.username, self.password
+        except Exception as e:
+            print("Cognito authentication setting failed: ", str(e))
+            raise e
+
 # 사용
 # if __name__ == "__main__":
 #     auth_manager = AWSAuthManager()

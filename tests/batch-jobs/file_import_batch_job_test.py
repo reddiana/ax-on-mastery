@@ -10,7 +10,7 @@ sys.path.append(here + "/../../src/batch-jobs/file-import-batch-job")
 sys.path.append(here + "/../../src/lambda/python-sdk/python")
 
 # IaC (CloudFormation)로 생성된 리소스의 이름을 가져오기 위한 유틸리티 함수
-def get_cloudformation_output(stack_name, output_key, region):
+def get_cloudformation_output(stack_name, output_key, region="ap-northeast-2"):
     cf_client = boto3.client('cloudformation', region_name=region)
     response = cf_client.describe_stacks(StackName=stack_name)
     outputs = response['Stacks'][0].get('Outputs', [])
@@ -18,6 +18,43 @@ def get_cloudformation_output(stack_name, output_key, region):
         if output['OutputKey'] == output_key:
             return output['OutputValue']
     return None
+
+
+STACK_NAME = "AxOnMasteryStack"
+def set_required_env_vars():
+    # 파일 적재에 필요한 환경 변수 설정 - From CloudFormation
+    # 이는 파일 적재 배치 작업 (main.py)에서 필요로 하는 환경 변수들입니다.
+    #   - See: src.final/batch-jobs/file-import-batch-job/main.py
+    vars_to_set = {
+        "CONFIG_PARAMETER_NAME": "SharedConfigParameterName",
+        "WORKSPACES_TABLE_NAME": "WorkspacesTableName",
+        "DOCUMENTS_TABLE_NAME": "DocumentsTableName",
+        "UPLOAD_BUCKET_NAME": "DataImportUploadBucketName",
+        "PROCESSING_BUCKET_NAME": "DataImportProcessingBucketName",
+        "OPEN_SEARCH_COLLECTION_ENDPOINT": "OpenSearchCollectionEndpoint"
+    }
+    for var, output_key in vars_to_set.items():
+        if var not in os.environ or not os.environ[var]:
+            value = get_cloudformation_output(
+                stack_name=STACK_NAME,
+                output_key=output_key,
+                region=os.environ.get("AWS_REGION", "ap-northeast-2")
+            )
+            if value is not None:
+                os.environ[var] = value
+                print(f"Environment variable {var} set to: {value}")
+            else:
+                raise ValueError(f"Could not retrieve value for {var} from CloudFormation stack {STACK_NAME} outputs {output_key}.")
+
+    # 상수로부터
+    vars_to_set_direct = {
+        "DOCUMENTS_BY_COMPOUND_KEY_INDEX_NAME": "by_compound_key_idx",
+        "DOCUMENTS_BY_STATUS_INDEX": "by_status_idx"
+    }
+    for var, value in vars_to_set_direct.items():
+        if var not in os.environ or not os.environ[var]:
+            os.environ[var] = value
+            print(f"Environment variable {var} set to: {value}")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="File Import Batch Job Test")
@@ -60,6 +97,8 @@ if __name__ == "__main__":
 
     if not os.environ.get("WORKSPACE_ID"):
         raise ValueError("워크스페이스 ID를 제공해야 합니다. -w 혹은 --workspace_id 매개변수를 입력하거나 환경 변수 WORKSPACE_ID를 설정하세요 (export 명령 혹은 .env 파일 내).")
+
+    set_required_env_vars()
 
     print("############## Environment Variables: ##############")
     for key in sorted(os.environ.keys()):

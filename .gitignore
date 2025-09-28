@@ -323,9 +323,9 @@ celerybeat.pid
 *.sage.py
 
 # Environments
-.venv
+.venv*
 env/
-venv/
+venv*/
 ENV/
 env.bak/
 venv.bak/
