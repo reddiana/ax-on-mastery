@@ -592,3 +592,4 @@ book/notebooks/fine-tuning/configs/config.yaml
 **/cprofile*.prof
 
 uv.lock
+.requirements.txt
