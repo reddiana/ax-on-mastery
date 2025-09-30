@@ -1,10 +1,24 @@
 #!/bin/bash
 
 AWS_REGION="ap-northeast-2"
-# TODO: CloudFormation에서 얻어오기
-APPSYNC_APP_ID="g5fs37jypfgutpv4o3c636h53a"
-COGNITO_USER_POOL_ID="ap-northeast-2_SXAeHKiMI"
-COGNITO_APP_CLIENT_ID=$(aws cognito-idp list-user-pool-clients --user-pool-id ap-northeast-2_SXAeHKiMI --region $AWS_REGION --query 'UserPoolClients[0].ClientId' --output text)
+STACK_NAME="AxOnMasteryStack"
+GRAPHQL_API_ID=$(aws cloudformation describe-stacks --stack-name $STACK_NAME --region $AWS_REGION --query 'Stacks[0].Outputs[?OutputKey==`ChatbotApiGraphqlApiId`].OutputValue' --output text)
+COGNITO_USER_POOL_ID=$(aws cloudformation describe-stacks --stack-name $STACK_NAME --region $AWS_REGION --query 'Stacks[0].Outputs[?OutputKey==`AuthenticationUserPoolId`].OutputValue' --output text)
+COGNITO_APP_CLIENT_ID=$(aws cognito-idp list-user-pool-clients --user-pool-id $COGNITO_USER_POOL_ID --region $AWS_REGION --query 'UserPoolClients[0].ClientId' --output text)
+
+# 위의 변수들이 유효한지 검증
+if [ -z "$GRAPHQL_API_ID" ] || [ -z "$COGNITO_USER_POOL_ID" ] || [ -z "$COGNITO_APP_CLIENT_ID" ]; then
+    echo "❌ Error: Failed to retrieve necessary configuration from CloudFormation stack."
+    echo "Please ensure that the stack '$STACK_NAME' exists in region '$AWS_REGION' and has the required outputs."
+    exit 1
+fi
+
+# 출력
+echo "Using AWS_REGION: $AWS_REGION"
+echo "Using STACK_NAME: $STACK_NAME"
+echo "Using GRAPHQL_API_ID: $GRAPHQL_API_ID"
+echo "Using COGNITO_USER_POOL_ID: $COGNITO_USER_POOL_ID"
+echo "Using COGNITO_APP_CLIENT_ID: $COGNITO_APP_CLIENT_ID"
 
 # 기본값 설정
 WORKSPACE_NAME=""
@@ -59,10 +73,10 @@ fi
 echo "Using custom loaders: $USE_CUSTOM_LOADERS"
 
 # 필수 변수 확인
-if [[ -z "$AWS_REGION" || -z "$APPSYNC_APP_ID" || -z "$COGNITO_USER_POOL_ID" || -z "$COGNITO_APP_CLIENT_ID" ]]; then
+if [[ -z "$AWS_REGION" || -z "$GRAPHQL_API_ID" || -z "$COGNITO_USER_POOL_ID" || -z "$COGNITO_APP_CLIENT_ID" ]]; then
     echo "❌ Error: One or more required environment variables are not set:"
     echo "- AWS_REGION: ${AWS_REGION:-'(not set)'}"
-    echo "- APPSYNC_APP_ID: ${APPSYNC_APP_ID:-'(not set)'}"
+    echo "- GRAPHQL_API_ID: ${GRAPHQL_API_ID:-'(not set)'}"
     echo "- COGNITO_USER_POOL_ID: ${COGNITO_USER_POOL_ID:-'(not set)'}"
     echo "- COGNITO_APP_CLIENT_ID: ${COGNITO_APP_CLIENT_ID:-'(not set)'}"
 		echo "🙋🏻‍♀️ Possibly limited or no access permissions to AWS environment."
@@ -72,7 +86,7 @@ fi
 echo "✅ All required variables are set"
 echo "📕 Using the following information:"
 echo "- AWS_REGION=$AWS_REGION"
-echo "- APPSYNC_APP_ID=$APPSYNC_APP_ID"
+echo "- GRAPHQL_API_ID=$GRAPHQL_API_ID"
 echo "- COGNITO_USER_POOL_ID=$COGNITO_USER_POOL_ID"
 echo "- COGNITO_APP_CLIENT_ID=$COGNITO_APP_CLIENT_ID"
 
@@ -100,8 +114,8 @@ if [ -z "$USERNAME" ] || [ -z "$PASSWORD" ]; then
 fi
 
 # AWS AppSync GraphQL URL 얻어오기
-APPSYNC_ENDPOINT_URI=$(aws appsync get-graphql-api --api-id $APPSYNC_APP_ID --region $AWS_REGION --query 'graphqlApi.uris.GRAPHQL' --output text)
-echo "Using AWS AppSync GraphQL URL: $APPSYNC_ENDPOINT_URI"
+GRAPHQL_ENDPOINT_URI=$(aws appsync get-graphql-api --api-id $GRAPHQL_API_ID --region $AWS_REGION --query 'graphqlApi.uris.GRAPHQL' --output text)
+echo "Using AWS AppSync GraphQL URL: $GRAPHQL_ENDPOINT_URI"
 
 # Cognito에서 JWT 토큰 획득
 echo "Getting JWT token from Cognito..."
@@ -126,7 +140,7 @@ RESPONSE=$(curl -X POST \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $AUTH_RESPONSE" \
   -d @- \
-  $APPSYNC_ENDPOINT_URI << EOF
+  $GRAPHQL_ENDPOINT_URI << EOF
 {
   "query": "mutation CreateOpenSearchWorkspace(\$input: CreateWorkspaceOpenSearchInput!) { createOpenSearchWorkspace(input: \$input) { id name engine status embeddingsModelProvider embeddingsModelName chunkingStrategy hybridSearch createdAt updatedAt } }",
   "variables": {

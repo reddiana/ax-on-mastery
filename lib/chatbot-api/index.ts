@@ -168,9 +168,13 @@ export class ChatBotApi extends Construct {
     });
 
     // Prints out the AppSync GraphQL API key to the terminal
-    new cdk.CfnOutput(this, "Graphql-apiId", {
-      value: api.apiId || "",
-    });
+    new cdk.CfnOutput(
+      this,
+      "Graphql-apiId", {
+        key: "ChatbotApiGraphqlApiId",
+        value: api.apiId || "",
+      }
+    );
 
     this.messagesTopic = realtimeBackend.messagesTopic;
     this.outBoundQueue = realtimeBackend.queue;
