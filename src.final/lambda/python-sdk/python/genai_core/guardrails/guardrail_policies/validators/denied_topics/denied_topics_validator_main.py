@@ -120,7 +120,6 @@ class DeniedTopics(Validator):
                 logger.error(f"[{self.__class__.__name__}] Error calling LLM model: {e}")
                 raise e
 
-    @tracer.capture_method
     def _inference_local(self, model_input: TopicInferenceInput) -> TopicInferenceOutput:
         """
         Amazon Bedrock 모델을 사용한 토픽 분류
