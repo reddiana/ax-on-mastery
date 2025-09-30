@@ -163,9 +163,13 @@ export class ChatBotApi extends Construct {
     api.grantMutation(realtimeBackend.resolvers.outgoingMessageHandler);
 
     // Prints out URL
-    new cdk.CfnOutput(this, "GraphqlAPIURL", {
-      value: api.graphqlUrl,
-    });
+    new cdk.CfnOutput(this,
+      "GraphqlAPIURL",
+      {
+        key: "ChatbotApiGraphqlAPIURL",
+        value: api.graphqlUrl,
+      }
+    );
 
     // Prints out the AppSync GraphQL API key to the terminal
     new cdk.CfnOutput(
