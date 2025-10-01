@@ -38,6 +38,18 @@ def list_models():
 
     return models
 
+def is_openai_api_key_valid():
+    try:
+        openai = genai_core.clients.get_openai_client()
+        if not openai:
+            return None
+
+        # 간단한 요청 시도 (모델 목록 가져오기)
+        models = openai.models.list()
+        return True
+    except Exception as e:
+        # 인증 오류 또는 다른 오류가 발생하면 False 반환
+        return False
 
 def list_openai_models():
     openai = genai_core.clients.get_openai_client()

@@ -1,11 +1,14 @@
+import json
 import os
 from typing import Optional, List, Dict, Any, Type
-
+from aws_lambda_powertools import Logger
 import boto3
 from langchain_community.document_loaders import S3FileLoader
 
 from genai_core.chunking_strategies import ChunkingStrategyRegistry
 from genai_core.chunking_strategies.base import ChunkingStrategy
+
+logger = Logger(__name__)
 
 # (2025-05-25) KSH: 커스텀 로더 사용 시 청크 증강 여부를 환경 변수로 설정 (기본값: false)
 AUGMENT_CHUNKS = os.environ.get("AUGMENT_CHUNKS", "false").lower() == "true"

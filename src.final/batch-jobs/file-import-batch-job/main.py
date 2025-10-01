@@ -5,6 +5,7 @@ import genai_core.chunks
 import genai_core.documents
 import genai_core.workspaces
 import genai_core.aurora.create
+from genai_core.models import is_openai_api_key_valid
 
 WORKSPACE_ID = os.environ.get("WORKSPACE_ID")
 DOCUMENT_ID = os.environ.get("DOCUMENT_ID")
@@ -12,6 +13,9 @@ INPUT_BUCKET_NAME = os.environ.get("INPUT_BUCKET_NAME")
 INPUT_OBJECT_KEY = os.environ.get("INPUT_OBJECT_KEY")
 PROCESSING_BUCKET_NAME = os.environ.get("PROCESSING_BUCKET_NAME")
 PROCESSING_OBJECT_KEY = os.environ.get("PROCESSING_OBJECT_KEY")
+
+# (2025-10-01) KSH: 메타데이터 추출 및 청크에 추가 기능 추가
+COMPLEMENT_CHUNKS_WITH_METADATA = os.environ.get("COMPLEMENT_CHUNKS_WITH_METADATA", "false").lower() == "true"
 
 s3_client = boto3.client("s3")
 
@@ -65,6 +69,18 @@ def main():
         )
 
         # ------------------------------------------------------------
+        # (2025-10-01) KSH: 메타데이터 추출 및 청크에 추가
+        chunk_complements = None
+        if COMPLEMENT_CHUNKS_WITH_METADATA and is_openai_api_key_valid():
+            from genai_core.chunk_metadata_extractor import ChunkMetadataExtractor
+            print("🔍 Extracting metadata for chunks...")
+            extractor = ChunkMetadataExtractor()
+            chunk_complements = extractor.extract_chunk_metadata(chunks)
+            print(f"✅ Extracted metadata for {len(chunk_complements)} chunks")
+        elif COMPLEMENT_CHUNKS_WITH_METADATA:
+            print("⚠️ WARNING: Skipping metadata extraction because OPENAI_API_KEY is not set or valid.")
+
+        # ------------------------------------------------------------
         # Embedding and Indexing
 
         # 청크를 임베딩으로 변환 후 벡터 저장소에 저장
@@ -73,7 +89,7 @@ def main():
             document=document,
             document_sub_id=None,
             chunks=chunks,
-            chunk_complements=None,
+            chunk_complements=chunk_complements,
             replace=True,
         )
     except Exception as error:

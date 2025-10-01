@@ -20,7 +20,14 @@ attrs==25.3.0
 feedparser==6.0.11
 PyJWT==2.10.1
 opencv-python-headless==4.11.0.86
+defusedxml==0.7.1
 # pdfplumber==0.11.0 -> pdfminer.six==20231228 => 이 버전이 langchain-community의 S3FileLoader와 호환됨
 # pdfplumber==0.11.6은 PSSyntaxError 임포트 에러 발생
 # 이는 pdfplubmer 0.11.6이 사용하는 pdfminder.six 라이브러리에서 PSSyntxtError가 제거되었는데 langchain-community의 S3FileLoader는 pdfminer.six의 PSSyntaxError를 임포트 시도하기 때문
 pdfplumber==0.11.0
+# (2025-10-01) Experimenting with LangExtract
+# https://joshuaberkowitz.us/blog/github-repos-8/langextract-grounded-structured-extraction-for-long-text-1060
+langextract==1.0.9
+# (TODO) 아래는 Reserved
+# https://github.com/andyxhadji/langextract-bedrock/tree/main
+#langextract-bedrock==0.1.2
