@@ -227,6 +227,7 @@ function OpenSearchFooter(props: {
           )}
         </SpaceBetween>
       </ExpandableSection>
+      <div style={{ height: '1px', backgroundColor: '#879596', margin: '8px 0' }} />
       <ExpandableSection headerText={t("rag.page.create-workspace.form.common.retrieval-settings.header")} variant="footer">
         <SpaceBetween size="l">
 

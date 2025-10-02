@@ -917,6 +917,11 @@
               "label": "Custom Loaders"
             }
           },
+          "load-and-store-settings": {
+            "extract-metadata": {
+              "label": "Extract metadata"
+            }
+          },
           "statistics": {
             "vectors": {
               "label": "Vectors"

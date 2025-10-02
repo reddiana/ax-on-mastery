@@ -917,6 +917,11 @@
               "label": "사용자 정의 로더"
             }
           },
+          "load-and-store-settings": {
+            "extract-metadata": {
+              "label": "메타데이터 추출"
+            }
+          },
           "statistics": {
             "vectors": {
               "label": "벡터"
