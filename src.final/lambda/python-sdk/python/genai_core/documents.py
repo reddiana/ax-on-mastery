@@ -44,7 +44,7 @@ lambda_client = boto3.client("lambda")
 
 documents_table = dynamodb.Table(DOCUMENTS_TABLE_NAME)
 workspaces_table = dynamodb.Table(WORKSPACES_TABLE_NAME)
-logger = Logger()
+logger = Logger(__name__)
 
 
 def list_documents(

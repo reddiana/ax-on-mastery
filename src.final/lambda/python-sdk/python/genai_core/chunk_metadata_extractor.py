@@ -64,15 +64,14 @@ class ChunkMetadataExtractor:
         ]
 
         chunk_complements = []
-
+        openai_api_key = parameters.get_external_api_key("OPENAI_API_KEY")
+        logger.info(f"Using OPENAI_API_KEY: {mask(openai_api_key)}")
         for i, chunk in enumerate(chunks):
             # Show the first 100 characters of the chunk for debugging
             chunk_preview = chunk[:100].replace("\n", " ") + ("..." if len(chunk) > 100 else "")
             logger.info(f"📄 Processing chunk {i+1}/{len(chunks)}: {chunk_preview}")
 
             try:
-                openai_api_key = parameters.get_external_api_key("OPENAI_API_KEY")
-                logger.info(f"Using OPENAI_API_KEY: {mask(openai_api_key)}")
                 result = self.lx.extract(
                     text_or_documents=chunk,
                     prompt_description=prompt,
