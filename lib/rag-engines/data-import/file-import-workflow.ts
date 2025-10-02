@@ -98,6 +98,10 @@ export class FileImportWorkflow extends Construct {
                 Name: "PROCESSING_OBJECT_KEY",
                 "Value.$": "$.processing_object_key",
               },
+              {
+                Name: "COMPLEMENT_CHUNKS_WITH_METADATA",
+                "Value.$": "$.complement_chunks_with_metadata",
+              }
             ],
           },
         },

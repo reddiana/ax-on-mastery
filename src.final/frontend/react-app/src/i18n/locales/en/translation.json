@@ -774,6 +774,17 @@
               },
               "advanced-rag-toggle": "Use Advanced RAG"
             },
+            "load-and-store-settings": {
+              "header": "Additional Settings - Load & Store",
+              "extract-metadata": {
+                "label": "Extract metadata",
+                "description": "Extract metadata from each chunk of document to be used in retrieval, such as, product name, title, author, creation date, etc. and it may take longer to complete load. OpenAI API key is needed to be effective.",
+                "toggle": "Extract metadata from document chunks"
+              }
+            },
+            "retrieval-settings": {
+              "header": "Additional Settings - Retrieval"
+            },
             "workspace-name": {
               "label": "Workspace Name",
               "placeholder": "MyWorkspace"

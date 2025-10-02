@@ -58,6 +58,7 @@ input CreateWorkspaceOpenSearchInput {
   advancedRag: Boolean
   hybridSearch: Boolean!
   useCustomLoaders: Boolean!
+  extractMetadata: Boolean!
 }
 
 input CalculateEmbeddingsInput {
@@ -397,6 +398,7 @@ type Workspace @aws_cognito_user_pools {
   knowledgeBaseId: String
   knowledgeBaseExternal: Boolean
   useCustomLoaders: Boolean
+  extractMetadata: Boolean
   createdAt: AWSDateTime!
   updatedAt: AWSDateTime!
 }

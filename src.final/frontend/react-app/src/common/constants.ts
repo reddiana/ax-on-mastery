@@ -128,6 +128,7 @@ export const useTranslatedConstants = () => {
     advancedRag: false,
     hybridSearch: false,
     useCustomLoaders: false,
+    extractMetadata: false
   };
 
   const similarityMetrics = [

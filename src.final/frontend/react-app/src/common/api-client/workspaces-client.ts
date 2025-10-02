@@ -93,6 +93,7 @@ export class WorkspacesClient {
     advancedRag: boolean;
     hybridSearch: boolean;
     useCustomLoaders: boolean;
+    extractMetadata: boolean;
   }): Promise<GraphQLResult<GraphQLQuery<CreateOpenSearchWorkspaceMutation>>> {
     const result = client.graphql<GraphQLQuery<CreateOpenSearchWorkspaceMutation>>(
       {

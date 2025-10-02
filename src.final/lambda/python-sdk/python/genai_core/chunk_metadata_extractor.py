@@ -1,8 +1,12 @@
 import json
 import os
+from genai_core import parameters
 from aws_lambda_powertools import Logger
 
 logger = Logger(__name__)
+
+def mask(text, mask_char="*", first_n_chars=4):
+    return text[:first_n_chars] + mask_char * (len(text) - first_n_chars)
 
 class ChunkMetadataExtractor:
     """Google LangExtractor를 활용한 청크 메타데이터 추출기"""
@@ -67,12 +71,14 @@ class ChunkMetadataExtractor:
             logger.info(f"📄 Processing chunk {i+1}/{len(chunks)}: {chunk_preview}")
 
             try:
+                openai_api_key = parameters.get_external_api_key("OPENAI_API_KEY")
+                logger.info(f"Using OPENAI_API_KEY: {mask(openai_api_key)}")
                 result = self.lx.extract(
                     text_or_documents=chunk,
                     prompt_description=prompt,
                     examples=examples,
                     model_id="gpt-4o",
-                    api_key=os.getenv("OPENAI_API_KEY"),
+                    api_key=openai_api_key,
                     fence_output=True,
                     use_schema_constraints=False,
                     extraction_passes=1

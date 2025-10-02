@@ -216,8 +216,8 @@ def test_split_content_hierarchical_strategy(mocker):
                 )
                 conetnt = object["Body"].read().decode("utf-8")
             else:
-                use_custom_loader = workspace.get("use_custom_loaders", False)
-                if extension == ".pdf" and use_custom_loader:
+                use_custom_loaders = workspace.get("use_custom_loaders", False)
+                if extension == ".pdf" and use_custom_loaders:
                     # If PDF file and custom loader is enabled, use custom loader.
                     loader = CustomPDFLoader(upload_bucket_name, file_name)
                     docs = loader.load()

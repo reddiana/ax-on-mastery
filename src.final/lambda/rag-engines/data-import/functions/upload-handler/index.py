@@ -95,6 +95,7 @@ def process_record(record):
         )
     else:
         processing_object_key = f"{workspace_id}/{document_id}/content.txt"
+        complement_chunks_with_metadata = workspace.get("complement_chunks_with_metadata", False)
         response = sfn_client.start_execution(
             stateMachineArn=FILE_IMPORT_WORKFLOW_ARN,
             input=json.dumps(
@@ -105,6 +106,7 @@ def process_record(record):
                     "input_object_key": object_key,
                     "processing_bucket_name": PROCESSING_BUCKET_NAME,
                     "processing_object_key": processing_object_key,
+                    "complement_chunks_with_metadata": complement_chunks_with_metadata,
                 }
             ),
         )

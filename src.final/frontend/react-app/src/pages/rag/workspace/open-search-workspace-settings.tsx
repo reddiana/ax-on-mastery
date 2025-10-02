@@ -140,10 +140,6 @@ export default function OpenSearchWorkspaceSettings(
             <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.hybrid-search.label")}</Box>
             <div>{props.workspace.hybridSearch ? "Yes" : "No"}</div>
           </div>
-          <div>
-            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.custom-loaders.label")}</Box>
-            <div>{props.workspace.useCustomLoaders ? "Yes" : "No"}</div>
-          </div>
         </SpaceBetween>
         <SpaceBetween size="l">
           <div>
@@ -166,6 +162,16 @@ export default function OpenSearchWorkspaceSettings(
           </div>
         </SpaceBetween>
         <SpaceBetween size="l">
+          {/*커스텀 로더*/}
+          <div>
+            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.additional-settings.custom-loaders.label")}</Box>
+            <div>{props.workspace.useCustomLoaders ? "Yes" : "No"}</div>
+          </div>
+          {/*메타데이터 추출*/}
+          <div>
+            <Box variant="awsui-key-label">{t("rag.page.workspace-settings.common.load-and-store-settings.extract-metadata.label")}</Box>
+            <div>{props.workspace.extractMetadata ? "Yes" : "No"}</div>
+          </div>
           {chunkingStrategySpec && chunkingStrategyParams && (
             <>
               <div>

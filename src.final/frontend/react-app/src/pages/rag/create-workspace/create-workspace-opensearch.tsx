@@ -65,6 +65,7 @@ export default function CreateWorkspaceOpenSearch() {
         advancedRag: false,
         hybridSearch: appContext?.config.cross_encoders_enabled || false,
         useCustomLoaders: false,
+        extractMetadata: false
       };
 
       return initialValue;
@@ -193,8 +194,8 @@ export default function CreateWorkspaceOpenSearch() {
     const vectorSearchParameters = Object.fromEntries(
       Object.entries(data.vectorSearchParameters).map(([key, value]) => [
         key,
-        typeof value === 'string' || typeof value === 'number' 
-          ? value 
+        typeof value === 'string' || typeof value === 'number'
+          ? value
           : String(value.value)
       ])
     );
@@ -216,6 +217,7 @@ export default function CreateWorkspaceOpenSearch() {
         // hybridSearch: data.hybridSearch && crossEncoderSelected,
         hybridSearch: data.hybridSearch,
         useCustomLoaders: data.useCustomLoaders || false,
+        extractMetadata: data.extractMetadata || false
       });
 
       navigate("/rag/workspaces");

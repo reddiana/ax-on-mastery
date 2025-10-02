@@ -96,6 +96,7 @@ export interface OpenSearchWorkspaceCreateInput {
   advancedRag: boolean;
   hybridSearch: boolean;
   useCustomLoaders: boolean;
+  extractMetadata: boolean;
 }
 
 export interface KendraWorkspaceCreateInput {

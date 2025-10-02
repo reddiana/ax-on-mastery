@@ -207,6 +207,7 @@ def create_workspace_open_search(
     advanced_rag: bool,
     hybrid_search: bool,
     use_custom_loaders: bool = False,
+    extract_metadata: bool = False,
     **kwargs
 ):
     table = reget_table()
@@ -243,6 +244,7 @@ def create_workspace_open_search(
         "advanced_rag": advanced_rag,
         "hybrid_search": hybrid_search,
         "use_custom_loaders": use_custom_loaders,
+        "extract_metadata": extract_metadata,
         "documents": 0,
         "vectors": 0,
         "parent_vectors": 0,

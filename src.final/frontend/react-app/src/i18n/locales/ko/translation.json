@@ -774,6 +774,17 @@
               },
               "advanced-rag-toggle": "고급 RAG 사용"
             },
+            "load-and-store-settings": {
+              "header": "추가 설정 - 적재 (Load & Store)",
+              "extract-metadata": {
+                "label": "메타데이터 추출",
+                "description": "문서의 각 청크로부터 메타데이터를 추출하여 검색 단계에 사용할 수 있도록 합니다. 여기에는 제품/서비스 이름, 제목, 저자, 생성일자 등이 포함되며, 적재 시간이 다소 늘어날 수 있습니다. 또한 OpenAI API Key가 필요합니다.",
+                "toggle": "문서 청크로부터 메타데이터 추출"
+              }
+            },
+            "retrieval-settings": {
+              "header": "추가 설정 - 조회 (Retrieval)"
+            },
             "workspace-name": {
               "label": "워크스페이스 이름",
               "placeholder": "MyWorkspace"

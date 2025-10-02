@@ -144,7 +144,7 @@ class LangchainBedrockEmbeddings:
             model_id=model
         )
 
-def perform_import(file_path, custom_loader):
+def perform_import(file_path, custom_loaders):
     document = {
         "workspace_id": "example_workspace_id",
         "document_id": "example_document_id",
@@ -179,9 +179,9 @@ def perform_import(file_path, custom_loader):
                 )
                 content = object["Body"].read().decode("utf-8")
             else:
-                use_custom_loader = custom_loader
+                use_custom_loaders = custom_loaders
 
-                if extension == ".pdf" and use_custom_loader:
+                if extension == ".pdf" and use_custom_loaders:
                     # PDF 파일이고 커스텀 로더 사용
                     loader = CustomPDFLoader(upload_bucket_name, file_name)
                     print(f"Using custom PDF loader: {loader}")
@@ -273,7 +273,7 @@ if __name__ == "__main__":
     # 커스텀 로더 사용 여부
     parser.add_argument(
         "-c",
-        "--custom-loader",
+        "--custom-loaders",
         action="store_true",
         default=False,
         help="커스텀 로더를 사용하여 파일을 임포트합니다.",
@@ -290,4 +290,4 @@ if __name__ == "__main__":
         print(f"{key}: {os.environ[key]}")
     print("############## End of Environment Variables ##############")
 
-    perform_import(file_path=args.file_path, custom_loader=args.custom_loader)
+    perform_import(file_path=args.file_path, custom_loaders=args.custom_loaders)

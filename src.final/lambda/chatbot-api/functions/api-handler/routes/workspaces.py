@@ -69,6 +69,7 @@ class CreateWorkspaceOpenSearchRequest(BaseModel):
     advancedRag: bool
     hybridSearch: bool
     useCustomLoaders: bool = False
+    extractMetadata: bool = False
 
 
 class CreateWorkspaceKendraRequest(BaseModel):
@@ -306,6 +307,7 @@ def _create_workspace_open_search(
             advanced_rag=request.advancedRag,
             hybrid_search=request.hybridSearch,
             use_custom_loaders=request.useCustomLoaders,
+            extract_metadata=request.extractMetadata
         )
     )
 
@@ -359,13 +361,13 @@ def _create_workspace_bedrock_kb(
 def _convert_workspace(workspace: dict):
     """
     워크스페이스 딕셔너리를 API 응답 형식으로 변환하는 함수
-    
+
     데이터베이스에서 조회한 워크스페이스 정보를 클라이언트가 사용할 수 있는
     camelCase 형식의 딕셔너리로 변환합니다.
-    
+
     Args:
         workspace (dict): 데이터베이스에서 조회한 워크스페이스 정보 (snake_case)
-        
+
     Returns:
         dict: API 응답용 워크스페이스 정보 (camelCase)
     """
@@ -413,6 +415,7 @@ def _convert_workspace(workspace: dict):
         "metric": workspace.get("metric"),
         "index": workspace.get("has_index"),
         "useCustomLoaders": workspace.get("use_custom_loaders"),
+        "extractMetadata": workspace.get("extract_metadata"),
         "advancedRag": workspace.get("advanced_rag"),
         "hybridSearch": workspace.get("hybrid_search"),
         # TODO: 하드코딩된 청킹 전략 파라미터들 제거 필요
@@ -441,10 +444,10 @@ def _convert_workspace(workspace: dict):
 def _snake_to_camel(snake_str: str) -> str:
     """
     snake_case 문자열을 camelCase로 변환하는 함수
-    
+
     Args:
         snake_str (str): snake_case 형식의 문자열
-        
+
     Returns:
         str: camelCase 형식으로 변환된 문자열
     """
