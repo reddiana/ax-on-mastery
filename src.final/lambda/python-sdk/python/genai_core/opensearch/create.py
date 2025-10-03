@@ -79,6 +79,19 @@ def create_workspace_index(workspace: dict):
         },
     }
 
+    # Add content_complement_embeddings field if extract_metadata is enabled
+    if workspace.get("extract_metadata", False):
+        index_body["mappings"]["properties"]["content_complement_embeddings"] = {
+            "type": "knn_vector",
+            "dimension": int(embeddings_model_dimensions),
+            "method": {
+                "name": "hnsw",
+                "space_type": space_type,
+                "engine": engine,
+                "parameters": parameters,
+            },
+        }
+
     """
     한국어의 경우 Nori 형태소 분석기 추가 사용
     아래와 같은 언어의 경우 추가 형태소 분석기 사용

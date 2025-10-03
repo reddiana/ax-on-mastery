@@ -279,9 +279,6 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
         parent_chunk_s3_prefix_ids, parent_chunk_ids, parent_chunk_texts = (
             zip(*[(f"hierarchical/{c['id']}", c['id'], c['text']) for c in parent_chunks]))
 
-        store_chunks_on_s3(
-            store_context.workspace_id, store_context.document_id, document_sub_id, parent_chunk_s3_prefix_ids, parent_chunk_texts
-        )
 
         # Step 2: Store child chunks on S3.
         # Child chunks are as follows:
@@ -308,6 +305,55 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                 child_chunk_ids.append(c['id'])
                 child_chunk_texts.append(c['text'])
 
+        # (2025-10-03 KSH: 메타데이터 추출
+        parent_chunk_complements = None
+        child_chunk_complements = None
+
+        if store_context.extract_metadata:
+            from genai_core.models import is_openai_api_key_valid
+            if is_openai_api_key_valid():
+                from genai_core.chunk_metadata_extractor import ChunkMetadataExtractor
+                print("🔍 Extracting metadata for hierarchical chunks...")
+                extractor = ChunkMetadataExtractor()
+
+                # Extract metadata for parent chunks
+                if chunk_complements is None:
+                    parent_chunk_complements = extractor.extract_chunk_metadata(parent_chunk_texts)
+                    child_chunk_complements = extractor.extract_chunk_metadata(child_chunk_texts)
+                else:
+                    # Extract and merge with original input
+                    parent_extracted = extractor.extract_chunk_metadata(parent_chunk_texts)
+                    child_extracted = extractor.extract_chunk_metadata(child_chunk_texts)
+
+                    import json
+
+                    # Process parent chunks - use chunk_complements as common original_input
+                    parent_chunk_complements = []
+                    for i, complement in enumerate(parent_extracted):
+                        complement_dict = json.loads(complement)
+                        complement_dict["original_input"] = chunk_complements[i] if i < len(chunk_complements) else ""
+                        parent_chunk_complements.append(json.dumps(complement_dict))
+
+                    # Process child chunks - use chunk_complements as common original_input
+                    child_chunk_complements = []
+                    for i, complement in enumerate(child_extracted):
+                        complement_dict = json.loads(complement)
+                        complement_dict["original_input"] = chunk_complements[i] if i < len(chunk_complements) else ""
+                        child_chunk_complements.append(json.dumps(complement_dict))
+
+                print(f"✅ Extracted metadata for {len(parent_chunk_complements)} parent chunks and {len(child_chunk_complements)} child chunks")
+            else:
+                print("⚠️ WARNING: Skipping metadata extraction because OPENAI_API_KEY is not set or valid.")
+                # Use original chunk_complements if provided - use as common input for both parent and child
+                if chunk_complements:
+                    parent_chunk_complements = chunk_complements
+                    child_chunk_complements = chunk_complements
+
+        # 부모, 자식 청크를 각각 S3에 저장
+        store_chunks_on_s3(
+            store_context.workspace_id, store_context.document_id, document_sub_id, parent_chunk_s3_prefix_ids, parent_chunk_texts
+        )
+
         store_chunks_on_s3(
             store_context.workspace_id, store_context.document_id, document_sub_id, child_chunk_s3_prefix_ids, child_chunk_texts
         )
@@ -330,6 +376,18 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
             store_context.embeddings_model, child_chunk_texts, Task.STORE.value,
         )
 
+        # Step 4: Generate complement embeddings if available
+        parent_chunk_complement_embeddings = None
+        child_chunk_complement_embeddings = None
+        if parent_chunk_complements:
+            parent_chunk_complement_embeddings = genai_core.embeddings.generate_embeddings(
+                store_context.embeddings_model, parent_chunk_complements, Task.STORE.value,
+            )
+        if child_chunk_complements:
+            child_chunk_complement_embeddings = genai_core.embeddings.generate_embeddings(
+                store_context.embeddings_model, child_chunk_complements, Task.STORE.value,
+            )
+
         if store_context.engine == "opensearch":
             # Add parent chunks to OpenSearch.
             parent_chunk_result = genai_core.opensearch.chunks.add_chunks_open_search(
@@ -347,6 +405,7 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                 chunk_embeddings=parent_chunk_embeddings,
                 chunks=parent_chunk_texts,
                 chunk_complements=chunk_complements,
+                chunk_complement_embeddings=parent_chunk_complement_embeddings,
                 replace=replace,
             )
 
@@ -366,6 +425,7 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                 chunk_embeddings=child_chunk_embeddings,
                 chunks=child_chunk_texts,
                 chunk_complements=chunk_complements,
+                chunk_complement_embeddings=child_chunk_complement_embeddings,
                 replace=replace,
                 child_to_parent_map=chunks.get("child_to_parent_map", {})
             )

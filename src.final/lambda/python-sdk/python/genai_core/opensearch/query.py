@@ -51,8 +51,14 @@ def query_workspace_open_search(
 
     vector_search_records = []
     keyword_search_records = []
+    items = []
 
     client = get_open_search_client()
+
+    # content_complement 사용 여부 확인
+    use_metadata = workspace.get("extract_metadata", False)
+    logger.info(f"Workspace [{workspace_id}]: Metadata extraction and search configured as [{use_metadata}]")
+
     if use_semantic_search:
         selected_model = genai_core.embeddings.get_embeddings_model(
             embeddings_model_provider, embeddings_model_name
@@ -67,7 +73,12 @@ def query_workspace_open_search(
 
     # client = get_open_search_client()
         vector_search_records = vector_query(
-            client, index_name, query_embeddings, vector_search_limit, hierarchical_search
+            client,
+            index_name,
+            query_embeddings,
+            vector_search_limit,
+            hierarchical_search,
+            use_metadata,
         )
 
         vector_search_records = _convert_records("vector_search", vector_search_records)
@@ -75,13 +86,17 @@ def query_workspace_open_search(
         # (2025-05-23) KSH: 의미론적 검색 미사용 로깅
         logger.info(f"Semantic search is explicitly turned off by user. Skipping vector search for query: {query}")
 
-    keyword_search_records = []
-    items = []
     # (2025-03-29) 하이브리드 검색 로직 고도화 (RRF 적용) (Day 4)
     if hybrid_search:
         logger.info("Applying hybrid search using RRF")
         keyword_search_records = keyword_query(
-            client, index_name, query, keyword_search_limit, languages, hierarchical_search
+            client,
+            index_name,
+            query,
+            keyword_search_limit,
+            languages,
+            hierarchical_search,
+            use_metadata
         )
         keyword_search_records = _convert_records(
             "keyword_search", keyword_search_records
@@ -291,13 +306,13 @@ def _convert_records(source: str, records: List[dict]):
     return converted_records
 
 
-def vector_query(client, index_name: str, vector: List[float], size: int = 25, hierarchical_search: bool = False):
-    # 1단계: child chunks 검색 (hierarchical_search가 True인 경우)
-    if hierarchical_search:
-        child_query = {
-            "query": {
+def vector_query(client, index_name: str, vector: List[float], size: int = 25, hierarchical_search: bool = False, use_metadata: bool = False):
+    def build_knn_query():
+        """KNN 쿼리 구성 헬퍼 함수"""
+        if use_metadata:
+            query = {
                 "bool": {
-                    "must": [
+                    "should": [
                         {
                             "knn": {
                                 "content_embeddings": {
@@ -306,6 +321,40 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25, h
                                 }
                             }
                         },
+                        {
+                            "knn": {
+                                "content_complement_embeddings": {
+                                    "vector": vector,
+                                    "k": size,
+                                    # TODO: 실험을 통한 최적값 찾기
+                                    "boost": 0.7
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        else:
+            query = {
+                "knn": {
+                    "content_embeddings": {
+                        "vector": vector,
+                        "k": size
+                    }
+                }
+            }
+
+        logger.info(f"KNN Query constructed: {query}")
+        return query
+
+
+    # 1단계: child chunks 검색 (hierarchical_search가 True인 경우)
+    if hierarchical_search:
+        child_query = {
+            "query": {
+                "bool": {
+                    "must": [
+                        build_knn_query(),
                         {
                             "exists": {
                                 "field": "parent_chunk_id"
@@ -321,20 +370,12 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25, h
 
         if not child_hits:
             query = {
-                "query": {
-                    "knn": {
-                        "content_embeddings": {
-                            "vector": vector,
-                            "k": size
-                        }
-                    }
-                }
+                "query": build_knn_query()
             }
             response = client.search(index=index_name, body=query, size=size)
             return response["hits"]["hits"] if response["hits"]["hits"] is not None else []
 
-        parent_chunk_ids = list(set(hit["_source"]["parent_chunk_id"]
-                              for hit in child_hits))
+        parent_chunk_ids = list(set(hit["_source"]["parent_chunk_id"] for hit in child_hits))
 
         if parent_chunk_ids:
             parent_query = {
@@ -359,14 +400,7 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25, h
 
     else:
         query = {
-            "query": {
-                "knn": {
-                    "content_embeddings": {
-                        "vector": vector,
-                        "k": size
-                    }
-                }
-            }
+            "query": build_knn_query()
         }
 
         response = client.search(index=index_name, body=query, size=size)
@@ -374,14 +408,52 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25, h
 
     return ret_value if ret_value is not None else []
 
-def keyword_query(client, index_name: str, text: str, size: int = 25, languages: List[str] = None, hierarchical_search: bool = False):
-    query_body = {
-        "query": text
-    }
+def keyword_query(client, index_name: str, text: str, size: int = 25, languages: List[str] = None, hierarchical_search: bool = False, use_metadata: bool = False):
 
-    # languages 배열에 "korean"이 포함된 경우에만 nori 분석기 사용
-    if languages and "korean" in languages:
-        query_body["analyzer"] = "nori"
+    def create_query_body(boost: float = None):
+        """쿼리 바디 생성 헬퍼 함수"""
+        query_body = {
+            "query": text
+        }
+
+        # languages 배열에 "korean"이 포함된 경우에만 nori 분석기 사용
+        if languages and "korean" in languages:
+            query_body["analyzer"] = "nori"
+
+        if boost is not None:
+            query_body["boost"] = boost
+
+        return query_body
+
+    def build_match_query():
+        """Match 쿼리 구성 헬퍼 함수"""
+        if use_metadata:
+            ret_query = {
+                "bool": {
+                    "should": [
+                        {
+                            "match": {
+                                "content": create_query_body()
+                            }
+                        },
+                        {
+                            "match": {
+                                "content_complement": create_query_body(boost=2)
+                            }
+                        }
+                    ]
+                }
+            }
+        else:
+            ret_query = {
+                "match": {
+                    "content": create_query_body()
+                }
+            }
+
+        logger.info(f"Match Query constructed: {ret_query}")
+        return ret_query
+
 
     if hierarchical_search:
         # 1단계: child chunks 검색
@@ -389,11 +461,7 @@ def keyword_query(client, index_name: str, text: str, size: int = 25, languages:
             "query": {
                 "bool": {
                     "must": [
-                        {
-                            "match": {
-                                "content": query_body
-                            }
-                        },
+                        build_match_query(),
                         {
                             "exists": {
                                 "field": "parent_chunk_id"
@@ -410,18 +478,13 @@ def keyword_query(client, index_name: str, text: str, size: int = 25, languages:
         # 검색된 child chunks가 없으면 일반 검색 수행
         if not child_hits:
             query = {
-                "query": {
-                    "match": {
-                        "content": query_body
-                    }
-                }
+                "query": build_match_query()
             }
             response = client.search(index=index_name, body=query, size=size)
             return response["hits"]["hits"] if response["hits"]["hits"] is not None else []
 
         # 검색된 child chunks의 parent_chunk_id들 수집
-        parent_chunk_ids = list(set(hit["_source"]["parent_chunk_id"]
-                              for hit in child_hits))
+        parent_chunk_ids = list(set(hit["_source"]["parent_chunk_id"] for hit in child_hits))
 
         if parent_chunk_ids:
             # 2단계: parent chunks 검색
@@ -455,11 +518,7 @@ def keyword_query(client, index_name: str, text: str, size: int = 25, languages:
     else:
         # 기존 일반 검색
         query = {
-            "query": {
-                "match": {
-                    "content": query_body
-                }
-            }
+            "query": build_match_query()
         }
 
         response = client.search(index=index_name, body=query, size=size)

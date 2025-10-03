@@ -111,6 +111,8 @@ def split_content(workspace: dict, document: dict, content: str) -> List[str] | 
     # - 원 소스 코드 작성자인 LKH님께서는 메타데이터를 직접 청크 내용에 주입하는 방법을 택하심
     # - 하지만, 이는 청크의 내용을 변경하므로 가급적 별도의 메타데이터 필드를 활용하는 것이 좋다는 의견임
     # - TODO: 추후 메타데이터 필드를 활용한 청크 증강 방법으로 변경 필요
+    # (2025-10-03) 메타데이터 추출 및 검색에 활용 진행 중...
+    # (참고) "계층적 청킹 (Hiearchical)"의 경우 아래에서 text_data가 list가 아니므로 아래 if문은 적용되지 않음
     if use_custom_loaders and AUGMENT_CHUNKS and isinstance(text_data, list):
         augmented_chunks = [
             augment_chunk(chunk, document)

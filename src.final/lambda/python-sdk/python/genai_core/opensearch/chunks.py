@@ -18,10 +18,12 @@ def add_chunks_open_search(
     chunks: List[str],
     chunk_complements: List[str],
     replace: bool,
+    chunk_complement_embeddings: List[int] = None,
     **kwargs
 ):
     index_name = workspace_id.replace("-", "")
     complements_len = len(chunk_complements) if chunk_complements else 0
+    complement_embeddings_len = len(chunk_complement_embeddings) if chunk_complement_embeddings else 0
     removed_vectors = 0
 
     client = get_open_search_client()
@@ -50,6 +52,10 @@ def add_chunks_open_search(
             "embeddings_model_dimensions": embeddings_model_dimensions,
             "content_embeddings": chunk_embeddings[idx],
         }
+
+        # content_complement_embeddings 추가
+        if chunk_complement_embeddings and idx < complement_embeddings_len:
+            add_body["content_complement_embeddings"] = chunk_complement_embeddings[idx]
 
         # (2025-07-27) KSH: Parent-child 관계를 위해 parent_chunk_id 추가
         child_to_parent_map = kwargs.get("child_to_parent_map", {})

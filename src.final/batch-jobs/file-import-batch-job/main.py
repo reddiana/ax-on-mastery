@@ -68,17 +68,17 @@ def main():
             content,
         )
 
-        # ------------------------------------------------------------
-        # (2025-10-01) KSH: 메타데이터 추출 및 청크에 추가
-        chunk_complements = None
-        if COMPLEMENT_CHUNKS_WITH_METADATA and is_openai_api_key_valid():
-            from genai_core.chunk_metadata_extractor import ChunkMetadataExtractor
-            print("🔍 Extracting metadata for chunks...")
-            extractor = ChunkMetadataExtractor()
-            chunk_complements = extractor.extract_chunk_metadata(chunks)
-            print(f"✅ Extracted metadata for {len(chunk_complements)} chunks")
-        elif COMPLEMENT_CHUNKS_WITH_METADATA:
-            print("⚠️ WARNING: Skipping metadata extraction because OPENAI_API_KEY is not set or valid.")
+        # # ------------------------------------------------------------
+        # # (2025-10-01) KSH: 메타데이터 추출 및 청크에 추가
+        # chunk_complements = None
+        # if COMPLEMENT_CHUNKS_WITH_METADATA and is_openai_api_key_valid():
+        #     from genai_core.chunk_metadata_extractor import ChunkMetadataExtractor
+        #     print("🔍 Extracting metadata for chunks...")
+        #     extractor = ChunkMetadataExtractor()
+        #     chunk_complements = extractor.extract_chunk_metadata(chunks)
+        #     print(f"✅ Extracted metadata for {len(chunk_complements)} chunks")
+        # elif COMPLEMENT_CHUNKS_WITH_METADATA:
+        #     print("⚠️ WARNING: Skipping metadata extraction because OPENAI_API_KEY is not set or valid.")
 
         # ------------------------------------------------------------
         # Embedding and Indexing
@@ -89,7 +89,8 @@ def main():
             document=document,
             document_sub_id=None,
             chunks=chunks,
-            chunk_complements=chunk_complements,
+            # chunk_complements (메타데이터)는 Lazy하게 처리 (if extract_metadata = True)
+            chunk_complements=None,
             replace=True,
         )
     except Exception as error:

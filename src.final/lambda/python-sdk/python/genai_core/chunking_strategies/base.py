@@ -45,6 +45,7 @@ class StoreContext:
     path: str
     title: str
     chunking_strategy: str
+    extract_metadata: bool = False
 
     @classmethod
     def from_workspace_and_document(cls, workspace, document, path=None):
@@ -65,7 +66,8 @@ class StoreContext:
             document_sub_type=document["document_sub_type"],
             path=path if path else document["path"],
             title=document["title"],
-            chunking_strategy=workspace["chunking_strategy"]
+            chunking_strategy=workspace["chunking_strategy"],
+            extract_metadata=workspace.get("extract_metadata", False)
         )
 
 class ChunkingStrategy(ABC):
@@ -158,9 +160,43 @@ class ChunkingStrategy(ABC):
             path=path
         )
 
+        # Extract metadata if needed
+        final_chunk_complements = None
+        if store_context.extract_metadata:
+            from genai_core.models import is_openai_api_key_valid
+            if is_openai_api_key_valid():
+                from genai_core.chunk_metadata_extractor import ChunkMetadataExtractor
+                print("🔍 Extracting metadata for chunks...")
+                extractor = ChunkMetadataExtractor()
+
+                if chunk_complements is None:
+                    # Extract metadata from chunks
+                    final_chunk_complements = extractor.extract_chunk_metadata(chunks)
+                else:
+                    # Add original_input to existing chunk_complements
+                    extracted_complements = extractor.extract_chunk_metadata(chunks)
+                    final_chunk_complements = []
+                    for i, complement in enumerate(extracted_complements):
+                        import json
+                        complement_dict = json.loads(complement)
+                        complement_dict["original_input"] = chunk_complements[i] if i < len(chunk_complements) else ""
+                        final_chunk_complements.append(json.dumps(complement_dict))
+
+                print(f"✅ Extracted metadata for {len(final_chunk_complements)} chunks")
+            else:
+                print("⚠️ WARNING: Skipping metadata extraction because OPENAI_API_KEY is not set or valid.")
+                final_chunk_complements = chunk_complements
+
         chunk_embeddings = genai_core.embeddings.generate_embeddings(
             store_context.embeddings_model, chunks, Task.STORE.value,
         )
+
+        # Generate chunk complement embeddings if available
+        chunk_complement_embeddings = None
+        if final_chunk_complements:
+            chunk_complement_embeddings = genai_core.embeddings.generate_embeddings(
+                store_context.embeddings_model, final_chunk_complements, Task.STORE.value,
+            )
 
         chunk_ids = [uuid.uuid4() for _ in chunks]
 
@@ -200,6 +236,7 @@ class ChunkingStrategy(ABC):
                 chunk_embeddings=chunk_embeddings,
                 chunks=chunks,
                 chunk_complements=chunk_complements,
+                chunk_complement_embeddings=chunk_complement_embeddings,
                 replace=replace,
             )
         else:
