@@ -53,15 +53,28 @@ class ChunkMetadataExtractor:
         # 예시 데이터
         examples = [
             self.lx.data.ExampleData(
-                text="주택담보대출 상품 안내. 최대 5억원 한도, 연 3.2%~4.5% 금리, 소득증빙서류 필요",
+                text="주택담보대출 상품 안내. 최대 5억원 한도, 연 3.2%~4.5% 금리, 취급수수료 0.3%, 소득증빙서류 필요. 중위험 상품입니다.",
                 extractions=[
                     self.lx.data.Extraction(extraction_class="product_type", extraction_text="대출", attributes={}),
                     self.lx.data.Extraction(extraction_class="product_name", extraction_text="주택담보대출", attributes={}),
-                    self.lx.data.Extraction(extraction_class="interest_rate", extraction_text="연 3.2%~4.5%", attributes={}),
-                    self.lx.data.Extraction(extraction_class="eligibility", extraction_text="소득증빙서류 필요", attributes={})
+                    self.lx.data.Extraction(extraction_class="interest_rate", extraction_text="연 3.2%~4.5% 금리", attributes={}),
+                    self.lx.data.Extraction(extraction_class="fee_info", extraction_text="취급수수료 0.3%", attributes={}),
+                    self.lx.data.Extraction(extraction_class="eligibility", extraction_text="소득증빙서류 필요", attributes={}),
+                    self.lx.data.Extraction(extraction_class="risk_level", extraction_text="중위험", attributes={}),
+                ]
+            ),
+            self.lx.data.ExampleData(
+                text="고객센터 운영시간은 2024년 1월부터 평일 9시-6시이며, 문의사항은 KB국민은행 1588-1234로 연락하세요.",
+                extractions=[
+                    self.lx.data.Extraction(extraction_class="main_topic", extraction_text="고객서비스", attributes={}),
+                    self.lx.data.Extraction(extraction_class="entities", extraction_text="KB국민은행", attributes={}),
+                    self.lx.data.Extraction(extraction_class="contact_info", extraction_text="1588-1234", attributes={}),
+                    self.lx.data.Extraction(extraction_class="date_info", extraction_text="2024년 1월", attributes={}),
+                    self.lx.data.Extraction(extraction_class="action_items", extraction_text="문의사항 연락", attributes={})
                 ]
             )
         ]
+
 
         chunk_complements = []
         openai_api_key = parameters.get_external_api_key("OPENAI_API_KEY")

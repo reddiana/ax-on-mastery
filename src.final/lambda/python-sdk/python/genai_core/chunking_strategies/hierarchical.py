@@ -404,7 +404,7 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                 embeddings_model_dimensions=store_context.embeddings_model.dimensions,
                 chunk_embeddings=parent_chunk_embeddings,
                 chunks=parent_chunk_texts,
-                chunk_complements=chunk_complements,
+                chunk_complements=parent_chunk_complements if parent_chunk_complements else chunk_complements,
                 chunk_complement_embeddings=parent_chunk_complement_embeddings,
                 replace=replace,
             )
@@ -424,7 +424,7 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                 embeddings_model_dimensions=store_context.embeddings_model.dimensions,
                 chunk_embeddings=child_chunk_embeddings,
                 chunks=child_chunk_texts,
-                chunk_complements=chunk_complements,
+                chunk_complements=child_chunk_complements if child_chunk_complements else chunk_complements,
                 chunk_complement_embeddings=child_chunk_complement_embeddings,
                 replace=replace,
                 child_to_parent_map=chunks.get("child_to_parent_map", {})

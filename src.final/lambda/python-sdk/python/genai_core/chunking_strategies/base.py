@@ -216,7 +216,7 @@ class ChunkingStrategy(ABC):
                 chunk_ids=chunk_ids,
                 chunk_embeddings=chunk_embeddings,
                 chunks=chunks,
-                chunk_complements=chunk_complements,
+                chunk_complements=final_chunk_complements if final_chunk_complements else chunk_complements,
                 replace=replace,
             )
         elif store_context.engine == "opensearch":
@@ -235,7 +235,7 @@ class ChunkingStrategy(ABC):
                 embeddings_model_dimensions=store_context.embeddings_model.dimensions,
                 chunk_embeddings=chunk_embeddings,
                 chunks=chunks,
-                chunk_complements=chunk_complements,
+                chunk_complements=final_chunk_complements if final_chunk_complements else chunk_complements,
                 chunk_complement_embeddings=chunk_complement_embeddings,
                 replace=replace,
             )
