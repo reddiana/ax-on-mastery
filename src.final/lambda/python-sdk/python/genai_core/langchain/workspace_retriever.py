@@ -87,7 +87,12 @@ class WorkspaceRetriever(BaseRetriever):
 
         page_content = content
         if content_complement:
-            page_content = content_complement
+            # (2025-10-03) KSH:
+            # - Workspace에서 "extract_metadata" 옵션이 있을 경우 "content_complement"는 메타데이터를 저장하므로 page_content = content로 설정
+            # - 그렇지 않으면 필요에 의해 주입된 것이므로 page_content = content_complement로 설정
+            import genai_core.workspaces
+            workspace = genai_core.workspaces.get_workspace(self.workspace_id)
+            page_content = content if workspace.get("extract_metadata", False) else content_complement
 
         metadata = {
             "chunk_id": item["chunk_id"],
