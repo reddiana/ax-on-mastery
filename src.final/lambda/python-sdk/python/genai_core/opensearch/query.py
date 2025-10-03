@@ -347,7 +347,7 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25, h
         logger.info(f"Vector Query constructed: use_metadata={use_metadata}. "
                     f"You can adjust the boost value for content_complement_embeddings if needed, and detailed KNN query is suppressed for logger info level.")
         logger.debug(f"KNN Query constructed: {ret_query}")
-        return query
+        return ret_query
 
 
     # 1단계: child chunks 검색 (hierarchical_search가 True인 경우)
