@@ -310,7 +310,7 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25, h
     def build_knn_query():
         """KNN 쿼리 구성 헬퍼 함수"""
         if use_metadata:
-            query = {
+            ret_query = {
                 "bool": {
                     "should": [
                         {
@@ -335,7 +335,7 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25, h
                 }
             }
         else:
-            query = {
+            ret_query = {
                 "knn": {
                     "content_embeddings": {
                         "vector": vector,
@@ -344,7 +344,7 @@ def vector_query(client, index_name: str, vector: List[float], size: int = 25, h
                 }
             }
 
-        logger.info(f"KNN Query constructed: {query}")
+        logger.debug(f"KNN Query constructed: {ret_query}")
         return query
 
 
