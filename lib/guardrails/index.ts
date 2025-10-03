@@ -113,7 +113,7 @@ export class Guardrails extends Construct {
       const guardrailsFunctionAlias = new lambda.Alias(this, "GuardrailsFunctionAlias", {
         aliasName: "prod",
         version: guardrailsFunctionVersion,
-        provisionedConcurrentExecutions: 2,
+        provisionedConcurrentExecutions: 4,
       });
 
       // CDK 출력 - Lambda 함수 이름, ARN 및 Alias
