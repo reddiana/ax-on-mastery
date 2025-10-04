@@ -128,13 +128,51 @@ if __name__ == "__main__":
     upload_bucket_name = os.environ.get("UPLOAD_BUCKET_NAME", "upload-bucket")
     document_id = os.environ["DOCUMENT_ID"] = result["document_id"]
     file_upload_object_key = f"{os.environ['WORKSPACE_ID']}/{filename}"
-    print(f"Uploading file to S3 bucket: s3://{upload_bucket_name}/{file_upload_object_key}")
-    s3_client.upload_file(
-        Bucket=upload_bucket_name,
-        Filename=file_path,
-        Key=file_upload_object_key
-    )
-    print(f"File uploaded successfully at: s3://{upload_bucket_name}/{file_upload_object_key}")
+
+    # 백엔드 배치와 이중으로 실행되는 것을 방지하기 위하여 S3 이벤트 알림 임시로 비활성화
+    print("Disabling S3 event notifications temporarily...")
+    # 1. 현재 알림 설정을 변수에 저장 (백업)
+    try:
+        current_notification_config = s3_client.get_bucket_notification_configuration(
+            Bucket=upload_bucket_name
+        )
+        print("Current notification configuration backed up")
+    except Exception as e:
+        current_notification_config = {}
+        print(f"No existing notification configuration found: {e}")
+
+    # 2. 알림 설정을 빈 설정으로 변경 (모든 이벤트 알림 비활성화)
+    try:
+        s3_client.put_bucket_notification_configuration(
+            Bucket=upload_bucket_name,
+            NotificationConfiguration={}
+        )
+        print("S3 event notifications disabled")
+    except Exception as e:
+        print(f"Failed to disable notifications: {e}")
+
+    # 3. 파일 업로드
+    try:
+        print(f"Uploading file to S3 bucket: s3://{upload_bucket_name}/{file_upload_object_key}")
+        s3_client.upload_file(
+            Bucket=upload_bucket_name,
+            Filename=file_path,
+            Key=file_upload_object_key
+        )
+        print(f"File uploaded successfully at: s3://{upload_bucket_name}/{file_upload_object_key}")
+    finally:
+        # 4. 원래 알림 설정으로 복원
+        if current_notification_config:
+            try:
+                s3_client.put_bucket_notification_configuration(
+                    Bucket=upload_bucket_name,
+                    NotificationConfiguration=current_notification_config
+                )
+                print("S3 event notifications restored")
+            except Exception as e:
+                print(f"Failed to restore notifications: {e}")
+        else:
+            print("No notification configuration to restore")
 
     # Set the environment variable as needed by the file import batch job main.py.
     # os.environ["WORKSPACE_ID"]    # Already set from command line argument or .env file.
