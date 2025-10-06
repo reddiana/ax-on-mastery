@@ -190,6 +190,7 @@ class ChunkingStrategy(ABC):
         chunk_embeddings = genai_core.embeddings.generate_embeddings(
             store_context.embeddings_model, chunks, Task.STORE.value,
         )
+        print(f"✅ Generated embeddings for {len(chunk_embeddings)} chunks")
 
         # Generate chunk complement embeddings if available
         chunk_complement_embeddings = None
@@ -197,12 +198,14 @@ class ChunkingStrategy(ABC):
             chunk_complement_embeddings = genai_core.embeddings.generate_embeddings(
                 store_context.embeddings_model, final_chunk_complements, Task.STORE.value,
             )
+            print(f"✅ Generated embeddings for {len(chunk_complement_embeddings)} chunk complements")
 
         chunk_ids = [uuid.uuid4() for _ in chunks]
 
         store_chunks_on_s3(
             store_context.workspace_id, store_context.document_id, document_sub_id, chunk_ids, chunks
         )
+        print(f"✅ Stored {len(chunks)} chunks on S3")
 
         if store_context.engine == "aurora":
             result = genai_core.aurora.chunks.add_chunks_aurora(
@@ -241,6 +244,8 @@ class ChunkingStrategy(ABC):
             )
         else:
             raise CommonError(f"Unsupported engine: {store_context.engine}")
+
+        print(f"✅ Stored {len(chunk_ids)} chunks in {store_context.engine} vector store")
 
         added_vectors = result.get("added_vectors", 0)
         genai_core.documents.set_document_vectors(

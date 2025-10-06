@@ -101,9 +101,10 @@ class WorkspaceRetriever(BaseRetriever):
             "document_sub_id": item["document_sub_id"],
             "document_type": item["document_type"],
             "document_sub_type": item["document_sub_type"],
+            "content_complement": item.get("content_complement", ""),
             "path": item["path"],
             "title": item["title"],
-            "score": item["score"],
+            "score": item["score"]
         }
 
         return Document(page_content=page_content, metadata=metadata)
