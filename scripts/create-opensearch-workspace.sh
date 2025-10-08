@@ -250,7 +250,7 @@ RESPONSE=$(curl -X POST \
   -d @- \
   $GRAPHQL_ENDPOINT_URI << EOF
 {
-  "query": "mutation CreateOpenSearchWorkspace(\$input: CreateWorkspaceOpenSearchInput!) { createOpenSearchWorkspace(input: \$input) { id name engine status embeddingsModelProvider embeddingsModelName chunkingStrategy hybridSearch createdAt updatedAt } }",
+  "query": "mutation CreateOpenSearchWorkspace(\$input: CreateWorkspaceOpenSearchInput!) { createOpenSearchWorkspace(input: \$input) { id name engine status embeddingsModelProvider embeddingsModelName languages useCustomLoaders extractMetadata chunkingStrategy advancedRag crossEncoderModelName hybridSearch createdAt updatedAt } }",
   "variables": {
     "input": {
       "name": "$WORKSPACE_NAME",
