@@ -2,6 +2,18 @@ APP_NAME:=ax-on-mastery
 
 .PHONY: build start-neo4j stop-neo4j
 
+ci:
+	@echo "CDK 배포를 위한 NPM 패키지를 설치합니다."
+	@npm ci
+
+bootstrap:
+	@echo "CDK 부트스트랩을 수행합니다."
+	@npm run bootstrap
+
+build:
+	@echo "CDK 배포를 위해 애플리케이션을 빌드합니다."
+	@npm run build
+
 deploy-with-sagemaker:
 	@echo "SageMaker 커스텀 모델을 포함하여 배포합니다."
 	@npm run deploy:with-sagemaker
