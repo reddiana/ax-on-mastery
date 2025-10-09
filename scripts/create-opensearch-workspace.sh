@@ -287,7 +287,7 @@ WORKSPACE_ID=$(echo "$RESPONSE" | jq -r '.data.createOpenSearchWorkspace.id // e
 
 if [ -n "$WORKSPACE_ID" ] && [ "$WORKSPACE_ID" != "null" ]; then
     echo "✅ Workspace created successfully!"
-    echo "WORKSPACE_ID: $WORKSPACE_ID"
+    echo -e "WORKSPACE_ID: \n$WORKSPACE_ID"
 else
     echo "❌ Failed to extract workspace ID from response"
     # 에러 메시지가 있는지 확인

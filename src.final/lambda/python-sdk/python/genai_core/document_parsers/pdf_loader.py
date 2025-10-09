@@ -70,7 +70,7 @@ class CustomPDFLoader:
         if not boxes:
             return 1  # 기본값: 단일 컬럼
         
-        # 페이지 차원 계산
+        # 페이지 크기 계산
         x_values = [x for box in boxes for x in (box[0], box[2])]
         y_values = [y for box in boxes for y in (box[1], box[3])]
         

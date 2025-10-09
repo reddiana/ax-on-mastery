@@ -129,29 +129,7 @@ if __name__ == "__main__":
     document_id = os.environ["DOCUMENT_ID"] = result["document_id"]
     file_upload_object_key = f"{os.environ['WORKSPACE_ID']}/{filename}"
 
-    # 백엔드 배치와 이중으로 실행되는 것을 방지하기 위하여 S3 이벤트 알림 임시로 비활성화
-    print("Disabling S3 event notifications temporarily...")
-    # 1. 현재 알림 설정을 변수에 저장 (백업)
-    try:
-        current_notification_config = s3_client.get_bucket_notification_configuration(
-            Bucket=upload_bucket_name
-        )
-        print("Current notification configuration backed up")
-    except Exception as e:
-        current_notification_config = {}
-        print(f"No existing notification configuration found: {e}")
-
-    # 2. 알림 설정을 빈 설정으로 변경 (모든 이벤트 알림 비활성화) -> Risky 한 작업이므로 비활성화함!
-    # try:
-    #     s3_client.put_bucket_notification_configuration(
-    #         Bucket=upload_bucket_name,
-    #         NotificationConfiguration={}
-    #     )
-    #     print("S3 event notifications disabled")
-    # except Exception as e:
-    #     print(f"Failed to disable notifications: {e}")
-
-    # 3. 파일 업로드
+    # 파일 업로드
     try:
         print(f"Uploading file to S3 bucket: s3://{upload_bucket_name}/{file_upload_object_key}")
         s3_client.upload_file(
@@ -161,26 +139,13 @@ if __name__ == "__main__":
         )
         print(f"File uploaded successfully at: s3://{upload_bucket_name}/{file_upload_object_key}")
     finally:
-        # 위의 2와 연계된 작업으로 Risky한 작업이므로 비활성화함!
-        # # 4. 원래 알림 설정으로 복원
-        # if current_notification_config:
-        #     try:
-        #         s3_client.put_bucket_notification_configuration(
-        #             Bucket=upload_bucket_name,
-        #             NotificationConfiguration=current_notification_config
-        #         )
-        #         print("S3 event notifications restored")
-        #     except Exception as e:
-        #         print(f"Failed to restore notifications: {e}")
-        # else:
-        #     print("No notification configuration to restore")
         pass
 
     # Set the environment variable as needed by the file import batch job main.py.
     # os.environ["WORKSPACE_ID"]    # Already set from command line argument or .env file.
     os.environ["INPUT_BUCKET_NAME"] = upload_bucket_name
     os.environ["INPUT_OBJECT_KEY"] = file_upload_object_key
-    # os.environ["PROCESSING_BUCKET_NAME"]  # Already set in the .env file.
+    # os.environ["PROCESSING_BUCKET_NAME"]  # Already set from the CloudFormation outputs.
     os.environ["PROCESSING_OBJECT_KEY"] = f"{os.environ['WORKSPACE_ID']}/{document_id}/content.txt"
     os.environ["AUGMENT_CHUNKS"] = "false"
 
