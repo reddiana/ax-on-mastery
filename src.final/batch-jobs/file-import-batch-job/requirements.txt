@@ -32,4 +32,5 @@ langextract==1.0.9
 # https://github.com/andyxhadji/langextract-bedrock/tree/main
 #langextract-bedrock==0.1.2
 # (2025-10-12) Experimenting with Docling: Reserved
+# 사이즈가 매우 큼: 푸시된 이미지 크기 > 10GB
 # docling==2.55.1
