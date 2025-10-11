@@ -30,7 +30,7 @@ pip install --upgrade pip
 
 ### 1.3. `Surya` 의존성 설치
 
-아래 명령을 실행하여 `Poetry`를 사용하여 필요한 의존성을 일괄 설치합니다.
+`Poetry`를 사용하여 필요한 의존성을 일괄 설치합니다.
 
 ```bash
 # Poetry 설치
@@ -276,10 +276,89 @@ surya_gui
 
 ---
 
-## 4. `자원 정리`
+## 4. `Surya`를 이용하여 PDF 문서를 파싱하고 텍스트를 추출하는 과정 정리
+
+`Surya`를 이용하여 PDF 문서를 파싱하고 텍스트를 추출하려면 `Surya의 OCR 기능`과 `Python API` 또는 `CLI`를 사용할 수 있습니다.
+
+본 과정은 이미지 기반, 또는 스캔된 PDF 등 활용 환경에 따라 간략하게 단계가 나누어집니다.
+
+### 4.1. 기본 파이프라인 개요
+- `PDF 문서` 또는 `이미지 파일`을 준비합니다.
+- `필요한 언어를 지정`합니다(예: "ko" 또는 "en"). `Surya`는 `90개 이상의 언어`를 지원합니다.
+- `Surya`의 `OCR` 기능을 실행하여 텍스트, 레이아웃 정보 등을 추출합니다.
+- 결과는 JSON 또는 텍스트 형태로 반환되며, 각 문자/라인별 좌표 정보·텍스트·레이아웃을 포함할 수 있습니다.
+
+### 4.2. Python 예제 코드
+
+```python
+from PIL import Image
+from surya.ocr import run_ocr
+from surya.model.detection.model import load_model as load_det_model, load_processor as load_det_processor
+from surya.model.recognition.model import load_model as load_rec_model
+from surya.model.recognition.processor import load_processor as load_rec_processor
+
+# PDF 페이지를 이미지로 변환(예시: pdf2image 등 별도 라이브러리 활용)
+IMAGE_PATH = "page1.jpg"  # PDF를 이미지로 변환한 파일 경로
+image = Image.open(IMAGE_PATH)
+
+# OCR 모델 및 프로세서 로드
+langs = ["ko"]  # 추출할 언어 지정
+det_processor, det_model = load_det_processor(), load_det_model()
+rec_model, rec_processor = load_rec_model(), load_rec_processor()
+
+# OCR 수행
+predictions = run_ocr([image], [langs], det_model, det_processor, rec_model, rec_processor)[0]
+
+# 결과에서 텍스트만 추출
+line_texts = [line.text for line in list(predictions)[0][1]]
+
+print(line_texts)
+```
+
+- 위 예는 PDF를 image로 변환해서 OCR 분석하는 구조입니다.
+- 여러 페이지의 PDF를 이미지로 변환한 뒤 pages 배열에 넣어 batch로 분석 가능합니다.
+
+### 4.3. CLI 활용 예시
+
+`Surya`는 커맨드라인에서도 활용 가능합니다:
 
 ```bash
+surya_ocr input.pdf --langs ko --results_dir results/
+
+```
+- `input.pdf`: 분석할 PDF 파일
+- `--langs ko`: 한국어 OCR
+- `--results_dir`: 결과 저장 폴더 지정.
+- 결과는 JSON 형식(텍스트, 박스 정보 등)을 포함합니다.
+
+### 4.4. 레이아웃/읽기 순서 분석
+
+- 아래와 같이 레이아웃, 표, 순서 등 고급 분석도 가능합니다.
+
+```bash
+surya_layout input.pdf --output_dir results/
+```
+- 결과에는 각 페이지별 텍스트/기초 레이아웃/순서 정보가 포함.
+
+### 4.4. 주의사항 및 추가 옵션
+
+- 대용량 PDF는 페이지 범위 지정(`--page_range`) 및 병렬 처리로 성능 최적화 가능.
+- 결과 JSON 파싱 및 후처리는 Python에서 추가 처리 가능.
+
+이 모든 절차는 명령어와 공식 샘플 코드를 참고하면 쉽게 구현할 수 있습니다.
+
+---
+
+## 5. `자원 정리`
+
+```bash
+deactivate
 cd /projects/ 
 rm -rf surya
+rm -rf ~/.cache/huggingface
 rm -rf ~/.cache/datalab
+rm -rf ~/.cache/pypoetry
+rm -rf ~/.cache/pip
+df -h
+cd /projects/ax-on-mastery
 ```
