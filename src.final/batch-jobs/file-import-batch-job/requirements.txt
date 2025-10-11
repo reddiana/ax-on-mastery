@@ -31,3 +31,5 @@ langextract==1.0.9
 # (TODO) 아래는 Reserved
 # https://github.com/andyxhadji/langextract-bedrock/tree/main
 #langextract-bedrock==0.1.2
+# (2025-10-12) Experimenting with Docling: Reserved
+# docling==2.55.1
