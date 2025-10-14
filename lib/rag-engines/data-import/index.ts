@@ -240,6 +240,10 @@ export class DataImport extends Construct {
         : lambda.Tracing.DISABLED,
       logGroup: new logs.LogGroup(this, "UploadHandlerLogGroup", {
         retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+        removalPolicy:
+          props.config.retainOnDelete === true
+            ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+            : cdk.RemovalPolicy.DESTROY
       }),
       loggingFormat: lambda.LoggingFormat.JSON,
       layers: [props.shared.powerToolsLayer, props.shared.commonLayer],

@@ -7,6 +7,7 @@ import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as iam from "aws-cdk-lib/aws-iam";
 import * as cr from "aws-cdk-lib/custom-resources";
 import * as logs from "aws-cdk-lib/aws-logs";
+import { RemovalPolicy } from "aws-cdk-lib";
 
 export class Authentication extends Construct {
   public readonly userPool: cognito.UserPool;
@@ -152,6 +153,10 @@ export class Authentication extends Construct {
             "UpdateUserPoolClientLambdaLogGroup",
             {
               retention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+              removalPolicy:
+                config.retainOnDelete === true
+                  ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                  : cdk.RemovalPolicy.DESTROY
             }
           ),
           loggingFormat: lambda.LoggingFormat.JSON,
@@ -248,6 +253,10 @@ export class Authentication extends Construct {
               "UpdateOIDCSecretLambdaLogGroup",
               {
                 retention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+                removalPolicy:
+                  config.retainOnDelete === true
+                    ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                    : cdk.RemovalPolicy.DESTROY
               }
             ),
             loggingFormat: lambda.LoggingFormat.JSON,
@@ -346,6 +355,10 @@ export class Authentication extends Construct {
             "AddFederatedUserToUserGroupLogGroup",
             {
               retention: config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+              removalPolicy:
+                config.retainOnDelete === true
+                  ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                  : cdk.RemovalPolicy.DESTROY
             }
           ),
           loggingFormat: lambda.LoggingFormat.JSON,

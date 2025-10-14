@@ -15,6 +15,7 @@ import * as path from "path";
 import { Shared } from "../../shared";
 import { SystemConfig } from "../../shared/types";
 import { NagSuppressions } from "cdk-nag";
+import { RemovalPolicy } from "aws-cdk-lib";
 
 interface IdeficsInterfaceProps {
   readonly shared: Shared;
@@ -63,6 +64,10 @@ export class IdeficsInterface extends Construct {
           "MultiModalInterfaceRequestHandlerLogGroup",
           {
             retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+            removalPolicy:
+              props.config.retainOnDelete === true
+                ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                : cdk.RemovalPolicy.DESTROY
           }
         ),
         loggingFormat: lambda.LoggingFormat.JSON,
@@ -223,11 +228,11 @@ export class IdeficsInterface extends Construct {
       this,
       "ChatbotFilesPrivateApiAccessLogs",
       {
+        retention: this.props.config.logRetention,
         removalPolicy:
           this.props.config.retainOnDelete === true
             ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
-            : cdk.RemovalPolicy.DESTROY,
-        retention: this.props.config.logRetention,
+            : cdk.RemovalPolicy.DESTROY
       }
     );
 

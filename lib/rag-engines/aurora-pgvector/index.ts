@@ -12,6 +12,7 @@ import * as rds from "aws-cdk-lib/aws-rds";
 import * as cr from "aws-cdk-lib/custom-resources";
 import * as sfn from "aws-cdk-lib/aws-stepfunctions";
 import { NagSuppressions } from "cdk-nag";
+import { RemovalPolicy } from "aws-cdk-lib";
 
 export interface AuroraPgVectorProps {
   readonly config: SystemConfig;
@@ -86,6 +87,10 @@ export class AuroraPgVector extends Construct {
           "DatabaseSetupFunctionLogGroup",
           {
             retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+            removalPolicy:
+              props.config.retainOnDelete === true
+                ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                : cdk.RemovalPolicy.DESTROY
           }
         ),
         loggingFormat: lambda.LoggingFormat.JSON,

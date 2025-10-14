@@ -10,6 +10,7 @@ import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as logs from "aws-cdk-lib/aws-logs";
 import * as rds from "aws-cdk-lib/aws-rds";
 import { AURORA_DB_USERS } from ".";
+import { RemovalPolicy } from "aws-cdk-lib";
 
 export interface CreateAuroraWorkspaceProps {
   readonly config: SystemConfig;
@@ -43,6 +44,11 @@ export class CreateAuroraWorkspace extends Construct {
           "CreateAuroraWorkspaceFunctionLogGroup",
           {
             retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+            removalPolicy:
+              props.config.retainOnDelete === true
+                ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                : cdk.RemovalPolicy.DESTROY,
+
           }
         ),
         loggingFormat: lambda.LoggingFormat.JSON,
@@ -138,15 +144,15 @@ export class CreateAuroraWorkspace extends Construct {
       this,
       "CreateAuroraWorkspaceSMLogGroup",
       {
-        removalPolicy:
-          props.config.retainOnDelete === true
-            ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
-            : cdk.RemovalPolicy.DESTROY,
         retention: props.config.logRetention,
         // Log group name should start with `/aws/vendedlogs/` to not exceed Cloudwatch Logs Resource Policy
         // size limit.
         // https://docs.aws.amazon.com/step-functions/latest/dg/bp-cwl.html
         logGroupName: `/aws/vendedlogs/states/CreateAuroraWorkspace-${this.node.addr}`,
+        removalPolicy:
+          props.config.retainOnDelete === true
+            ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+            : cdk.RemovalPolicy.DESTROY
       }
     );
 

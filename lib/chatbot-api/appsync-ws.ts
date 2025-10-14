@@ -21,6 +21,7 @@ import * as path from "path";
 import { IKey } from "aws-cdk-lib/aws-kms";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as logs from "aws-cdk-lib/aws-logs";
+import { RemovalPolicy } from "aws-cdk-lib";
 
 interface RealtimeResolversProps {
   readonly queue: IQueue;
@@ -30,6 +31,7 @@ interface RealtimeResolversProps {
   readonly shared: Shared;
   readonly api: appsync.GraphqlApi;
   readonly logRetention?: number;
+  readonly retainOnDelete?: boolean;
   readonly advancedMonitoring?: boolean;
   readonly applicationTable: dynamodb.Table;
 }
@@ -72,7 +74,11 @@ export class RealtimeResolvers extends Construct {
         this,
         "ResolverFunctionLogGroup",
         {
-          retention: props.logRetention
+          retention: props.logRetention,
+          removalPolicy:
+            props.retainOnDelete === true
+              ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+              : cdk.RemovalPolicy.DESTROY
         }
       ),
       loggingFormat: LoggingFormat.JSON,
@@ -115,7 +121,11 @@ export class RealtimeResolvers extends Construct {
           this,
           "OutgoingMessageHandlerLogGroup",
           {
-            retention: props.logRetention
+            retention: props.logRetention,
+            removalPolicy:
+              props.retainOnDelete === true
+                ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                : cdk.RemovalPolicy.DESTROY
           }
         ),  
         environment: {

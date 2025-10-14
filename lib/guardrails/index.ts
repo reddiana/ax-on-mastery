@@ -9,6 +9,7 @@ import * as path from "path";
 import * as fs from "fs";
 import { Shared } from "../shared";
 import { SystemConfig } from "../shared/types";
+import { RemovalPolicy } from "aws-cdk-lib";
 
 export interface GuardrailsProps {
   readonly config: SystemConfig;
@@ -79,6 +80,10 @@ export class Guardrails extends Construct {
             "GuardrailsFunctionLogGroup",
             {
               retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+              removalPolicy:
+                props.config.retainOnDelete === true
+                  ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                  : cdk.RemovalPolicy.DESTROY
             }
           ),
           loggingFormat: lambda.LoggingFormat.JSON,

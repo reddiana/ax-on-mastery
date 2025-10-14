@@ -102,11 +102,11 @@ export class Shared extends Construct {
         ],
       });
       const logGroup = new logs.LogGroup(this, "FLowLogsLogGroup", {
+        retention: props.config.logRetention,
         removalPolicy:
           props.config.retainOnDelete === true
             ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
-            : cdk.RemovalPolicy.DESTROY,
-        retention: props.config.logRetention,
+            : cdk.RemovalPolicy.DESTROY
       });
       new ec2.FlowLog(this, "FlowLog", {
         resourceType: ec2.FlowLogResourceType.fromVpc(vpc),

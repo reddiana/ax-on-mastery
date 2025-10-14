@@ -44,6 +44,10 @@ export class RssSubscription extends Construct {
         "RssIngestorFunctionLogGroup",
         {
           retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          removalPolicy:
+            props.config.retainOnDelete === true
+              ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+              : cdk.RemovalPolicy.DESTROY
         }
       ),
       loggingFormat: lambda.LoggingFormat.JSON,
@@ -93,6 +97,10 @@ export class RssSubscription extends Construct {
           "TriggerRssIngestorsFunctionLogGroup",
           {
             retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+            removalPolicy:
+              props.config.retainOnDelete === true
+                ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                : cdk.RemovalPolicy.DESTROY
           }
         ),
         loggingFormat: lambda.LoggingFormat.JSON,
@@ -152,6 +160,10 @@ export class RssSubscription extends Construct {
           "CrawlQueuedRssPostsFunctionLogGroup",
           {
             retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+            removalPolicy:
+              props.config.retainOnDelete === true
+                ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                : cdk.RemovalPolicy.DESTROY
           }
         ),
         loggingFormat: lambda.LoggingFormat.JSON,

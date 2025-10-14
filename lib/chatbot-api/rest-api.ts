@@ -16,6 +16,7 @@ import { parse } from "graphql";
 import { readFileSync } from "fs";
 import * as s3 from "aws-cdk-lib/aws-s3";
 import { AURORA_DB_USERS } from "../rag-engines/aurora-pgvector";
+import { RemovalPolicy } from "aws-cdk-lib";
 
 export interface ApiResolversProps {
   readonly shared: Shared;
@@ -62,6 +63,10 @@ export class ApiResolvers extends Construct {
           "GraphQLApiHandlerLogGroup",
           {
             retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+            removalPolicy:
+              props.config.retainOnDelete === true
+                ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                : cdk.RemovalPolicy.DESTROY
           }
         ),
         loggingFormat: lambda.LoggingFormat.JSON,

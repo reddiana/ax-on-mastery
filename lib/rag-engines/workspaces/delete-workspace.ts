@@ -49,6 +49,10 @@ export class DeleteWorkspace extends Construct {
           "DeleteWorkspaceFunctionLogGroup",
           {
             retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+            removalPolicy:
+              props.config.retainOnDelete === true
+                ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+                : cdk.RemovalPolicy.DESTROY
           }
         ),
         loggingFormat: lambda.LoggingFormat.JSON,
@@ -174,15 +178,15 @@ export class DeleteWorkspace extends Construct {
       .next(new sfn.Succeed(this, "Success"));
 
     const logGroup = new logs.LogGroup(this, "DeleteWorkspaceSMLogGroup", {
-      removalPolicy:
-        props.config.retainOnDelete === true
-          ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
-          : cdk.RemovalPolicy.DESTROY,
       retention: props.config.logRetention,
       // Log group name should start with `/aws/vendedlogs/` to not exceed Cloudwatch Logs Resource Policy
       // size limit.
       // https://docs.aws.amazon.com/step-functions/latest/dg/bp-cwl.html
       logGroupName: `/aws/vendedlogs/states/DeleteWorkspace-${this.node.addr}`,
+      removalPolicy:
+        props.config.retainOnDelete === true
+          ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+          : cdk.RemovalPolicy.DESTROY
     });
 
     const stateMachine = new sfn.StateMachine(this, "DeleteWorkspace", {

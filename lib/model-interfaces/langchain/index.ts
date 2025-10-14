@@ -14,6 +14,7 @@ import { RagEngines } from "../../rag-engines";
 import { Shared } from "../../shared";
 import { SystemConfig } from "../../shared/types";
 import { AURORA_DB_USERS } from "../../rag-engines/aurora-pgvector";
+import { RemovalPolicy } from "aws-cdk-lib";
 
 interface LangChainInterfaceProps {
   readonly shared: Shared;
@@ -55,6 +56,11 @@ export class LangChainInterface extends Construct {
         "LangChainRequestHandlerLogGroup",
         {
           retention: props.config.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          removalPolicy:
+            props.config.retainOnDelete === true
+              ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+              : cdk.RemovalPolicy.DESTROY,
+
         }
       ),
       loggingFormat: lambda.LoggingFormat.JSON,

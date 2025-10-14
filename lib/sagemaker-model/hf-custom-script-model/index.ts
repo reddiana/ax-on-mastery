@@ -214,6 +214,10 @@ export class HuggingFaceCustomScriptModel extends Construct {
         "HuggingFaceModelOnEventHandlerLogGroup",
         {
           retention: props.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          removalPolicy:
+            props.retainOnDelete === true
+              ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+              : cdk.RemovalPolicy.DESTROY
         }
       ),
       code: lambda.Code.fromAsset(path.join(__dirname, "./build-function")),
@@ -239,6 +243,10 @@ export class HuggingFaceCustomScriptModel extends Construct {
         "HuggingFaceModelIsCompleteHandlerLogGroup",
         {
           retention: props.logRetention ?? logs.RetentionDays.ONE_WEEK,
+          removalPolicy:
+            props.retainOnDelete === true
+              ? cdk.RemovalPolicy.RETAIN_ON_UPDATE_OR_DELETE
+              : cdk.RemovalPolicy.DESTROY
         }
       ),
       code: lambda.Code.fromAsset(path.join(__dirname, "./build-function")),
