@@ -40,11 +40,11 @@ print(f"전체 새로운 한국어 토큰 개수: {total_new_tokens}")
 print("-" * 50)
 
 # for k in sorted(vocab_by_len.keys(), reverse=True):
-# 	print(fill(f"{k}: {' '.join(v.replace(' ', 'v') for v in vocab_by_len[k])}", subsequent_indent='   '))
+# 	print(fill(f"{k}: {' '.join(v.replace(' ', '<s>') for v in vocab_by_len[k])}", subsequent_indent='   '))
 
 for k in sorted(vocab_by_len.keys(), reverse=True):
     token_count = len(vocab_by_len[k])
     print(f"길이 {k} ({token_count}개):")
-    print(fill(f"   {' '.join(v.replace(' ', 'v') for v in vocab_by_len[k])}", 
+    print(fill(f"   {' '.join(v.replace(' ', '<s>') for v in vocab_by_len[k])}", 
                subsequent_indent='   '))
     print()
