@@ -16,7 +16,7 @@ import * as iam from "aws-cdk-lib/aws-iam";
 import * as lambda from "aws-cdk-lib/aws-lambda";
 import * as cr from "aws-cdk-lib/custom-resources";
 import { NagSuppressions } from "cdk-nag";
-import { LogGroup } from "aws-cdk-lib/aws-logs";
+import { LogGroup, ILogGroup } from "aws-cdk-lib/aws-logs";
 import { SageMakerNotebook } from "./sagemaker-notebook";
 import { Guardrails } from "./guardrails";
 import { SecurityAddonsStack } from "./security-addons";
@@ -244,25 +244,14 @@ export class AxOnMasteryStack extends cdk.Stack {
       prefix: props.config.prefix,
       advancedMonitoring: props.config.advancedMonitoring === true,
       appsycnApi: chatBotApi.graphqlApi,
-      appsyncResolversLogGroups: chatBotApi.resolvers.map((r) => {
-        return LogGroup.fromLogGroupName(
-          monitoringStack,
-          "Log" + r.node.id,
-          "/aws/lambda/" + r.functionName
-        );
-      }),
+      // (2025-10-14) KSH: Lambda 로그 그룹 변화로 인한 참조 에러 Fix.
+      appsyncResolversLogGroups: chatBotApi.resolvers
+        .map((r) => r.logGroup)
+        .filter((logGroup) => logGroup),
       llmRequestHandlersLogGroups: [
-        ideficsInterface?.requestHandler,
-        langchainInterface?.requestHandler,
-      ]
-        .filter((i) => i)
-        .map((r) => {
-          return LogGroup.fromLogGroupName(
-            monitoringStack,
-            "Log" + (r as lambda.Function).node.id,
-            "/aws/lambda/" + (r as lambda.Function).functionName
-          );
-        }),
+        ideficsInterface?.requestHandler?.logGroup,
+        langchainInterface?.requestHandler?.logGroup,
+      ].filter((logGroup): logGroup is ILogGroup => logGroup !== undefined),
       cloudFrontDistribution: userInterface.cloudFrontDistribution,
       cognito: {
         userPoolId: authentication.userPool.userPoolId,
