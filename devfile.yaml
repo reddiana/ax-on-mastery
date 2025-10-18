@@ -15,6 +15,19 @@ components:
       volumeMounts:
         - name: docker-store
           path: /var/lib/docker
+      # VS Code Server 안정성을 위한 환경 변수
+      env:
+        # - name: VSCODE_SERVER_STARTUP_TIMEOUT
+        #   value: "60000"
+        # - name: VSCODE_AGENT_FOLDER
+        #   value: "/home/mde-user/.vscode-server"
+        # 자동 종료 비활성화를 위한 설정
+        - name: VSCODE_SERVER_DISABLE_AUTO_SHUTDOWN
+          value: "true"
+        - name: VSCODE_EXTENSIONS_AUTOCHECK_DISABLED
+          value: "true"
+        # - name: NODE_OPTIONS
+        #   value: "--max-old-space-size=2048"
   - name: docker-store
     volume:
       size: 16Gi
@@ -121,12 +134,61 @@ commands:
           curl --proto '=https' --tlsv1.2 -sSf "https://desktop-release.q.us-east-1.amazonaws.com/latest/q-x86_64-linux.zip" -o "q.zip"
           unzip q.zip
           ./q/install.sh --no-confirm       
-        
+
+          # VS Code Server 최적화 설정
+          mkdir -p ~/.vscode-server/data/User
+          echo '{
+            \"extensions.autoUpdate\": false,
+            \"extensions.autoCheckUpdates\": false,
+            \"telemetry.telemetryLevel\": \"off\",
+            \"workbench.enableExperiments\": false,
+            \"files.watcherExclude\": {
+              \"**/.git/objects/**\": true,
+              \"**/.git/subtree-cache/**\": true,
+              \"**/node_modules/**\": true,
+              \"**/.pyenv/**\": true,
+              \"**/__pycache__/**\": true
+            }
+          }' > ~/.vscode-server/data/User/settings.json
+
           # Create flag file to indicate setup is complete
           touch ~/.environment_setup_complete
           echo '✅ Python & Jupyter 설치 완료'
         "
       workingDir: /projects
+
+  # VS Code Server 재시작 명령어 추가
+  - id: restart-vscode-server
+    exec:
+      component: aws-runtime
+      commandLine: >
+        bash -c "
+          echo 'VS Code Server 재시작 중...'
+          pkill -f server-main.js || true
+          sleep 3
+          echo 'VS Code Server가 자동으로 재시작됩니다.'
+        "
+      workingDir: /projects
+
+  # 디스크 정리 명령어 추가
+  - id: cleanup-disk
+    exec:
+      component: aws-runtime
+      commandLine: >
+        bash -c "
+          echo '디스크 정리 시작...'
+          # VS Code 로그 정리 (7일 이상 된 것)
+          find ~/.vscode-server/data/logs -type f -mtime +7 -delete 2>/dev/null || true
+          # 임시 파일 정리
+          sudo rm -rf /tmp/* 2>/dev/null || true
+          # Docker 정리
+          docker system prune -f 2>/dev/null || true
+          # 패키지 캐시 정리
+          sudo yum clean all 2>/dev/null || true
+          echo '디스크 정리 완료'
+          df -h /projects
+        "
+
 events:
   postStart:
     - setup-environment
