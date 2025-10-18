@@ -11,17 +11,24 @@ echo
 
 # VS Code Server 프로세스 확인
 echo "🔍 VS Code Server 프로세스:"
-ps aux | grep server-main.js | grep -v grep || echo "VS Code Server 프로세스가 실행되지 않음"
-echo
+if pgrep -f "server-main.js" > /dev/null 2>&1; then
+    # ps aux | grep server-main.js | grep -v grep
+    PIDS=$(pgrep -f "server-main.js")
+    ps -p "$PIDS" -o pid,ppid,pcpu,pmem,vsz,rss,comm,args
+else
+    echo "VS Code Server 프로세스가 실행되지 않음"
+fi
+
+echo -e "\n"
 
 # 메모리 사용량 확인
-echo "💾 메모리 사용량:"
+echo -e "💾 메모리 사용량:"
 free -h
 echo
 
 # 최근 로그 확인
 echo "📝 최근 VS Code Server 로그 (마지막 5줄):"
-tail -5 ~/.vscode-server/data/logs/*/remoteagent.log 2>/dev/null || echo "로그 파일을 찾을 수 없음"
+find ~/.vscode-server/data/logs -name "remoteagent.log" -exec tail -5 {} \; 2>/dev/null || echo "로그 파일을 찾을 수 없음"
 echo
 
 # 경고 메시지

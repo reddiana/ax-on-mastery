@@ -1,3 +1,121 @@
+===
+* 동일 현상 유튜브: https://codewithsusan.com/notes/vscode-remote-ssh-connection-issues
+
+===
+
+VS Code Server SSH가 연결이 자주 종료되어 확인해 본 결과 서버 쪽 로그에 다음과 같은 사항이 존재합니다. 연관이 있을까요?
+---
+
+https://code.visualstudio.com/docs/remote/troubleshooting
+
+제공한 로그와 관련된 메시지들은 VS Code SSH 연결이 자주 종료되는 현상과 간접적인 연관이 있습니다.
+분석 결과를 정리하면 다음과 같습니다.
+
+### 1. 핵심 로그 해석
+- `The client has disconnected gracefully, so the connection will be disposed`:
+  이 메시지는 서버 측에서 **클라이언트(VS Code Desktop)가 의도적으로 연결을 종료했을 때** 표시됩니다. 즉, 네트워크 타임아웃, VS Code 프로세스 중단, 또는 확장 업데이트 등으로 인해 연결이 재설정될 수 있습니다 [1].
+- `Extension Host Process exited with code: 0, signal: null`:
+  확장 호스트 프로세스가 정상적으로 종료되었음을 의미합니다. 비정상 종료(Segfault 등)는 아니지만, 확장 업데이트나 다시 로드 요청으로 인해 재시작될 수 있습니다 [1].
+
+즉, 로그상에서는 **서버 비정상 종료나 충돌은 없고**, “정상적인 연결 종료 후 자동 재시작”이 반복된 것으로 보입니다.
+
+### 2. 특정 확장(Extensions) 관련
+- 로그에는 `postman.postman-for-vscode`와 `ms-toolsai.jupyter`가 연속 설치 또는 업데이트되는 과정이 나옵니다.
+  원격 서버의 `.vscode-server/extensions` 폴더에 확장이 설치될 때, **Extension Host 프로세스가 재시작**되며 SSH 세션도 일시적으로 끊어질 수 있습니다 [2][3].
+- `Couldn't find message for key AWS.command.apig.copyUrl`:
+  이는 AWS Toolkit 내부의 **i18n(국제화) 메시지 파일 누락 경고**로, 기능 오류는 아니며 SSH 연결과 직접 연관되지 않습니다 [4][5].
+
+### 3. 실제 끊김 원인 가능성
+연결 로그와 시점 일치를 볼 때,
+- 확장 업데이트(Postman, Jupyter 등) 시
+- `ExtensionHost` 재시작 → SSH 세션 일시 단절 → VS Code가 연결 재수립 시도
+
+이 순서로 동작한 것으로 보입니다.
+이는 VS Code Remote SSH의 알려진 이슈 중 하나로, 특히 **대형 확장 자동 업데이트**가 트리거될 때 자주 발생합니다 [6][7].
+
+### 4. 해결 또는 완화 방안
+1. 원격 서버 자동 확장 업데이트 비활성화:
+   ```
+   "extensions.autoUpdate": false,
+   "remote.SSH.lockfilesInTmp": true
+   ```
+2. `.vscode-server` 디렉터리 정리 후 재연결:
+   ```
+   rm -rf ~/.vscode-server
+   ```
+   → 재연결 시 최신 안정 버전이 새로 설치되어 불안정한 확장 충돌이 줄어듭니다 [8].
+3. “Extension Install Locking” 기능이 실험적으로 추가되었으므로 이를 사용하는 것도 도움이 됩니다 [3].
+
+### 결론
+해당 로그는 *SSH 연결이 비정상적으로 끊긴 것이 아니라*, **확장 설치·업데이트 중 Extension Host 프로세스 재시작으로 인해 일시적인 세션 재연결이 발생한 상황**으로 판단됩니다.
+주요 확장(Postman, Jupyter 등)의 자동 업데이트를 비활성화하면 이러한 빈번한 SSH 연결 해제가 현저히 줄어듭니다.
+
+Sources
+[1] [blocking issue] Extension Host Process exited with code ... https://github.com/microsoft/vscode/issues/137314
+[2] Unable to enable extensions in the remote environment ... https://github.com/microsoft/vscode/issues/213441
+[3] Remote Development Tips and Tricks https://code.visualstudio.com/docs/remote/troubleshooting
+[4] Misleading error msg for the start URL on workforce sign-in https://github.com/aws/aws-toolkit-vscode/issues/5462
+[5] Connecting to AWS - AWS Toolkit for VS Code https://docs.aws.amazon.com/toolkit-for-vscode/latest/userguide/connect.html
+[6] Remote SSH keeps disconnecting · Issue #2192 https://github.com/microsoft/vscode-remote-release/issues/2192
+[7] Remote-SSH + Javascript Debugger kills all connectivity ... https://github.com/microsoft/vscode-remote-release/issues/7989
+[8] VS Code Remote SSH Connection not working https://stackoverflow.com/questions/64034813/vs-code-remote-ssh-connection-not-working
+[9] VScode SSH extension keeps disconnecting after moving ... https://stackoverflow.com/questions/64172004/vscode-ssh-extension-keeps-disconnecting-after-moving-to-a-new-location
+[10] VS Code SSH Remote Connection issues - linux https://stackoverflow.com/questions/64298741/vs-code-ssh-remote-connection-issues
+[11] Cannot reconnect. Please reload the window. #137497 https://github.com/microsoft/vscode/issues/137497
+[12] VSCode SSH connection drops after a couple hours https://www.reddit.com/r/vscode/comments/17eg7lo/vscode_ssh_connection_drops_after_a_couple_hours/
+[13] Bash with AWS CLI - unable to locate credentials https://stackoverflow.com/questions/31425838/bash-with-aws-cli-unable-to-locate-credentials
+[14] Remote-SSH disconnects immediately after the connection ... https://github.com/microsoft/vscode-remote-release/issues/4232
+[15] Fixing VSCode when it keeps dropping ssh connections https://earlruby.org/2021/06/fixing-vscode-when-it-keeps-dropping-ssh-connections/comment-page-1/
+[16] Troubleshooting the AWS Toolkit for Visual Studio https://docs.aws.amazon.com/toolkit-for-visual-studio/latest/user-guide/general-troubleshoot.html
+[17] EXTENSION HOST unable to install extensions #10802 https://github.com/microsoft/vscode-remote-release/issues/10802
+[18] Repeated SSH disconnects/reconnects that eventually ... https://github.com/microsoft/vscode-remote-release/issues/1257
+[19] How to install and configure AWS Toolkit for VS Code ... https://aws.plainenglish.io/install-and-configure-aws-toolkit-for-vs-code-to-work-with-serverless-application-421d7bf271c9
+[20] Failed to install/upgrade extensions remotely with "read ... https://github.com/microsoft/vscode-remote-release/issues/5848
+
+
+=== 2025-10-16 (목요일) 추가 로그, Large (8 vCPUs, 16GB) ===
+
+2025-10-16 08:06:51.988 [info] Getting Manifest... postman.postman-for-vscode
+2025-10-16 08:06:52.054 [info] Installing extension: postman.postman-for-vscode {"productVersion":{"version":"1.105.1","date":"2025-10-14T22:33:36.618Z"},"pinned":false,"operation":3,"isApplicationScoped":false,"donotVerifySignature":false,"context":{"clientTargetPlatform":"darwin-x64"},"profileLocation":{"$mid":1,"fsPath":"/home/mde-user/.vscode-server/extensions/extensions.json","external":"file:///home/mde-user/.vscode-server/extensions/extensions.json","path":"/home/mde-user/.vscode-server/extensions/extensions.json","scheme":"file"}}
+2025-10-16 08:06:52.080 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:06:52.161 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:06:52.211 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:06:54.101 [info] Extension signature verification result for postman.postman-for-vscode: Success. Internal Code: 0. Executed: true. Duration: 1187ms.
+2025-10-16 08:06:56.789 [info] Extracted extension to file:///home/mde-user/.vscode-server/extensions/postman.postman-for-vscode-1.17.0: postman.postman-for-vscode
+2025-10-16 08:06:56.955 [info] Renamed to /home/mde-user/.vscode-server/extensions/postman.postman-for-vscode-1.17.0
+2025-10-16 08:06:56.973 [info] Marked extension as removed postman.postman-for-vscode-1.16.2
+2025-10-16 08:06:56.986 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:06:56.989 [info] Extension installed successfully: postman.postman-for-vscode file:///home/mde-user/.vscode-server/extensions/extensions.json
+2025-10-16 08:08:29.424 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:30.198 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:33.230 [info] Getting Manifest... ms-toolsai.jupyter
+2025-10-16 08:08:33.293 [info] Installing extension: ms-toolsai.jupyter {"pinned":true,"productVersion":{"version":"1.105.1","date":"2025-10-14T22:33:36.618Z"},"operation":3,"isApplicationScoped":false,"donotVerifySignature":false,"context":{"clientTargetPlatform":"darwin-x64"},"profileLocation":{"$mid":1,"fsPath":"/home/mde-user/.vscode-server/extensions/extensions.json","external":"file:///home/mde-user/.vscode-server/extensions/extensions.json","path":"/home/mde-user/.vscode-server/extensions/extensions.json","scheme":"file"}}
+2025-10-16 08:08:33.332 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:33.380 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:34.713 [info] Extension signature verification result for ms-toolsai.jupyter: Success. Internal Code: 0. Executed: true. Duration: 1068ms.
+2025-10-16 08:08:34.900 [info] Extracted extension to file:///home/mde-user/.vscode-server/extensions/ms-toolsai.jupyter-2025.9.1-linux-x64: ms-toolsai.jupyter
+2025-10-16 08:08:34.920 [info] Renamed to /home/mde-user/.vscode-server/extensions/ms-toolsai.jupyter-2025.9.1-linux-x64
+2025-10-16 08:08:34.949 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:34.951 [info] Extension installed successfully: ms-toolsai.jupyter file:///home/mde-user/.vscode-server/extensions/extensions.json
+2025-10-16 08:08:34.954 [info] Marked extension as removed ms-toolsai.jupyter-2025.8.0-linux-x64
+2025-10-16 08:08:40.679 [info] [192.168.255.193][7a7f55b1][ManagementConnection] The client has disconnected gracefully, so the connection will be disposed.
+2025-10-16 08:08:40.860 [info] [192.168.255.193][f63e163a][ExtensionHostConnection] <10411> Extension Host Process exited with code: 0, signal: null.
+2025-10-16 08:08:48.101 [info] [192.168.255.193][edd766c8][ManagementConnection] New connection established.
+2025-10-16 08:08:48.449 [info] [192.168.255.193][5329af5b][ExtensionHostConnection] New connection established.
+2025-10-16 08:08:48.455 [info] [192.168.255.193][5329af5b][ExtensionHostConnection] <12696> Launched Extension Host Process.
+2025-10-16 08:08:48.501 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:48.522 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:48.811 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:49.024 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:49.662 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:51.648 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:52.831 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:53.287 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:53.780 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:54.253 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:08:55.669 [warning] [aws-toolkit-vscode]: Couldn't find message for key AWS.command.apig.copyUrl.
+2025-10-16 08:11:46.073 [info] [192.168.255.193][31733a3c][ExtensionHostConnection] <6410> Extension Host Process exited with code: 0, signal: null.
+
 === 2025-10-11 (토요일) 추가 로그 ===
 
 [23:48:47.540] > local-server-1> ssh child died, shutting down
@@ -38,7 +156,7 @@ local-server-3> ssh child died, shutting down
 
 [23:48:48.569] WARN: $PLATFORM is undefined in installation script output.  Errors may be dropped.
 [23:48:48.569] Failed to parse remote port from server output
-[23:48:48.581] Resolver error: Error: 
+[23:48:48.581] Resolver error: Error:
     at y.Create (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:744751)
     at t.handleInstallOutput (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:742832)
     at e (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:798600)
@@ -137,7 +255,7 @@ local-server-3> ssh child died, shutting down
 [19:25:09.154] > Waiting for server log...
 [19:25:09.192] > Waiting for server log...
 [19:25:09.225] > Waiting for server log...
-[19:25:09.262] >  
+[19:25:09.262] >
 > *
 > * Visual Studio Code Server
 > *
@@ -145,7 +263,7 @@ local-server-3> ssh child died, shutting down
 > * the Visual Studio Code Server License Terms (https://aka.ms/vscode-server-license) and
 > * the Microsoft Privacy Statement (https://privacy.microsoft.com/en-US/privacystatement).
 > *
->  
+>
 [19:25:09.267] > caf23153aa2d: start
 > SSH_AUTH_SOCK==/aws/mde/.controller/auth-agent3342207953/listener.sock==
 > DISPLAY====
@@ -165,7 +283,7 @@ local-server-3> ssh child died, shutting down
 > serverStartTime==150==
 [19:25:09.268] > connectionToken==a1111aaa-11a1-11a1-aa11-a111111a11a1==
 > caf23153aa2d: end
-[19:25:09.268] Received install output: 
+[19:25:09.268] Received install output:
 SSH_AUTH_SOCK==/aws/mde/.controller/auth-agent3342207953/listener.sock==
 DISPLAY====
 webUiAccessToken====
@@ -265,7 +383,7 @@ serverStartTime==150==connectionToken==a1111aaa-11a1-11a1-aa11-a111111a11a1==
 > SSH_AUTH_SOCK==/aws/mde/.controller/auth-agent398475673/listener.sock==
 > DISPLAY====
 > 8c2ec1991435: end
-[19:25:19.330] Received install output: 
+[19:25:19.330] Received install output:
 listeningOn==127.0.0.1:36049==
 osReleaseId==amzn==
 arch==x86_64==
@@ -343,7 +461,7 @@ local-server-3> ssh child died, shutting down
 
 [01:11:20.333] WARN: $PLATFORM is undefined in installation script output.  Errors may be dropped.
 [01:11:20.334] Failed to parse remote port from server output
-[01:11:20.347] Resolver error: Error: 
+[01:11:20.347] Resolver error: Error:
     at y.Create (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:744751)
     at t.handleInstallOutput (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:742832)
     at e (/Users/sanghyou/.vscode/extensions/ms-vscode-remote.remote-ssh-0.120.0/out/extension.js:2:798600)
