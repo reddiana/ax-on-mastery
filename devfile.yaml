@@ -26,8 +26,8 @@ components:
           value: "true"
         - name: VSCODE_EXTENSIONS_AUTOCHECK_DISABLED
           value: "true"
-        # - name: NODE_OPTIONS
-        #   value: "--max-old-space-size=2048"
+        - name: NODE_OPTIONS
+          value: "--max-old-space-size=8192"
   - name: docker-store
     volume:
       size: 16Gi
