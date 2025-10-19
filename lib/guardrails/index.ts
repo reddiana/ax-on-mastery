@@ -163,6 +163,8 @@ export class Guardrails extends Construct {
 
       // Config parameter (SSM) 권한
       props.shared.configParameter.grantRead(guardrailsFunction);
+      // API Keys Secret 권한
+      props.shared.apiKeysSecret.grantRead(guardrailsFunction);
 
       // ECR Repository에 대한 권한
       guardrailsImage.repository.grantPull(guardrailsFunction);
