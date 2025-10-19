@@ -3,6 +3,7 @@
 tiktoken==0.11.0
 guardrails-ai==0.6.6
 langchain==0.3.24
+langsmith==0.3.38
 langchain-core==0.3.56
 # (Caution) 아래 langchain-community는 numpy 네이티브 컴파일 중 에러 발생 -> 추후 필요할 경우 Wheel 파일을 설치하는 등으로 우회할 것
 # langchain-community==0.3.23
