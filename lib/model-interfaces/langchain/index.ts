@@ -132,6 +132,24 @@ export class LangChainInterface extends Construct {
       version: langchainRequestHandlerVersion,
       provisionedConcurrentExecutions: 2,
     });
+
+    // CDK 출력 - Lambda 함수 이름, ARN 및 Alias
+    new cdk.CfnOutput(this, "LangchainRequestHandlerFunctionName", {
+      key: "LangchainRequestHandlerFunctionName",
+      value: requestHandler.functionName,
+      description: "Langchain Request Handler Lambda Function Name",
+    });
+    new cdk.CfnOutput(this, "LangchainRequestHandlerFunctionArn", {
+      key: "LangchainRequestHandlerFunctionArn",
+      value: requestHandler.functionArn,
+      description: "Langchain Request Handler Lambda Function ARN",
+    });
+    new cdk.CfnOutput(this, "LangchainRequestHandlerFunctionAliasName", {
+      key: "LangchainRequestHandlerFunctionAliasName",
+      value: requestHandlerAlias.aliasName,
+      description: "Langchain Request Handler Lambda Function Alias Name",
+    });
+
     if (props.config.bedrock?.enabled) {
       requestHandler.addToRolePolicy(
         new iam.PolicyStatement({
