@@ -16,6 +16,12 @@ def _ensure_langsmith_key():
         try:
             langsmith_key = genai_core.parameters.get_external_api_key("LANGSMITH_API_KEY")
             if langsmith_key:
+                # Print langsmith_key first and last characters for debugging if length > 8
+                print_length = len(langsmith_key)
+                if print_length > 8:
+                    print(f"Setting LANGSMITH_API_KEY from external secrets manager: {langsmith_key[:4]}****{langsmith_key[-4:]}")
+                else:
+                    print(f"Setting LANGSMITH_API_KEY from external secrets manager: {langsmith_key}")
                 os.environ["LANGSMITH_API_KEY"] = langsmith_key
         except Exception as e:
             print(f"Error setting LANGSMITH_API_KEY: {str(e)}")

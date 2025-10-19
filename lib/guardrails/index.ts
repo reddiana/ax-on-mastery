@@ -92,7 +92,7 @@ export class Guardrails extends Construct {
             GUARDRAILS_TABLE_NAME: "GUARDRAILS_TABLE_RESERVED",
             CONFIG_PARAMETER_NAME: props.shared.configParameter.parameterName,
             API_KEY_SECRET_NAME: props.shared.apiKeysSecret.secretName,
-            LANGSMITH_TRACING: "false",
+            LANGSMITH_TRACING: "true",
             LANGSMITH_ENDPOINT: "https://api.smith.langchain.com",
             LANGSMITH_API_KEY_IN_SECRETS_MANAGER:
               "<Should be set in the AWS Secrets Manager>",
