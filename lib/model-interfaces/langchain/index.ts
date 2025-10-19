@@ -101,7 +101,7 @@ export class LangChainInterface extends Construct {
           props.ragEngines?.kendraRetrieval?.kendraS3DataSourceBucket
             ?.bucketName ?? "",
         // (2025-03-15) KSH: 추가된 환경변수 - LangSmith
-        LANGSMITH_TRACING: "true",
+        // LANGSMITH_TRACING: "false",
         LANGSMITH_ENDPOINT: "https://api.smith.langchain.com",
         LANGSMITH_API_KEY_IN_SECRETS_MANAGER:
           "<Should be set in the AWS Secrets Manager>",

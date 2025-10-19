@@ -10,24 +10,36 @@ sts_client = boto3.client("sts")
 
 # (2025-03-15) KSH: LangSmith API Key를 환경 변수에 설정
 def _ensure_langsmith_key():
-    """LANGSMITH_TRACING이 true이고 LANGSMITH_API_KEY가 환경 변수에 없을 경우에만 설정"""
-    if (os.environ.get("LANGSMITH_TRACING", "").lower() == "true" and
-            "LANGSMITH_API_KEY" not in os.environ):
+    """LANGSMITH_API_KEY가 환경 변수에 없을 경우에만 설정"""
+    # if (os.environ.get("LANGSMITH_TRACING", "").lower() == "true" and
+    if "LANGSMITH_API_KEY" not in os.environ:
         try:
             langsmith_key = genai_core.parameters.get_external_api_key("LANGSMITH_API_KEY")
             if langsmith_key:
+                # LangSmit client 테스트
+                import langsmith as ls
+                client = ls.Client(
+                    api_key=langsmith_key,
+                    api_url=os.environ.get("LANGSMITH_ENDPOINT", "https://api.smith.langchain.com")
+                )
+
                 # Print langsmith_key first and last characters for debugging if length > 8
                 print_length = len(langsmith_key)
                 if print_length > 8:
                     print(f"Setting LANGSMITH_API_KEY from external secrets manager: {langsmith_key[:4]}****{langsmith_key[-4:]}")
                 else:
                     print(f"Setting LANGSMITH_API_KEY from external secrets manager: {langsmith_key}")
+                # Override LANGSMITH_TRACING to ensure it's true
+                os.environ["LANGSMITH_TRACING"] = "true"
                 os.environ["LANGSMITH_API_KEY"] = langsmith_key
         except Exception as e:
             print(f"Error setting LANGSMITH_API_KEY: {str(e)}")
 
 def get_openai_client():
-    _ensure_langsmith_key()
+    # (2025-10-19) KSH: LangSmith API Key 설정은 LangChain 라이브러리가 초기화된 이후에는 동적으로 설정되지 않으므로,
+    # 아래에서 설정하여도 반영되지 않음.
+    # TODO: 아래 라인은 삭제할 것
+    # _ensure_langsmith_key()
     api_key = genai_core.parameters.get_external_api_key("OPENAI_API_KEY")
     if not api_key:
         return None
@@ -38,7 +50,10 @@ def get_openai_client():
 
 
 def get_sagemaker_client():
-    _ensure_langsmith_key()
+    # (2025-10-19) KSH: LangSmith API Key 설정은 LangChain 라이브러리가 초기화된 이후에는 동적으로 설정되지 않으므로,
+    # 아래에서 설정하여도 반영되지 않음.
+    # TODO: 아래 라인은 삭제할 것
+    # _ensure_langsmith_key()
     config = Config(retries={"max_attempts": 15, "mode": "adaptive"})
 
     client = boto3.client("sagemaker-runtime", config=config)
@@ -47,7 +62,10 @@ def get_sagemaker_client():
 
 
 def get_bedrock_client(service_name="bedrock-runtime"):
-    _ensure_langsmith_key()
+    # (2025-10-19) KSH: LangSmith API Key 설정은 LangChain 라이브러리가 초기화된 이후에는 동적으로 설정되지 않으므로,
+    # 아래에서 설정하여도 반영되지 않음.
+    # TODO: 아래 라인은 삭제할 것
+    # _ensure_langsmith_key()
     config = genai_core.parameters.get_config()
     bedrock_config = config.get("bedrock", {})
     bedrock_enabled = bedrock_config.get("enabled", False)
@@ -92,7 +110,10 @@ def get_bedrock_client(service_name="bedrock-runtime"):
     return boto3.client(**bedrock_config_data)
 
 def get_lambda_client():
-    _ensure_langsmith_key()
+    # (2025-10-19) KSH: LangSmith API Key 설정은 LangChain 라이브러리가 초기화된 이후에는 동적으로 설정되지 않으므로,
+    # 아래에서 설정하여도 반영되지 않음.
+    # TODO: 아래 라인은 삭제할 것
+    # _ensure_langsmith_key()
     config = Config(retries={"max_attempts": 15, "mode": "adaptive"})
 
     client = boto3.client("lambda", config=config)

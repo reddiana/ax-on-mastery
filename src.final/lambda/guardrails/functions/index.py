@@ -1,7 +1,9 @@
+import os
 from typing import Union, List, Literal
 
 from aws_lambda_powertools import Logger, Tracer
 from aws_lambda_powertools.utilities.typing import LambdaContext
+from genai_core import parameters
 
 from genai_core.guardrails.guardrail_policies import PolicyChainBuilder, PolicyLoader
 from genai_core.guardrails.guardrail_strategies.registry import GuardrailStrategyRegistry
@@ -9,6 +11,8 @@ from genai_core.guardrails.models.validation_output import ValidationOutput
 
 tracer = Tracer()
 logger = Logger(__name__)
+
+API_KEYS_SECRETS_ARN = os.environ["API_KEYS_SECRETS_ARN"]
 
 # 모듈 레벨에서 가드레일 초기화 (람다 Provisioned Concurrency 설정 시 호출하지 않아도 INIT 단계에서 실행 -> 정책 Preload -> Cold Start 시간 단축)
 def _initialize_builtin_guardrail():
@@ -77,6 +81,12 @@ def lambda_handler(event, context: LambdaContext):
         "test_type": "hallucination" (선택적, 테스트 타입 지정)
     }
     """
+
+    # Secrets Manager에서 시크릿 값들을 가져와 환경 변수로 설정.
+    api_keys = parameters.get_secret(API_KEYS_SECRETS_ARN, transform="json")
+    for key in api_keys:
+        os.environ[key] = api_keys[key]
+
     try:
         logger.info("Lambda 함수 실행 시작")
 
