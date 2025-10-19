@@ -6,7 +6,13 @@ echo
 
 # 디스크 사용량 확인
 echo "📊 디스크 사용량:"
-df -h /projects | grep -E "(Filesystem|/projects)"
+#df -h /projects | grep -E "(Filesystem|/projects)"
+df -h / /projects
+echo
+
+# 메모리 사용량 확인
+echo -e "💾 시스템 메모리 상태:"
+free -h
 echo
 
 # VS Code Server 프로세스 확인
@@ -20,11 +26,6 @@ else
 fi
 
 echo -e "\n"
-
-# 메모리 사용량 확인
-echo -e "💾 메모리 사용량:"
-free -h
-echo
 
 # 최근 로그 확인
 echo "📝 최근 VS Code Server 로그 (마지막 5줄):"

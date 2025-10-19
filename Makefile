@@ -93,4 +93,5 @@ stop-neo4j:
 
 monitor:
 	@echo "Monitoring various status such as disk size pressure..."
-	watch -n 3 'df -h; echo ""; '
+	#watch -n 3 'df -h; echo ""; '
+	watch -n 5 scripts/monitor-vscode.sh
