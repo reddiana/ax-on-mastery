@@ -3,7 +3,7 @@ from typing import Union, List, Literal
 
 from aws_lambda_powertools import Logger, Tracer
 from aws_lambda_powertools.utilities.typing import LambdaContext
-from genai_core import parameters
+from aws_lambda_powertools.utilities import parameters
 
 from genai_core.guardrails.guardrail_policies import PolicyChainBuilder, PolicyLoader
 from genai_core.guardrails.guardrail_strategies.registry import GuardrailStrategyRegistry
