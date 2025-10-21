@@ -28,8 +28,18 @@ fi
 echo -e "\n"
 
 # 최근 로그 확인
-echo "📝 최근 VS Code Server 로그 (마지막 5줄):"
-find ~/.vscode-server/data/logs -name "remoteagent.log" -exec tail -5 {} \; 2>/dev/null || echo "로그 파일을 찾을 수 없음"
+#echo "📝 최근 VS Code Server 로그 (마지막 5줄):"
+#find ~/.vscode-server/data/logs -name "remoteagent.log" -exec tail -5 {} \; 2>/dev/null || echo "로그 파일을 찾을 수 없음"
+#echo
+
+echo "📝 최근 VS Code Server 로그 (마지막 8줄):"
+LATEST_LOG=$(find ~/.vscode-server/data/logs -name "remoteagent.log" -type f -printf '%T@ %p\n' 2>/dev/null | sort -nr | head -1 | cut -d' ' -f2-)
+if [ -n "$LATEST_LOG" ]; then
+    echo "로그 파일: $LATEST_LOG"
+    tail -8 "$LATEST_LOG"
+else
+    echo "로그 파일을 찾을 수 없음"
+fi
 echo
 
 # 경고 메시지
