@@ -146,7 +146,7 @@ def perform_rag(query, workspace_id, use_semantic_search=True, context_document_
             "videos": [],
             "workspaceId": workspace_id,
             "useSemanticSearch": use_semantic_search,
-            "applyGuardrailsIfConfigured": True,
+            "applyGuardrailsIfConfigured": False,
             "contextDocumentLimit": context_document_limit,
             "modelKwargs": {
                 "streaming": True,
