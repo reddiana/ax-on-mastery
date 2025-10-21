@@ -5,6 +5,7 @@
     "ax-on-mastery": "bin/ax-on-mastery.js"
   },
   "scripts": {
+    "clean": "scripts/clean.sh",
     "build": "amplify codegen && tsc",
     "bootstrap": "AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text) && npx cdk bootstrap aws://$AWS_ACCOUNT_ID/ap-northeast-2",
     "cdk": "cdk",
