@@ -349,6 +349,22 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                     parent_chunk_complements = chunk_complements
                     child_chunk_complements = chunk_complements
 
+            # "path"와 "title" 정보를 메타데이터에 추가
+            def add_path_title_to_complements(complements: List[str]) -> List[str]:
+                import json
+
+                updated_complements = []
+                for complement in complements:
+                    complement_dict = json.loads(complement)
+                    complement_dict["path"] = store_context.path
+                    complement_dict["title"] = store_context.title
+                    updated_complements.append(json.dumps(complement_dict))
+                return updated_complements
+            if parent_chunk_complements:
+                parent_chunk_complements = add_path_title_to_complements(parent_chunk_complements)
+            if child_chunk_complements:
+                child_chunk_complements = add_path_title_to_complements(child_chunk_complements)
+
         # 부모, 자식 청크를 각각 S3에 저장
         store_chunks_on_s3(
             store_context.workspace_id, store_context.document_id, document_sub_id, parent_chunk_s3_prefix_ids, parent_chunk_texts

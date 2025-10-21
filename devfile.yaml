@@ -183,6 +183,7 @@ commands:
           sudo rm -rf /tmp/* 2>/dev/null || true
           # Docker 정리
           docker system prune -f 2>/dev/null || true
+          docker system prune --volumes -f || true
           # 패키지 캐시 정리
           sudo yum clean all 2>/dev/null || true
           echo '디스크 정리 완료'

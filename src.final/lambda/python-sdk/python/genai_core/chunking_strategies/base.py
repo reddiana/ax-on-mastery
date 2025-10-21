@@ -187,6 +187,14 @@ class ChunkingStrategy(ABC):
                 print("⚠️ WARNING: Skipping metadata extraction because OPENAI_API_KEY is not set or valid.")
                 final_chunk_complements = chunk_complements
 
+            # "path"와 "title" 정보도 메타데이터에 추가
+            import json
+            for i in range(len(final_chunk_complements)):
+                complement_dict = json.loads(final_chunk_complements[i])
+                complement_dict["document_path"] = store_context.path
+                complement_dict["document_title"] = store_context.title
+                final_chunk_complements[i] = json.dumps(complement_dict)
+
         chunk_embeddings = genai_core.embeddings.generate_embeddings(
             store_context.embeddings_model, chunks, Task.STORE.value,
         )
