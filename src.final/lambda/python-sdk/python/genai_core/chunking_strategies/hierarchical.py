@@ -358,7 +358,7 @@ class HierarchicalChunkingStrategy(ChunkingStrategy):
                     complement_dict = json.loads(complement)
                     complement_dict["path"] = store_context.path
                     complement_dict["title"] = store_context.title
-                    updated_complements.append(json.dumps(complement_dict))
+                    updated_complements.append(json.dumps(complement_dict, ensure_ascii=False))
                 return updated_complements
             if parent_chunk_complements:
                 parent_chunk_complements = add_path_title_to_complements(parent_chunk_complements)

@@ -193,7 +193,7 @@ class ChunkingStrategy(ABC):
                 complement_dict = json.loads(final_chunk_complements[i])
                 complement_dict["document_path"] = store_context.path
                 complement_dict["document_title"] = store_context.title
-                final_chunk_complements[i] = json.dumps(complement_dict)
+                final_chunk_complements[i] = json.dumps(complement_dict, ensure_ascii=False)
 
         chunk_embeddings = genai_core.embeddings.generate_embeddings(
             store_context.embeddings_model, chunks, Task.STORE.value,
