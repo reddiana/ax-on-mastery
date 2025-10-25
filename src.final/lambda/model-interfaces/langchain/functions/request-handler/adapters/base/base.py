@@ -575,7 +575,7 @@ class ModelAdapter:
             # 추후 오픈서치의 Multi-Search 기능을 활용하여 병렬 검색을 최적화할 수 있습니다. - https://docs.opensearch.org/docs/latest/api-reference/search-apis/multi-search/
             retrieval_chain = (
                     RunnableMap({
-                        "expanded_queries": lambda x: query_expander.run(input=x["input"], number=num_query_expansions),
+                        "expanded_queries": lambda x: query_expander.run(query=x["input"], number=num_query_expansions),
                         "chat_history": lambda x: x.get("chat_history", [])  # chat_history가 없을 경우 빈 리스트 반환
                     })
                     # | debug_input
