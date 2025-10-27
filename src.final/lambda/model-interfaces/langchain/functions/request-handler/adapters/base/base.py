@@ -574,7 +574,7 @@ class ModelAdapter:
             # 하지만 오픈서치의 ThreadPool Queue, Throttling과 같은 제한으로 인해 완전한 병렬 수행의 효율성을 보장하지 못할 수 있습니다.
             # 추후 오픈서치의 Multi-Search 기능을 활용하여 병렬 검색을 최적화할 수 있습니다. - https://docs.opensearch.org/docs/latest/api-reference/search-apis/multi-search/
             retrieval_chain = (
-                    RunnableMap({
+                    RunnableMap({                        
                         "expanded_queries": lambda x: query_expander.run(query=x["input"], number=num_query_expansions),
                         "chat_history": lambda x: x.get("chat_history", [])  # chat_history가 없을 경우 빈 리스트 반환
                     })

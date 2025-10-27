@@ -106,8 +106,8 @@ def query_workspace_open_search(
         _log_records(vector_search_records, "Vector Search Records")
         _log_records(keyword_search_records, "Keyword Search Records")
 
-        vector_rrf = apply_rrf(vector_search_records, weight=0.6)
-        keyword_rrf = apply_rrf(keyword_search_records, weight=0.4)
+        vector_rrf = apply_rrf(vector_search_records, weight=0.6) #시멘틱 가중치
+        keyword_rrf = apply_rrf(keyword_search_records, weight=0.4) #키워드 가중치
 
         all_records_map = {}
         for rec in vector_search_records + keyword_search_records:

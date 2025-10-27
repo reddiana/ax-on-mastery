@@ -34,8 +34,8 @@ def perform_ragas(workspace_id: str):
     qa_generator = QuestionAnswerGenerator(
         # (2025-10-25) KSH: Reflect Anthropic model's resell policy change by switching over Haiku model to Sonnet 3.5 V2.
         # Console message: Access to this model is not available for channel program accounts. Reach out to your AWS Solution Provider or AWS Distributor for more information.
-        # question_model_id="anthropic.claude-3-5-haiku-20241022-v1:0",
-        question_model_id="anthropic.claude-3-5-sonnet-20241022-v2:0",
+        question_model_id="anthropic.claude-3-5-haiku-20241022-v1:0",
+        # question_model_id: str = "anthropic.claude-3-5-sonnet-20241022-v2:0", haiku 모델이 안되면 사용
         question_model_kwargs={
             "temperature": 0.5,
             "top_p": 0.9,
