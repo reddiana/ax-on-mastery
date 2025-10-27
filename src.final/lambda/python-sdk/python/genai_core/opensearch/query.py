@@ -109,6 +109,7 @@ def query_workspace_open_search(
         vector_rrf = apply_rrf(vector_search_records, weight=0.6) #시멘틱 가중치
         keyword_rrf = apply_rrf(keyword_search_records, weight=0.4) #키워드 가중치
 
+
         all_records_map = {}
         for rec in vector_search_records + keyword_search_records:
             cid = rec["chunk_id"]
@@ -174,8 +175,8 @@ def query_workspace_open_search(
             passage_scores = genai_core.cross_encoder.rank_passages(
                 model=cross_encoder_model,
                 input=query,
-                passages=passages
-            )
+                passages=passages,
+            )           
 
             # items를 순회하면서 위에서 얻은 passage_scores를 각 항목에 score로 추가
             # 또한 크로스인코더가 계산한 스코어를 다른 검색 결과들에도 일관되게 적용하기 위한 참조 사전에도 저장
