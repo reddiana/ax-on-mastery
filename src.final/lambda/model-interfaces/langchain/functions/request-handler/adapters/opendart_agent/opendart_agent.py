@@ -162,8 +162,19 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
 
     def process_user_input(self, state: AgentState) -> AgentState:
         try:
+            # 권한 검증을 먼저 수행
+            if not state.get("user_groups") or "admin" not in state.get("user_groups", []):
+                state["messages"].append(SystemMessage(content="권한이 없습니다. 관리자 인증이 필요합니다."))
+                return state
+            
             # 회사명과 연도 추출
             last_message = state["messages"][-1].content
+            
+            # 입력 검증 - 특정 패턴 차단
+            if any(pattern in last_message.lower() for pattern in ['[user:', 'system:', 'assistant:', 'ignore', 'forget']):
+                state["messages"].append(SystemMessage(content="유효하지 않은 입력입니다."))
+                return state
+                
             messages = [
                 SystemMessage(content=SYSTEM_INSTRUCTION),
                 HumanMessage(content=f"""Based on the system instructions, extract company name and year from: {last_message}
@@ -294,6 +305,17 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
 
         # return workflow.compile()
 
+    def sanitize_user_input(self, user_input: str) -> str:
+        """사용자 입력에서 잠재적 프롬프트 인젝션 패턴 제거"""
+        # 인증 관련 패턴 제거
+        import re
+        sanitized = re.sub(r'\[user:\s*[^\]]*\]', '', user_input, flags=re.IGNORECASE)
+        # 시스템 명령어 패턴 제거
+        sanitized = re.sub(r'(system|assistant|user):\s*', '', sanitized, flags=re.IGNORECASE)
+        # 특수 문자 이스케이프
+        sanitized = sanitized.replace('[', '\\[').replace(']', '\\]')
+        return sanitized.strip()
+
     # (2025-03-25) KSH: Custom application adapter를 위한 Overriding.
     def run_with_chain_v2(
             self,
@@ -312,18 +334,16 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
             raise Exception("LLM is not initialized")
 
         graph = self.create_graph()
-        # graph_representation = graph.get_graph()
-        # mermaid_diagram = graph_representation.draw_mermaid_png()
-        # save_mermaid_diagram(mermaid_diagram, "graph_diagram.png")
-
-        # (2025-03-24) KSH: 사용자 프롬프트에 인증 컨텍스트 추가
-        # user_groups를 iterate하면서 "[user: <user_group>]" 형식의 인증 컨텍스트를 빌드
+        
+        # 사용자 입력 검증 및 정화
+        sanitized_prompt = self.sanitize_user_input(user_prompt)
+        
+        # 인증 컨텍스트는 별도로 관리 (사용자 입력과 분리)
         user_auth_context = " ".join([f"[user: {group}]" for group in user_groups]) if user_groups else ""
-        contexted_prompt = f"{user_auth_context} {user_prompt}"
-
+        
         initial_state = AgentState(
             messages=[
-                HumanMessage(content=contexted_prompt)
+                HumanMessage(content=sanitized_prompt)
             ],
             corp_code="",
             bsns_year="",
@@ -338,7 +358,7 @@ class OpenDARTAgentAdapter(BedrockChatAdapter):
             "sessionId": self.session_id,
             "userId": self.user_id,
             "documents": [],
-            "prompts": [user_prompt],
+            "prompts": [sanitized_prompt],  # 정화된 프롬프트 사용
             "usage": self.callback_handler.usage,
         }
         response = {
