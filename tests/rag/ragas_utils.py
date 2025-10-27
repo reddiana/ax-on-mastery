@@ -519,8 +519,7 @@ class QuestionAnswerGenerator:
             self,
             response_llm_provider: str = "bedrock",
             response_llm_model_id: str = "anthropic.claude-3-5-sonnet-20241022-v2:0",
-            # question_model_id: str = "anthropic.claude-3-5-haiku-20241022-v1:0",
-            question_model_id: str = "anthropic.claude-3-5-sonnet-20241022-v2:0",
+            question_model_id: str = "anthropic.claude-3-5-haiku-20241022-v1:0",
             question_model_kwargs: Optional[Dict] = None,
             reference_model_kwargs: Optional[Dict] = None,
             max_workers=3
