@@ -593,3 +593,6 @@ book/notebooks/fine-tuning/configs/config.yaml
 
 uv.lock
 .requirements.txt
+
+gemini-output.txt
+book/notebooks/tool_calls_df.csv
