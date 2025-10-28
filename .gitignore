@@ -595,3 +595,4 @@ uv.lock
 .requirements.txt
 
 gemini-output.txt
+book/notebooks/tool_calls_df.csv
